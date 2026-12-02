@@ -207,8 +207,8 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
   - [x] iPhone gönderimi: sunucu doğrudan Apple'a gönderir (`ApnsPush`). Uygulama zaten Apple'ın cihaz anahtarını
     kaydettiği için Firebase SDK'sı eklenmedi (yeni React Native sürümlerinde sık derleme hatası veriyor); iPhone
     push'u Google'dan geçmez.
-  - [ ] Test sunucusunda açma (sahip onayıyla): `.env.prod`'a `APNS_KEY` (.p8 dosyası base64), `APNS_KEY_ID`,
-    `APNS_TEAM_ID`.
+  - [x] Test sunucusunda açık (3 Aralık 2026, sahip onayıyla): `.env.prod`'da `APNS_KEY` (.p8 dosyası base64),
+    `APNS_KEY_ID`, `APNS_TEAM_ID`; Apple ile giriş de açık (`APPLE_AUTH_PROVIDER=apple`). Yedek `.env.prod.yedek-cc7e432`.
   - [ ] Gerçek iPhone'da deneme: ilk iPhone derlemesiyle (EAS hakkı harcar; sahip isteyince).
 
 ---
