@@ -164,6 +164,8 @@ export const billingSchema = z
     eposta: z.email('Geçerli bir e-posta yaz').max(100),
     il: z.string().trim().min(2).max(40),
     ilce: z.string().trim().min(2).max(60),
+    /** Açık adres (VUK: faturada zorunlu; il ve ilçe yetmez). Eski siparişlerde yok */
+    adres: z.string().trim().min(10, 'Açık adresi mahalle, sokak ve kapı no ile yaz').max(250).optional(),
     /** Kurumsal fatura (Karar 31): vergi numarasıyla */
     kurumsal: z
       .object({
@@ -215,6 +217,10 @@ export const orderCreateSchema = z
         });
       }
     });
+    // Galeri alımında açık adres galerinin kaydından gelir
+    if (!v.hesap && !v.fatura.adres) {
+      ctx.addIssue({ code: 'custom', path: ['fatura', 'adres'], message: 'Fatura için açık adres gerekli' });
+    }
     // Galeri (kurumsal) alımında öne çıkarma hak olarak alınır, talebe sonra uygulanır; tüketici cayma onayı aranmaz
     const hemen = !v.hesap && v.kalemler.some((k) => productByKey(k.urun)?.hemenBaslar);
     if (hemen && !v.onay.cayma) {

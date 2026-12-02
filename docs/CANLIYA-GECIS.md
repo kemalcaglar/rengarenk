@@ -176,7 +176,8 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
     zamana kadar `EARSIV_PROVIDER=none` ve faturalar kuyrukta bekler.
   - Açarken `.env.prod`: `EARSIV_PROVIDER=nilvera`, `NILVERA_ORTAM=canli`, `NILVERA_API_KEY`, `NILVERA_EARSIV_SERI`,
     `NILVERA_EFATURA_SERI`. Canlı ortam yalnızca gerçek PayTR ödemesiyle açılır (`env.ts` denetler).
-  - İade faturası bağlı değil: önce mali müşavirin cevabı, sonra sahibin onayı.
+  - İade belgesi (bireyselde iptal ya da gider pusulası, kurumsalda alıcının iade faturası) bağlı değil: sahibin
+    onayı bekleniyor (YAPILACAKLAR 19. adım).
 - [ ] **Apple Developer Program.** Apple, şahıs şirketlerinin "bireysel" hesapla kaydolmasını istiyor; o zaman mağazada
   satıcı adı olarak senin adın görünür (Apple'ın güncel kuralına bak). Kurumsal hesap (şirket adı görünür) tüzel kişilik
   ve D-U-N-S numarası ister. Hesap yıllık ücretli. Sonra App Store Small Business Program'a başvur (komisyon %15).

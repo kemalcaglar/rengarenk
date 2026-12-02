@@ -84,6 +84,7 @@ const siparis = (kurumsalVkn?: string): InvoiceInput => ({
     eposta: 'deneme@example.com',
     il: 'İstanbul',
     ilce: 'Şişli',
+    adres: 'Deneme Mah. Sakin Sok. No: 3',
     ...(kurumsalVkn
       ? { kurumsal: { unvan: 'Galeri A.Ş.', vergiNo: kurumsalVkn, vergiDairesi: 'Şişli' } }
       : {}),
@@ -110,7 +111,10 @@ describe('Nilvera faturası (Karar 12.7)', () => {
     const [g] = n.gonderim();
     expect(g?.yol).toBe('/earchive/Send/Model');
     const f = g?.govde?.ArchiveInvoice as Belge;
-    expect(f.CustomerInfo.TaxNumber).toBe('11111111111');
+    expect(f.CustomerInfo).toMatchObject({
+      TaxNumber: '11111111111',
+      Address: 'Deneme Mah. Sakin Sok. No: 3',
+    });
     expect(f.InvoiceInfo).toMatchObject({
       InvoiceSerieOrNumber: 'RGA',
       SalesPlatform: 'INTERNET',

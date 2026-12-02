@@ -48,7 +48,13 @@ async function kod(phone: string, token: string) {
   return { challengeId: r.body?.challengeId as string, code: sms.lastCode(phone) as string };
 }
 
-const fatura = { ad: 'Ayşe Yılmaz', eposta: 'ayse@ornek.com', il: 'İstanbul', ilce: 'Kadıköy' };
+const fatura = {
+  ad: 'Ayşe Yılmaz',
+  eposta: 'ayse@ornek.com',
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+  adres: 'Caferağa Mah. Deneme Sok. No: 1',
+};
 async function satinAl(token: string, urun: string) {
   const s = await call(
     app,

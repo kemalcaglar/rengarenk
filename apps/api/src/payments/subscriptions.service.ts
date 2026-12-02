@@ -243,7 +243,7 @@ export class SubscriptionsService {
   }
 
   private fatura(
-    g: { legalName: string; il: string; ilce: string; taxNo: string; taxOffice: string },
+    g: { legalName: string; il: string; ilce: string; address: string; taxNo: string; taxOffice: string },
     eposta: string,
   ): Billing {
     return {
@@ -251,6 +251,7 @@ export class SubscriptionsService {
       eposta,
       il: g.il,
       ilce: g.ilce,
+      adres: g.address,
       kurumsal: { unvan: g.legalName.slice(0, 200), vergiNo: g.taxNo, vergiDairesi: g.taxOffice },
     };
   }

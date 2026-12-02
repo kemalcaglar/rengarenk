@@ -48,7 +48,13 @@ async function talep(token: string) {
   return { id: d.body.id as string, no: p.body.no as number };
 }
 
-const fatura = { ad: 'Ayşe Yılmaz', eposta: 'ayse@ornek.com', il: 'İstanbul', ilce: 'Kadıköy' };
+const fatura = {
+  ad: 'Ayşe Yılmaz',
+  eposta: 'ayse@ornek.com',
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+  adres: 'Caferağa Mah. Deneme Sok. No: 1',
+};
 const form = (url: string, body: Record<string, string>) =>
   app.inject({
     method: 'POST',

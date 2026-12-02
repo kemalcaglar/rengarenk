@@ -396,6 +396,7 @@ export class OrdersService {
       eposta: '',
       il: g.il,
       ilce: g.ilce,
+      adres: g.address,
       kurumsal: { unvan: g.legalName.slice(0, 200), vergiNo: g.taxNo, vergiDairesi: g.taxOffice },
     };
     return { accountId, gallery: g, fatura };

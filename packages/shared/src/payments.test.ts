@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { BIREYSEL_FIYATLAR, ONE_CIKARMA } from './demand.js';
 import { orderCreateSchema, PRODUCTS, productByKey, tlYaz, vatOfGross } from './payments.js';
 
-const fatura = { ad: 'Ayşe Yılmaz', eposta: 'ayse@ornek.com', il: 'İstanbul', ilce: 'Kadıköy' };
+const fatura = {
+  ad: 'Ayşe Yılmaz',
+  eposta: 'ayse@ornek.com',
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+  adres: 'Caferağa Mah. Deneme Sok. No: 1',
+};
 
 describe('ödeme kuralları (Karar 12.8, 38, 39)', () => {
   it('fiyatlar talep ekranındaki fiyatlarla aynı; mobil fiyat ,99 ile biter', () => {
@@ -31,6 +37,13 @@ describe('ödeme kuralları (Karar 12.8, 38, 39)', () => {
       onay: { sozlesme: true },
     });
     expect(ok.success).toBe(true);
+    // Açık adres zorunlu (VUK); galeri alımında galerinin kaydından gelir
+    const { adres: _adres, ...adressiz } = fatura;
+    const siparis = { kalemler: [{ urun: 'mesaj_10' }], fatura: adressiz, onay: { sozlesme: true } };
+    expect(orderCreateSchema.safeParse(siparis).success).toBe(false);
+    expect(
+      orderCreateSchema.safeParse({ ...siparis, hesap: '01a1bd52-7ecd-779a-9fcb-2a8c67dbf097' }).success,
+    ).toBe(true);
     expect(
       orderCreateSchema.safeParse({ kalemler: [{ urun: 'mesaj_10' }], fatura, onay: { sozlesme: false } })
         .success,

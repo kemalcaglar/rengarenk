@@ -22,7 +22,13 @@ async function login(phone: string) {
   return { token: v.body.accessToken as string, id: u.id };
 }
 
-const fatura = { ad: 'Ayşe Yılmaz', eposta: 'ayse@ornek.com', il: 'İstanbul', ilce: 'Kadıköy' };
+const fatura = {
+  ad: 'Ayşe Yılmaz',
+  eposta: 'ayse@ornek.com',
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+  adres: 'Caferağa Mah. Deneme Sok. No: 1',
+};
 const deney = (o: Record<string, unknown> = {}) => ({
   ad: 'Ek ilk mesaj (10 adet) fiyatı: 99 TL mi, 119 TL mi?',
   urun: 'mesaj_10',

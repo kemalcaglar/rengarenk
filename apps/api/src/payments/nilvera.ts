@@ -146,7 +146,7 @@ export class NilveraEArsiv implements EArsivProvider {
         TaxNumber: k?.vergiNo ?? NIHAI_TUKETICI,
         Name: k?.unvan ?? i.billing.ad,
         ...(k ? { TaxOffice: k.vergiDairesi } : {}),
-        Address: `${i.billing.ilce} / ${i.billing.il}`,
+        Address: i.billing.adres ?? `${i.billing.ilce} / ${i.billing.il}`,
         District: i.billing.ilce,
         City: i.billing.il,
         Country: 'Türkiye',

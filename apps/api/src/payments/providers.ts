@@ -347,6 +347,8 @@ export interface InvoiceInput {
     eposta: string;
     il: string;
     ilce: string;
+    /** Açık adres; alan eklenmeden önceki siparişlerde yok */
+    adres?: string | undefined;
     kurumsal?: { unvan: string; vergiNo: string; vergiDairesi: string };
   };
   lines: { ad: string; adet: number; tutarKurus: number }[];

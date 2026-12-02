@@ -280,15 +280,20 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   Bireysel alıcıya ve mükellef olmayan firmaya e-Arşiv, e-Fatura mükellefine e-Fatura kesiliyor; PDF iniyor; aynı sipariş
   ikinci kez kesilmiyor.
 - **Nasıl:**
-  1. [ ] Nilvera'dan yazılı cevap al: en küçük kontör paketi ve süresi; kurulum, yıllık ve API ücreti; bireysel e-imza
-     yeterli mi; e-Arşiv raporunu GİB'e her gün kendileri mi gönderiyor; rapor hatalı olursa nasıl haber veriyorlar;
-     şahıs işletmesinin e-Fatura başvurusunu onlar mı yapıyor.
-  2. [ ] Mali müşavire sor: nihai tüketiciye iade nasıl belgelenir (IADE tipinde e-Arşiv, gider pusulası ya da iptal);
-     bireysel alıcıda T.C. kimlik no yerine 11111111111 ve adreste yalnızca il/ilçe yeterli mi.
-  3. [ ] Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
+  1. [x] Nilvera'nın cevapları (2 Aralık 2026): 300 kontörlük paket yeterli; kurulum, yıllık kullanım ve API ücreti yok;
+     bireysel e-imza yeterli; e-Fatura ve e-Arşiv başvurusunu Nilvera yapıyor; e-Arşiv raporunu GİB'e Nilvera gönderiyor,
+     hata olursa sahibe e-posta atıyor. Paketin fiyatı ve kontör süresi buraya yazılacak.
+  2. [x] Fatura bilgileri (2 Aralık 2026): bireyselde 11111111111 yazılabilir, açık adres zorunlu. Açık adres ödeme
+     ekranına eklendi; galeride kayıtlı adresten gelir.
+  3. [ ] **İade belgesi (karar bekliyor; kod değişmedi).** Gelen bilgi: bireysel müşteriye iade faturası kesilmez;
+     hizmet kullanılmadıysa ve süresi içindeyse e-Arşiv iptal edilir, süre geçtiyse ya da kısmi iadeyse %0 stopajlı
+     (e-)gider pusulası düzenlenir. Kurumsal alıcı iade faturasını kendisi keser. Şimdiki kod her iade için bizim iade
+     faturası keseceğimizi varsayıyor; değişmeli. Mali müşavire teyit: iptal süresi 7 gün mü 8 gün mü, nereden başlar?
+     Nilvera'ya sor: e-Gider Pusulası hesabımıza dahil mi, kaç kontör düşer?
+  4. [ ] Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
      gizli klasöre koy, Claude'a dosya adını ve serileri söyle.
-  4. [ ] İade faturasının bağlanması iade akışına dokunduğu için ayrıca senin onayınla yapılır.
-- **Maliyet:** Nilvera teklifiyle netleşir. Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
+  5. [ ] İade belgesinin bağlanması iade akışına dokunduğu için ayrıca senin onayınla yapılır.
+- **Maliyet:** Nilvera'nın 300 kontörlük paketi (fiyatı yazılacak). Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
 
 ### 20. adım: Apple Developer Program
 

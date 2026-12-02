@@ -360,6 +360,10 @@
   font-size: 13px;
   font-weight: 700;
 }
+.adres {
+  display: block;
+  margin-top: 12px;
+}
 .girdi2 {
   display: block;
   width: 100%;

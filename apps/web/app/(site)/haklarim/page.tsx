@@ -74,7 +74,7 @@ export default function Haklarim() {
   const [adim, setAdim] = useState<Adim>('magaza');
   const [sepet, setSepet] = useState<string[]>([]);
   const [hedef, setHedef] = useState<number | null>(null);
-  const [fatura, setFatura] = useState({ ad: '', eposta: '', il: '', ilce: '' });
+  const [fatura, setFatura] = useState({ ad: '', eposta: '', il: '', ilce: '', adres: '' });
   const [kurumsal, setKurumsal] = useState<{ unvan: string; vergiNo: string; vergiDairesi: string } | null>(
     null,
   );
@@ -150,8 +150,9 @@ export default function Haklarim() {
   const secili = sepet.map((k) => urunler.find((u) => u.key === k)).filter((u): u is Urun => !!u);
   const toplam = secili.reduce((t, u) => t + u.kurus, 0);
   const hemen = secili.some((u) => u.hemenBaslar);
-  const odeHazir =
-    onay.sozlesme && (!hemen || onay.cayma) && !!fatura.ad && !!fatura.eposta && !!fatura.il && !!fatura.ilce;
+  const faturaTamam =
+    !!fatura.ad && !!fatura.eposta && !!fatura.il && !!fatura.ilce && fatura.adres.trim().length >= 10;
+  const odeHazir = onay.sozlesme && (!hemen || onay.cayma) && faturaTamam;
   const hedefBaslik = o?.talepler.find((t) => t.no === hedef)?.baslik;
   const odenecek = kupon?.toplamKurus ?? toplam;
   const sepetAnahtari = sepet.join(',');
@@ -482,6 +483,17 @@ export default function Haklarim() {
                         </select>
                       </label>
                     </div>
+                    <label className={`${stil.etiket1} ${stil.adres}`}>
+                      Açık adres
+                      <input
+                        value={fatura.adres}
+                        maxLength={250}
+                        autoComplete="street-address"
+                        placeholder="Mahalle, sokak, kapı ve daire no"
+                        onChange={(e) => setFatura({ ...fatura, adres: e.target.value })}
+                        className={stil.girdi2}
+                      />
+                    </label>
                     {kurumsal ? (
                       <div className={`rr-uc-sutun ${stil.kutu21}`}>
                         <label className={stil.etiket1}>
@@ -680,7 +692,7 @@ export default function Haklarim() {
                       Siparişi onayla ve öde · {tlYaz(odenecek)}
                     </button>
                     <p className={stil.metin33}>
-                      {!fatura.ad || !fatura.eposta || !fatura.il || !fatura.ilce
+                      {!faturaTamam
                         ? 'Fatura bilgilerini doldur.'
                         : hemen
                           ? 'Devam etmek için iki onayı da işaretle.'

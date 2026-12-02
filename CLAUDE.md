@@ -520,7 +520,9 @@ pnpm format        # Biome ile biçimlendir
 - **Fatura: Nilvera (2 Aralık 2026):** `EARSIV_PROVIDER=nilvera` (`apps/api/src/payments/nilvera.ts`), test ortamında
   denendi, sözleşme bekleniyor. Alıcı e-Fatura mükellefiyse e-Fatura, değilse e-Arşiv (Nilvera bunu engellemez, denetim
   bizde); ETTN sipariş no'dan türetilir, yeniden denemede ikinci fatura kesilmez. `NILVERA_ORTAM=canli` yalnızca gerçek
-  PayTR ile. e-Arşivde durum "unknown" = rapor gece gidecek, hata değildir. `issueRefund` bağlı değil: önce sahibe sor.
+  PayTR ile. e-Arşivde durum "unknown" = rapor gece gidecek, hata değildir. `issueRefund` bağlı değil: önce sahibe sor
+  (bireyselde iptal ya da gider pusulası, kurumsalda alıcı keser; YAPILACAKLAR 19). Fatura açık adresi `billing.adres`:
+  bireyselde ödeme ekranından (zorunlu), galeride `gallery.address`.
   Test ortamı başka firmalarla ortaktır, yalnızca uydurma veri. Gizli klasör artık
   `Desktop\Rengarenk Proje Harici\gizli\` (`nilvera-test-api.txt`, 31 Ocak 2027'ye kadar geçerli). API'de 264 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google

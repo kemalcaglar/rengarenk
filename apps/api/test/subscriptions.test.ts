@@ -138,6 +138,8 @@ describe('galeri abonelikleri (Karar 12.2, 12.3, 12.7, 39; Teknik tasarım §7)'
       vatKurus: 69_800n,
     });
     expect(order.billing).toMatchObject({ kurumsal: { vergiNo: '1234567890' }, eposta });
+    // Galerinin kayıtlı açık adresi faturaya geçer
+    expect((order.billing as { adres?: string }).adres).toBeTruthy();
     let s = await sub(g.accountId);
     expect(s).toMatchObject({ plan: 'profesyonel', period: 'aylik', status: 'ACTIVE', priceKurus: 349_000n });
     expect(s.cardToken).toBeTruthy();
@@ -384,7 +386,13 @@ describe('galeri abonelikleri (Karar 12.2, 12.3, 12.7, 39; Teknik tasarım §7)'
       '/orders',
       {
         kalemler: [{ urun: 'mesaj_10' }],
-        fatura: { ad: 'Ayşe Yılmaz', eposta: 'ayse@ornek.com', il: 'İstanbul', ilce: 'Kadıköy' },
+        fatura: {
+          ad: 'Ayşe Yılmaz',
+          eposta: 'ayse@ornek.com',
+          il: 'İstanbul',
+          ilce: 'Kadıköy',
+          adres: 'Caferağa Mah. Deneme Sok. No: 1',
+        },
         onay: { sozlesme: true },
       },
       u,

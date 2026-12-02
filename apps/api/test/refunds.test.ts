@@ -58,7 +58,13 @@ const form = (url: string, body: Record<string, string>) =>
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
   });
 
-const fatura = { ad: 'Ayşe Yılmaz', eposta: 'ayse@ornek.com', il: 'İstanbul', ilce: 'Kadıköy' };
+const fatura = {
+  ad: 'Ayşe Yılmaz',
+  eposta: 'ayse@ornek.com',
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+  adres: 'Caferağa Mah. Deneme Sok. No: 1',
+};
 
 /** Web siparişi, sahte ödemeyle ödenir */
 async function satinAl(token: string, urun: string) {

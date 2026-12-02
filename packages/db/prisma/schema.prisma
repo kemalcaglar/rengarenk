@@ -1911,7 +1911,7 @@ model Order {
   items          Json
   totalKurus     BigInt      @map("total_kurus")
   vatKurus       BigInt      @map("vat_kurus")
-  /// @pii Fatura bilgileri: ad soyad, e-posta, il, ilçe, kurumsal fatura
+  /// @pii Fatura bilgileri: ad soyad, e-posta, il, ilçe, açık adres, kurumsal fatura
   billing        Json
   /// Ödeme ekranındaki onaylar ve metin sürümleri (Karar 39)
   consents       Json

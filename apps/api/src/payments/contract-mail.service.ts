@@ -77,6 +77,9 @@ export class ContractMailService {
       [fatura.kurumsal ? 'Alıcı' : 'Tüketici', fatura.kurumsal?.unvan ?? fatura.ad],
       ['Telefon', telefonYaz(o.user.phone)],
       ['E-posta', fatura.eposta],
+      ...(fatura.adres
+        ? ([['Adres', `${fatura.adres}, ${fatura.ilce} / ${fatura.il}`]] as [string, string][])
+        : []),
       ['Toplam', `${tlYaz(Number(o.totalKurus))}, tüm vergiler dahil`],
       ['Onay zamanı', tarih(o.createdAt)],
     ];
