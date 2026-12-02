@@ -46,6 +46,8 @@ export type EventType =
   | 'iade.yurutuldu'
   | 'iade.basarisiz'
   | 'iade.belirsiz'
+  // İadenin belgesi konsoldan girilecek (gider pusulası ya da alıcının iade faturası)
+  | 'iade.belge_bekliyor'
   // Yönetim (Karar 40): bildirim katmanı bunları sahibe iletir.
   | 'calisan.giris'
   | 'calisan.yeni_cihaz'

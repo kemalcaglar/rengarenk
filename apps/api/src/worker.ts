@@ -293,7 +293,7 @@ for (const [olay, kuyruk] of [
 ] as const) {
   await queue.consume<{ userId: string }>(olay, kuyruk, ({ userId }) => ticari.iysEsitle(iys, userId));
 }
-// İade yürütüldü (iade yürütücü süreci): iade faturası kesilir; entegratör yoksa kuyrukta bekler
+// İade yürütüldü (iade yürütücü süreci): e-Arşiv iptal edilir ya da belge konsoldan beklenir
 await queue.consume<{ refundId: string }>('iade.yurutuldu', 'iade-fatura', ({ refundId }) =>
   orders.issueRefundInvoice(refundId),
 );

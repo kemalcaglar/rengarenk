@@ -25,6 +25,7 @@ import {
   plansOf,
   productByKey,
   productPrice,
+  refundDocumentKind,
   type SubPeriod,
   tlYaz,
   vatOfGross,
@@ -669,44 +670,78 @@ ${
     }
   }
 
-  /** İşçi: yürütülen iadenin faturası; entegratör yoksa kuyrukta bekler, sonra yeniden denenir */
+  /** İadede düşülen hak satılanın tamamıysa hizmet hiç kullanılmamıştır; öne çıkarma ve uzatma hemen başladığı için kullanılmış sayılır */
+  private async iadedeKullanilmadi(o: { id: string; kind: string; items: Prisma.JsonValue }) {
+    if (o.kind !== 'urun') return false;
+    for (const [i, k] of kalemlerOf(o.items).entries()) {
+      const p = productByKey(k.urun);
+      if (!p?.hak) return false;
+      const dusen = await this.db.entitlementLedger.findFirst({
+        where: { sourceType: 'refund', sourceId: `${o.id}:${i}`, delta: -p.hak.adet },
+        select: { id: true },
+      });
+      if (!dusen) return false;
+    }
+    return true;
+  }
+
+  /**
+   * İşçi: yürütülen iadenin belgesi (sahip onayı 2 Aralık 2026). Para iadesine dokunmaz; iade yürütüldükten sonra çalışır.
+   * Süresi içindeki kullanılmamış bireysel satışın e-Arşivi iptal edilir; gider pusulası ve kurumsal alıcının iade
+   * faturası konsolda belge bekler ve sahibe uyarı gider.
+   */
   async issueRefundInvoice(refundId: string) {
     const ri = await this.db.refundInvoice.findUnique({
       where: { refundId },
-      include: { refund: { include: { order: { include: { invoice: { select: { no: true } } } } } } },
+      include: { refund: { include: { order: { include: { invoice: true } } } } },
     });
     if (!ri || ri.status === 'ISSUED' || ri.refund.status !== 'EXECUTED' || !ri.refund.order) return null;
+    if (ri.kind && ri.kind !== 'iptal') return null;
     const o = ri.refund.order;
-    const tutar = Number(ri.refund.amountKurus);
-    try {
-      const r = await this.earsiv.issueRefund({
-        orderNo: o.no,
-        invoiceNo: o.invoice?.no ?? null,
-        date: ri.refund.executedAt ?? new Date(),
-        billing: o.billing as unknown as Billing,
-        amountKurus: tutar,
-        vatKurus: vatOfGross(tutar),
+    const hata = (mesaj: string, deneme: boolean) =>
+      this.db.refundInvoice.update({
+        where: { id: ri.id },
+        data: { ...(deneme ? { attempts: { increment: 1 } } : {}), lastError: mesaj.slice(0, 300) },
       });
-      const key = `faturalar/iade-${ri.refundId}.pdf`;
-      await this.storage.put(key, r.pdf, 'application/pdf');
+    if (o.invoice?.status !== 'ISSUED' || !o.invoice.issuedAt) {
+      await hata('Satış faturası henüz kesilmedi; kesilince belge türü belirlenir', false);
+      return null;
+    }
+    try {
+      let tur = refundDocumentKind({
+        kurumsal: !!(o.billing as unknown as Billing).kurumsal,
+        tamIade: ri.refund.amountKurus === o.totalKurus,
+        kullanilmadi: await this.iadedeKullanilmadi(o),
+        faturaTarihi: o.invoice.issuedAt,
+      });
+      // İptal süresi içinde gönderildi ama yanıtı kaybolduysa süre sonunda da iptal sayılır
+      if (tur !== 'iptal' && ri.kind === 'iptal' && (await this.earsiv.isCancelled(o.no))) tur = 'iptal';
+      if (tur !== 'iptal') {
+        await this.db.$transaction(async (tx) => {
+          const { count } = await tx.refundInvoice.updateMany({
+            where: { id: ri.id, status: 'PENDING', OR: [{ kind: null }, { kind: 'iptal' }] },
+            data: { kind: tur, provider: 'konsol', lastError: null },
+          });
+          if (count) await this.outbox.add(tx, 'iade.belge_bekliyor', { refundId });
+        });
+        return null;
+      }
+      await this.db.refundInvoice.update({ where: { id: ri.id }, data: { kind: 'iptal' } });
+      await this.earsiv.cancel(o.no);
       await this.db.refundInvoice.update({
         where: { id: ri.id },
         data: {
           status: 'ISSUED',
-          no: r.no,
-          pdfKey: key,
+          no: o.invoice.no,
           provider: this.earsiv.ad,
           issuedAt: new Date(),
           attempts: { increment: 1 },
           lastError: null,
         },
       });
-      return r.no;
+      return o.invoice.no;
     } catch (e) {
-      await this.db.refundInvoice.update({
-        where: { id: ri.id },
-        data: { attempts: { increment: 1 }, lastError: (e as Error).message.slice(0, 300) },
-      });
+      await hata((e as Error).message, this.earsiv.ad !== 'none');
       return null;
     }
   }
@@ -720,7 +755,7 @@ ${
     });
     for (const b of bekleyen) await this.issueInvoice(b.orderId);
     const iadeler = await this.db.refundInvoice.findMany({
-      where: { status: 'PENDING', attempts: { lt: 50 } },
+      where: { status: 'PENDING', attempts: { lt: 50 }, OR: [{ kind: null }, { kind: 'iptal' }] },
       select: { refundId: true },
       take: 100,
     });

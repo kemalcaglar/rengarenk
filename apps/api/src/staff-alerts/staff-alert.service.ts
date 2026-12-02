@@ -42,6 +42,7 @@ export const STAFF_ALERT_EVENTS = [
   'iade.yurutuldu',
   'iade.basarisiz',
   'iade.belirsiz',
+  'iade.belge_bekliyor',
   'odeme.uyusmazlik',
   'magaza.iade_bildirimi',
   'magaza.inceleme',
@@ -222,7 +223,7 @@ export class StaffAlertService {
         return this.raise('iade_sonucu', {
           dedupe: `${r.id}:yurutuldu`,
           title: `İade yürütüldü: ${tlYaz(Number(r.amountKurus))}`,
-          body: 'Ödeme kuruluşu iadeyi kabul etti; iade faturası işçide kesilir.',
+          body: 'Ödeme kuruluşu iadeyi kabul etti; iadenin belgesi Ödemeler ekranında izlenir.',
         });
       }
       case 'iade.basarisiz':
@@ -231,6 +232,21 @@ export class StaffAlertService {
           title: 'İade yürütülemedi',
           body: `Neden: ${s('neden') || 'ödeme kuruluşu reddetti'}. Para iadesi yapılmadı; gerekirse yeni öneri açılır.`,
         });
+      case 'iade.belge_bekliyor': {
+        const r = await this.db.refund.findUnique({
+          where: { id: s('refundId') },
+          include: { invoice: { select: { kind: true } } },
+        });
+        if (!r) return 0;
+        const alici = r.invoice?.kind === 'alici_faturasi';
+        return this.raise('iade_belgesi', {
+          dedupe: `${r.id}:belge`,
+          title: `İade belgesi bekliyor: ${tlYaz(Number(r.amountKurus))}`,
+          body: alici
+            ? 'Kurumsal alıcıdan iade faturası istenmeli. Gelince Ödemeler › İadeler bölümünde no ve dosyayı yükle.'
+            : 'Gider pusulası düzenlenmeli (%0 stopaj; alıcının T.C. kimlik no’su ve onayı gerekir). Ödemeler › İadeler bölümünde no ve dosyayı yükle.',
+        });
+      }
       case 'iade.belirsiz': {
         const r = await this.db.refund.findUnique({ where: { id: s('refundId') } });
         return this.raise('iade_belirsiz', {

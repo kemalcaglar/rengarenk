@@ -15,6 +15,7 @@ type Istek = { yol: string; govde: Govde | null };
 function sahteNilvera(mukellefler: string[] = []) {
   const faturalar = new Map<string, string>();
   const istekler: Istek[] = [];
+  const iptaller = new Set<string>();
   let durum = 'unknown';
   const json = (v: unknown, status = 200) => Response.json(v, { status });
   const fetchSahte = vi.fn(async (url: string, o: RequestInit) => {
@@ -49,12 +50,20 @@ function sahteNilvera(mukellefler: string[] = []) {
     const [, modul, , uuid, is] = yol.split('/');
     const no = faturalar.get(`${modul}:${uuid}`);
     if (!no) return json({ Errors: [{ Code: 3003, Description: 'Belge Sistemde Bulunamadı.' }] }, 404);
+    if (is === 'Cancel') {
+      iptaller.add(uuid as string);
+      return json('İptal Kaydı Oluşturuldu.');
+    }
     if (is === 'Details') return json({ InvoiceNumber: no });
     if (is === 'Status')
       return json(
         modul === 'einvoice'
           ? { InvoiceStatus: { Code: 'waiting' } }
-          : { StatusCode: durum, StatusDetail: 'Hata 12345678901' },
+          : {
+              StatusCode: durum,
+              StatusDetail: 'Hata 12345678901',
+              CancelStatus: iptaller.has(uuid as string),
+            },
       );
     return json(PDF.toString('base64'));
   });
@@ -144,10 +153,19 @@ describe('Nilvera faturası (Karar 12.7)', () => {
     expect(ettn('RG-1')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 
-  it('hatalı belge kesilmiş sayılmaz; hata metninde kimlik no yazmaz; iade faturası henüz bağlı değil', async () => {
+  it('hatalı belge kesilmiş sayılmaz; hata metninde kimlik no yazmaz', async () => {
     n.hata();
     await expect(saglayici().issue(siparis())).rejects.toThrow('Hata [no]');
-    await expect(saglayici().issueRefund()).rejects.toThrow('henüz bağlanmadı');
+  });
+
+  it('e-Arşiv iptali: bir kez istenir, ikinci çağrı yeniden istemez', async () => {
+    const p = saglayici();
+    await p.issue(siparis());
+    expect(await p.isCancelled('RG-1')).toBe(false);
+    await p.cancel('RG-1');
+    await p.cancel('RG-1');
+    expect(n.istekler.filter((i) => i.yol.endsWith('/Cancel'))).toHaveLength(1);
+    expect(await p.isCancelled('RG-1')).toBe(true);
   });
 
   it('kalem toplamı siparişi tutmazsa fatura kesilmez; tarih Türkiye saatiyle', () => {

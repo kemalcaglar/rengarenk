@@ -285,14 +285,17 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
      hata olursa sahibe e-posta atıyor. Paketin fiyatı ve kontör süresi buraya yazılacak.
   2. [x] Fatura bilgileri (2 Aralık 2026): bireyselde 11111111111 yazılabilir, açık adres zorunlu. Açık adres ödeme
      ekranına eklendi; galeride kayıtlı adresten gelir.
-  3. [ ] **İade belgesi (karar bekliyor; kod değişmedi).** Gelen bilgi: bireysel müşteriye iade faturası kesilmez;
-     hizmet kullanılmadıysa ve süresi içindeyse e-Arşiv iptal edilir, süre geçtiyse ya da kısmi iadeyse %0 stopajlı
-     (e-)gider pusulası düzenlenir. Kurumsal alıcı iade faturasını kendisi keser. Şimdiki kod her iade için bizim iade
-     faturası keseceğimizi varsayıyor; değişmeli. Mali müşavire teyit: iptal süresi 7 gün mü 8 gün mü, nereden başlar?
-     Nilvera'ya sor: e-Gider Pusulası hesabımıza dahil mi, kaç kontör düşer?
+  3. [x] **İade belgesi (sahip onayı 2 Aralık 2026).** Para iadesi ve iade kilidi değişmedi; yalnızca sonraki belge:
+     - Bireysel, kullanılmamış, tam iade ve faturadan sonra 7 gün içinde: e-Arşiv kendiliğinden iptal edilir.
+     - Bireysel, süresi geçmiş, kullanılmış ya da kısmi iade: %0 stopajlı gider pusulası. Nilvera'nın e-Gider Pusulası
+       test ortamında denendi: alıcının geçerli T.C. kimlik no'sunu, telefonunu ve onay kodunu (SMS ya da iade kodu)
+       zorunlu tutuyor. T.C. kimlik no toplamadığımız için belgeyi sen Nilvera portalından düzenlersin, no ve dosyayı
+       Konsol › Ödemeler › İadeler'e yüklersin (uyarı gelir).
+     - Kurumsal alıcı: iade faturası alıcıdan istenir, gelince aynı yere yüklenir.
+     - [ ] e-Gider Pusulası'nı sisteme kestirmek istersen önce karar ver: iadede müşteriden T.C. kimlik no istemek
+       (KVKK metnine eklenir, avukata sorulur).
   4. [ ] Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
      gizli klasöre koy, Claude'a dosya adını ve serileri söyle.
-  5. [ ] İade belgesinin bağlanması iade akışına dokunduğu için ayrıca senin onayınla yapılır.
 - **Maliyet:** Nilvera'nın 300 kontörlük paketi (fiyatı yazılacak). Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
 
 ### 20. adım: Apple Developer Program

@@ -580,11 +580,13 @@ model Refund {
   @@map("refunds")
 }
 
-/// İade faturası (e-Arşiv; Karar 12.7): iade yürütülünce kuyruğa girer, entegratör gelince kesilir. Silinmez.
+/// İade belgesi (Karar 12.7, 39): iade yürütülünce kuyruğa girer, türünü işçi belirler. Silinmez.
 model RefundInvoice {
   id        String        @id @db.Uuid
   refundId  String        @unique @map("refund_id") @db.Uuid
   provider  String
+  /// iptal (işçi e-Arşivi iptal eder) | gider_pusulasi | alici_faturasi (ikisinin no ve belgesi konsoldan girilir)
+  kind      String?
   status    InvoiceStatus @default(PENDING)
   no        String?
   pdfKey    String?       @map("pdf_key")

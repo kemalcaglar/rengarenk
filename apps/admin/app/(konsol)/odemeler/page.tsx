@@ -69,6 +69,9 @@ interface Iade {
   yurutulme: string | null;
   not: string | null;
   fatura: string;
+  belgeBekliyor: 'gider_pusulasi' | 'alici_faturasi' | null;
+  belgeVar: boolean;
+  belgeHata: string | null;
 }
 interface Teklif {
   siparis: { id: string; no: string; tutarKurus: number; musteri: string; tarih: string | null };
@@ -146,6 +149,7 @@ export default function Odemeler() {
   const [teklif, setTeklif] = useState<Teklif | null>(null);
   const [tutar, setTutar] = useState('');
   const [neden, setNeden] = useState('');
+  const [belgeNo, setBelgeNo] = useState<Record<string, string>>({});
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [durum, setDurum] = useState<string>('tum');
   const [tur, setTur] = useState<string>('tum');
@@ -191,6 +195,34 @@ export default function Odemeler() {
         'İade önerisi Onay kuyruğuna gönderildi. Yalnızca Sahip onaylar; onaydan sonra iade yürütücü yapar.',
       );
       yukle();
+    } catch (e) {
+      setHata((e as Error).message);
+    }
+  }
+
+  async function belgeYukle(id: string, f: File) {
+    setHata(null);
+    setBilgi(null);
+    try {
+      const no = (belgeNo[id] ?? '').trim();
+      const res = await fetch(`/api/yonetim/refunds/${id}/belge?no=${encodeURIComponent(no)}`, {
+        method: 'POST',
+        headers: { 'x-rr-istek': '1', 'content-type': f.type || 'application/pdf' },
+        body: f,
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message ?? 'Belge yüklenemedi');
+      setBilgi('İade belgesi kaydedildi.');
+      yukle();
+    } catch (e) {
+      setHata((e as Error).message);
+    }
+  }
+
+  async function belgeAc(id: string) {
+    try {
+      const res = await fetch(`/api/yonetim/refunds/${id}/belge`);
+      if (!res.ok) throw new Error('Belge açılamadı');
+      window.open(URL.createObjectURL(await res.blob()), '_blank');
     } catch (e) {
       setHata((e as Error).message);
     }
@@ -386,7 +418,43 @@ export default function Odemeler() {
                 <span className={stil.metin7}>
                   <Rozet durum={r.durum} ad={r.durumAd} />
                 </span>
-                <span className={stil.metin13}>{r.fatura}</span>
+                <span className={stil.metin13}>
+                  {r.fatura}
+                  {r.belgeHata ? <span className={stil.metin19}>{r.belgeHata}</span> : null}
+                  {iadeYetkisi && r.belgeVar ? (
+                    <button type="button" className="k-chip" onClick={() => belgeAc(r.id)}>
+                      Belgeyi aç
+                    </button>
+                  ) : null}
+                </span>
+                {iadeYetkisi && r.belgeBekliyor ? (
+                  <div className={stil.belge}>
+                    <span className={stil.belgeNot}>
+                      {r.belgeBekliyor === 'gider_pusulasi'
+                        ? 'Gider pusulasını düzenle (%0 stopaj; alıcının T.C. kimlik no’su ve onayı gerekir), sonra no ve dosyayı gir.'
+                        : 'Kurumsal alıcıdan iade faturası iste, gelince no ve dosyayı gir.'}
+                    </span>
+                    <input
+                      aria-label="Belge no"
+                      placeholder="Belge no"
+                      maxLength={20}
+                      value={belgeNo[r.id] ?? ''}
+                      onChange={(e) => setBelgeNo({ ...belgeNo, [r.id]: e.target.value })}
+                      className={stil.belgeGirdi}
+                    />
+                    <input
+                      aria-label="Belge dosyası (PDF ya da görsel)"
+                      type="file"
+                      accept="application/pdf,image/jpeg,image/png"
+                      disabled={!(belgeNo[r.id] ?? '').trim()}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) belgeYukle(r.id, f);
+                      }}
+                    />
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

@@ -67,7 +67,7 @@ export function kalemleriAyir(i: Pick<InvoiceInput, 'lines' | 'totalKurus' | 'va
 /**
  * Nilvera (Karar 12.7): özel entegratör, REST API (developer.nilvera.com). Alıcı e-Fatura mükellefiyse e-Fatura, değilse
  * e-Arşiv kesilir (mükellefe e-Arşiv gönderilemez). Satıcı bilgileri Nilvera hesabındaki firma kaydından gelir.
- * İade faturası henüz bağlı değil: iade akışına dokunduğu için önce sahibin onayı gerekir; kuyrukta bekler.
+ * İadede e-Arşiv iptal edilir; gider pusulası ve alıcının iade faturası konsoldan girilir.
  */
 export class NilveraEArsiv implements EArsivProvider {
   readonly ad = 'nilvera';
@@ -100,8 +100,15 @@ export class NilveraEArsiv implements EArsivProvider {
     return { no, pdf: await this.pdf(tur, uuid) };
   }
 
-  async issueRefund(): Promise<{ no: string; pdf: Uint8Array }> {
-    throw new Error('Nilvera iade faturası henüz bağlanmadı');
+  async cancel(orderNo: string) {
+    if (await this.isCancelled(orderNo)) return;
+    await this.istek('PUT', `${YOL.earsiv}/${ettn(orderNo)}/Cancel`);
+    if (!(await this.isCancelled(orderNo))) throw new Error('Nilvera iptali onaylamadı, yeniden denenecek');
+  }
+
+  async isCancelled(orderNo: string) {
+    const r = await this.json<{ CancelStatus?: boolean }>('GET', `${YOL.earsiv}/${ettn(orderNo)}/Status`);
+    return r.CancelStatus === true;
   }
 
   private async belge(i: InvoiceInput, uuid: string, tur: Tur) {

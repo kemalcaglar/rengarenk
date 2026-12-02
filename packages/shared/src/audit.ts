@@ -85,6 +85,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   akis_kapandi: 'Otomatik akış kapatıldı',
   iade_yurutuldu: 'İade yürütüldü',
   iade_basarisiz: 'İade yapılamadı',
+  iade_belgesi_yuklendi: 'İade belgesi yüklendi',
+  iade_belgesi_acildi: 'İade belgesi açıldı',
   galeri_calisan_cikarildi: 'Galeri çalışanı çıkarıldı',
 };
 

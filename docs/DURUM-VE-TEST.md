@@ -265,7 +265,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 | RevenueCat (mağaza ödemeleri) | Hesap, ürünler `rr_<ürün>` | `react-native-purchases`, sunucu bildirimi | 2 gün |
 | Firebase (push) | Firebase projesi, iOS için APNs anahtarı | FCM gerçek gönderim, iOS Firebase SDK | 1 gün |
 | PayTR | Üye işyeri sözleşmesi, mağaza anahtarları | Gerçek ödeme ve kart saklama denemesi, iade (`REFUND_PROVIDER=paytr`) | 2 gün |
-| e-Arşiv entegratörü (Nilvera) | Sözleşme, canlı API anahtarı, iki seri | Bağdaştırıcı hazır ve test ortamında denendi; kalan: canlı ayar, sahibin onayıyla iade faturası | 1 gün |
+| e-Arşiv entegratörü (Nilvera) | Sözleşme, canlı API anahtarı, iki seri | Bağdaştırıcı hazır ve test ortamında denendi; kalan: canlı ayar. İade belgesi hazır (e-Arşiv iptali otomatik, diğerleri konsoldan) | 0,5 gün |
 | EİDS (Ticaret Bakanlığı) | Entegrasyon erişimi | `eids.ts` gerçek sağlayıcı | 2 gün |
 | Yetki belgesi, GİB, MERSİS | Kurum erişimleri | `verification.ts` gerçek sağlayıcı (şimdi her başvuru insana) | 2–3 gün |
 | Amazon SES (Karar 50) | **Bitti**: alan adı doğrulandı, üretim erişimi verildi (19 Kasım 2026) | — | — |

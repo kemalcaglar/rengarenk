@@ -520,11 +520,14 @@ pnpm format        # Biome ile biçimlendir
 - **Fatura: Nilvera (2 Aralık 2026):** `EARSIV_PROVIDER=nilvera` (`apps/api/src/payments/nilvera.ts`), test ortamında
   denendi, sözleşme bekleniyor. Alıcı e-Fatura mükellefiyse e-Fatura, değilse e-Arşiv (Nilvera bunu engellemez, denetim
   bizde); ETTN sipariş no'dan türetilir, yeniden denemede ikinci fatura kesilmez. `NILVERA_ORTAM=canli` yalnızca gerçek
-  PayTR ile. e-Arşivde durum "unknown" = rapor gece gidecek, hata değildir. `issueRefund` bağlı değil: önce sahibe sor
-  (bireyselde iptal ya da gider pusulası, kurumsalda alıcı keser; YAPILACAKLAR 19). Fatura açık adresi `billing.adres`:
+  PayTR ile. e-Arşivde durum "unknown" = rapor gece gidecek, hata değildir. İade belgesi
+  (sahip onayı 2 Aralık 2026; para iadesi ve kilit değişmedi): `refundDocumentKind` (ortak `refunds.ts`), işçide
+  `issueRefundInvoice`: kullanılmamış bireysel tam iade 7 gün içinde → e-Arşiv iptali; diğerleri `refund_invoices.kind`
+  gider_pusulasi / alici_faturasi ile konsolda belge bekler (`refund-document.service.ts`, uyarı `iade_belgesi`). e-Gider
+  API'si T.C. kimlik no ve onay kodu ister, bu yüzden bağlı değil. Fatura açık adresi `billing.adres`:
   bireyselde ödeme ekranından (zorunlu), galeride `gallery.address`.
   Test ortamı başka firmalarla ortaktır, yalnızca uydurma veri. Gizli klasör artık
-  `Desktop\Rengarenk Proje Harici\gizli\` (`nilvera-test-api.txt`, 31 Ocak 2027'ye kadar geçerli). API'de 264 test.
+  `Desktop\Rengarenk Proje Harici\gizli\` (`nilvera-test-api*.txt`, 31 Ocak 2027'ye kadar geçerli). API'de 266, ortak pakette 153 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

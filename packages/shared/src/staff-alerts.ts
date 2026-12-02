@@ -92,6 +92,13 @@ export const STAFF_ALERT_RULES = {
     izin: 'iade',
     yol: '/odemeler',
   },
+  iade_belgesi: {
+    ad: 'İade belgesi bekliyor',
+    kosul: 'Yürütülen iade için gider pusulası ya da kurumsal alıcının iade faturası gerekirse',
+    kritik: false,
+    izin: 'iade',
+    yol: '/odemeler',
+  },
   iade_belirsiz: {
     ad: 'Sonucu belirsiz iade',
     kosul: 'Ödeme kuruluşu iadenin sonucunu bildirmezse (yeniden denenmez)',

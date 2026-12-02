@@ -148,10 +148,30 @@ describe('iade akışı (Karar 39, 40; Teknik tasarım §7, dört kilit)', () =>
     expect(iade.invoice).toMatchObject({ status: 'PENDING' });
     expect(await hak.balance(o.accountId, 'ilk_mesaj')).toBe(0);
     expect(await yurutucu.runOnce()).toBe(0); // bir kez
-    await app.get(OrdersService).issueRefundInvoice(iade.id);
-    expect((await db.refundInvoice.findUniqueOrThrow({ where: { refundId: iade.id } })).status).toBe(
-      'ISSUED',
-    );
+    // Kısmi iade, bireysel: gider pusulası konsoldan beklenir, sahibe uyarı olayı yazılır
+    const siparisler = app.get(OrdersService);
+    await siparisler.issueRefundInvoice(iade.id);
+    const belge = () => db.refundInvoice.findUniqueOrThrow({ where: { refundId: iade.id } });
+    expect(await belge()).toMatchObject({ status: 'PENDING', kind: null }); // satış faturası henüz yok
+    await siparisler.issueInvoice(o.id);
+    await siparisler.issueRefundInvoice(iade.id);
+    await siparisler.issueRefundInvoice(iade.id);
+    expect(await belge()).toMatchObject({ status: 'PENDING', kind: 'gider_pusulasi' });
+    expect(await db.outboxEvent.count({ where: { type: 'iade.belge_bekliyor' } })).toBe(1);
+    const yukle = (token: string, no: string, govde: Buffer) =>
+      app.inject({
+        method: 'POST',
+        url: `/staff/refunds/${iade.id}/belge?no=${no}`,
+        payload: govde,
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/pdf' },
+      });
+    const pdf = Buffer.from('%PDF-1.4 gider pusulası');
+    expect((await yukle(izleyici, 'GP1', pdf)).statusCode).toBe(403);
+    expect((await yukle(finans, 'GP1', Buffer.from('belge değil'))).statusCode).toBe(400);
+    expect((await yukle(finans, 'gp-1', pdf)).statusCode).toBe(200);
+    expect((await yukle(finans, 'GP2', pdf)).statusCode).toBe(409);
+    expect(await belge()).toMatchObject({ status: 'ISSUED', no: 'GP-1' });
+    expect(await db.auditLog.count({ where: { action: 'iade_belgesi_yuklendi' } })).toBe(1);
 
     const g = await call(app, 'GET', '/orders/overview', undefined, t);
     expect(g.body.gecmis[0]).toMatchObject({ no: o.no, iadeKurus: 5_000 });
@@ -164,12 +184,51 @@ describe('iade akışı (Karar 39, 40; Teknik tasarım §7, dört kilit)', () =>
     expect(liste.body[0]).toMatchObject({
       siparis: o.no,
       durum: 'EXECUTED',
-      fatura: 'İade faturası kesildi',
+      fatura: 'Gider pusulası · GP-1',
+      belgeBekliyor: null,
     });
     // Kalan tutardan fazlası istenemez
     q = await staffCall(app, 'GET', `/staff/refunds/quote/${o.id}`, undefined, finans);
     expect(q.body).toMatchObject({ iadeEdilenKurus: 5_000, enFazlaKurus: 4_900 });
     expect(await db.auditLog.count({ where: { action: 'iade_yurutuldu' } })).toBe(1);
+  });
+
+  it('kullanılmamış tam iadede e-Arşiv iptal edilir; 7 gün geçtiyse gider pusulası (sahip onayı 2 Aralık 2026)', async () => {
+    const t = await login('+905338882001');
+    const siparisler = app.get(OrdersService);
+    const iadeEt = async (urun: string, kurus: number) => {
+      const o = await satinAl(t, urun);
+      await siparisler.issueInvoice(o.id);
+      await staffCall(
+        app,
+        'POST',
+        '/staff/refunds',
+        { siparis: o.id, tutarKurus: kurus, neden: 'Cayma hakkını kullandı' },
+        finans,
+      );
+      await onayla();
+      expect(await yurutucu.runOnce()).toBe(1);
+      return { o, r: await db.refund.findFirstOrThrow({ where: { orderId: o.id } }) };
+    };
+    const a = await iadeEt('ek_talep', 19_900);
+    const fatura = await db.invoice.findUniqueOrThrow({ where: { orderId: a.o.id } });
+    expect(await siparisler.issueRefundInvoice(a.r.id)).toBe(fatura.no);
+    expect(await db.refundInvoice.findUniqueOrThrow({ where: { refundId: a.r.id } })).toMatchObject({
+      kind: 'iptal',
+      status: 'ISSUED',
+      no: fatura.no,
+    });
+
+    const b = await iadeEt('mesaj_30', 24_900);
+    await db.invoice.update({
+      where: { orderId: b.o.id },
+      data: { issuedAt: new Date(Date.now() - 8 * 86_400_000) },
+    });
+    await siparisler.issueRefundInvoice(b.r.id);
+    expect(await db.refundInvoice.findUniqueOrThrow({ where: { refundId: b.r.id } })).toMatchObject({
+      kind: 'gider_pusulasi',
+      status: 'PENDING',
+    });
   });
 
   it('ödeme kuruluşu reddederse iade başarısız; sonucu belirsizse yeniden denenmez', async () => {

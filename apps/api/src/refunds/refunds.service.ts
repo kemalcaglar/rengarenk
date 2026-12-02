@@ -9,8 +9,10 @@ import type { Order } from '@rengarenk/db';
 import {
   CLOSE_UNIT_NAMES,
   productByKey,
+  REFUND_DOCUMENT_NAMES,
   REFUND_STATUS_NAMES,
   REFUND_WINDOW_DAYS,
+  type RefundDocumentKind,
   type RefundRequest,
   tlYaz,
 } from '@rengarenk/shared';
@@ -348,7 +350,7 @@ export class RefundsService {
       include: {
         order: { select: { no: true, id: true } },
         approval: { select: { reason: true, decider: { select: { name: true } }, decidedAt: true } },
-        invoice: { select: { status: true } },
+        invoice: { select: { status: true, kind: true, no: true, pdfKey: true, lastError: true } },
       },
     });
     return rows.map((r) => ({
@@ -365,9 +367,26 @@ export class RefundsService {
       fatura:
         r.status !== 'EXECUTED'
           ? '—'
-          : r.invoice?.status === 'ISSUED'
-            ? 'İade faturası kesildi'
-            : 'İade faturası kuyrukta',
+          : !r.invoice?.kind
+            ? r.invoice?.status === 'ISSUED'
+              ? 'İade belgesi tamam'
+              : 'İade belgesi hazırlanıyor'
+            : r.invoice.kind === 'iptal'
+              ? r.invoice.status === 'ISSUED'
+                ? `e-Arşiv iptal edildi${r.invoice.no ? ` · ${r.invoice.no}` : ''}`
+                : 'e-Arşiv iptali kuyrukta'
+              : r.invoice.status === 'ISSUED'
+                ? `${REFUND_DOCUMENT_NAMES[r.invoice.kind as RefundDocumentKind]} · ${r.invoice.no}`
+                : `${REFUND_DOCUMENT_NAMES[r.invoice.kind as RefundDocumentKind]} bekleniyor`,
+      /** Konsoldan no ve dosya bekleyen belge türü */
+      belgeBekliyor:
+        r.status === 'EXECUTED' &&
+        r.invoice?.status === 'PENDING' &&
+        (r.invoice.kind === 'gider_pusulasi' || r.invoice.kind === 'alici_faturasi')
+          ? (r.invoice.kind as RefundDocumentKind)
+          : null,
+      belgeVar: !!r.invoice?.pdfKey,
+      belgeHata: r.invoice?.status === 'PENDING' ? r.invoice.lastError : null,
     }));
   }
 }

@@ -247,3 +247,22 @@
   font-size: 13px;
   color: #5a6073;
 }
+.belge {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+.belgeNot {
+  flex: 1 1 320px;
+  color: #5a6073;
+}
+.belgeGirdi {
+  width: 190px;
+  border: 1px solid #d5dae5;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font: inherit;
+}
