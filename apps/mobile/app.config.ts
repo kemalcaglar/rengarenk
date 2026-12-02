@@ -7,7 +7,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: config.name ?? 'Rengarenk',
+  name: config.name ?? 'Rengarenksite',
   slug: config.slug ?? 'rengarenksite',
   android: {
     ...config.android,

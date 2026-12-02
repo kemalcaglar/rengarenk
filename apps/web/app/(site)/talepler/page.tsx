@@ -19,7 +19,7 @@ const TONLAR = [css.ton0, css.ton1, css.ton2, css.ton3, css.ton4, css.ton5];
 /** Görseller tarayıcıdan istenir: genel API adresi */
 const GORSEL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
-export const metadata: Metadata = { title: 'Talepler · Rengarenk' };
+export const metadata: Metadata = { title: 'Talepler · Rengarenksite' };
 
 type Q = Record<string, string | string[] | undefined>;
 interface Sonuc {

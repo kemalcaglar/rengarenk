@@ -45,7 +45,7 @@ const YENI: Taslak = {
   id: null,
   ad: 'Yeni açılış sayfası',
   slug: 'yeni-sayfa',
-  seoBaslik: 'Aradığın aracı yaz | Rengarenk',
+  seoBaslik: 'Aradığın aracı yaz | Rengarenksite',
   utm: { source: 'meta', medium: 'paid', campaign: 'yeni_sayfa' },
   bloklar: [LANDING_BLOCK_DEFAULTS.baslik, LANDING_BLOCK_DEFAULTS.nasil, LANDING_BLOCK_DEFAULTS.form],
 };

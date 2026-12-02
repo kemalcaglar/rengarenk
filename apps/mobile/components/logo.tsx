@@ -20,14 +20,14 @@ export function Logo({
 }) {
   const b = size === 'buyuk' ? { w: 9, h: 20, r: 5, g: 3, f: 21 } : { w: 7, h: 16, r: 4, g: 2, f: 18 };
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap }} accessibilityLabel="rengarenk">
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap }} accessibilityLabel="rengarenksite">
       <View style={{ flexDirection: 'row', gap: b.g }}>
         {bars().map((c) => (
           <View key={c} style={{ width: b.w, height: b.h, borderRadius: b.r, backgroundColor: c }} />
         ))}
       </View>
       <T style={{ fontSize: b.f, fontWeight: '800', letterSpacing: -0.4, ...(renk ? { color: renk } : {}) }}>
-        rengarenk
+        rengarenksite
       </T>
     </View>
   );

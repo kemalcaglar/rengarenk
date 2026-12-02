@@ -293,14 +293,14 @@ export class StaffAlertService {
         return this.raise('ajan_galeri', {
           dedupe: s('applicationId'),
           title: 'Ajan bir galeri başvurusunu onayladı',
-          body: 'Yetki belgesi, vergi numarası ve MERSİS kontrollerinin hepsi geçti. Yanlışsa Rengarenk Ajanı › Bugün yaptıkları’ndan geri al.',
+          body: 'Yetki belgesi, vergi numarası ve MERSİS kontrollerinin hepsi geçti. Yanlışsa Rengarenksite Ajanı › Bugün yaptıkları’ndan geri al.',
         });
       case 'ayar.degisti': {
         if (s('key') !== 'ajan') return 0;
         const acik = p.enabled === true;
         return this.raise('ajan_durdu', {
           dedupe: `${acik ? 'basladi' : 'durdu'}:${Math.floor(Date.now() / 60_000)}`,
-          title: acik ? 'Rengarenk Ajanı yeniden başladı' : 'Rengarenk Ajanı durduruldu',
+          title: acik ? 'Rengarenksite Ajanı yeniden başladı' : 'Rengarenksite Ajanı durduruldu',
           body: acik
             ? 'Ajan otomatik işlerine yeniden başladı.'
             : 'Kapora kontrolü, galeri başvurusu onayı ve ticari e-postayı durdurma artık insana kalır.',
@@ -544,7 +544,7 @@ export class StaffAlertService {
     return this.raise('ana_olcu', {
       dedupe: `${Math.floor(t / DAY)}`,
       title: `Ana ölçü ${Math.round(fark)} puan düştü: ${yuzde(son.oran)}`,
-      body: `48 saat içinde ilk mesaj alan talep oranı bir önceki günde ${yuzde(once.oran)} iken ${yuzde(son.oran)} oldu (${son.toplam} talep). Rengarenk Ajanı › Ajana sor ile il ve kategori kırılımına bakabilirsin.`,
+      body: `48 saat içinde ilk mesaj alan talep oranı bir önceki günde ${yuzde(once.oran)} iken ${yuzde(son.oran)} oldu (${son.toplam} talep). Rengarenksite Ajanı › Ajana sor ile il ve kategori kırılımına bakabilirsin.`,
     });
   }
 
@@ -639,9 +639,9 @@ export class StaffAlertService {
       const r = await this.email.send({
         to: s.email,
         from: this.env.EPOSTA_GONDEREN,
-        subject: `Rengarenk yönetim · ${konu}`,
-        text: `${a.body}\n\nKonsolda aç: ${url}\n\nBu e-posta Rengarenk yönetim konsolunun çalışan uyarısıdır.`,
-        html: `<p style="font:15px/1.5 system-ui,sans-serif;color:#1E2333"><strong>${kacir(konu)}</strong></p><p style="font:14px/1.5 system-ui,sans-serif;color:#3A4052">${kacir(a.body).replace(/\n/g, '<br>')}</p><p><a href="${kacir(url)}" style="font:600 14px system-ui,sans-serif;color:#2450C8">Konsolda aç</a></p><p style="font:12px system-ui,sans-serif;color:#5A6073">Bu e-posta Rengarenk yönetim konsolunun çalışan uyarısıdır.</p>`,
+        subject: `Rengarenksite yönetim · ${konu}`,
+        text: `${a.body}\n\nKonsolda aç: ${url}\n\nBu e-posta Rengarenksite yönetim konsolunun çalışan uyarısıdır.`,
+        html: `<p style="font:15px/1.5 system-ui,sans-serif;color:#1E2333"><strong>${kacir(konu)}</strong></p><p style="font:14px/1.5 system-ui,sans-serif;color:#3A4052">${kacir(a.body).replace(/\n/g, '<br>')}</p><p><a href="${kacir(url)}" style="font:600 14px system-ui,sans-serif;color:#2450C8">Konsolda aç</a></p><p style="font:12px system-ui,sans-serif;color:#5A6073">Bu e-posta Rengarenksite yönetim konsolunun çalışan uyarısıdır.</p>`,
       });
       const deneme = a.emailTries + 1;
       const durum =
@@ -686,19 +686,19 @@ export class StaffAlertService {
       this.log.warn('çalışan daveti e-postası gönderilemedi: e-posta kanalı kapalı');
       return 'kanal_yok';
     }
-    const davetEden = s.invitedBy ? (await this.calisan(s.invitedBy)).ad : 'Rengarenk';
+    const davetEden = s.invitedBy ? (await this.calisan(s.invitedBy)).ad : 'Rengarenksite';
     const rol = s.customRole?.name ?? ROL_ADI[s.role] ?? s.role;
     const url = `${this.env.ADMIN_ORIGIN}/giris`;
     const son = saat(s.inviteExpiresAt);
     const satirlar = [
-      `${davetEden} seni Rengarenk yönetim konsoluna davet etti. Rolün: ${rol}.`,
+      `${davetEden} seni Rengarenksite yönetim konsoluna davet etti. Rolün: ${rol}.`,
       `Giriş için şirket Google hesabını (${s.email}) kullan. İlk girişte telefonundaki doğrulama uygulamasıyla (Google Authenticator, Microsoft Authenticator gibi) ekrandaki QR kodunu okutman istenecek; kurmadan konsol açılmaz.`,
       `Davet ${son} tarihine kadar geçerlidir.`,
     ];
     const r = await this.email.send({
       to: s.email,
       from: this.env.EPOSTA_GONDEREN,
-      subject: 'Rengarenk yönetim · Konsola davet edildin',
+      subject: 'Rengarenksite yönetim · Konsola davet edildin',
       text: `${satirlar.join('\n\n')}\n\nKonsola gir: ${url}\n\nBu daveti beklemiyorsan e-postayı yok sayabilirsin.`,
       html: `${satirlar.map((t) => `<p style="font:14px/1.5 system-ui,sans-serif;color:#3A4052">${kacir(t)}</p>`).join('')}<p><a href="${kacir(url)}" style="font:600 14px system-ui,sans-serif;color:#2450C8">Konsola gir</a></p><p style="font:12px system-ui,sans-serif;color:#5A6073">Bu daveti beklemiyorsan e-postayı yok sayabilirsin.</p>`,
     });

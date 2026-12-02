@@ -153,11 +153,11 @@ describe('ajanın sormadan yaptığı işler (Karar 41)', () => {
     expect(t1s.agentConfidence).toBe(93);
     const kullanici = await call(app, 'GET', `/support/tickets/${hak.body.no}`, undefined, k.token);
     const yanit = kullanici.body.mesajlar.find((m: { taraf: string }) => m.taraf === 'destek');
-    expect(yanit.kim).toBe('Rengarenk Destek · otomatik yanıt');
+    expect(yanit.kim).toBe('Rengarenksite Destek · otomatik yanıt');
     expect(yanit.metin).toContain('bugün 0 ücretsiz ilk mesaj hakkını kullandın');
     const konsol = await staffCall(app, 'GET', `/staff/support/tickets/${t1.id}`, undefined, destekci);
     expect(konsol.body.ajan).toMatchObject({ yanitladi: true, guven: 93 });
-    expect(konsol.body.mesajlar.at(-1).kim).toBe('Rengarenk Destek · Ajan');
+    expect(konsol.body.mesajlar.at(-1).kim).toBe('Rengarenksite Destek · Ajan');
 
     // Geri al: talep yeniden insana açılır
     const islem = await db.agentAction.findFirstOrThrow({ where: { kind: 'destek_yanit', entityId: t1.id } });

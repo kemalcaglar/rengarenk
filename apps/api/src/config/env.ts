@@ -96,8 +96,8 @@ const schema = z.object({
   SMTP_SECURE: z.enum(['0', '1']).default('0'),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  EPOSTA_GONDEREN: z.string().default('Rengarenk <bildirim@bildirim.rengarenksite.com>'),
-  EPOSTA_GONDEREN_TICARI: z.string().default('Rengarenk <bulten@bulten.rengarenksite.com>'),
+  EPOSTA_GONDEREN: z.string().default('Rengarenksite <bildirim@bildirim.rengarenksite.com>'),
+  EPOSTA_GONDEREN_TICARI: z.string().default('Rengarenksite <bulten@bulten.rengarenksite.com>'),
   /** SES yapılandırma kümeleri (Karar 50): boşsa başlık eklenmez (yerelde Mailpit) */
   SES_YAPILANDIRMA_ISLEMSEL: z.string().optional(),
   SES_YAPILANDIRMA_TICARI: z.string().optional(),

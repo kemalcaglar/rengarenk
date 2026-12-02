@@ -28,7 +28,7 @@ export function documentPdf(d: DocumentPdf): Promise<Buffer> {
     size: 'A4',
     margins: { top: 48, bottom: 56, left: 52, right: 52 },
     bufferPages: true,
-    info: { Title: d.baslik, Author: 'Rengarenk', Subject: d.alt },
+    info: { Title: d.baslik, Author: 'Rengarenksite', Subject: d.alt },
   });
   doc.registerFont('R', font('PlusJakartaSans_400Regular'));
   doc.registerFont('B', font('PlusJakartaSans_700Bold'));
@@ -43,7 +43,7 @@ export function documentPdf(d: DocumentPdf): Promise<Buffer> {
   RENK.forEach((c, i) => {
     doc.roundedRect(sol + i * 22, 48, 18, 6, 3).fill(c);
   });
-  doc.font('X').fontSize(10).fillColor(GRI).text('Rengarenk', sol, 62);
+  doc.font('X').fontSize(10).fillColor(GRI).text('Rengarenksite', sol, 62);
   doc.font('X').fontSize(20).fillColor(MUREKKEP).text(d.baslik, sol, 80, { width: genislik, features: HARF });
   doc.font('R').fontSize(12).fillColor(GRI).text(d.alt, { width: genislik, features: HARF });
   doc.moveDown(0.8);

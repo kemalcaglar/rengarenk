@@ -48,7 +48,7 @@ async function al(no: string): Promise<Arac | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ no: string }> }): Promise<Metadata> {
   const a = await al((await params).no);
-  return { title: a ? `${a.ad} · ${a.galeri.ad} · Rengarenk` : 'Araç · Rengarenk' };
+  return { title: a ? `${a.ad} · ${a.galeri.ad} · Rengarenksite` : 'Araç · Rengarenksite' };
 }
 
 const tarih = (iso: string) =>

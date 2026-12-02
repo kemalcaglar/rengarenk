@@ -23,7 +23,7 @@ export const EXTEND_WINDOW_DAYS = 7;
 
 /** "Aracı buldum" sorusu (Karar 31); cevap satıcıya gösterilmez, başarı ölçümünde kullanılır. */
 export const FOUND_VIA = [
-  { key: 'rengarenk', ad: 'Rengarenk’te mesajlaştığım bir satıcıdan' },
+  { key: 'rengarenk', ad: 'Rengarenksite’de mesajlaştığım bir satıcıdan' },
   { key: 'baska_site', ad: 'Başka bir siteden veya galeriden' },
   { key: 'tanidik', ad: 'Tanıdık üzerinden' },
   { key: 'vazgectim', ad: 'Almaktan vazgeçtim' },
@@ -95,7 +95,7 @@ export function demandOwnerName(
   first: string | null | undefined,
   last: string | null | undefined,
   mode: 'tam' | 'kisa',
-  fallback = 'Rengarenk üyesi',
+  fallback = 'Rengarenksite üyesi',
 ): string {
   const f = first?.trim();
   const l = last?.trim();

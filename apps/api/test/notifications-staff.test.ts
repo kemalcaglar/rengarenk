@@ -231,7 +231,9 @@ describe('konsol: şablonlar, bildirim merkezi, teslim raporu, otomatik akışla
     const olaylar = new NotificationEvents(db, ns, app.get(DemandSearchService));
     await olaylar.handle('kullanici.kaydoldu', { userId: u.userId });
     const l = await call(app, 'GET', '/notifications', undefined, u.token);
-    expect(l.body.bildirimler.map((b: { baslik: string }) => b.baslik)).toContain('Rengarenk’e hoş geldin');
+    expect(l.body.bildirimler.map((b: { baslik: string }) => b.baslik)).toContain(
+      'Rengarenksite’ye hoş geldin',
+    );
 
     // İlk talebini oluştur: üyeliğin 3. günü, talep yok, ticari onay var
     const yeni = await login('+905330002002');

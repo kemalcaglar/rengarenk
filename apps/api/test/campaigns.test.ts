@@ -159,7 +159,7 @@ describe('Kampanyalar ve segmentler (Karar 49, 51)', () => {
         hedef: 'duyuru',
         segmentId: segment.id,
         kanallar: ['eposta'],
-        baslik: 'Kasım’da Rengarenk',
+        baslik: 'Kasım’da Rengarenksite',
         metin: 'Bu ay en çok aranan modeller ve güvenli alışveriş ipuçları.',
         dugme: 'Bülteni oku',
         url: '/',

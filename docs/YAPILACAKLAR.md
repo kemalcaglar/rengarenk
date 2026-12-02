@@ -218,7 +218,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 - [ ] **Ne:** ileti yönetim sistemi. Ticari e-posta göndermeden önce zorunlu.
 - **Nasıl:**
-  1. iys.org.tr'de hizmet sağlayıcı olarak kaydol (marka: Rengarenk). Entegratöre gerek yok.
+  1. iys.org.tr'de hizmet sağlayıcı olarak kaydol (marka: Rengarenksite). Entegratöre gerek yok.
   2. Her gün Konsol › Uyum ve KVKK › Rıza ve çerez kayıtları › İYS'ye aktarım'dan CSV'yi indir.
   3. Dosyayı İYS Web'e Bireysel olarak yükle, sonra konsolda "Yüklendi"ye bas.
   4. Ayrıntılar `docs/CANLIYA-GECIS.md` › İYS'de.
@@ -306,8 +306,10 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   1. [x] developer.apple.com kaydı (bireysel; mağazada senin adın görünür).
   2. [x] App Store Small Business Program başvurusu yapıldı (komisyon %15); onay e-postası bekleniyor.
   3. [x] Push anahtarı (APNs) alındı, Firebase'e yüklendi; sunucu kodu hazır.
-  4. [ ] App Store Connect'te uygulama kaydı (Bundle ID `com.rengarenksite.app`). Mağaza adı sahibin kararı.
-  5. [ ] İlk iPhone derlemesi ve TestFlight.
+  4. [ ] App Store Connect'te uygulama kaydı (Bundle ID `com.rengarenksite.app`). Ad: Rengarenksite (sahip kararı, 3 Aralık
+     2026; marka adı da Rengarenksite).
+  5. [ ] App Store için ikinci anahtar: Sign in with Apple (hesap silen kişinin Apple bağlantısını kesmek için).
+  6. [ ] İlk iPhone derlemesi ve TestFlight.
 - **Maliyet:** yılda 99 USD (Türkiye'de yaklaşık 1.029 TL). Satışlardan %15 komisyon.
 
 ### 21. adım: Google Play Console

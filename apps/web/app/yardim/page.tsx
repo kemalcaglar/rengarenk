@@ -142,13 +142,13 @@ export default function Yardim() {
     <div className={stil.kutu1}>
       <header className={stil.kutu2}>
         <div className={stil.kutu3}>
-          <Link href="/" aria-label="Rengarenk ana sayfa" className={stil.bag1}>
+          <Link href="/" aria-label="Rengarenksite ana sayfa" className={stil.bag1}>
             <span className={stil.metin1} aria-hidden="true">
               {BARS.map((c) => (
                 <span key={c} className={stil.metin2} style={{ background: c }} />
               ))}
             </span>
-            <span className={stil.metin3}>rengarenk</span>
+            <span className={stil.metin3}>rengarenksite</span>
             <span className={stil.metin4}>Yardım</span>
           </Link>
           {ben ? (
@@ -297,7 +297,7 @@ export default function Yardim() {
               </h2>
               <ul className={stil.liste1}>
                 <li>Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” gönderme.</li>
-                <li>Mesajla gelen ödeme linklerine tıklama; Rengarenk senden mesajla ödeme istemez.</li>
+                <li>Mesajla gelen ödeme linklerine tıklama; Rengarenksite senden mesajla ödeme istemez.</li>
                 <li>Satışı noterde yap, ödemeyi satış anında güvenli ödeme sistemiyle tamamla.</li>
                 <li>Ekspertiz raporunu kendin seçtiğin bir yerde yaptır.</li>
               </ul>
@@ -314,7 +314,7 @@ export default function Yardim() {
                 <div role="status" className={stil.kutu17}>
                   <strong>Destek talebin alındı · No {gonderildi}</strong>
                   <br />
-                  Yanıtımız hem e-postana hem de Mesajlarım’daki “Rengarenk Destek” sohbetine gelecek.{' '}
+                  Yanıtımız hem e-postana hem de Mesajlarım’daki “Rengarenksite Destek” sohbetine gelecek.{' '}
                   <Link href="/destek" className={stil.bag4}>
                     Destek taleplerim
                   </Link>

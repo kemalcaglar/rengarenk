@@ -318,7 +318,7 @@ export default function Calisanlar() {
                 AJ
               </span>
               <span className={stil.metin8}>
-                <span className={stil.metin16}>Rengarenk Ajanı</span>
+                <span className={stil.metin16}>Rengarenksite Ajanı</span>
                 <span className={stil.metin17}>Ajan rolü</span>
               </span>
             </span>

@@ -215,7 +215,7 @@ export const SIHIRBAZ_TANITIM = {
   kategori: {
     baslik: 'Ne aradığını seç',
     metin:
-      "Rengarenk'te ilanı alıcı verir: aradığın aracı yazarsın, uygun aracı olan galeriler ve satıcılar sana ulaşır. Önce kategoriyi seç; sonraki adımlar kategoriye göre değişir.",
+      "Rengarenksite'de ilanı alıcı verir: aradığın aracı yazarsın, uygun aracı olan galeriler ve satıcılar sana ulaşır. Önce kategoriyi seç; sonraki adımlar kategoriye göre değişir.",
   },
   ana_arac: {
     baslik: 'Aradığın aracı belirle',

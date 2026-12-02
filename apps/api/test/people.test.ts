@@ -343,7 +343,7 @@ describe('kullanıcı ve galeri kartı, kara liste (Karar 40, 43, 52)', () => {
     expect(Object.keys(d.veri as object)).toEqual(['ad', 'kodKutu']);
     await teslim.dispatchDue();
     const posta = eposta.sent.at(-1);
-    expect(posta).toMatchObject({ to: 'deniz@ornek.com', subject: 'Rengarenk giriş bağlantın' });
+    expect(posta).toMatchObject({ to: 'deniz@ornek.com', subject: 'Rengarenksite giriş bağlantın' });
     const kod = posta?.text.match(/baglanti\?k=([\w-]+)/)?.[1] as string;
     expect(kod).toHaveLength(43);
     // Gönderildikten sonra kod teslim kaydından silinir; bağlantının kendisi hiçbir tabloda yok

@@ -565,7 +565,7 @@ export default function Haklarim() {
                     </div>
                   )}
                   <p className={stil.metin25}>
-                    Kart bilgilerin Rengarenk sunucularına gelmez ve saklanmaz. Tek çekim; bu tutarlarda
+                    Kart bilgilerin Rengarenksite sunucularına gelmez ve saklanmaz. Tek çekim; bu tutarlarda
                     taksit yok.
                   </p>
                 </section>

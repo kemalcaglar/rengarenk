@@ -342,9 +342,9 @@ export class SupportService {
         kim:
           m.side === 'destek'
             ? kim === 'destek'
-              ? `Rengarenk Destek${m.staffId ? ` · ${calisan.get(m.staffId) ?? ''}` : ''}`
+              ? `Rengarenksite Destek${m.staffId ? ` · ${calisan.get(m.staffId) ?? ''}` : ''}`
               : // Ajanın yanıtı kullanıcıya otomatik olduğu söylenerek gösterilir (Karar 41)
-                `Rengarenk Destek${m.staffId && calisan.get(m.staffId) === 'Ajan' ? ' · otomatik yanıt' : ''}`
+                `Rengarenksite Destek${m.staffId && calisan.get(m.staffId) === 'Ajan' ? ' · otomatik yanıt' : ''}`
             : kisiAd,
         // Destek ekranında telefon numarası maskelidir (Karar 54)
         metin: kim === 'destek' && m.side === 'kullanici' ? hidePhones(metin) : metin,

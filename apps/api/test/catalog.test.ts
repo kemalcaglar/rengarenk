@@ -1254,7 +1254,7 @@ describe('katalog okuma uçları', () => {
   });
 });
 
-describe('Rengarenk ana listesi (sahip kararı, 16 Kasım 2026)', () => {
+describe('Rengarenksite ana listesi (sahip kararı, 16 Kasım 2026)', () => {
   const names = (rows: { name: string }[]) => rows.map((r) => r.name);
 
   it('liste seri ve yılları belirler; tipi olmayan seri de seçilir; dünya geneli kayıtlar yalnızca listedeki serilerde', async () => {

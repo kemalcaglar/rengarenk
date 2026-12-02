@@ -33,7 +33,7 @@ const MENU: { grup: string; ogeler: Item[] }[] = [
   {
     grup: 'Genel',
     ogeler: [
-      { href: '/ajan', ad: 'Rengarenk Ajanı', izin: 'rapor.gor' },
+      { href: '/ajan', ad: 'Rengarenksite Ajanı', izin: 'rapor.gor' },
       { href: '/onaylar', ad: 'Onay kuyruğu', rozet: 'onay' },
       { href: '/panel', ad: 'Kontrol paneli', izin: 'rapor.gor' },
     ],

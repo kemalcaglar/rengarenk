@@ -947,7 +947,7 @@ export class PortfolioService {
         eidsRequired(v.category.slug) ? 'İlan, ruhsat sahibinin EİDS onayıyla yayında.' : null,
         g.authorityNo
           ? 'Galerinin yetki belgesi Bakanlık sisteminden doğrulandı.'
-          : 'Galerinin ticari belgeleri Rengarenk tarafından incelendi.',
+          : 'Galerinin ticari belgeleri Rengarenksite tarafından incelendi.',
         v.reportKey ? 'Kilometre ve hasar kaydı ekspertiz raporunda var.' : null,
       ].filter(Boolean),
     };

@@ -515,9 +515,9 @@ export class ScheduledReportService {
       const res = await this.email.send({
         to: s.email,
         from: this.env.EPOSTA_GONDEREN,
-        subject: `Rengarenk yönetim · ${ic.baslik} · ${ic.alt}`,
-        text: `${ic.ozet.join('\n')}\n\nRaporun tamamı ekteki PDF’te${csv && s.excel ? ' (Excel dosyası da ekte)' : ''}. Konsolda aç: ${url}\n\nBu e-posta Rengarenk yönetim konsolunun zamanlanmış raporudur; kişisel veri içermez.`,
-        html: `<p style="font:800 17px/1.4 system-ui,sans-serif;color:#1E2333">${kacir(ic.baslik)}</p><p style="font:14px/1.5 system-ui,sans-serif;color:#5A6073">${kacir(ic.alt)}</p><ul style="font:14px/1.6 system-ui,sans-serif;color:#1E2333">${ic.ozet.map((o) => `<li>${kacir(o)}</li>`).join('')}</ul><p style="font:14px/1.5 system-ui,sans-serif;color:#3A4052">Raporun tamamı ekteki PDF’te${csv && s.excel ? ' (Excel dosyası da ekte)' : ''}.</p><p><a href="${kacir(url)}" style="font:600 14px system-ui,sans-serif;color:#2450C8">Konsolda aç</a></p><p style="font:12px system-ui,sans-serif;color:#5A6073">Bu e-posta Rengarenk yönetim konsolunun zamanlanmış raporudur; kişisel veri içermez.</p>`,
+        subject: `Rengarenksite yönetim · ${ic.baslik} · ${ic.alt}`,
+        text: `${ic.ozet.join('\n')}\n\nRaporun tamamı ekteki PDF’te${csv && s.excel ? ' (Excel dosyası da ekte)' : ''}. Konsolda aç: ${url}\n\nBu e-posta Rengarenksite yönetim konsolunun zamanlanmış raporudur; kişisel veri içermez.`,
+        html: `<p style="font:800 17px/1.4 system-ui,sans-serif;color:#1E2333">${kacir(ic.baslik)}</p><p style="font:14px/1.5 system-ui,sans-serif;color:#5A6073">${kacir(ic.alt)}</p><ul style="font:14px/1.6 system-ui,sans-serif;color:#1E2333">${ic.ozet.map((o) => `<li>${kacir(o)}</li>`).join('')}</ul><p style="font:14px/1.5 system-ui,sans-serif;color:#3A4052">Raporun tamamı ekteki PDF’te${csv && s.excel ? ' (Excel dosyası da ekte)' : ''}.</p><p><a href="${kacir(url)}" style="font:600 14px system-ui,sans-serif;color:#2450C8">Konsolda aç</a></p><p style="font:12px system-ui,sans-serif;color:#5A6073">Bu e-posta Rengarenksite yönetim konsolunun zamanlanmış raporudur; kişisel veri içermez.</p>`,
         attachments: ekler,
       });
       if (res.status === 'sent') sent++;

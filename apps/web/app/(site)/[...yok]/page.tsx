@@ -34,7 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const s = await sayfa(props);
   return s
     ? { title: s.seoBaslik, ...(s.onizleme ? { robots: { index: false, follow: false } } : {}) }
-    : { title: 'Sayfa bulunamadı · Rengarenk' };
+    : { title: 'Sayfa bulunamadı · Rengarenksite' };
 }
 
 /** Tanımsız adresler "bulunamadı" sayfasına düşer; kök adreste yayında bir açılış sayfası varsa o gösterilir. */

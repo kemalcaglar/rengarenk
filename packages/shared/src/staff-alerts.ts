@@ -136,7 +136,7 @@ export const STAFF_ALERT_RULES = {
   },
   ajan_durdu: {
     ad: 'Ajan durduruldu ya da başladı',
-    kosul: 'Rengarenk Ajanı durdurulur ya da yeniden başlatılırsa',
+    kosul: 'Rengarenksite Ajanı durdurulur ya da yeniden başlatılırsa',
     kritik: false,
     roller: ['ADMIN'],
     yol: '/ajan',

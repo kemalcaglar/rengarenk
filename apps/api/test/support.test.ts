@@ -109,11 +109,11 @@ describe('destek (Karar 54)', () => {
     const olay = await db.outboxEvent.findFirstOrThrow({ where: { type: 'destek.yanitlandi' } });
     expect(await olaylar().handle('destek.yanitlandi', olay.payload as Record<string, unknown>)).toBe(1);
     const b = await call(app, 'GET', '/notifications', undefined, ayse.token);
-    expect(b.body.bildirimler[0]).toMatchObject({ baslik: 'Rengarenk Destek yanıtladı' });
+    expect(b.body.bildirimler[0]).toMatchObject({ baslik: 'Rengarenksite Destek yanıtladı' });
     expect((await call(app, 'GET', '/support/tickets', undefined, ayse.token)).body[0].okunmamis).toBe(true);
     const th = await call(app, 'GET', `/support/tickets/${t.body.no}`, undefined, ayse.token);
     expect(th.body).toMatchObject({ durum: 'cozuldu', puanVerebilir: true });
-    expect(th.body.mesajlar[1]).toMatchObject({ taraf: 'destek', kim: 'Rengarenk Destek' });
+    expect(th.body.mesajlar[1]).toMatchObject({ taraf: 'destek', kim: 'Rengarenksite Destek' });
 
     // Memnuniyet sorusu 24 saat sonra
     const ss = app.get(SupportService);

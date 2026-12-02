@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Rengarenk · Yönetim konsolu',
+  title: 'Rengarenksite · Yönetim konsolu',
   robots: { index: false, follow: false },
 };
 

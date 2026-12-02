@@ -298,4 +298,27 @@
       padding: 12px !important;
     }
   }
+
+  /* Dar telefon: "rengarenksite" yazısı ve hesap düğmeleri bir satırda kalsın */
+  @media (max-width: 380px) {
+    .rr-logo > span:first-child > span {
+      width: 6px !important;
+      height: 14px !important;
+    }
+    .rr-logo > span:last-child {
+      font-size: 15.5px !important;
+    }
+    .rr-hesap-ad + svg {
+      display: none !important;
+    }
+  }
+  @media (max-width: 345px) {
+    .rr-logo > span:first-child > span {
+      width: 5px !important;
+      height: 12px !important;
+    }
+    .rr-logo > span:last-child {
+      font-size: 13px !important;
+    }
+  }
 }

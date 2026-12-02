@@ -317,7 +317,7 @@ export default function Sablonlar() {
                   </div>
                 ) : kanal === 'whatsapp' && onz?.whatsapp ? (
                   <div className={stil.kutu15}>
-                    <div className={stil.kutu16}>Rengarenk · WhatsApp</div>
+                    <div className={stil.kutu16}>Rengarenksite · WhatsApp</div>
                     <div className={stil.kutu17}>{onz.whatsapp.metin}</div>
                     <div className={stil.kutu18}>
                       Meta şablonu {onz.whatsapp.sablon} · ücret Meta faturasında

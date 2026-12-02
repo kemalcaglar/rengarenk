@@ -327,7 +327,7 @@ export function ProfilVeIletisim() {
         </T>
         {(
           [
-            ['Rengarenk mesajları', 'Satıcılar sana her zaman uygulama içinden yazabilir', null],
+            ['Rengarenksite mesajları', 'Satıcılar sana her zaman uygulama içinden yazabilir', null],
             [
               'Telefon numaramı göster',
               'Talep sayfasında iletişim kutusunda görünür',

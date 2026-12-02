@@ -532,6 +532,10 @@ pnpm format        # Biome ile biçimlendir
   `APNS_KEY_ID`, `APNS_TEAM_ID`; `PlatformPush` cihaza göre seçer). Uygulama Apple'ın cihaz anahtarını kaydeder, Firebase
   SDK'sı yok ve eklenmez. Ek veri APNs'te `body` altında (expo-notifications oradan okur). `*.p8` Git dışında. WhatsApp
   hattı Netgsm 0850 510 05 17 (Meta kaydı sürüyor).
+- **Marka adı Rengarenksite (3 Aralık 2026, sahip kararı):** görünen her metinde "Rengarenksite" (logo yazısı
+  "rengarenksite"; ekler "Rengarenksite'nin, 'de, 'ye"); ajan "Rengarenksite Ajanı". Teknik adlar ("rengarenk" veritabanı,
+  `@rengarenk/*`, `rengarenk://`, buluş anahtarı `rengarenk`) değişmez. Uygulanmış göçlere dokunulmaz. Uygulama simgesi
+  `apps/mobile/assets`, logo dosyaları `Rengarenk Proje Harici\Rengarenk PNG JPEG\Rengarenksite Logo`.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

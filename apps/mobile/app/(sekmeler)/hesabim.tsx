@@ -287,7 +287,7 @@ export default function Hesabim() {
           <T style={{ fontSize: 14.5, fontWeight: '700', color: '#A11B1B' }}>Çıkış yap</T>
         </Pressable>
         <T style={{ marginTop: 18, textAlign: 'center', fontSize: 12, color: colors.muted }}>
-          Rengarenk 1.0.0 ·{' '}
+          Rengarenksite 1.0.0 ·{' '}
           <T
             style={{ fontSize: 12, color: colors.muted }}
             onPress={() => Linking.openURL(`${WEB}/kullanim-kosullari`)}

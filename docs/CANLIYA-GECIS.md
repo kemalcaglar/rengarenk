@@ -39,6 +39,10 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
   provasında yapılır.
 - [x] **Ödemesiz açılış:** ödeme ve fatura hesapları gelmeden açılabilir; talepler ve mesajlaşma çalışır, satın
   alma kapalı kalır. Önce kapalı beta (10 galeri, 100 alıcı).
+- [x] **Marka ve mağaza adı: Rengarenksite** (sahip kararı, 3 Aralık 2026). Site, uygulama, e-posta, PDF ve WhatsApp
+  metinleri değişti; teknik adlar (veritabanı, paketler, `rengarenk://`) aynı kaldı. Yeni adla yayınlanacak kalanlar:
+  yasal metinler (sahip onayıyla, şirket bilgileriyle birlikte), yardım makalesi ve açılış sayfası (konsoldan),
+  tanıtım sitesi (Güzel Hosting'e yeniden yükleme), WhatsApp görünen adı ve profili, Google giriş ekranı adı.
 - [x] **Mobil uygulama paket adı:** `com.rengarenksite.app` (alan adının tersi; iOS ve Android'de aynı).
   Mağazaya yüklendikten sonra değişmez.
 - [x] **Sürüm kurma:** imajlar sunucuda derlenir (`~/derle.sh`); sunucu anahtarı GitHub'a girmez. `deploy.yml`
@@ -88,7 +92,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
   - Nasıl: şirket yetkilisi etbis.ticaret.gov.tr'ye e-Devlet ile girer ve `rengarenksite.com`'u kaydeder.
   - Kayıttan sonra verilen karekodu Claude'a gönder; sitenin altına konur.
 - [ ] **İYS kaydı** (ileti yönetim sistemi; sahip kararı 21 Kasım 2026: entegratör yok, izinler elle yüklenir).
-  - Nasıl: şirket kurulunca iys.org.tr'de hizmet sağlayıcı olarak kaydol (marka: Rengarenk). Entegratöre para
+  - Nasıl: şirket kurulunca iys.org.tr'de hizmet sağlayıcı olarak kaydol (marka: Rengarenksite). Entegratöre para
     verilmez; API gerekmez.
   - Onay ve retler kanal başına kaydedilir: Konsol › Uyum ve KVKK › Rıza ve çerez kayıtları › **İYS'ye aktarım**.
     Üyelikte ve galeri başvurusunda ticari ileti onayı kanal kanal alınır (e-posta ve bildirim; yasal metin taslağı
@@ -137,8 +141,8 @@ Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
      (`Phone number ID`) `Desktop\gizli\`'ye koy.
   5. Kritik bildirimler için "Yardımcı" (Utility) türünde, Türkçe iki şablon daha oluştur ve onaya gönder (metin
      aynen böyle; `{{1}}`, `{{2}}` değişkendir):
-     - `rengarenk_talep_doluyor`: `Rengarenk: “{{1}}” talebinin süresi yarın doluyor. Uzatmak için: {{2}}`
-     - `rengarenk_odeme_alinamadi`: `Rengarenk: {{1}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için: {{2}}`
+     - `rengarenk_talep_doluyor`: `Rengarenksite: “{{1}}” talebinin süresi yarın doluyor. Uzatmak için: {{2}}`
+     - `rengarenk_odeme_alinamadi`: `Rengarenksite: {{1}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için: {{2}}`
      Meta örnek değer ister: `BMW 3 Serisi 320i` / `Yıldız Otomotiv` ve `https://rengarenksite.com/taleplerim`.
   6. Claude sunucuda `WHATSAPP_TOKEN` ve `WHATSAPP_PHONE_NUMBER_ID` değerlerini girer, `WHATSAPP_PROVIDER=meta` yapar,
      kendi numarana deneme kodu ve bildirimi gönderir.

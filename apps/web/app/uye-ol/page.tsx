@@ -369,7 +369,9 @@ export default function UyeOl() {
             {busy ? 'Doğrulanıyor…' : 'Doğrula ve üye ol'}
           </button>
           <Hata>{error}</Hata>
-          <p className={stil.metin10}>Kodu kimseyle paylaşma; Rengarenk çalışanları kodunu asla sormaz.</p>
+          <p className={stil.metin10}>
+            Kodu kimseyle paylaşma; Rengarenksite çalışanları kodunu asla sormaz.
+          </p>
         </form>
       ) : null}
 

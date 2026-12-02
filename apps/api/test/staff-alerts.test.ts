@@ -162,7 +162,7 @@ describe('çalışan uyarıları (Karar 40, 41, 57, 58, 59)', () => {
     expect(await uyarilar.onEvent('ayar.degisti', { key: 'bakim', enabled: true })).toBe(0);
     expect(await uyarilar.onEvent('ayar.degisti', { key: 'ajan', enabled: false })).toBeGreaterThan(0);
     const [d] = await benim(ids.yonetici, 'ajan_durdu');
-    expect(d?.title).toBe('Rengarenk Ajanı durduruldu');
+    expect(d?.title).toBe('Rengarenksite Ajanı durduruldu');
 
     // Gerçek ihlal kritik; tatbikat uyarı açmaz
     const ihlal = await db.breachIncident.create({

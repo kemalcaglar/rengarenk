@@ -260,7 +260,7 @@ export class PrivacyService {
     ]);
     const veri = {
       aciklama:
-        'Rengarenk hesabındaki kişisel verilerinin kopyası (KVKK m.11). Fatura ve ödeme kayıtları yasal süre boyunca saklanır.',
+        'Rengarenksite hesabındaki kişisel verilerinin kopyası (KVKK m.11). Fatura ve ödeme kayıtları yasal süre boyunca saklanır.',
       hazirlandi: new Date().toISOString(),
       profil: {
         telefon: u.phone,

@@ -14,7 +14,7 @@ export const FEATURE_FLAGS = [
   { key: 'kiralik_kategori', ad: 'Kiralık Araçlar kategorisi', not: 'Kiralama firmaları için talep türü' },
   { key: 'web_push', ad: 'Web push bildirimleri', not: 'Tarayıcı bildirimi izni isteme' },
   { key: 'emlak', ad: 'Emlak dikeyi', not: 'Karar 23 · taslak' },
-  { key: 'ajan', ad: 'Rengarenk Ajanı', not: 'Kapatılırsa ajan hiçbir görev çalıştırmaz (Karar 41)' },
+  { key: 'ajan', ad: 'Rengarenksite Ajanı', not: 'Kapatılırsa ajan hiçbir görev çalıştırmaz (Karar 41)' },
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number]['key'];

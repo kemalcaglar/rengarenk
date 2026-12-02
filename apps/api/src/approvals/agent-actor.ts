@@ -14,7 +14,7 @@ export async function ajanAktor(db: Db | Tx): Promise<Actor> {
   const staff = await db.staffMember.upsert({
     where: { email: AJAN_EPOSTA },
     update: {},
-    create: { id: uuidv7(), email: AJAN_EPOSTA, name: 'Rengarenk Ajanı', role: 'AGENT' },
+    create: { id: uuidv7(), email: AJAN_EPOSTA, name: 'Rengarenksite Ajanı', role: 'AGENT' },
   });
   return { staff, grants: grantsFor(staff) };
 }

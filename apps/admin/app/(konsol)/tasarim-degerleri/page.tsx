@@ -408,7 +408,9 @@ export default function TasarimDegerleri() {
                 tamamen kalkar. Avatar ve nokta gibi tam daireler değişmez.
               </span>
               <span className={stil.metin6}>Logo</span>
-              <span className={stil.metin9}>Dört renkli çubuk + “rengarenk” · SVG, koyu ve açık sürüm</span>
+              <span className={stil.metin9}>
+                Dört renkli çubuk + “rengarenksite” · SVG, koyu ve açık sürüm
+              </span>
             </div>
           </section>
 
@@ -592,7 +594,7 @@ export default function TasarimDegerleri() {
                 />
               ))}
               <span className={stil.metin21} style={{ color: ozel ? tema.ustYazi : R.murekkep }}>
-                rengarenk
+                rengarenksite
               </span>
               {ozel && tema.rozet ? (
                 <span className={stil.metin22} style={{ color: tema.ustYazi }}>

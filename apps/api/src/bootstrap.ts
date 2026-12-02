@@ -51,6 +51,10 @@ export async function createApp(): Promise<NestFastifyApplication> {
 }
 
 function setupDocs(app: INestApplication) {
-  const config = new DocumentBuilder().setTitle('Rengarenk API').setVersion('0.1').addBearerAuth().build();
+  const config = new DocumentBuilder()
+    .setTitle('Rengarenksite API')
+    .setVersion('0.1')
+    .addBearerAuth()
+    .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
 }

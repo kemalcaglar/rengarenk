@@ -77,7 +77,7 @@ export function verifyTotp(
 }
 
 /** Doğrulama uygulamasının okuyacağı adres (karekodun içeriği). */
-export function otpauthUri(secretB32: string, account: string, issuer = 'Rengarenk Yönetim'): string {
+export function otpauthUri(secretB32: string, account: string, issuer = 'Rengarenksite Yönetim'): string {
   const label = encodeURIComponent(`${issuer}:${account}`);
   const q = new URLSearchParams({
     secret: secretB32,

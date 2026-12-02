@@ -106,7 +106,7 @@ export class ChannelCodeSender implements CodeSender {
           await this.whatsapp.send(to, code);
           return { kanal, provider: this.whatsapp.name };
         }
-        const r = await this.sms.send(to, `Rengarenk doğrulama kodun: ${code}. Kodu kimseyle paylaşma.`);
+        const r = await this.sms.send(to, `Rengarenksite doğrulama kodun: ${code}. Kodu kimseyle paylaşma.`);
         return { kanal, provider: r.provider };
       } catch (err) {
         son = err;

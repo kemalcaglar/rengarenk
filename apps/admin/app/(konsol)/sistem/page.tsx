@@ -259,7 +259,7 @@ export default function Sistem() {
                 <label className={`k-field ${stil.etiket4}`}>
                   <span className="sr-only">{b.ad} duyuru metni</span>
                   <input
-                    placeholder="Duyuru metni: Rengarenk kısa bir bakımda. Birazdan yeniden deneyebilirsin."
+                    placeholder="Duyuru metni: Rengarenksite kısa bir bakımda. Birazdan yeniden deneyebilirsin."
                     value={notes[area] ?? ''}
                     maxLength={200}
                     onChange={(e) => setNotes({ ...notes, [area]: e.target.value })}

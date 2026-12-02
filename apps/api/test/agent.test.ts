@@ -66,7 +66,7 @@ async function kaporaMesaji(no: number, token: string) {
   return db.message.findFirstOrThrow({ where: { conversationId: r.body.id, kind: 'metin' } });
 }
 
-describe('Rengarenk Ajanı (Karar 41)', () => {
+describe('Rengarenksite Ajanı (Karar 41)', () => {
   it('kapora mesajını gizler ve akışa yazar; yetkili geri alır; durdurulunca otomatik işlem yapmaz', async () => {
     const alici = await login('+905339990001', ['Ayşe', 'Yıldız']);
     const satici = await login('+905339990002', ['Okan', 'Bulut']);

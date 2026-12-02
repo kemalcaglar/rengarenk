@@ -38,7 +38,7 @@ export function reportPdf(r: { baslik: string; alt: string; bolumler: ReportSect
     size: 'A4',
     margins: { top: 48, bottom: 56, left: 48, right: 48 },
     bufferPages: true,
-    info: { Title: r.baslik, Author: 'Rengarenk', Subject: r.alt },
+    info: { Title: r.baslik, Author: 'Rengarenksite', Subject: r.alt },
   });
   doc.registerFont('R', font('PlusJakartaSans_400Regular'));
   doc.registerFont('B', font('PlusJakartaSans_700Bold'));
@@ -55,7 +55,7 @@ export function reportPdf(r: { baslik: string; alt: string; bolumler: ReportSect
   RENK.forEach((c, i) => {
     doc.roundedRect(sol + i * 22, 48, 18, 6, 3).fill(c);
   });
-  doc.font('X').fontSize(10).fillColor(GRI).text('Rengarenk · yönetim', sol, 62);
+  doc.font('X').fontSize(10).fillColor(GRI).text('Rengarenksite · yönetim', sol, 62);
   doc.font('X').fontSize(22).fillColor(MUREKKEP).text(r.baslik, sol, 80, { width: genislik, features: HARF });
   doc.font('R').fontSize(10.5).fillColor(GRI).text(r.alt, { width: genislik, features: HARF });
   doc.moveDown(1.2);
@@ -169,7 +169,7 @@ export function reportPdf(r: { baslik: string; alt: string; bolumler: ReportSect
       .font('R')
       .fontSize(8)
       .fillColor(GRI)
-      .text(`Kişisel veri içermez · Rengarenk yönetim konsolu · ${i + 1}/${sayfa.count}`, sol, y, {
+      .text(`Kişisel veri içermez · Rengarenksite yönetim konsolu · ${i + 1}/${sayfa.count}`, sol, y, {
         width: genislik,
         align: 'center',
         lineBreak: false,

@@ -162,7 +162,7 @@ export default function Destek() {
             <section aria-labelledby="yz" className={stil.kutu6}>
               <div className={stil.kutu7}>
                 <h2 id="yz" className={stil.baslik2}>
-                  Rengarenk Destek · {y.numara}
+                  Rengarenksite Destek · {y.numara}
                 </h2>
                 <div className={stil.kutu8}>
                   {y.konuTur} · {y.durumAd}

@@ -95,7 +95,7 @@ export class StaffAuditController {
             ? 'Sistem'
             : r.actorType === 'USER'
               ? 'Kullanıcı'
-              : (names.get(r.actorId ?? '') ?? (r.actorType === 'AGENT' ? 'Rengarenk Ajanı' : 'Çalışan')),
+              : (names.get(r.actorId ?? '') ?? (r.actorType === 'AGENT' ? 'Rengarenksite Ajanı' : 'Çalışan')),
         action: r.action,
         entityType: r.entityType,
         entityId: r.entityId,

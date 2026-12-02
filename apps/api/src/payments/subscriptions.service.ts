@@ -429,7 +429,7 @@ export class SubscriptionsService {
 ${alan('Kart üzerindeki isim', 'cc_owner', 'maxlength="50" autocomplete="cc-name"')}
 ${alan('Kart numarası', 'card_number', 'inputmode="numeric" maxlength="16" autocomplete="cc-number"')}
 <div style="display:flex;gap:10px">${alan('Ay', 'expiry_month', 'inputmode="numeric" maxlength="2" placeholder="AA" autocomplete="cc-exp-month"')}${alan('Yıl', 'expiry_year', 'inputmode="numeric" maxlength="2" placeholder="YY" autocomplete="cc-exp-year"')}${alan('CVV', 'cvv', 'inputmode="numeric" maxlength="4" autocomplete="cc-csc"')}</div>
-<p style="font-size:12.5px;color:#5A6073;margin:12px 0 0">Kart bilgilerin doğrudan PayTR'ye gönderilir; Rengarenk sunucularına gelmez. Kart PayTR'de saklanır ve sonraki dönemler bu karttan çekilir.</p>
+<p style="font-size:12.5px;color:#5A6073;margin:12px 0 0">Kart bilgilerin doğrudan PayTR'ye gönderilir; Rengarenksite sunucularına gelmez. Kart PayTR'de saklanır ve sonraki dönemler bu karttan çekilir.</p>
 <button style="width:100%;border:0;border-radius:12px;padding:14px;margin-top:14px;font:800 15px system-ui;background:#1E2333;color:#fff;cursor:pointer">Öde ve kartı kaydet</button></form>`),
     };
   }

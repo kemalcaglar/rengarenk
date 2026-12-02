@@ -38,7 +38,7 @@ export type TicariKanallar = z.output<typeof ticariKanallarSchema>;
 /** Üyelikteki ticari ileti onayı metni (yasal metin taslağı bölüm 4) */
 export const TICARI_ILETI_KUTU = {
   metin:
-    "Rengarenk'in kampanya, indirim ve yeniliklerinden haberdar olmak için şu yollarla ticari elektronik ileti almayı kabul ediyorum (isteğe bağlı):",
+    "Rengarenksite'nin kampanya, indirim ve yeniliklerinden haberdar olmak için şu yollarla ticari elektronik ileti almayı kabul ediyorum (isteğe bağlı):",
   kanallar: [
     { anahtar: 'eposta', ad: 'E-posta' },
     { anahtar: 'bildirim', ad: 'Bildirim' },

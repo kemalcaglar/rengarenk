@@ -19,7 +19,7 @@ async function talep(no: string): Promise<TalepVeri | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ no: string }> }): Promise<Metadata> {
   const t = await talep((await params).no);
-  return { title: t ? `${t.baslik} · Rengarenk` : 'Talep bulunamadı · Rengarenk' };
+  return { title: t ? `${t.baslik} · Rengarenksite` : 'Talep bulunamadı · Rengarenksite' };
 }
 
 /**

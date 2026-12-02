@@ -104,7 +104,7 @@ export const HELP_TOPICS = [
       ],
       [
         'Bana gelen ödeme linki güvenli mi?',
-        'Rengarenk mesajla ödeme linki göndermez. Mesajdaki linklere tıklama, kart bilgisi girme.',
+        'Rengarenksite mesajla ödeme linki göndermez. Mesajdaki linklere tıklama, kart bilgisi girme.',
       ],
     ],
   },

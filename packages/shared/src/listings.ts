@@ -27,7 +27,7 @@ export const ACTION_REASONS: Record<`talep.${DemandAction}` | `arac.${VehicleAct
     'Bütçe ve yıl aralığı birbiriyle uyuşmuyor; kontrol eder misin?',
   ],
   'talep.gizle': [
-    'Talep, satış ilanı gibi yazılmış; Rengarenk’te yalnızca aranan araç için talep açılır.',
+    'Talep, satış ilanı gibi yazılmış; Rengarenksite’de yalnızca aranan araç için talep açılır.',
     'Talepte yanıltıcı ya da uygunsuz içerik var.',
     'Aynı talep birden çok kez açılmış.',
   ],

@@ -254,7 +254,7 @@ export class HelpService implements OnModuleInit {
     const o = await this.ajanOneri();
     if (!o) throw new BadRequestException('Karşılanmayan bir destek konusu yok');
     if (this.agent && !(await this.agent.calisiyor()))
-      throw new BadRequestException('Rengarenk Ajanı durdurulmuş');
+      throw new BadRequestException('Rengarenksite Ajanı durdurulmuş');
     const ornekler = (
       await this.db.supportTicket.findMany({
         where: { topic: o.konu, createdAt: { gte: new Date(Date.now() - 30 * DAY) }, purgedAt: null },
@@ -278,7 +278,7 @@ export class HelpService implements OnModuleInit {
         promptVersion: 'yardim-makale-v1',
         size: 'buyuk',
         system:
-          'Rengarenk tersine ilan pazaryerinin yardım merkezi için Türkçe, sade bir soru ve yanıt yaz. İlk satır soru, ' +
+          'Rengarenksite tersine ilan pazaryerinin yardım merkezi için Türkçe, sade bir soru ve yanıt yaz. İlk satır soru, ' +
           'boş satırdan sonra en çok 120 kelimelik yanıt. Platform araç satışına aracılık etmez; ödeme, iade ve hukuki ' +
           'konularda kesin söz verme, gerekirse destek ekibine yönlendir.',
         prompt: `Konu: ${o.konuAd}\nSon 30 günde gelen destek taleplerinin konu satırları:\n${ornekler.join('\n')}`,

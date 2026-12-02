@@ -53,7 +53,7 @@ const CACHE_SECONDS = 60;
 const MEMO_MS = 3000;
 const OFF: FlagState = { enabled: false, audience: 'ALL', percent: 100, platforms: [], note: null };
 
-export const DEFAULT_MAINTENANCE_NOTE = 'Rengarenk kısa bir bakımda. Birazdan yeniden deneyebilirsin.';
+export const DEFAULT_MAINTENANCE_NOTE = 'Rengarenksite kısa bir bakımda. Birazdan yeniden deneyebilirsin.';
 
 type Actor = { staff: { id: string } };
 

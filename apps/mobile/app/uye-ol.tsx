@@ -402,7 +402,7 @@ export default function UyeOl() {
               </Pressable>
               <Hata>{error}</Hata>
               <T style={{ marginTop: 12, fontSize: 12.5, color: colors.muted }}>
-                Kodu kimseyle paylaşma; Rengarenk çalışanları kodunu asla sormaz.
+                Kodu kimseyle paylaşma; Rengarenksite çalışanları kodunu asla sormaz.
               </T>
             </>
           ) : null}

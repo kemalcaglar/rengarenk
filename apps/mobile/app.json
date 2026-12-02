@@ -1,19 +1,24 @@
 {
   "expo": {
-    "name": "Rengarenk",
+    "name": "Rengarenksite",
     "slug": "rengarenksite",
     "owner": "www.rengarenksite.com",
     "scheme": "rengarenk",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.rengarenksite.app",
       "supportsTablet": false,
       "usesAppleSignIn": true
     },
     "android": {
-      "package": "com.rengarenksite.app"
+      "package": "com.rengarenksite.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
     },
     "plugins": [
       "expo-router",
@@ -28,7 +33,13 @@
         }
       ],
       "expo-document-picker",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/bildirim.png",
+          "color": "#5B8CFF"
+        }
+      ],
       "expo-apple-authentication",
       "expo-web-browser"
     ],

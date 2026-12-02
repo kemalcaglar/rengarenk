@@ -159,7 +159,7 @@ export const NOTIFY_TEMPLATES = {
     whatsapp: {
       sablon: 'rengarenk_talep_doluyor',
       parametreler: ['talepKisa', 'link'],
-      onizleme: 'Rengarenk: “{{talepKisa}}” talebinin süresi yarın doluyor. Uzatmak için: {{link}}',
+      onizleme: 'Rengarenksite: “{{talepKisa}}” talebinin süresi yarın doluyor. Uzatmak için: {{link}}',
     },
     whatsappKosul: 'son_gun',
   },
@@ -237,7 +237,7 @@ export const NOTIFY_TEMPLATES = {
       paragraflar: [
         'Merhaba {{ad}},',
         '{{galeri}} portföyündeki {{arac}} için: {{not}}',
-        'Rengarenk destek ekibi',
+        'Rengarenksite destek ekibi',
       ],
       dugme: { yazi: 'Portföyü aç', url: '/galeri-paneli?bolum=portfoy' },
     },
@@ -255,7 +255,7 @@ export const NOTIFY_TEMPLATES = {
       paragraflar: [
         'Merhaba {{ad}},',
         '{{galeri}} portföyündeki {{arac}} için: {{not}}',
-        'Rengarenk destek ekibi',
+        'Rengarenksite destek ekibi',
       ],
       dugme: { yazi: 'Portföyü aç', url: '/galeri-paneli?bolum=portfoy' },
     },
@@ -282,7 +282,7 @@ export const NOTIFY_TEMPLATES = {
       paragraflar: [
         'Merhaba {{ad}},',
         '{{satici}}, “{{talep}}” talebine bir mesaj gönderdi.',
-        'Güvenliğin için mesajlaşmayı Rengarenk içinde sürdür; aracı görmeden kapora ya da ödeme gönderme.',
+        'Güvenliğin için mesajlaşmayı Rengarenksite içinde sürdür; aracı görmeden kapora ya da ödeme gönderme.',
       ],
       dugme: { yazi: 'Mesajı oku', url: '/mesajlarim?sohbet={{conversationId}}' },
     },
@@ -429,7 +429,7 @@ export const NOTIFY_TEMPLATES = {
       sablon: 'rengarenk_odeme_alinamadi',
       parametreler: ['galeriKisa', 'link'],
       onizleme:
-        'Rengarenk: {{galeriKisa}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için: {{link}}',
+        'Rengarenksite: {{galeriKisa}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için: {{link}}',
     },
   },
   'fiyat.degisiyor': {
@@ -561,7 +561,7 @@ export const NOTIFY_TEMPLATES = {
       konu: '{{galeri}} seni ekibine davet etti',
       paragraflar: [
         'Merhaba {{ad}},',
-        '{{galeri}} seni Rengarenk galeri ekibine {{rol}} olarak davet etti. Davet {{gun}} gün geçerli.',
+        '{{galeri}} seni Rengarenksite galeri ekibine {{rol}} olarak davet etti. Davet {{gun}} gün geçerli.',
         'Galeri panelini açıp "Kabul et" demen yeterli. Bu daveti beklemiyorsan yok sayabilirsin.',
       ],
       dugme: { yazi: 'Daveti gör', url: '/galeri-paneli' },
@@ -620,7 +620,7 @@ export const NOTIFY_TEMPLATES = {
     ad: 'Akış: hoş geldin',
     konu: 'genel',
     grup: 'talep',
-    baslik: 'Rengarenk’e hoş geldin',
+    baslik: 'Rengarenksite’ye hoş geldin',
     metin: 'Aradığın aracı yaz, uygun aracı olan satıcılar sana gelsin. İlk talebin ücretsiz.',
     url: '/talep-olustur',
   },
@@ -770,7 +770,7 @@ export const NOTIFY_TEMPLATES = {
       konu: 'E-posta adresini doğrula',
       paragraflar: [
         'Merhaba {{ad}},',
-        'Bu adresi Rengarenk hesabına eklemek için aşağıdaki düğmeye bas. Bağlantı 24 saat geçerlidir.',
+        'Bu adresi Rengarenksite hesabına eklemek için aşağıdaki düğmeye bas. Bağlantı 24 saat geçerlidir.',
         'Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.',
       ],
       dugme: { yazi: 'E-postamı doğrula', url: '/eposta-dogrula?kod={{kod}}' },
@@ -808,7 +808,7 @@ export const NOTIFY_TEMPLATES = {
         'Merhaba {{ad}},',
         '{{metin}} metnini güncelledik (sürüm {{surum}}). Değişiklikleri sitede ve uygulamada okuyabilirsin.',
         'Bir sonraki girişinde yeni sürümü onaylaman istenecek.',
-        'Rengarenk',
+        'Rengarenksite',
       ],
       dugme: { yazi: 'Metni oku', url: '/{{yol}}' },
     },
@@ -827,7 +827,7 @@ export const NOTIFY_TEMPLATES = {
         'Merhaba {{ad}},',
         '{{makam}} tarafından iletilen resmi talep üzerine hesabına ait bazı bilgiler yasal zorunluluk gereği paylaşıldı.',
         'Bu konuda bilgi almak için Yardım › Destek’ten bize yazabilir ya da KVKK başvurusu yapabilirsin.',
-        'Rengarenk · Veri sorumlusu',
+        'Rengarenksite · Veri sorumlusu',
       ],
     },
   },
@@ -840,14 +840,14 @@ export const NOTIFY_TEMPLATES = {
     url: '/ayarlar?bolum=gizlilik',
     eposta: {
       konu: 'KVKK başvurunun yanıtı · {{numara}}',
-      paragraflar: ['Merhaba {{ad}},', '{{yanit}}', 'Rengarenk · Veri sorumlusu'],
+      paragraflar: ['Merhaba {{ad}},', '{{yanit}}', 'Rengarenksite · Veri sorumlusu'],
     },
   },
   'destek.yanit': {
     ad: 'Destek yanıtı',
     konu: 'guvenlik',
     grup: 'mesaj',
-    baslik: 'Rengarenk Destek yanıtladı',
+    baslik: 'Rengarenksite Destek yanıtladı',
     metin: '{{numara}} · {{konu}}',
     url: '/destek?no={{no}}',
     tekil: 'destek:{{no}}',
@@ -960,7 +960,7 @@ export const NOTIFY_TEMPLATES = {
     metin: '',
     yalnizcaEposta: true,
     eposta: {
-      konu: 'Rengarenk giriş bağlantın',
+      konu: 'Rengarenksite giriş bağlantın',
       paragraflar: [
         'Merhaba {{ad}},',
         'Destek ekibimiz isteğin üzerine bu giriş bağlantısını gönderdi. Bağlantı 15 dakika geçerlidir ve bir kez kullanılır.',
@@ -981,7 +981,7 @@ export const NOTIFY_TEMPLATES = {
       konu: 'Telefon numaran değişti',
       paragraflar: [
         'Merhaba {{ad}},',
-        'Rengarenk hesabındaki telefon numaran {{tel}} olarak değişti; diğer cihazlardaki oturumların kapandı.',
+        'Rengarenksite hesabındaki telefon numaran {{tel}} olarak değişti; diğer cihazlardaki oturumların kapandı.',
         'Bu değişikliği sen yapmadıysan hemen destek ekibimize yaz.',
       ],
       dugme: { yazi: 'Oturumlarımı gör', url: '/ayarlar?bolum=gizlilik' },
@@ -995,7 +995,7 @@ export const NOTIFY_TEMPLATES = {
     metin: '',
     yalnizcaEposta: true,
     eposta: {
-      konu: 'Rengarenk şifreni sıfırla',
+      konu: 'Rengarenksite şifreni sıfırla',
       paragraflar: [
         'Merhaba {{ad}},',
         'Şifreni sıfırlamak için aşağıdaki düğmeye bas. Bağlantı 1 saat geçerlidir ve bir kez kullanılır.',
@@ -1010,13 +1010,13 @@ export const NOTIFY_TEMPLATES = {
     grup: 'guvenlik',
     baslik: 'Şifren değişti',
     metin:
-      'Rengarenk şifren değişti; diğer cihazlardaki oturumların kapandı. Sen yapmadıysan hemen destek ekibimize yaz.',
+      'Rengarenksite şifren değişti; diğer cihazlardaki oturumların kapandı. Sen yapmadıysan hemen destek ekibimize yaz.',
     url: '/ayarlar?bolum=gizlilik',
     eposta: {
-      konu: 'Rengarenk şifren değişti',
+      konu: 'Rengarenksite şifren değişti',
       paragraflar: [
         'Merhaba {{ad}},',
-        'Rengarenk şifren değişti; diğer cihazlardaki oturumların kapandı.',
+        'Rengarenksite şifren değişti; diğer cihazlardaki oturumların kapandı.',
         'Bu değişikliği sen yapmadıysan Şifremi unuttum ile yeni şifre belirle ve destek ekibimize yaz.',
       ],
       dugme: { yazi: 'Oturumlarımı gör', url: '/ayarlar?bolum=gizlilik' },
@@ -1080,7 +1080,7 @@ export const AUTOMATIONS = {
     varsayilan: true,
     adimlar: [
       { tip: 'Tetikleyici', baslik: 'Yeni üyelik', detay: 'Telefonla kayıt tamamlanınca' },
-      { tip: 'İleti', baslik: 'Uygulama içi: “Rengarenk’e hoş geldin”', detay: 'İlk talebin ücretsiz' },
+      { tip: 'İleti', baslik: 'Uygulama içi: “Rengarenksite’ye hoş geldin”', detay: 'İlk talebin ücretsiz' },
       { tip: 'Hedef', baslik: 'İlk talep yayınlandı', detay: 'Akıştan çıkış' },
     ],
   },

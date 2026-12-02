@@ -189,7 +189,7 @@ export class SupportAgent {
       promptVersion: 'destek-sohbet-v1',
       size: 'kucuk',
       system:
-        'Rengarenk destek asistanı olarak kısa ve net yanıt ver. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
+        'Rengarenksite destek asistanı olarak kısa ve net yanıt ver. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
       prompt: metin.slice(0, 2000),
       taslak: s.taslak,
       names: [u?.firstName, u?.lastName],
@@ -243,7 +243,7 @@ export class SupportAgent {
       promptVersion: 'destek-yanit-v1',
       size: 'kucuk',
       system:
-        'Rengarenk destek ekibi adına kısa, sıcak ve net bir yanıt yaz. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
+        'Rengarenksite destek ekibi adına kısa, sıcak ve net bir yanıt yaz. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
       prompt: metin.slice(0, 2000),
       taslak: s.taslak,
       names: [u?.firstName, u?.lastName],

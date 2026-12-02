@@ -82,7 +82,7 @@ export default function GaleriProfili() {
 
   const profil = p && p !== 'yok' ? p : null;
   const uyelik = profil
-    ? `${new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', month: 'long', year: 'numeric' }).format(new Date(profil.uyelik))}’${yilEki(new Date(profil.uyelik).getFullYear())} beri Rengarenk’te`
+    ? `${new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', month: 'long', year: 'numeric' }).format(new Date(profil.uyelik))}’${yilEki(new Date(profil.uyelik).getFullYear())} beri Rengarenksite’de`
     : '';
 
   return (

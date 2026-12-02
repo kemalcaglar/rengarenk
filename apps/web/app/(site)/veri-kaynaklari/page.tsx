@@ -4,7 +4,7 @@ import { cx } from '../../../lib/cx';
 import stil from './page.module.css';
 
 export const metadata: Metadata = {
-  title: 'Rengarenk · Veri kaynakları',
+  title: 'Rengarenksite · Veri kaynakları',
   description: 'Araç kataloğunun kaynakları, lisansları ve atıfları.',
 };
 export const dynamic = 'force-dynamic';

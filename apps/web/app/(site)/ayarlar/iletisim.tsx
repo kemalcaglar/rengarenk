@@ -46,7 +46,7 @@ export function Iletisim({
     kaydet(yeni, mesaj);
   };
   const satirlar: { ad: string; not: string; acik?: boolean; tikla?: () => void }[] = [
-    { ad: 'Rengarenk mesajları', not: 'Satıcılar sana her zaman uygulama içinden yazabilir' },
+    { ad: 'Rengarenksite mesajları', not: 'Satıcılar sana her zaman uygulama içinden yazabilir' },
     {
       ad: 'Telefon numaramı göster',
       not: 'Talep sayfasının sağındaki iletişim kutusunda görünür',

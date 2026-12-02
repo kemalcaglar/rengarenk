@@ -121,7 +121,7 @@ export default function Ajan() {
     <>
       <div className={stil.kutu1}>
         <div>
-          <h1 className={stil.baslik1}>Rengarenk Ajanı</h1>
+          <h1 className={stil.baslik1}>Rengarenksite Ajanı</h1>
           <p className={stil.metin1}>
             Kural içindeki işleri kendisi yapar, gerisini sana önerir. Her işlemi geri alabilirsin.
           </p>

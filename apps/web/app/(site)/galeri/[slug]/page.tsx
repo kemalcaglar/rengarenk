@@ -74,7 +74,7 @@ async function profil(slug: string): Promise<Profil | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await profil((await params).slug);
-  return { title: p ? `${p.ad} · Rengarenk` : 'Galeri · Rengarenk' };
+  return { title: p ? `${p.ad} · Rengarenksite` : 'Galeri · Rengarenksite' };
 }
 
 /** Yıla gelen "-den/-dan/-ten/-tan" eki okunuşa göre: 2026’dan, 2027’den, 2030’dan */
@@ -140,7 +140,7 @@ export default async function GaleriProfili({ params }: { params: Promise<{ slug
                   </span>
                 ))}
               <span className={stil.metin5}>
-                {uyelik}’{yilEki(new Date(p.uyelik).getFullYear())} beri Rengarenk’te
+                {uyelik}’{yilEki(new Date(p.uyelik).getFullYear())} beri Rengarenksite’de
               </span>
             </div>
             <p className={stil.metin6}>
@@ -200,8 +200,8 @@ export default async function GaleriProfili({ params }: { params: Promise<{ slug
         {p.hakkinda ? <p className={stil.metin11}>{p.hakkinda}</p> : null}
         <p className={cx(stil.metin10, p.hakkinda ? stil.metin12 : stil.metin13)}>
           Ticari unvan: {p.isletmeAdi}
-          {p.yetkiNo ? ` · Yetki belgesi no ${p.yetkiNo}` : ''} · Yetki belgesi ve vergi bilgileri Rengarenk
-          tarafından doğrulanmıştır.
+          {p.yetkiNo ? ` · Yetki belgesi no ${p.yetkiNo}` : ''} · Yetki belgesi ve vergi bilgileri
+          Rengarenksite tarafından doğrulanmıştır.
         </p>
       </section>
     </div>

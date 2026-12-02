@@ -477,13 +477,13 @@ export class AgentService {
       kOnce > 0
         ? `kapora şikâyetleri geçen haftaya göre ${yuzde(Math.abs(kBu - kOnce) / kOnce)} ${kBu >= kOnce ? 'arttı' : 'azaldı'}`
         : `bu hafta ${kBu} kapora şikâyeti var`;
-    const taslak = `Dün ${sayi(talep)} yeni talep, ${sayi(ilkMesaj)} ilk mesaj; ${sayi(buldu)} alıcı aracını Rengarenk’te buldu; ${degisim}.`;
+    const taslak = `Dün ${sayi(talep)} yeni talep, ${sayi(ilkMesaj)} ilk mesaj; ${sayi(buldu)} alıcı aracını Rengarenksite’de buldu; ${degisim}.`;
     const r = await this.ai.run({
       task: 'rapor',
       promptVersion: 'gunluk-ozet-v1',
       size: 'kucuk',
       system:
-        'Rengarenk yönetim konsolu için günlük özet yaz. Yalnızca verilen olguları kullan, sayıları değiştirme, en çok iki cümle, Türkçe.',
+        'Rengarenksite yönetim konsolu için günlük özet yaz. Yalnızca verilen olguları kullan, sayıları değiştirme, en çok iki cümle, Türkçe.',
       prompt: JSON.stringify({ talep, ilkMesaj, buldu, kaporaBuHafta: kBu, kaporaGecenHafta: kOnce }),
       taslak,
     });

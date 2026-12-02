@@ -1,4 +1,4 @@
-import stil from './logo.module.css'; /** Rengarenk logosu ve "Yönetim" etiketi (tasarım: YonetimEkip başlığı). */
+import stil from './logo.module.css'; /** Rengarenksite logosu ve "Yönetim" etiketi (tasarım: YonetimEkip başlığı). */
 export function Logo() {
   return (
     <span className="k-logo">
@@ -8,7 +8,7 @@ export function Logo() {
         <i className={stil.metin3} />
         <i className={stil.metin4} />
       </span>
-      <span className="k-word">rengarenk</span>
+      <span className="k-word">rengarenksite</span>
       <span className="k-tag">Yönetim</span>
     </span>
   );

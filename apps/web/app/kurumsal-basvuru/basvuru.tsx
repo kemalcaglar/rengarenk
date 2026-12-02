@@ -259,7 +259,7 @@ export function KurumsalBasvuru() {
     <div className={stil.kutu1}>
       <header className={stil.kutu2}>
         <div className={stil.kutu3}>
-          <Link href="/" className={stil.bag1} aria-label="Rengarenk ana sayfa">
+          <Link href="/" className={stil.bag1} aria-label="Rengarenksite ana sayfa">
             <span className={stil.metin1} aria-hidden="true">
               {[
                 'var(--rr-mavi, #5B8CFF)',
@@ -270,7 +270,7 @@ export function KurumsalBasvuru() {
                 <span key={c} className={stil.metin2} style={{ background: c }} />
               ))}
             </span>
-            <span className={stil.metin3}>rengarenk</span>
+            <span className={stil.metin3}>rengarenksite</span>
             <span className={stil.metin4}>Kurumsal</span>
           </Link>
           {kaydedildi && duzenlenebilir ? <span className={stil.metin5}>Taslak kaydedildi</span> : null}

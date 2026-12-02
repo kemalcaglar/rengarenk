@@ -10,7 +10,7 @@ import './telefon.css';
 import stil from './layout.module.css';
 
 export const metadata: Metadata = {
-  title: 'Rengarenk · Aradığın aracı söyle, satıcı seni bulsun',
+  title: 'Rengarenksite · Aradığın aracı söyle, satıcı seni bulsun',
   description: 'Tersine ilan: talebini yaz, uygun aracı olan galeriler sana yazsın.',
 };
 

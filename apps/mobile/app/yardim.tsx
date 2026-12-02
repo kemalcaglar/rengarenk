@@ -336,7 +336,7 @@ export default function Yardim() {
           <T style={{ fontSize: 16, fontWeight: '800', marginBottom: 8 }}>Güvenli alışveriş için</T>
           {[
             'Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” gönderme.',
-            'Mesajla gelen ödeme linklerine tıklama; Rengarenk senden mesajla ödeme istemez.',
+            'Mesajla gelen ödeme linklerine tıklama; Rengarenksite senden mesajla ödeme istemez.',
             'Satışı noterde yap, ödemeyi satış anında güvenli ödeme sistemiyle tamamla.',
             'Ekspertiz raporunu kendin seçtiğin bir yerde yaptır.',
           ].map((m) => (

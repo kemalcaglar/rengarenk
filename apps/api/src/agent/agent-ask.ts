@@ -206,7 +206,7 @@ export class AgentAsk {
       taslak = `${d.ad} ${il ? `${ekle(il, 'bulunma')} ` : ''}${sayi(bu.toplam)} talep yayına girdi.${kiyasCumle}`;
       kaynak = 'Kaynak: talep tablosu · kişisel veri kullanılmadı';
     } else if (olcu === 'buldu') {
-      taslak = `${d.ad} ${il ? `${ekle(il, 'bulunma')} ` : ''}${sayi(bu.toplam)} alıcı aracını Rengarenk’te bulduğunu bildirdi.${kiyasCumle}`;
+      taslak = `${d.ad} ${il ? `${ekle(il, 'bulunma')} ` : ''}${sayi(bu.toplam)} alıcı aracını Rengarenksite’de bulduğunu bildirdi.${kiyasCumle}`;
       kaynak = 'Kaynak: talep kapanış nedenleri · kişisel veri kullanılmadı';
     } else if (olcu === 'gelir') {
       taslak = `${d.ad} ödenen siparişlerden ${tl(bu.toplam)} TL gelir (KDV dahil) elde edildi.${kiyasCumle}`;
@@ -224,7 +224,7 @@ export class AgentAsk {
       promptVersion: 'ajana-sor-v1',
       size: 'kucuk',
       system:
-        'Rengarenk yönetim konsolunda çalışanın rapor sorusunu yanıtla. Yalnızca verilen olguları kullan, sayıları değiştirme, en çok üç cümle, Türkçe.',
+        'Rengarenksite yönetim konsolunda çalışanın rapor sorusunu yanıtla. Yalnızca verilen olguları kullan, sayıları değiştirme, en çok üç cümle, Türkçe.',
       prompt: `Soru: ${soru}`,
       taslak,
     });

@@ -213,7 +213,9 @@ export default function Mesajlar() {
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                <T style={{ fontSize: 15, fontWeight: destek.okunmamis ? '800' : '700' }}>Rengarenk Destek</T>
+                <T style={{ fontSize: 15, fontWeight: destek.okunmamis ? '800' : '700' }}>
+                  Rengarenksite Destek
+                </T>
                 <T style={{ fontSize: 12, color: colors.muted }}>{destek.durumAd}</T>
               </View>
               <T numberOfLines={1} style={{ fontSize: 13, color: '#3A4052', marginTop: 2 }}>

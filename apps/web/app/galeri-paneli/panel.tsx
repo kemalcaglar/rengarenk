@@ -209,7 +209,7 @@ export function GaleriPaneli() {
     <div className={stil.kutu1}>
       <header className={stil.kutu2}>
         <div className={stil.kutu3}>
-          <Link href="/" className={stil.bag1} aria-label="Rengarenk ana sayfa">
+          <Link href="/" className={stil.bag1} aria-label="Rengarenksite ana sayfa">
             <span className={stil.metin1} aria-hidden="true">
               {[
                 'var(--rr-mavi, #5B8CFF)',
@@ -220,7 +220,7 @@ export function GaleriPaneli() {
                 <span key={c} className={stil.metin2} style={{ background: c }} />
               ))}
             </span>
-            <span className={stil.metin3}>rengarenk</span>
+            <span className={stil.metin3}>rengarenksite</span>
             <span className={stil.metin4}>Galeri paneli</span>
           </Link>
           {p ? (

@@ -51,8 +51,8 @@ const BOLUMLER: [Bolum, string][] = [
 ];
 const PLATFORM: Record<string, string> = {
   WEB: 'Tarayıcı',
-  IOS: 'iPhone · Rengarenk uygulaması',
-  ANDROID: 'Android · Rengarenk uygulaması',
+  IOS: 'iPhone · Rengarenksite uygulaması',
+  ANDROID: 'Android · Rengarenksite uygulaması',
 };
 const tarih = (iso: string) =>
   new Intl.DateTimeFormat('tr-TR', {

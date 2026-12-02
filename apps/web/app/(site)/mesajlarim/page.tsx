@@ -253,7 +253,7 @@ export default function Mesajlarim() {
                   <span className={stil.metin3}>
                     <span className={stil.metin4}>
                       <span className={cx(stil.metin5, destek.okunmamis ? stil.metin6 : stil.metin7)}>
-                        Rengarenk Destek
+                        Rengarenksite Destek
                       </span>
                       <span className={stil.metin8}>{destek.durumAd}</span>
                     </span>

@@ -71,7 +71,7 @@ export class ContractMailService {
     >;
     const zaman = o.paidAt ?? o.createdAt;
     const alt = `Sipariş ${o.no} · ${tarih(zaman)}`;
-    const altBilgi = `Rengarenk · sipariş ${o.no} · bu belge ödeme ekranında onayladığın metnin kopyasıdır`;
+    const altBilgi = `Rengarenksite · sipariş ${o.no} · bu belge ödeme ekranında onayladığın metnin kopyasıdır`;
     const taraf: [string, string][] = [
       ['Sipariş no', o.no],
       [fatura.kurumsal ? 'Alıcı' : 'Tüketici', fatura.kurumsal?.unvan ?? fatura.ad],
@@ -122,9 +122,9 @@ export class ContractMailService {
     const r = await this.email.send({
       to: adres,
       from: this.env.EPOSTA_GONDEREN,
-      subject: `Rengarenk · ${o.no} siparişinin ön bilgilendirme formu ve sözleşmesi`,
-      text: `Merhaba,\n\n${o.no} numaralı siparişin için onayladığın ${adlar.toLocaleLowerCase('tr-TR')} ekteki PDF dosyalarında. Bu belgeleri saklamanı öneririz; Haklarım › Ödeme geçmişi ekranından da görebilirsin: ${haklarim}\n\nToplam: ${tlYaz(Number(o.totalKurus))}, tüm vergiler dahil.\n\nRengarenk`,
-      html: `<p style="font:14px/1.6 system-ui,sans-serif;color:#1E2333">Merhaba,</p><p style="font:14px/1.6 system-ui,sans-serif;color:#1E2333"><strong>${kacir(o.no)}</strong> numaralı siparişin için onayladığın ${kacir(adlar.toLocaleLowerCase('tr-TR'))} ekteki PDF dosyalarında. Bu belgeleri saklamanı öneririz; <a href="${kacir(haklarim)}" style="color:#2450C8">Haklarım › Ödeme geçmişi</a> ekranından da görebilirsin.</p><p style="font:14px/1.6 system-ui,sans-serif;color:#1E2333">Toplam: ${kacir(tlYaz(Number(o.totalKurus)))}, tüm vergiler dahil.</p><p style="font:12px system-ui,sans-serif;color:#5A6073">Rengarenk</p>`,
+      subject: `Rengarenksite · ${o.no} siparişinin ön bilgilendirme formu ve sözleşmesi`,
+      text: `Merhaba,\n\n${o.no} numaralı siparişin için onayladığın ${adlar.toLocaleLowerCase('tr-TR')} ekteki PDF dosyalarında. Bu belgeleri saklamanı öneririz; Haklarım › Ödeme geçmişi ekranından da görebilirsin: ${haklarim}\n\nToplam: ${tlYaz(Number(o.totalKurus))}, tüm vergiler dahil.\n\nRengarenksite`,
+      html: `<p style="font:14px/1.6 system-ui,sans-serif;color:#1E2333">Merhaba,</p><p style="font:14px/1.6 system-ui,sans-serif;color:#1E2333"><strong>${kacir(o.no)}</strong> numaralı siparişin için onayladığın ${kacir(adlar.toLocaleLowerCase('tr-TR'))} ekteki PDF dosyalarında. Bu belgeleri saklamanı öneririz; <a href="${kacir(haklarim)}" style="color:#2450C8">Haklarım › Ödeme geçmişi</a> ekranından da görebilirsin.</p><p style="font:14px/1.6 system-ui,sans-serif;color:#1E2333">Toplam: ${kacir(tlYaz(Number(o.totalKurus)))}, tüm vergiler dahil.</p><p style="font:12px system-ui,sans-serif;color:#5A6073">Rengarenksite</p>`,
       attachments: ekler,
     });
     if (r.status === 'sent') {

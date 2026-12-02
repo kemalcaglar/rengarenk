@@ -96,7 +96,7 @@ export default function DestekYazisma() {
           </Pressable>
           <View style={{ flex: 1 }}>
             <T accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800' }}>
-              Rengarenk Destek
+              Rengarenksite Destek
             </T>
             {y ? (
               <T style={{ fontSize: 12, color: colors.muted }}>

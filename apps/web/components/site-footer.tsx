@@ -11,7 +11,7 @@ export function SiteFooter() {
   return (
     <footer className={stil.kutu1}>
       <div className={stil.kutu2}>
-        <span>rengarenk · Aradığın aracı söyle, satıcı seni bulsun.</span>
+        <span>rengarenksite · Aradığın aracı söyle, satıcı seni bulsun.</span>
         <span className={stil.metin1}>
           <Link href="/yardim">Yardım ve destek</Link>
           <Link href="/kullanim-kosullari">Kullanım koşulları</Link>

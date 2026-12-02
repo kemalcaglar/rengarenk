@@ -264,7 +264,7 @@ export default function AnaSayfaDuzeni() {
               {['#5B8CFF', '#FF6FB5', '#FFC84A', '#3DD68C'].map((r) => (
                 <span key={r} className={stil.metin13} style={{ background: r }} />
               ))}
-              <span className={stil.metin14}>rengarenk</span>
+              <span className={stil.metin14}>rengarenksite</span>
             </div>
             {d.sira
               .filter((k) => !d.gizli.includes(k))

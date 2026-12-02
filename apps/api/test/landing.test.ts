@@ -15,7 +15,7 @@ afterAll(() => app.close());
 const sayfa = (baslik = 'Alıcılar seni bekliyor: ilk 30 gün ücretsiz') => ({
   ad: 'Galeri ol · İstanbul',
   slug: 'galeri-ol',
-  seoBaslik: 'Galeri ol: alıcılar sana gelsin | Rengarenk',
+  seoBaslik: 'Galeri ol: alıcılar sana gelsin | Rengarenksite',
   utm: { source: 'meta', medium: 'paid', campaign: 'galeri_ol_istanbul' },
   bloklar: [
     { tur: 'baslik', baslik, alt: 'İlan vermeden müşteri bul', dugme: 'Başvur', hedef: 'galeri' },
@@ -51,7 +51,7 @@ describe('Açılış sayfaları (Karar 46)', () => {
     const on = await call(app, 'GET', `/acilis/galeri-ol?onizleme=${token}`);
     expect(on.body).toMatchObject({
       onizleme: true,
-      seoBaslik: 'Galeri ol: alıcılar sana gelsin | Rengarenk',
+      seoBaslik: 'Galeri ol: alıcılar sana gelsin | Rengarenksite',
     });
     expect((await call(app, 'GET', '/acilis/galeri-ol?onizleme=1.x')).status).toBe(404);
 
