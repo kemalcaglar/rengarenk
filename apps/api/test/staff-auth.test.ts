@@ -300,6 +300,17 @@ describe('yönetim girişi ayarları', () => {
     expect(() => loadEnv({ ...prod, ...galeriSahte, KAPALI_TEST: '1' })).not.toThrow();
     expect(() => loadEnv({ ...prod, REFUND_PROVIDER: 'fake', KAPALI_TEST: '1' })).toThrow('sahte iade');
     expect(() => loadEnv({ ...prod, EARSIV_PROVIDER: 'fake', KAPALI_TEST: '1' })).toThrow('sahte e-Arşiv');
+    // Nilvera: gerçek fatura yalnızca gerçek ödemeye; ortak test ortamı canlıda yalnızca kapalı testte (Karar 12.7)
+    const nilvera = {
+      EARSIV_PROVIDER: 'nilvera',
+      NILVERA_API_KEY: 'x'.repeat(64),
+      NILVERA_EARSIV_SERI: 'RGA',
+      NILVERA_EFATURA_SERI: 'RGE',
+    };
+    expect(() => loadEnv({ ...prod, EARSIV_PROVIDER: 'nilvera' })).toThrow('NILVERA_API_KEY');
+    expect(() => loadEnv({ ...prod, ...nilvera })).toThrow('kapalı testte');
+    expect(() => loadEnv({ ...prod, ...nilvera, KAPALI_TEST: '1' })).not.toThrow();
+    expect(() => loadEnv({ ...prod, ...nilvera, NILVERA_ORTAM: 'canli' })).toThrow('gerçek PayTR');
     expect(() => loadEnv({ ...prod, APPLE_AUTH_PROVIDER: 'fake' })).toThrow('sahte Apple');
     expect(() => loadEnv({ ...prod, USER_AUTH_PROVIDER: 'google' })).toThrow('USER_GOOGLE_CLIENT_ID');
     expect(() => loadEnv({ ...prod, VERIFY_CHANNELS: 'whatsapp,sms' })).toThrow('WHATSAPP_TOKEN');

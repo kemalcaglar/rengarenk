@@ -95,17 +95,20 @@ describe('Kontrol paneli ve hedefler (Karar 44)', () => {
     expect(o2.body.ana).toMatchObject({ oran: 1, toplam: 1 });
 
     // Hedefler: destek giremez; sahip girer, işlem kaydına yazılır
-    const ay = new Intl.DateTimeFormat('en-CA', {
+    const ayBicimi = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Europe/Istanbul',
       year: 'numeric',
       month: '2-digit',
-    }).format(new Date());
+    });
+    const ay = ayBicimi.format(new Date());
+    // Ayın ilk üç gününde "3 gün önce" yayınlanan talep önceki aya düşer, bu ayın sayısına girmez
+    const buAydaTalep = ayBicimi.format(new Date(Date.now() - 3 * DAY)) === ay ? '1' : '0';
     const govde = { ay, hedefler: { talep: 4500, ana_olcu: 80 } };
     expect((await staffCall(app, 'PUT', '/staff/dashboard/goals', govde, destek.token)).status).toBe(403);
     const h = await staffCall(app, 'PUT', '/staff/dashboard/goals', govde, owner.token);
     expect(h.status).toBe(200);
     const satir = (key: string) => h.body.satirlar.find((x: { key: string }) => x.key === key);
-    expect(satir('talep')).toMatchObject({ mevcut: '1', hedef: '4.500' });
+    expect(satir('talep')).toMatchObject({ mevcut: buAydaTalep, hedef: '4.500' });
     expect(satir('ana_olcu')).toMatchObject({ mevcut: '%100', hedef: '%80', durum: 'yolunda' });
     expect(satir('gelir').hedef).toBeNull();
     expect(await db.auditLog.count({ where: { action: 'hedef_guncellendi' } })).toBe(1);

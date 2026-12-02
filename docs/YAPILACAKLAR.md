@@ -61,23 +61,26 @@ adımda şunlar yazılı: ne yapılacağı, nasıl yapılacağı ve maliyeti. Bi
 
 ---
 
-## B. Şirket (var olan şahıs işletmen)
+## B. Şirket (şahıs işletmen)
 
-### 5. adım: Var olan şahıs işletmene platform faaliyetini ekle
+### 5. adım: Şahıs işletmesi, esnaf sicili ve oda kaydı
 
-Durumun: kuaför faaliyet kodlu bir şahıs işletmen var (esnaf odasına kayıtlı, işletme defteri, MERSİS yok) ve emeklisin.
-Yeni şirket kurman gerekmiyor.
+**Durum (2 Aralık 2026, sahibin bildirdiği):** sahibin kendi adına açtığı tek şahıs işletmesi var; kuaför işletmesi
+üzerinde değil (23 Kasım notu geçersiz). e-Tebligat açık, esnaf odası kaydı henüz yapılmadı. Sahibin emekli ya da başka bir işte SGK'lı
+olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
-- [ ] **Ne:** vergi dairesine ikinci bir faaliyet kodu ekleme (değişiklik bildirimi).
+- [x] **Ne:** vergi dairesine işe başlama bildirimi (şahıs işletmesi açılışı).
+- [ ] Vergi levhasındaki faaliyet kodu 63.92.00 mı, kontrol et. Farklıysa değişiklik bildirimi bir ay içinde verilir
+  (VUK md. 168).
 - **Kod (23 Kasım 2026, sahip ve mali müşavir kararı): 63.92.00 Diğer bilgi hizmeti faaliyetleri.**
   - 63.91.02 "Web arama portalı" internet arama motorları içindir; bize uymaz.
   - "Aracılık" geçen kodlar (47.92.00, 47.91.15) seçilmedi, çünkü platform araç satışına aracılık etmiyor.
 - **Nasıl:**
-  1. Değişiklik bildirimini İnteraktif Vergi Dairesi'nden ya da mali müşavirle ver. Süre olaydan sonra **bir ay**;
-     geç kalırsan usulsüzlük cezası kesilir (VUK md. 168).
-  2. [ ] **Elektronikçiler (bilgisayarcılar) esnaf odasına kaydol** (mali müşavirin söylediği). Kuaför odası bu
-     faaliyeti kapsamıyor. Kayıt ücretini ve yıllık aidatı odaya sor. Site künyesinde "bağlı olduğun meslek odası"
-     olarak iki oda da yazılır.
+  1. [ ] **Bağ-Kur durumunu mali müşavirle netleştir** (aşağıdaki maliyet tablosu).
+  2. [ ] **Elektronikçiler (bilgisayarcılar) esnaf odasına kaydol** (mali müşavirin söylediği). Kayıt ücretini ve
+     yıllık aidatı odaya sor. Site künyesinde "bağlı olduğun meslek odası" olarak bu oda yazılır.
+     - **Süre:** esnaf siciline tescil, işe başlamadan sonra **30 gün içinde** (5362 md. 68). Önce sicil, sonra oda
+       kaydı yapılır. Kaydı olmayanın faaliyeti kayıt yapılana kadar durdurulabilir.
   3. Vergi levhanı, oda adını ve sicil numaranı Claude'a ver. Bunlar site künyesine, ön bilgilendirme formuna ve
      sözleşmelere yazılır.
 - [ ] **Yurt dışından alınan hizmetlerin KDV'si (2 No.lu KDV beyannamesi; KDV Kanunu md. 9, sorumlu sıfatıyla).**
@@ -107,27 +110,32 @@ Yeni şirket kurman gerekmiyor.
   - **Esnaflık sınırı:** hizmet hasılatı yılda 1.200.000 TL (2026). Bu aşılınca ticaret siciline geçmek isteğe
     bağlı; 7.200.000 TL'yi (altı katı) aşınca kaydın ticaret siciline aktarılır.
   - **Bilanço defteri:** bir yılda yaklaşık 1.440.000 TL'yi ya da iki yıl üst üste 1.200.000 TL'yi aşarsan ertesi
-    yıldan zorunlu. Kuaför ve platform hasılatının birlikte sayılıp sayılmadığını mali müşavire sor.
+    yıldan zorunlu.
 - **Maliyet:**
 
   | Kalem | Tutar |
   | --- | --- |
-  | Faaliyet kodu ekleme | Vergi dairesinde harç görülmedi |
+  | İşe başlama bildirimi | Vergi dairesinde harç görülmedi |
   | Elektronikçiler esnaf odası | Kayıt ücreti ve yıllık aidat odaya göre (odaya sor) |
   | KDV2 (yurt dışı hizmetler) | Yurt dışı faturaların %20'si. Sonradan indirilir, gerçek gider değil |
-  | Bağ-Kur / SGDP | 0. Emekli kendi işini yaparken sigortalı sayılmaz, SGDP de ödemez (5510 md. 6/1-n; 2016'dan beri) |
-  | Mali müşavir | Zaten çalışıyorsa ek ücretini sor; e-ticaret faaliyeti için artırabilir |
+  | Bağ-Kur | Emekli değilsen ve başka işte SGK'lı (4/a) çalışmıyorsan ayda 11.808,23 TL; borcun yoksa 10.156,73 TL (2026). Başka işte SGK'lıysan ya da emekliysen mali müşavir teyit edince 0 |
+  | Mali müşavir | İşletme hesabında ayda 3.593 TL'den başlar; ilk kez defter tutana ilk iki yıl %50 indirim |
   | Beyanname damga vergisi | KDV ve muhtasar 791 TL, yıllık gelir vergisi 1.189,50 TL (beyanname başına) |
 
 - **Mali müşavire sorulacaklar:**
-  - Kuaför ve platform hasılatı esnaflık sınırında birlikte mi sayılır?
+  - Bağ-Kur ödeyecek miyim (emeklilik ya da başka işte SGK durumuma göre)?
+  - Genç girişimci kazanç istisnası bana uyuyor mu (18–29 yaş, ilk kez mükellef)? İşe başlarken istenmesi gereken bir
+    bildirim varsa yapıldı mı?
   - Platform "ticari işletme" sayılıp ticaret siciline kayıt gerektirir mi?
   - KDV: platform hizmetlerinde %20.
   - KDV2: kredisiyle 0 USD çıkan AWS faturası, 2 No.lu beyannamenin damga vergisi.
 
 ### 6. adım: e-Tebligat'a katıl
 
-- [ ] **Ne:** vergi dairesinin elektronik tebligat adresi. İşe başladıktan sonra **15 gün içinde** zorunlu (VUK 596).
+- [x] **Ne:** vergi dairesinin elektronik tebligat adresi. İşe başladıktan sonra **15 gün içinde** zorunlu (VUK 596).
+- **Yapıldı (2 Aralık 2026):** Dijital Vergi Dairesi'nde açık görünüyor.
+- Telefon ve e-posta bildirimini de aç: tebligat okunmasa da adrese ulaştıktan sonraki 5. günün sonunda yapılmış
+  sayılır (VUK md. 107/A).
 - **Nasıl:** mali müşavir ya da Dijital Vergi Dairesi üzerinden.
 - **Maliyet:** ücretsiz.
 
@@ -268,9 +276,19 @@ Yeni şirket kurman gerekmiyor.
 ### 19. adım: e-Arşiv entegratörü
 
 - [ ] **Ne:** fatura kesilmeden satış açılmaz. İşletme hesabında 1 Ocak 2027'den itibaren her fatura e-Arşiv olmalı.
-- **Nasıl:** bir özel entegratörle sözleşme imzala. API belgesini ve test hesabını Claude'a ver; Claude bağdaştırıcıyı
-  yazar (2–3 gün).
-- **Maliyet:** 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
+- **Durum (2 Aralık 2026):** Nilvera'nın test ortamıyla bağdaştırıcı yazıldı ve denendi (`apps/api/src/payments/nilvera.ts`).
+  Bireysel alıcıya ve mükellef olmayan firmaya e-Arşiv, e-Fatura mükellefine e-Fatura kesiliyor; PDF iniyor; aynı sipariş
+  ikinci kez kesilmiyor.
+- **Nasıl:**
+  1. [ ] Nilvera'dan yazılı cevap al: en küçük kontör paketi ve süresi; kurulum, yıllık ve API ücreti; bireysel e-imza
+     yeterli mi; e-Arşiv raporunu GİB'e her gün kendileri mi gönderiyor; rapor hatalı olursa nasıl haber veriyorlar;
+     şahıs işletmesinin e-Fatura başvurusunu onlar mı yapıyor.
+  2. [ ] Mali müşavire sor: nihai tüketiciye iade nasıl belgelenir (IADE tipinde e-Arşiv, gider pusulası ya da iptal);
+     bireysel alıcıda T.C. kimlik no yerine 11111111111 ve adreste yalnızca il/ilçe yeterli mi.
+  3. [ ] Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
+     gizli klasöre koy, Claude'a dosya adını ve serileri söyle.
+  4. [ ] İade faturasının bağlanması iade akışına dokunduğu için ayrıca senin onayınla yapılır.
+- **Maliyet:** Nilvera teklifiyle netleşir. Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
 
 ### 20. adım: Apple Developer Program
 

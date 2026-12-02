@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { ENV, type Env } from '../config/env.js';
+import { NilveraEArsiv } from './nilvera.js';
 
 export interface CheckoutInput {
   oid: string;
@@ -408,7 +409,18 @@ export class FakeEArsiv implements EArsivProvider {
 export class EArsivFactory {
   constructor(@Inject(ENV) private readonly env: Env) {}
   create(): EArsivProvider {
-    return this.env.EARSIV_PROVIDER === 'fake' ? new FakeEArsiv() : new NoEArsiv();
+    const e = this.env;
+    if (e.EARSIV_PROVIDER === 'fake') return new FakeEArsiv();
+    if (e.EARSIV_PROVIDER === 'nilvera')
+      return new NilveraEArsiv({
+        apiUrl: e.NILVERA_ORTAM === 'canli' ? 'https://api.nilvera.com' : 'https://apitest.nilvera.com',
+        apiKey: e.NILVERA_API_KEY as string,
+        earsivSeri: e.NILVERA_EARSIV_SERI as string,
+        efaturaSeri: e.NILVERA_EFATURA_SERI as string,
+        site: new URL(e.WEB_ORIGIN).host,
+        odemeAracisi: 'PayTR',
+      });
+    return new NoEArsiv();
   }
 }
 

@@ -650,6 +650,7 @@ ${
           status: 'ISSUED',
           no: r.no,
           pdfKey: key,
+          provider: this.earsiv.ad,
           issuedAt: new Date(),
           attempts: { increment: 1 },
           lastError: null,
@@ -657,9 +658,11 @@ ${
       });
       return r.no;
     } catch (e) {
+      // Entegratör yokken deneme sayılmaz; yoksa bekleyen fatura entegratör gelmeden deneme sınırına takılırdı
+      const deneme = this.earsiv.ad === 'none' ? {} : { attempts: { increment: 1 } };
       await this.db.invoice.update({
         where: { id: inv.id },
-        data: { attempts: { increment: 1 }, lastError: (e as Error).message.slice(0, 300) },
+        data: { ...deneme, lastError: (e as Error).message.slice(0, 300) },
       });
       return null;
     }

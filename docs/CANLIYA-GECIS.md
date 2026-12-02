@@ -26,7 +26,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 | Telefon kodu | Gönderilmiyor; kapalı testte ekranda gösteriliyor (`VERIFY_CHANNELS=ekran`, `KAPALI_TEST=1`) |
 | Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
 | SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none` ve `WHATSAPP_PROVIDER=none` (Meta hesabı gelene kadar; kritik WhatsApp bildirimi teslim kaydına "atlandı" yazılır) |
-| Ödeme, fatura, mağaza, push, yapay zekâ | Kapalı (`none`). Kod hazır, hesaplar bekleniyor. Henüz yazılmayanlar: e-Arşiv bağdaştırıcısı (İYS'ye izinler CSV ile elle yüklenir), mobilde RevenueCat ve iPhone push'u için Firebase SDK |
+| Ödeme, fatura, mağaza, push, yapay zekâ | Kapalı (`none`). Kod hazır, hesaplar bekleniyor. Henüz yazılmayanlar: Nilvera iade faturası (İYS'ye izinler CSV ile elle yüklenir), mobilde RevenueCat ve iPhone push'u için Firebase SDK |
 | Yedek, izleme, sırların şifrelenmesi | **Henüz kurulmadı** |
 | AWS kredisi | Activate kabul edildi: 1.000 USD (21 Kasım 2026). Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden |
 
@@ -172,9 +172,11 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
   - **İade:** iade yürütücüsü ayrı anahtarla çalışır (`.env.iade`). Açılması iade akışına dokunduğu için ayrıca senin
     onayınla yapılır.
 - [ ] **e-Arşiv fatura entegratörü.** Fatura kesilmeden satış açılmaz.
-  - Nasıl: bir entegratör seç (ör. özel entegratör firmalarından biri) ve sözleşme imzala. API belgesini ve test
-    hesabını Claude'a ver.
-  - Kod tarafında bağdaştırıcı henüz yazılmadı; tahminen 2–3 gün sürer. O zamana kadar faturalar kuyrukta bekler.
+  - Kod hazır: Nilvera bağdaştırıcısı test ortamında denendi (2 Aralık 2026). Sözleşme ve canlı hesap bekleniyor; o
+    zamana kadar `EARSIV_PROVIDER=none` ve faturalar kuyrukta bekler.
+  - Açarken `.env.prod`: `EARSIV_PROVIDER=nilvera`, `NILVERA_ORTAM=canli`, `NILVERA_API_KEY`, `NILVERA_EARSIV_SERI`,
+    `NILVERA_EFATURA_SERI`. Canlı ortam yalnızca gerçek PayTR ödemesiyle açılır (`env.ts` denetler).
+  - İade faturası bağlı değil: önce mali müşavirin cevabı, sonra sahibin onayı.
 - [ ] **Apple Developer Program.** Apple, şahıs şirketlerinin "bireysel" hesapla kaydolmasını istiyor; o zaman mağazada
   satıcı adı olarak senin adın görünür (Apple'ın güncel kuralına bak). Kurumsal hesap (şirket adı görünür) tüzel kişilik
   ve D-U-N-S numarası ister. Hesap yıllık ücretli. Sonra App Store Small Business Program'a başvur (komisyon %15).

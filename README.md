@@ -415,7 +415,9 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
 - **Sağlayıcı:** `PAYMENT_PROVIDER` — `none` (canlıda sözleşmeye kadar), `paytr` (`PAYTR_MERCHANT_ID/KEY/SALT`,
   `PAYTR_TEST_MODE`), `fake` (geliştirme: `/odeme/sahte/:no` sayfası PayTR'yle aynı biçimde bildirim gönderir).
   PayTR panelinde bildirim adresi `https://<api>/odeme/bildirim` olarak tanımlanır.
-- **e-Arşiv:** `EARSIV_PROVIDER` — `none` ya da `fake` (sahte PDF). İşçi `odeme.alindi` olayında keser.
+- **e-Arşiv:** `EARSIV_PROVIDER` — `none`, `fake` (sahte PDF) ya da `nilvera` (`NILVERA_ORTAM` test/canli,
+  `NILVERA_API_KEY`, `NILVERA_EARSIV_SERI`, `NILVERA_EFATURA_SERI`; alıcı e-Fatura mükellefiyse e-Fatura). İşçi
+  `odeme.alindi` olayında keser.
 
 ## Yıldız, rozetler, takip (Sprint 13)
 

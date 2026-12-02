@@ -10,10 +10,9 @@ Bu belge, Claude belgesi "Ödenecek ücretler ve resmî giderler"in depodaki kop
 
 ## 1. Özet
 
-> **Sahibin durumu (23 Kasım 2026):** zaten kuaför faaliyet kodlu bir şahıs işletmesi var (esnaf, işletme hesabı)
-> ve sahip emekli. Bu yüzden yeni şirket kurulmaz; platform için ikinci bir faaliyet kodu eklenir. Emekli kendi işini
-> yaptığı için Bağ-Kur ya da SGDP ödemez (5510 md. 6/1-n, 2016'dan beri). Sicil harcı, oda kaydı ve noter çoğu durumda
-> gerekmez. Aşağıdaki genel tablolarda bu kalemler yine duruyor; sana uymayanlar "Sahip için" notuyla işaretli.
+> **Sahibin durumu (2 Aralık 2026):** kendi adına açtığı tek şahıs işletmesi var; kuaför işletmesi üzerinde
+> değil (23 Kasım notu geçersiz). e-Tebligat açık, esnaf odası kaydı bekliyor. Emekli ya da başka işte SGK'lı olup olmadığı
+> bilinmiyor; Bağ-Kur buna bağlı. Aşağıdaki tablolarda sahibe özel durumlar "Sahip için" notuyla işaretli.
 > Ayrıntı: `docs/YAPILACAKLAR.md` › 5. adım.
 >
 > **Mali müşavirle netleşenler (23 Kasım 2026):**
@@ -36,7 +35,7 @@ Bu belge, Claude belgesi "Ödenecek ücretler ve resmî giderler"in depodaki kop
 
 | Kalem | Kime | Tutar | Sıklık | Zorunlu mu |
 | --- | --- | --- | --- | --- |
-| Bağ-Kur primi | SGK | 11.808,23 TL; prim borcu yoksa 10.156,73 TL | Aylık | Evet. **Sahip için: 0** (emekli, kendi işini yapıyor; bölüm 2) |
+| Bağ-Kur primi | SGK | 11.808,23 TL; prim borcu yoksa 10.156,73 TL | Aylık | Evet. **Sahip için: netleşmedi** (emekliyse ya da başka işte SGK'lıysa 0; bölüm 2) |
 | Mali müşavir | SMMM | İşletme hesabında 3.593 TL'den başlar (KDV dahil). İstanbul'da %35 fazla, ilk iki yıl %50 indirim | Aylık | Fiilen evet |
 | AWS sunucu (Lightsail 8 GB) | AWS | 44 USD | Aylık | Evet. Şu an 1.000 USD krediden düşüyor |
 | Oda yıllık aidatı | Oda | Kayıt yılında yok; sonra odaya göre | Yıllık | Evet |
@@ -73,12 +72,12 @@ Bu belge, Claude belgesi "Ödenecek ücretler ve resmî giderler"in depodaki kop
 **Sabit aylık giderler** Bağ-Kur, mali müşavir ve AWS'dir:
 
 - Bağ-Kur ödeniyorsa ayda yaklaşık 15.400 TL + 44 USD.
-- Bağ-Kur ödenmiyorsa ayda yaklaşık 3.600 TL + 44 USD. **Sahip için geçerli olan bu** (emekli); mali müşavir zaten
-  çalışıyorsa ücreti değişebilir.
+- Bağ-Kur ödenmiyorsa ayda yaklaşık 3.600 TL + 44 USD. Sahip için hangisinin geçerli olduğu netleşmedi.
 - AWS kısmı kredi bitene kadar cepten çıkmaz.
 
 **Bir kerelik giderler** (sicil, oda, noter, marka, mağazalar, e-imza) toplamı yaklaşık 25.000 – 40.000 TL. Sahip için
-sicil, oda ve noter düşer: marka, mağazalar, e-imza ve KEP toplamı yaklaşık 15.000 – 17.000 TL.
+ticaret sicili harcı düşer: marka, mağazalar, e-imza ve KEP toplamı yaklaşık 15.000 – 17.000 TL; esnaf sicili ve oda
+kaydı ile (PayTR isterse) imza beyannamesi buna eklenir.
 
 **Bu toplamlara dahil olmayanlar:** avukat ve marka vekili ücretleri.
 
@@ -104,7 +103,7 @@ doğrulaması ve marka başvurusu.
 
 | Kalem | Tutar | Not |
 | --- | --- | --- |
-| Bağ-Kur (4/b) | 11.808,23 TL; prim borcu yoksa 10.156,73 TL (5 puan indirim) | Taban kazanç 33.030 TL × %35,75. Başka bir işte SGK'lı (4/a) çalışıyorsan iki sigorta birlikte işlemez. **Emekli kendi işini yaparsa sigortalı sayılmaz ve SGDP de ödemez** (5510 md. 6/1-n; SGDP kesintisi 29.02.2016'da kalktı): tutar 0. Faaliyet kodu eklemek bunu değiştirmez. |
+| Bağ-Kur (4/b) | 11.808,23 TL; prim borcu yoksa 10.156,73 TL (5 puan indirim) | Taban kazanç 33.030 TL × %35,75. Başka bir işte SGK'lı (4/a) çalışıyorsan iki sigorta birlikte işlemez. **Emekli kendi işini yaparsa sigortalı sayılmaz ve SGDP de ödemez** (5510 md. 6/1-n; SGDP kesintisi 29.02.2016'da kalktı): tutar 0. Sahibin durumu netleşmedi. |
 | Mali müşavir, işletme hesabı | Ankara grubunda çalışansız 3.593 TL, çalışanlı 4.791 TL (KDV dahil) | Asgari ücret tarifesi (RG 17.12.2025). İstanbul'da %35 fazla. 2026'da ilk kez defter tutanlara ilk iki yıl %50 indirim. |
 | Mali müşavir, bilanço esası (büyürsen) | Mikro işletme 7.985 TL/ay; çalışansız %25 indirimli | — |
 
@@ -235,7 +234,7 @@ Kaynaklar:
 - Fiyat: 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV, yani fatura başına yaklaşık 0,75 – 1,92 TL. Firmaya
   ve kampanyaya göre değişir.
 - Bağlantı için e-imza ya da mali mühür ister.
-- Bu bağdaştırıcı henüz yazılmadı; firma seçilince Claude, firmanın API belgesine göre yazar.
+- Nilvera bağdaştırıcısı yazıldı ve test ortamında denendi (2 Aralık 2026); fiyat teklifle netleşecek.
 
 Kaynaklar:
 

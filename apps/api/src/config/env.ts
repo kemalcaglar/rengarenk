@@ -52,8 +52,23 @@ const schema = z.object({
   /** Events Manager'daki "Test events" kodu (yalnızca deneme) */
   META_TEST_EVENT_CODE: z.string().optional(),
   GOOGLE_ADS_PROVIDER: z.enum(['none', 'fake']).default('none'),
-  /** e-Arşiv fatura entegratörü: none (fatura kuyrukta bekler), fake (geliştirme ve test; canlıda kullanılamaz) */
-  EARSIV_PROVIDER: z.enum(['none', 'fake']).default('none'),
+  /**
+   * Fatura entegratörü (Karar 12.7): none (fatura kuyrukta bekler), nilvera (e-Arşiv ve e-Fatura), fake (geliştirme ve
+   * test; canlıda kullanılamaz)
+   */
+  EARSIV_PROVIDER: z.enum(['none', 'fake', 'nilvera']).default('none'),
+  /** Nilvera: test ortamında kesilen fatura geçersizdir; canli gerçek fatura keser (aşağıdaki denetimlerle) */
+  NILVERA_ORTAM: z.enum(['test', 'canli']).default('test'),
+  NILVERA_API_KEY: z.string().min(20).optional(),
+  /** Nilvera portalında açılmış 3 haneli seriler */
+  NILVERA_EARSIV_SERI: z
+    .string()
+    .regex(/^[A-Z0-9]{3}$/)
+    .optional(),
+  NILVERA_EFATURA_SERI: z
+    .string()
+    .regex(/^[A-Z0-9]{3}$/)
+    .optional(),
   /**
    * Mağaza ödemeleri (Karar 38): none kapalı (Apple ve Google hesapları açılana kadar canlı), revenuecat gerçek
    * (RevenueCat bildirimi), fake geliştirme ve test için sahte mağaza (canlıda kullanılamaz).
@@ -241,6 +256,19 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Ortam değişkenleri geçersiz:\n${lines}`);
   }
   const e = parsed.data;
+  if (e.EARSIV_PROVIDER === 'nilvera') {
+    if (!e.NILVERA_API_KEY || !e.NILVERA_EARSIV_SERI || !e.NILVERA_EFATURA_SERI)
+      throw new Error('Nilvera için NILVERA_API_KEY, NILVERA_EARSIV_SERI ve NILVERA_EFATURA_SERI gerekli');
+    // Gerçek fatura yalnızca gerçek tahsilata kesilir
+    if (
+      e.NILVERA_ORTAM === 'canli' &&
+      (e.NODE_ENV !== 'production' || e.PAYMENT_PROVIDER !== 'paytr' || e.PAYTR_TEST_MODE === '1')
+    )
+      throw new Error('Nilvera canlı ortamı yalnızca canlıda ve gerçek PayTR ödemesiyle kullanılabilir');
+    // Ortak test ortamına gerçek müşteri bilgisi gitmez
+    if (e.NILVERA_ORTAM === 'test' && e.NODE_ENV === 'production' && e.KAPALI_TEST !== '1')
+      throw new Error('Nilvera test ortamı canlıda yalnızca kapalı testte kullanılabilir');
+  }
   if (e.NODE_ENV === 'production') {
     if (e.SMS_PROVIDER === 'console' || e.SMS_PROVIDER === 'test')
       throw new Error('Canlıda gerçek bir SMS sağlayıcısı gerekli');
