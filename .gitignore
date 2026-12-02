@@ -23,3 +23,6 @@ dump.rdb
 
 # Tanıtım sayfası yükleme paketi (deploy/tanitim)
 deploy/tanitim/*.zip
+
+# Apple anahtarları
+*.p8

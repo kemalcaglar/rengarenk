@@ -281,7 +281,7 @@ export class NotificationsStaffService {
       saglik: [
         {
           ad: 'Mobil ve web push',
-          saglayici: `Firebase Cloud Messaging (${this.env.PUSH_PROVIDER})`,
+          saglayici: `Android Firebase (${this.env.PUSH_PROVIDER}) · iPhone Apple (${this.env.APNS_KEY ? 'açık' : 'kapalı'})`,
           ...push,
         },
         {

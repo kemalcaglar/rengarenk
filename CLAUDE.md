@@ -528,6 +528,10 @@ pnpm format        # Biome ile biçimlendir
   bireyselde ödeme ekranından (zorunlu), galeride `gallery.address`.
   Test ortamı başka firmalarla ortaktır, yalnızca uydurma veri. Gizli klasör artık
   `Desktop\Rengarenk Proje Harici\gizli\` (`nilvera-test-api*.txt`, 31 Ocak 2027'ye kadar geçerli). API'de 266, ortak pakette 153 test.
+- **iPhone push (3 Aralık 2026):** Android Firebase, iPhone doğrudan Apple (`ApnsPush`, HTTP/2, `APNS_KEY` base64 .p8,
+  `APNS_KEY_ID`, `APNS_TEAM_ID`; `PlatformPush` cihaza göre seçer). Uygulama Apple'ın cihaz anahtarını kaydeder, Firebase
+  SDK'sı yok ve eklenmez. Ek veri APNs'te `body` altında (expo-notifications oradan okur). `*.p8` Git dışında. WhatsApp
+  hattı Netgsm 0850 510 05 17 (Meta kaydı sürüyor).
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

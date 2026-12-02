@@ -26,7 +26,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 | Telefon kodu | Gönderilmiyor; kapalı testte ekranda gösteriliyor (`VERIFY_CHANNELS=ekran`, `KAPALI_TEST=1`) |
 | Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
 | SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none` ve `WHATSAPP_PROVIDER=none` (Meta hesabı gelene kadar; kritik WhatsApp bildirimi teslim kaydına "atlandı" yazılır) |
-| Ödeme, fatura, mağaza, push, yapay zekâ | Kapalı (`none`). Kod hazır, hesaplar bekleniyor. Henüz yazılmayanlar (İYS'ye izinler CSV ile elle yüklenir): mobilde RevenueCat ve iPhone push'u için Firebase SDK |
+| Ödeme, fatura, mağaza, push, yapay zekâ | Kapalı (`none`). Kod hazır, hesaplar bekleniyor. Henüz yazılmayanlar (İYS'ye izinler CSV ile elle yüklenir): mobilde RevenueCat |
 | Yedek, izleme, sırların şifrelenmesi | **Henüz kurulmadı** |
 | AWS kredisi | Activate kabul edildi: 1.000 USD (21 Kasım 2026). Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden |
 
@@ -198,8 +198,14 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
     kipinde denendi.
   - [x] Test sunucusunda açık (24 Kasım 2026, sahip onayıyla): `.env.prod`'da `PUSH_PROVIDER=fcm` ve
     `FCM_SERVICE_ACCOUNT` (base64), yedek `.env.prod.yedek-push`. Canlıya geçişte aynı değerler kalır.
-  - [ ] iPhone: Apple'dan APNs anahtarı alınıp Firebase'e yüklenir. Uygulama bugün Apple'ın kendi anahtarını
-    gönderiyor, FCM bununla gönderemez. Claude uygulamaya Firebase SDK'sını ekler (yaklaşık 1 gün). Android hazır.
+  - [x] iPhone anahtarı (3 Aralık 2026): APNs anahtarı (canlı ve deneme, takım geneli) gizli klasörde
+    (`AuthKey_8H5KRZM7HL.p8`), Firebase'e de yüklendi. Apple'a karşı uydurma cihazla denendi, anahtar kabul ediliyor.
+  - [x] iPhone gönderimi: sunucu doğrudan Apple'a gönderir (`ApnsPush`). Uygulama zaten Apple'ın cihaz anahtarını
+    kaydettiği için Firebase SDK'sı eklenmedi (yeni React Native sürümlerinde sık derleme hatası veriyor); iPhone
+    push'u Google'dan geçmez.
+  - [ ] Test sunucusunda açma (sahip onayıyla): `.env.prod`'a `APNS_KEY` (.p8 dosyası base64), `APNS_KEY_ID`,
+    `APNS_TEAM_ID`.
+  - [ ] Gerçek iPhone'da deneme: ilk iPhone derlemesiyle (EAS hakkı harcar; sahip isteyince).
 
 ---
 

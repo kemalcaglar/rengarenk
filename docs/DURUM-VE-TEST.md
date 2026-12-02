@@ -263,7 +263,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 | AWS hesabı | Hesap, `rengarenk` profili ve Activate kredisi (1.000 USD) hazır. Eksik: KVKK standart sözleşmesi ve bildirimi, açılışta kök alan adının DNS kaydı | Kapalı test sunucusu çalışıyor; kalan yedek, izleme, SOPS (bkz. 4.2) | 2–3 gün |
 | Apple Developer + Google Play | Hesaplar (Apple için D-U-N-S) | EAS derleme, TestFlight / iç test, mağaza ürünleri, RevenueCat | 3–4 gün |
 | RevenueCat (mağaza ödemeleri) | Hesap, ürünler `rr_<ürün>` | `react-native-purchases`, sunucu bildirimi | 2 gün |
-| Firebase (push) | Firebase projesi, iOS için APNs anahtarı | FCM gerçek gönderim, iOS Firebase SDK | 1 gün |
+| Push | Hazır: Firebase (Android), APNs anahtarı (iPhone) | Kod hazır; iPhone'da gerçek cihaz denemesi ilk iPhone derlemesiyle | 0,5 gün |
 | PayTR | Üye işyeri sözleşmesi, mağaza anahtarları | Gerçek ödeme ve kart saklama denemesi, iade (`REFUND_PROVIDER=paytr`) | 2 gün |
 | e-Arşiv entegratörü (Nilvera) | Sözleşme, canlı API anahtarı, iki seri | Bağdaştırıcı hazır ve test ortamında denendi; kalan: canlı ayar. İade belgesi hazır (e-Arşiv iptali otomatik, diğerleri konsoldan) | 0,5 gün |
 | EİDS (Ticaret Bakanlığı) | Entegrasyon erişimi | `eids.ts` gerçek sağlayıcı | 2 gün |

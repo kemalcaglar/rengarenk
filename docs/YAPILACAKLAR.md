@@ -44,7 +44,8 @@ adımda şunlar yazılı: ne yapılacağı, nasıl yapılacağı ve maliyeti. Bi
 - [x] Anahtar test sunucusuna girdi, bildirim açık (24 Kasım 2026).
 - [ ] Android test APK'sını telefona kur ve bildirimi dene (Expo › Builds'teki bağlantıdan ya da Claude'un verdiği
   adresten).
-- iPhone bildirimi Apple Developer hesabıyla (20. adım) gelir: APNs anahtarı ve Firebase SDK'sı.
+- iPhone bildirimi Apple Developer hesabıyla (20. adım) gelir: APNs anahtarı ve sunucu kodu hazır, ilk iPhone
+  derlemesi bekliyor.
 - **Maliyet:** ikisi de ücretsiz başlar. Expo'nun ücretsiz planında aylık derleme sayısı sınırlı.
 
 ### 4. adım: Avukat görüşmesi
@@ -300,11 +301,13 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 20. adım: Apple Developer Program
 
-- [ ] **Ne:** iPhone uygulaması için.
-- **Nasıl:**
-  1. developer.apple.com'da kaydol. Şahıs şirketi bireysel hesapla kaydolur; mağazada senin adın görünür.
-  2. Ardından App Store Small Business Program'a başvur (komisyon %15).
-  3. Apple ile push anahtarını (APNs) al ve Firebase'e yükle.
+- [x] **Ne:** iPhone uygulaması için.
+- **Durum (3 Aralık 2026):**
+  1. [x] developer.apple.com kaydı (bireysel; mağazada senin adın görünür).
+  2. [x] App Store Small Business Program başvurusu yapıldı (komisyon %15); onay e-postası bekleniyor.
+  3. [x] Push anahtarı (APNs) alındı, Firebase'e yüklendi; sunucu kodu hazır.
+  4. [ ] App Store Connect'te uygulama kaydı (Bundle ID `com.rengarenksite.app`). Mağaza adı sahibin kararı.
+  5. [ ] İlk iPhone derlemesi ve TestFlight.
 - **Maliyet:** yılda 99 USD (Türkiye'de yaklaşık 1.029 TL). Satışlardan %15 komisyon.
 
 ### 21. adım: Google Play Console

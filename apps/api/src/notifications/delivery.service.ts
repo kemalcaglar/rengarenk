@@ -264,17 +264,23 @@ export class DeliveryService {
     if (d.notification?.readAt)
       return this.sonuc(d, { durum: 'atlandi', neden: 'Bildirim uygulamada okundu' });
     const r = this.templates.render(sablon, veri);
-    const p = await this.push.send({ token: cihaz.token, baslik: r.baslik, metin: r.metin, url: r.url });
+    const p = await this.push.send({
+      token: cihaz.token,
+      platform: cihaz.platform as 'ios' | 'android' | 'web',
+      baslik: r.baslik,
+      metin: r.metin,
+      url: r.url,
+    });
+    const saglayici = p.saglayici ?? this.push.ad;
     if (p.status === 'invalid') {
       await this.db.pushToken.update({ where: { id: cihaz.id }, data: { disabledAt: new Date() } });
       return this.sonuc(d, {
         durum: 'hata',
         neden: 'Cihaz anahtarı geçersiz; kapatıldı',
-        saglayici: this.push.ad,
+        saglayici,
       });
     }
-    if (p.status === 'temporary')
-      return this.sonuc(d, { durum: 'tekrar', neden: p.message, saglayici: this.push.ad });
-    return this.sonuc(d, { durum: 'gonderildi', saglayici: this.push.ad, no: p.id });
+    if (p.status === 'temporary') return this.sonuc(d, { durum: 'tekrar', neden: p.message, saglayici });
+    return this.sonuc(d, { durum: 'gonderildi', saglayici, no: p.id });
   }
 }

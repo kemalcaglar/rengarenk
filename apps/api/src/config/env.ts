@@ -110,9 +110,20 @@ const schema = z.object({
   EPOSTA_WEBHOOK_SECRET: z.string().min(24).optional(),
   /** İYS (İleti Yönetim Sistemi): none (hesap açılana kadar), fake (geliştirme ve test) */
   IYS_PROVIDER: z.enum(['none', 'fake']).default('none'),
-  /** Push (FCM HTTP v1): none, fake (geliştirme ve test), fcm (hizmet hesabı JSON'u base64) */
+  /** Push: none, fake (geliştirme ve test), fcm (Android FCM HTTP v1, hizmet hesabı JSON'u base64; iPhone APNS_*) */
   PUSH_PROVIDER: z.enum(['none', 'fake', 'fcm']).default('none'),
   FCM_SERVICE_ACCOUNT: z.string().optional(),
+  /** iPhone push'u doğrudan Apple'dan: .p8 anahtarı (base64), anahtar ve takım kimliği, uygulamanın Bundle ID'si */
+  APNS_KEY: z.string().optional(),
+  APNS_KEY_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/)
+    .optional(),
+  APNS_TEAM_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/)
+    .optional(),
+  APNS_TOPIC: z.string().default('com.rengarenksite.app'),
   /**
    * Yapay zekâ sağlayıcısı (T11, Karar 41, 57): none (çağrı yapılmaz, ajan kural metinlerini kullanır), fake (yerel
    * deneme; maliyet tahminle sayılır), bedrock (AWS Bedrock, Amazon Nova; canlı), vertex (Google Vertex AI Gemini).
@@ -321,6 +332,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error('Vertex AI için VERTEX_SERVICE_ACCOUNT gerekli');
   if (e.PUSH_PROVIDER === 'fcm' && !e.FCM_SERVICE_ACCOUNT)
     throw new Error('FCM için FCM_SERVICE_ACCOUNT gerekli');
+  if (e.APNS_KEY && !(e.APNS_KEY_ID && e.APNS_TEAM_ID))
+    throw new Error('APNs için APNS_KEY_ID ve APNS_TEAM_ID gerekli');
   if (e.STORE_PROVIDER === 'revenuecat' && !e.REVENUECAT_WEBHOOK_AUTH) {
     throw new Error('RevenueCat için REVENUECAT_WEBHOOK_AUTH gerekli');
   }

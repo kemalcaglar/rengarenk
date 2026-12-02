@@ -1,4 +1,5 @@
-import { createSign } from 'node:crypto';
+import { createPrivateKey, createSign, type KeyObject } from 'node:crypto';
+import { type ClientHttp2Session, connect } from 'node:http2';
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Env } from '../config/env.js';
 
@@ -88,10 +89,11 @@ export function createEmailSender(env: Env): EmailSender {
   return new NoEmail();
 }
 
-// ── Push (Karar 48: Firebase Cloud Messaging) ──────────────────
+// ── Push (Karar 48: Android Firebase Cloud Messaging, iPhone doğrudan Apple) ──
 
 export interface PushMessage {
   token: string;
+  platform: 'ios' | 'android' | 'web';
   baslik: string;
   metin: string;
   url: string | null;
@@ -102,6 +104,8 @@ export interface PushResult {
   status: 'sent' | 'temporary' | 'invalid';
   id: string | null;
   message: string | null;
+  /** Gönderen (fcm | apns); verilmezse göndericinin adı */
+  saglayici?: string;
 }
 
 export interface PushSender {
@@ -195,8 +199,140 @@ class FcmPush implements PushSender {
   }
 }
 
+/**
+ * Apple Push Notification service (HTTP/2, anahtarla imzalı jeton). Uygulama iPhone'da Apple'ın cihaz anahtarını kaydeder;
+ * bu yüzden uygulamaya Firebase SDK'sı gerekmez ve iPhone push'u Google'dan geçmez. Ek veri `body` altında gider
+ * (expo-notifications oradan okur).
+ */
+export class ApnsPush implements PushSender {
+  readonly ad = 'apns';
+  private readonly anahtar: KeyObject;
+  private jeton: { deger: string; bitis: number } | null = null;
+  private oturum: ClientHttp2Session | null = null;
+  private suren = 0;
+  constructor(
+    private readonly ayar: { key: string; keyId: string; teamId: string; topic: string; url?: string },
+  ) {
+    this.anahtar = createPrivateKey(Buffer.from(ayar.key, 'base64').toString('utf8'));
+  }
+
+  /** Apple aynı jetonun 20–60 dakika kullanılmasını ister */
+  private yetki() {
+    if (this.jeton && this.jeton.bitis > Date.now()) return this.jeton.deger;
+    const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const govde = `${b64({ alg: 'ES256', kid: this.ayar.keyId })}.${b64({
+      iss: this.ayar.teamId,
+      iat: Math.floor(Date.now() / 1000),
+    })}`;
+    const imza = createSign('SHA256')
+      .update(govde)
+      .sign({ key: this.anahtar, dsaEncoding: 'ieee-p1363' }, 'base64url');
+    this.jeton = { deger: `${govde}.${imza}`, bitis: Date.now() + 45 * 60_000 };
+    return this.jeton.deger;
+  }
+
+  private baglan() {
+    if (this.oturum && !this.oturum.closed && !this.oturum.destroyed) return this.oturum;
+    const o = connect(this.ayar.url ?? 'https://api.push.apple.com');
+    const birak = () => {
+      if (this.oturum === o) this.oturum = null;
+    };
+    // Bağlantı hatası isteğe de düşer; burada yalnızca oturum bırakılır
+    o.on('error', birak);
+    o.on('goaway', birak);
+    o.on('close', birak);
+    o.setTimeout(5 * 60_000, () => o.close());
+    o.unref();
+    this.oturum = o;
+    return o;
+  }
+
+  async send(m: PushMessage): Promise<PushResult> {
+    // Bağlantı yalnızca istek sürerken süreci ayakta tutar; boştayken kapanışı bekletmez
+    this.suren++;
+    let o: ClientHttp2Session | null = null;
+    try {
+      const oturum = this.baglan();
+      o = oturum;
+      oturum.ref();
+      const r = await new Promise<{ durum: number; id: string | null; govde: string }>((ok, hata) => {
+        const istek = oturum.request({
+          ':method': 'POST',
+          ':path': `/3/device/${encodeURIComponent(m.token)}`,
+          authorization: `bearer ${this.yetki()}`,
+          'apns-topic': this.ayar.topic,
+          'apns-push-type': 'alert',
+          'apns-priority': '10',
+          'content-type': 'application/json',
+        });
+        let durum = 0;
+        let id: string | null = null;
+        let govde = '';
+        istek.setEncoding('utf8');
+        istek.setTimeout(15_000, () => istek.destroy(new Error('Apple yanıt vermedi')));
+        istek.on('response', (h) => {
+          durum = Number(h[':status']);
+          id = typeof h['apns-id'] === 'string' ? h['apns-id'] : null;
+        });
+        istek.on('data', (p: string) => {
+          govde += p;
+        });
+        istek.on('error', hata);
+        istek.on('close', () =>
+          durum ? ok({ durum, id, govde }) : hata(new Error('Apple bağlantısı kapandı')),
+        );
+        istek.end(
+          JSON.stringify({
+            aps: { alert: { title: m.baslik, body: m.metin }, sound: 'default' },
+            body: m.url ? { url: m.url } : {},
+          }),
+        );
+      });
+      if (r.durum === 200) return { status: 'sent', id: r.id, message: null };
+      const neden = (() => {
+        try {
+          return String((JSON.parse(r.govde) as { reason?: string }).reason ?? r.durum);
+        } catch {
+          return String(r.durum);
+        }
+      })();
+      if (neden === 'ExpiredProviderToken') this.jeton = null;
+      const gecersiz = r.durum === 410 || neden === 'BadDeviceToken' || neden === 'DeviceTokenNotForTopic';
+      return { status: gecersiz ? 'invalid' : 'temporary', id: null, message: `APNs ${neden}` };
+    } catch (e) {
+      return { status: 'temporary', id: null, message: (e as Error).message.slice(0, 300) };
+    } finally {
+      if (--this.suren === 0 && o && !o.destroyed) o.unref();
+    }
+  }
+}
+
+/** iPhone'a Apple, diğer cihazlara Firebase ile gönderir */
+export class PlatformPush implements PushSender {
+  readonly ad = 'fcm';
+  constructor(
+    private readonly ios: PushSender,
+    private readonly diger: PushSender,
+  ) {}
+  async send(m: PushMessage): Promise<PushResult> {
+    const g = m.platform === 'ios' ? this.ios : this.diger;
+    return { ...(await g.send(m)), saglayici: g.ad };
+  }
+}
+
 export function createPushSender(env: Env): PushSender {
-  if (env.PUSH_PROVIDER === 'fcm' && env.FCM_SERVICE_ACCOUNT) return new FcmPush(env.FCM_SERVICE_ACCOUNT);
+  if (env.PUSH_PROVIDER === 'fcm' && env.FCM_SERVICE_ACCOUNT)
+    return new PlatformPush(
+      env.APNS_KEY && env.APNS_KEY_ID && env.APNS_TEAM_ID
+        ? new ApnsPush({
+            key: env.APNS_KEY,
+            keyId: env.APNS_KEY_ID,
+            teamId: env.APNS_TEAM_ID,
+            topic: env.APNS_TOPIC,
+          })
+        : new NoPush(),
+      new FcmPush(env.FCM_SERVICE_ACCOUNT),
+    );
   if (env.PUSH_PROVIDER === 'fake') return new FakePush();
   return new NoPush();
 }
