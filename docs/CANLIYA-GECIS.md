@@ -141,9 +141,9 @@ Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
   4. Sistem kullanıcısıyla süresiz bir erişim jetonu üret. Jetonu ve telefon numarası kimliğini
      (`Phone number ID`) `Desktop\gizli\`'ye koy.
   5. Kritik bildirimler için "Yardımcı" (Utility) türünde, Türkçe iki şablon daha oluştur ve onaya gönder (metin
-     aynen böyle; `{{1}}`, `{{2}}` değişkendir):
-     - `rengarenk_talep_doluyor`: `Rengarenksite: “{{1}}” talebinin süresi yarın doluyor. Uzatmak için: {{2}}`
-     - `rengarenk_odeme_alinamadi`: `Rengarenksite: {{1}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için: {{2}}`
+     aynen böyle; `{{1}}`, `{{2}}` değişkendir; Meta değişkenle biten metni kabul etmez):
+     - `rengarenk_talep_doluyor`: `Rengarenksite: “{{1}}” talebinin süresi yarın doluyor. Uzatmak için {{2}} adresini aç.`
+     - `rengarenk_odeme_alinamadi`: `Rengarenksite: {{1}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için {{2}} adresini aç.`
      Meta örnek değer ister: `BMW 3 Serisi 320i` / `Yıldız Otomotiv` ve `https://rengarenksite.com/taleplerim`.
   6. Claude sunucuda `WHATSAPP_TOKEN` ve `WHATSAPP_PHONE_NUMBER_ID` değerlerini girer, `WHATSAPP_PROVIDER=meta` yapar,
      kendi numarana deneme kodu ve bildirimi gönderir.

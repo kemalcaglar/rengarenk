@@ -159,7 +159,8 @@ export const NOTIFY_TEMPLATES = {
     whatsapp: {
       sablon: 'rengarenk_talep_doluyor',
       parametreler: ['talepKisa', 'link'],
-      onizleme: 'Rengarenksite: “{{talepKisa}}” talebinin süresi yarın doluyor. Uzatmak için: {{link}}',
+      onizleme:
+        'Rengarenksite: “{{talepKisa}}” talebinin süresi yarın doluyor. Uzatmak için {{link}} adresini aç.',
     },
     whatsappKosul: 'son_gun',
   },
@@ -429,7 +430,7 @@ export const NOTIFY_TEMPLATES = {
       sablon: 'rengarenk_odeme_alinamadi',
       parametreler: ['galeriKisa', 'link'],
       onizleme:
-        'Rengarenksite: {{galeriKisa}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için: {{link}}',
+        'Rengarenksite: {{galeriKisa}} paketinin yenileme ödemesi alınamadı. Kartını güncellemek için {{link}} adresini aç.',
     },
   },
   'fiyat.degisiyor': {
