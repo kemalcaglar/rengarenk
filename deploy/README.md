@@ -66,6 +66,9 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
   4. `C="docker compose -f compose.prod.yml --env-file .env.prod"`; `$C --profile migrate run --rm migrate`, `$C up -d`.
   5. Duman testi (`curl --resolve <alan>:443:127.0.0.1`): `api.` `/health` 200, `beta.` 200, `yonetim.` 307 (girişe
      yönlendirir); günlüklerde hata yok.
+- **Eski imajlar** (3 Aralık 2026'da sahip isteğiyle temizlendi): her sürüm dört imaj bırakır. Çalışan sürüm, önceki iki
+  sürüm (geri dönüş) ve iade yürütücünün sürümü kalır; kalanlar `docker rmi`, derleme artıkları `docker builder prune
+  --filter until=48h`. Geri dönüş: `.env.prod`'da `TAG=test-<önceki>`, `up -d --no-deps web api admin worker`.
 - Sahibin IP adresi değişirse: `aws lightsail put-instance-public-ports --profile rengarenk --region eu-central-1
   --instance-name rengarenk-1 ...` ile 443 ve 22 kuralındaki adres güncellenir.
 - Google OAuth (13 Kasım 2026): iki ayrı Google Cloud projesi. `rengarenk-yonetim` kitlesi Dahili (yalnızca
