@@ -1,6 +1,6 @@
 # Yasal metin taslakları
 
-Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
+Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi; şirket alanları şahıs işletmesine göre, dolu sürüm depoda tutulmaz) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
 
 Yayına girecek her metin yönetim konsolunda sürümlü tutulur ve kullanıcının hangi sürümü ne zaman onayladığı saklanır (Karar 46).
 
@@ -19,7 +19,7 @@ Yayına girecek her metin yönetim konsolunda sürümlü tutulur ve kullanıcın
 
 ### 1.1 Taraflar
 
-Bu koşullar, rengarenksite.com sitesi ve Rengarenksite mobil uygulamasını ("Platform") işleten \[Şirket unvanı\] (MERSİS: \[no\], adres: \[adres\], KEP: \[adres\]; "Rengarenksite") ile Platform'a üye olan kişi ("Kullanıcı") arasındadır. Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) ayrıca Galeri hizmet sözleşmesine tabidir.
+Bu koşullar, rengarenksite.com sitesi ve Rengarenksite mobil uygulamasını ("Platform") işleten \[Şirket unvanı\] (\[vergi dairesi ve no\], adres: \[adres\], e-posta: \[destek e-posta adresi\]; "Rengarenksite") ile Platform'a üye olan kişi ("Kullanıcı") arasındadır. Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) ayrıca Galeri hizmet sözleşmesine tabidir.
 
 ### 1.2 Hizmetin konusu
 
@@ -48,7 +48,7 @@ Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "a
 ### 1.6 Ücretli hizmetler
 
 - Ücretli hizmetler: ek talep hakkı, ek ilk mesaj, talep uzatma, üst sıra, acil arıyorum etiketi, ana sayfa vitrini ve kurumsal paketler. Güncel fiyatlar satın alma ekranında KDV dahil gösterilir.
-- Web'den yapılan ödemeler \[PayTR ödeme kuruluşu\] aracılığıyla alınır; kart bilgileri Rengarenksite tarafından saklanmaz. Mobil uygulamadan yapılan satın almalar Apple App Store veya Google Play üzerinden yapılır ve o mağazanın koşullarına tabidir.
+- Web'den yapılan ödemeler PayTR ödeme kuruluşu aracılığıyla alınır; kart bilgileri Rengarenksite tarafından saklanmaz. Mobil uygulamadan yapılan satın almalar Apple App Store veya Google Play üzerinden yapılır ve o mağazanın koşullarına tabidir.
 - Cayma hakkı ve iade kuralları Ön bilgilendirme formunda ve Mesafeli hizmet sözleşmesinde yer alır.
 
 ### 1.7 Satıcı rozetleri ve yıldızlar
@@ -61,7 +61,7 @@ Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "a
 
 - Koşullara aykırı durumlarda Rengarenksite; uyarı, içeriği gizleme, 24 saatlik askı ve kalıcı engelleme yaptırımlarından birini uygulayabilir. Kararlar ve gerekçeleri kullanıcıya bildirilir.
 - Bazı kararlar otomatik sistemlerle verilir. Kullanıcı karardan itibaren 7 gün içinde itiraz edebilir; otomatik kararlara itiraz her zaman bir çalışan tarafından incelenir.
-- Hukuka aykırı içerik bildirimleri yardım merkezindeki form ve \[e-posta\] üzerinden yapılabilir.
+- Hukuka aykırı içerik bildirimleri yardım merkezindeki form ve \[destek e-posta adresi\] üzerinden yapılabilir.
 
 ### 1.9 Fikri mülkiyet
 
@@ -99,7 +99,7 @@ Yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-po
 
 ### 2.1 Veri sorumlusu
 
-&#91;Şirket unvanı\], MERSİS: \[no\], adres: \[adres\], KEP: \[adres\], e-posta: \[kvkk@rengarenksite.com\].
+&#91;Şirket unvanı\], \[vergi dairesi ve no\], adres: \[adres\], e-posta: \[kvkk e-posta adresi\].
 
 ### 2.2 Hangi verileri, hangi amaçla ve hangi hukuki sebeple işliyoruz
 
@@ -165,7 +165,7 @@ Süresi dolan veriler 6 ayda bir yapılan periyodik imhayla silinir veya anoniml
 Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, işleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış verilerin düzeltilmesini ve silinmesini isteme, bu işlemlerin aktarılan kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsin.
 
 - **Verilerimi indir:** verilerinin bir kopyasını Ayarlar'dan, başvuru yapmadan indirebilirsin.
-- **Başvuru:** Ayarlar'daki KVKK başvuru formundan, kayıtlı e-postandan \[kvkk@rengarenksite.com\] adresine ya da yazılı olarak \[adres\] adresine. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.
+- **Başvuru:** Ayarlar'daki KVKK başvuru formundan, kayıtlı e-postandan \[kvkk e-posta adresi\] adresine ya da yazılı olarak \[adres\] adresine. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.
 
 ## 3. Reklam ölçümü açık rıza metni
 
@@ -223,17 +223,17 @@ Site altındaki "Çerez tercihleri" bağlantısından istediğin zaman. Tercih 1
 
 Her web ödemesinde sepetin içeriğiyle doldurulur, en az 12 punto gösterilir, onaydan sonra e-postayla gönderilir ve 3 yıl saklanır.
 
-1. **Hizmet sağlayıcı:** \[Şirket unvanı\], MERSİS \[no\], adres \[adres\], telefon \[numara\], e-posta \[adres\], KEP \[adres\].
-2. **Hizmetin temel nitelikleri:** \[sepetteki kalemler; her biri için adı, adedi ve süresi; örn. "Üst sıra · 7 gün · BMW 3 Serisi talebi"\].
-3. **Toplam fiyat:** \[tutar\] TL, tüm vergiler dahil. Ek ücret yoktur.
+1. **Hizmet sağlayıcı:** \[Şirket unvanı\], \[vergi dairesi ve no\], adres \[adres\], telefon \[numara\], e-posta \[destek e-posta adresi\].
+2. **Hizmetin temel nitelikleri:** bu formun başındaki sipariş bölümünde adı, adedi ve süresiyle yazan hizmetler.
+3. **Toplam fiyat:** sipariş bölümünde yazan toplam, tüm vergiler dahil. Ek ücret yoktur.
 4. **Ödeme:** kredi veya banka kartıyla, PayTR ödeme altyapısı üzerinden. Kart bilgileri Rengarenksite'de saklanmaz.
 5. **İfa:** haklar ödeme onaylanır onaylanmaz hesabına tanımlanır. Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, aşağıdaki ikinci onayı verdiysen hemen başlar.
 6. **Cayma hakkı:** sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilirsin.
     - Ek talep ve ilk mesaj hakları kullanılmadıysa tam, kısmen kullanıldıysa kullanılmayan kısım oranında iade edilir.
     - Senin onayınla cayma süresi içinde ifasına başlanan hizmetlerde (öne çıkarma, acil etiketi, vitrin, uzatma) hizmet başladıktan sonra cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-h).
-7. **Cayma bildirimi:** Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[e-posta\] adresine.
+7. **Cayma bildirimi:** Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[destek e-posta adresi\] adresine.
 8. **İade:** cayma bildiriminin bize ulaştığı tarihten itibaren en geç 14 gün içinde, ödeme yaptığın kartına.
-9. **Şikâyet ve başvuru:** destek sohbeti ve \[e-posta\]; parasal sınırlar dahilinde tüketici hakem heyetleri, aşan durumlarda tüketici mahkemeleri.
+9. **Şikâyet ve başvuru:** destek sohbeti ve \[destek e-posta adresi\]; parasal sınırlar dahilinde tüketici hakem heyetleri, aşan durumlarda tüketici mahkemeleri.
 10. **Sözleşmenin saklanması:** form ve sözleşme sana e-postayla gönderilir; Haklarım ekranından da erişilebilir.
 
 Onay kutuları:
@@ -246,9 +246,9 @@ Onay kutuları:
 
 ## 7. Mesafeli hizmet sözleşmesi
 
-1. **Taraflar:** hizmet sağlayıcı \[Şirket unvanı\] (bilgileri Ön bilgilendirme formunda) ve siparişi veren tüketici \[ad soyad, telefon, e-posta\].
+1. **Taraflar:** hizmet sağlayıcı \[Şirket unvanı\] (bilgileri Ön bilgilendirme formunda) ve siparişi veren, fatura bilgileri siparişte yer alan tüketici.
 2. **Konu:** sipariş özetinde yer alan dijital hizmetlerin (haklar ve öne çıkarma hizmetleri) Platform üzerinden sunulması. Hizmetlerin nitelikleri, fiyatı, ödeme, ifa, cayma ve iade koşulları Ön bilgilendirme formunda belirtildiği gibidir ve bu sözleşmenin ayrılmaz parçasıdır.
-3. **Bedel:** \[tutar\] TL, tüm vergiler dahil; ödeme anında tahsil edilir.
+3. **Bedel:** sipariş özetinde yazan toplam, tüm vergiler dahil; ödeme anında tahsil edilir.
 4. **İfa:** haklar ödeme onayıyla hesaba tanımlanır. Hakların kullanım süresi sınırsızdır; öne çıkarma hizmetleri satın alınan süre boyunca geçerlidir. Hizmet sağlayıcıdan kaynaklanan bir kesinti nedeniyle hizmet süresinden kaybedilen günler aynı süre kadar uzatılır.
 5. **Cayma ve iade:** Ön bilgilendirme formunun 6–8. maddelerine göre.
 6. **Tüketicinin yükümlülükleri:** hizmeti Kullanım koşullarına uygun kullanmak. Koşullara aykırılık nedeniyle gizlenen talepteki öne çıkarma hizmetinin kalan süresi, ihlalin ağırlığına göre başka bir talebe aktarılabilir.
@@ -259,7 +259,7 @@ Onay kutuları:
 
 Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) içindir. Tüketici işlemi değildir; Kullanım koşulları bu sözleşmeyle çelişmediği ölçüde geçerlidir.
 
-1. **Taraflar:** \[Şirket unvanı\] ("Rengarenksite") ve kurumsal hesabı açan işletme \[unvan, vergi no, MERSİS, adres\] ("Galeri").
+1. **Taraflar:** \[Şirket unvanı\] ("Rengarenksite") ve kurumsal hesabı açan, unvanı, vergi numarası ve adresi başvurusunda yer alan işletme ("Galeri").
 2. **Konu:** Galeri'nin taleplere ilk mesaj göndermesi, portföy yüklemesi, eşleşme bildirimleri ve seçtiği pakette yer alan diğer hizmetler.
 3. **Paketler ve ücret:** Başlangıç, Profesyonel ve Kurumsal paketlerin içeriği ve fiyatları paket seçim ekranında gösterilir; fiyatlara KDV eklenir. Ödeme aylık veya yıllık, kayıtlı kartla dönem başında alınır. Galeri abonelikleri yalnızca web sitesinden satın alınır.
 4. **Deneme:** yeni Galeri'ye kart bilgisi istenmeden 30 günlük deneme tanınır (Profesyonel özellikleri, 15 portföy aracı, günde 10 ilk mesaj). Deneme kendiliğinden sona erer; Galeri paket seçmezse ücret alınmaz.
@@ -277,7 +277,7 @@ Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) içindir. Tüketic
 12. **Hizmet sürekliliği:** Rengarenksite planlı bakımları en az 24 saat önce duyurur. Rengarenksite'den kaynaklanan ve bir takvim ayında toplam 24 saati aşan kesintilerde, kesinti süresi kadar abonelik uzatılır.
 13. **Sorumluluk:** Rengarenksite araç satışının sonucunu garanti etmez. Rengarenksite'nin toplam sorumluluğu, kast ve ağır ihmal halleri dışında, Galeri'nin son 12 ayda ödediği abonelik bedeliyle sınırlıdır.
 14. **Süre ve fesih:** sözleşme abonelik süresince geçerlidir. Taraflardan biri ağır ihlalde yazılı bildirimle derhal feshedebilir.
-15. **Uyuşmazlık:** Türk hukuku uygulanır; \[İstanbul (Çağlayan)\] mahkemeleri ve icra daireleri yetkilidir.
+15. **Uyuşmazlık:** Türk hukuku uygulanır; \[yetkili yer\] mahkemeleri ve icra daireleri yetkilidir.
 
 Avukat notu: Galeri'nin veri sorumlusu sıfatı (madde 9), ağır ihlalde iade edilmeme (madde 11) ve yetki sözleşmesi (madde 15) maddeleri gözden geçirilmeli.
 

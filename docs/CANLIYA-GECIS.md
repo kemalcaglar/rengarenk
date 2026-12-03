@@ -41,8 +41,9 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
   alma kapalı kalır. Önce kapalı beta (10 galeri, 100 alıcı).
 - [x] **Marka ve mağaza adı: Rengarenksite** (sahip kararı, 3 Aralık 2026). Site, uygulama, e-posta, PDF ve WhatsApp
   metinleri değişti; teknik adlar (veritabanı, paketler, `rengarenk://`) aynı kaldı. Yeni adla yayınlanacak kalanlar:
-  yasal metinler (taslaklar yeni adla hazır, `docs/kapsam/06-yasal-metin-taslaklari.md`; şirket bilgileri dolunca sunucuda
-  `yasal:yukle`, sonra sahip onayıyla yayın), tanıtım sitesi (Güzel Hosting'e yeniden yükleme), WhatsApp görünen adı ve profili, Google giriş ekranı adı.
+  yasal metinler (taslaklar yeni adla hazır, `docs/kapsam/06-yasal-metin-taslaklari.md`; şirket bilgileri
+  dolu sürüm yalnızca gizli klasörde `yasal-metinler-dolu.md`; sunucuya `yasal:yukle` ile taslak girer, yayın sahip
+  onayıyla; esnaf sicili, oda ve KEP gelince yeniden doldurulur), tanıtım sitesi (Güzel Hosting'e yeniden yükleme), WhatsApp görünen adı ve profili, Google giriş ekranı adı.
 - [x] **Mobil uygulama paket adı:** `com.rengarenksite.app` (alan adının tersi; iOS ve Android'de aynı).
   Mağazaya yüklendikten sonra değişmez.
 - [x] **Sürüm kurma:** imajlar sunucuda derlenir (`~/derle.sh`); sunucu anahtarı GitHub'a girmez. `deploy.yml`

@@ -71,8 +71,8 @@ adımda şunlar yazılı: ne yapılacağı, nasıl yapılacağı ve maliyeti. Bi
 olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 - [x] **Ne:** vergi dairesine işe başlama bildirimi (şahıs işletmesi açılışı).
-- [ ] Vergi levhasındaki faaliyet kodu 63.92.00 mı, kontrol et. Farklıysa değişiklik bildirimi bir ay içinde verilir
-  (VUK md. 168).
+- [x] Vergi levhasındaki ana faaliyet kodu 63.92.00 (3 Aralık 2026'da levhadan kontrol edildi). İşe başlama 1 Aralık
+  2026, yani **esnaf sicili için 30 günlük süre 31 Aralık 2026'da doluyor**.
 - **Kod (23 Kasım 2026, sahip ve mali müşavir kararı): 63.92.00 Diğer bilgi hizmeti faaliyetleri.**
   - 63.91.02 "Web arama portalı" internet arama motorları içindir; bize uymaz.
   - "Aracılık" geçen kodlar (47.92.00, 47.91.15) seçilmedi, çünkü platform araç satışına aracılık etmiyor.
@@ -306,10 +306,9 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   1. [x] developer.apple.com kaydı (bireysel; mağazada senin adın görünür).
   2. [x] App Store Small Business Program başvurusu yapıldı (komisyon %15); onay e-postası bekleniyor.
   3. [x] Push anahtarı (APNs) alındı, Firebase'e yüklendi; sunucu kodu hazır.
-  4. [ ] App Store Connect'te uygulama kaydı (Bundle ID `com.rengarenksite.app`). Ad: Rengarenksite (sahip kararı, 3 Aralık
+  4. [x] App Store Connect'te uygulama kaydı (3 Aralık 2026, sahibin bildirdiği) (Bundle ID `com.rengarenksite.app`). Ad: Rengarenksite (sahip kararı, 3 Aralık
      2026; marka adı da Rengarenksite).
-  5. [ ] App Store için ikinci anahtar: Sign in with Apple (hesap silen kişinin Apple bağlantısını kesmek için). Kodu hazır
-     (3 Aralık 2026); anahtar gelince `.env.prod`'a `APPLE_GIRIS_KEY`, `APPLE_GIRIS_KEY_ID` girilir.
+  5. [x] App Store için ikinci anahtar: Sign in with Apple (3 Aralık 2026; Apple'a karşı denendi, test sunucusuna girilir).
   6. [ ] İlk iPhone derlemesi ve TestFlight.
 - **Maliyet:** yılda 99 USD (Türkiye'de yaklaşık 1.029 TL). Satışlardan %15 komisyon.
 
