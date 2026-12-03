@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { uuidv7 } from '@rengarenk/db';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SignupService } from '../src/auth/signup.service.js';
 import { FakeAppleVerifier } from '../src/auth/user-identity.js';
 import { ENV, type Env } from '../src/config/env.js';
 import type { Db } from '../src/database/prisma.js';
@@ -260,8 +261,12 @@ describe('üyelik ve giriş (Karar 18)', () => {
 
   it('Apple ile (iPhone): ilk seferde üyelik, sonra doğrudan giriş', async () => {
     const jeton = FakeAppleVerifier.token({ sub: 'a-3003', email: 'gizli@privaterelay.appleid.com' });
+    // Yenileme anahtarı yalnızca ilk girişte alınır ve şifreli saklanır (hesap kapanınca Apple bağlantısı için)
+    const exchange = vi.fn(async () => 'apple-yenileme');
+    Object.assign(app.get(SignupService), { appleTokens: { exchange, revoke: async () => {} } });
     const ilk = await call(app, 'POST', '/auth/apple', {
       kimlikJetonu: jeton,
+      yetkiKodu: 'yetki-kodu-1',
       ad: 'Ece',
       soyad: 'Kara',
       platform: 'IOS',
@@ -286,8 +291,16 @@ describe('üyelik ve giriş (Karar 18)', () => {
       challengeId: r.body.challengeId,
       code: sms.lastCode(tel),
     });
-    expect((await db.user.findUniqueOrThrow({ where: { phone: tel } })).appleSub).toBe('a-3003');
-    const ikinci = await call(app, 'POST', '/auth/apple', { kimlikJetonu: jeton, platform: 'IOS' });
+    const ece = await db.user.findUniqueOrThrow({ where: { phone: tel } });
+    expect(ece.appleSub).toBe('a-3003');
+    expect(ece.appleRefresh).not.toContain('apple-yenileme');
+    expect(SecretBox.forApple(app.get<Env>(ENV)).open(ece.appleRefresh as string)).toBe('apple-yenileme');
+    const ikinci = await call(app, 'POST', '/auth/apple', {
+      kimlikJetonu: jeton,
+      yetkiKodu: 'yetki-kodu-2',
+      platform: 'IOS',
+    });
+    expect(exchange).toHaveBeenCalledTimes(1);
     expect(ikinci.body.tip).toBe('giris');
     expect(
       (

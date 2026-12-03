@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { uuidv7 } from '@rengarenk/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AgentService } from '../src/agent/agent.service.js';
 import { ApprovalExecutor } from '../src/approvals/approval-executor.js';
+import { parseLegalDrafts } from '../src/consents/legal-drafts.js';
 import type { Db } from '../src/database/prisma.js';
 import { NotificationService } from '../src/notifications/notification.service.js';
 import { NotificationEvents } from '../src/notifications/notification-events.js';
@@ -27,6 +30,19 @@ async function uye(phone: string) {
 
 const METIN =
   '## 1. Taraflar\n\nPlatform Rengarenk’tir.\n\n## 7. Ödemeler\n\nSatın alınan haklar iade edilmez.';
+
+describe('yasal metin taslak dosyası', () => {
+  it('iç notlar kullanıcıya gösterilen metne girmez; marka adı Rengarenksite', () => {
+    const d = parseLegalDrafts(
+      readFileSync(resolve('../../docs/kapsam/06-yasal-metin-taslaklari.md'), 'utf8'),
+    );
+    expect(d).toHaveLength(8);
+    for (const t of d) {
+      expect(t.body).not.toMatch(/Avukat notu|İç süreç notu|sahip kararı|Karar \d/);
+      expect(t.body).not.toMatch(/Rengarenk(?!site)/);
+    }
+  });
+});
 
 describe('yasal metinler: taslak, karşılaştırma, sahip onayıyla yayın, yeniden onay (Karar 46, 59)', () => {
   it('onaylanmış taslak değişmez; düzenleme yeni sürüm açar, yayın sahip onayıyla, esaslı değişiklik girişte onaylatılır', async () => {

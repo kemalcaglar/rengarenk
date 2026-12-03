@@ -30,7 +30,8 @@ import { blockHash } from '../moderation/blocklist.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { RateLimiter } from '../ratelimit/rate-limiter.js';
 import { IdentityError, type IdentityProvider } from '../staff/identity.js';
-import { randomToken } from '../staff/secret-box.js';
+import { randomToken, SecretBox } from '../staff/secret-box.js';
+import { APPLE_TOKENS, type AppleTokens } from './apple-tokens.js';
 import { AuthService } from './auth.service.js';
 import { dummyHash, hashPassword, verifyPassword } from './password.js';
 import { sha256 } from './tokens.js';
@@ -52,6 +53,8 @@ interface KayitJetonu {
   /** Google ya da Apple'ın verdiği ad ve soyad: üyelikte formdakinin yerine geçer (kişi değiştiremez) */
   ad?: string | null;
   soyad?: string | null;
+  /** Şifreli Apple yenileme anahtarı */
+  appleYenileme?: string | null;
 }
 
 interface SosyalKimlik {
@@ -60,6 +63,7 @@ interface SosyalKimlik {
   dogru: boolean;
   ad: string | null;
   soyad: string | null;
+  appleYenileme?: string | null;
 }
 
 const tamAd = (ad: string, soyad: string) => `${ad} ${soyad}`.trim();
@@ -73,6 +77,7 @@ const tamAd = (ad: string, soyad: string) => `${ad} ${soyad}`.trim();
 export class SignupService {
   private readonly log = new Logger('Üyelik');
   private readonly redirectUri: string;
+  private readonly appleKutu: SecretBox;
 
   constructor(
     @Inject(PRISMA) private readonly db: Db,
@@ -86,7 +91,9 @@ export class SignupService {
     private readonly limiter: RateLimiter,
     private readonly consents: ConsentService,
     @Optional() private readonly ads?: AdsService,
+    @Optional() @Inject(APPLE_TOKENS) private readonly appleTokens?: AppleTokens | null,
   ) {
+    this.appleKutu = SecretBox.forApple(env);
     this.redirectUri = `${env.WEB_ORIGIN}/api/oturum/google/donus`;
   }
 
@@ -122,6 +129,7 @@ export class SignupService {
         passwordHash,
         provider: sosyal?.saglayici ?? null,
         providerSub: sosyal?.kimlik ?? null,
+        appleRefresh: sosyal?.appleYenileme ?? null,
         // Google ya da Apple'ın doğruladığı adres, kişi değiştirmediyse doğrulanmış sayılır
         emailVerified: !!sosyal?.dogru && sosyal.eposta === eposta,
         consents: b.consents as unknown as Prisma.InputJsonValue,
@@ -179,6 +187,7 @@ export class SignupService {
             passwordHash: p.passwordHash,
             googleSub: p.provider === 'google' ? p.providerSub : null,
             appleSub: p.provider === 'apple' ? p.providerSub : null,
+            appleRefresh: p.provider === 'apple' ? p.appleRefresh : null,
           },
         });
         await tx.account.create({
@@ -355,7 +364,14 @@ export class SignupService {
 
   /** iPhone'da Apple ile giriş: kimlik jetonu doğrulanır; ad ve soyadı Apple yalnızca ilk seferde verir. */
   async appleLogin(
-    b: { kimlikJetonu: string; ad?: string; soyad?: string; platform: Platform; kurulum?: string },
+    b: {
+      kimlikJetonu: string;
+      yetkiKodu?: string;
+      ad?: string;
+      soyad?: string;
+      platform: Platform;
+      kurulum?: string;
+    },
     ip?: string,
   ): Promise<SocialLoginResult> {
     if (!this.apple) throw new ServiceUnavailableException('Apple ile giriş şu an kapalı');
@@ -369,9 +385,30 @@ export class SignupService {
     }
     return this.sosyal(
       'apple',
-      { sub: id.sub, eposta: id.email, dogru: id.emailVerified, ad: b.ad || null, soyad: b.soyad || null },
+      {
+        sub: id.sub,
+        eposta: id.email,
+        dogru: id.emailVerified,
+        ad: b.ad || null,
+        soyad: b.soyad || null,
+        appleYenileme: await this.appleYenileme(id.sub, b.yetkiKodu),
+      },
       { platform: b.platform, ip, kurulum: b.kurulum },
     );
+  }
+
+  /** Apple yenileme anahtarı bir kez alınır ve şifreli saklanır; alınamazsa giriş sürer, sonraki girişte denenir */
+  private async appleYenileme(sub: string, yetkiKodu?: string): Promise<string | null> {
+    if (!yetkiKodu || !this.appleTokens) return null;
+    const var_ = await this.db.user.findFirst({ where: { appleSub: sub }, select: { appleRefresh: true } });
+    if (var_?.appleRefresh) return null;
+    try {
+      const t = await this.appleTokens.exchange(yetkiKodu);
+      return t ? this.appleKutu.seal(t) : null;
+    } catch (err) {
+      this.log.warn((err as Error).message);
+      return null;
+    }
   }
 
   /**
@@ -415,6 +452,8 @@ export class SignupService {
             tx,
           );
         }
+        if (k.appleYenileme)
+          await tx.user.update({ where: { id: userId }, data: { appleRefresh: k.appleYenileme } });
         return this.auth.signInTx(tx, userId, { ...p, yol: saglayici });
       });
       return { tip: 'giris', ...pair };
@@ -427,6 +466,7 @@ export class SignupService {
       dogru: k.dogru,
       ad: k.ad,
       soyad: k.soyad,
+      ...(k.appleYenileme ? { appleYenileme: k.appleYenileme } : {}),
     };
     return {
       tip: 'kayit',

@@ -42,6 +42,7 @@ export async function appleIle(): Promise<SocialLoginResult | null> {
     if (!c.identityToken) throw new Error('Apple kimliği alınamadı');
     return post<SocialLoginResult>('/auth/apple', {
       kimlikJetonu: c.identityToken,
+      ...(c.authorizationCode ? { yetkiKodu: c.authorizationCode } : {}),
       ...(c.fullName?.givenName ? { ad: c.fullName.givenName } : {}),
       ...(c.fullName?.familyName ? { soyad: c.fullName.familyName } : {}),
       platform: 'IOS',

@@ -1,6 +1,6 @@
 # Yasal metin taslakları
 
-Sürüm 0.1 · 7 Kasım 2026 · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
+Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
 
 Yayına girecek her metin yönetim konsolunda sürümlü tutulur ve kullanıcının hangi sürümü ne zaman onayladığı saklanır (Karar 46).
 
@@ -19,18 +19,18 @@ Yayına girecek her metin yönetim konsolunda sürümlü tutulur ve kullanıcın
 
 ### 1.1 Taraflar
 
-Bu koşullar, rengarenksite.com sitesi ve Rengarenk mobil uygulamasını ("Platform") işleten \[Şirket unvanı\] (MERSİS: \[no\], adres: \[adres\], KEP: \[adres\]; "Rengarenk") ile Platform'a üye olan kişi ("Kullanıcı") arasındadır. Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) ayrıca Galeri hizmet sözleşmesine tabidir.
+Bu koşullar, rengarenksite.com sitesi ve Rengarenksite mobil uygulamasını ("Platform") işleten \[Şirket unvanı\] (MERSİS: \[no\], adres: \[adres\], KEP: \[adres\]; "Rengarenksite") ile Platform'a üye olan kişi ("Kullanıcı") arasındadır. Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) ayrıca Galeri hizmet sözleşmesine tabidir.
 
 ### 1.2 Hizmetin konusu
 
-Rengarenk tersine ilan platformudur: aradığı aracı tarif eden kullanıcı bir talep yayınlar, talebe uygun aracı olan satıcılar ona ilk mesajı gönderir. Rengarenk araç alım satımına taraf değildir; aracın malı, satıcısı veya ödeme aracısı olmaz. Taraflar arasındaki pazarlık, ödeme, devir ve noter işlemleri tarafların kendi sorumluluğundadır.
+Rengarenksite tersine ilan platformudur: aradığı aracı tarif eden kullanıcı bir talep yayınlar, talebe uygun aracı olan satıcılar ona ilk mesajı gönderir. Rengarenksite araç alım satımına taraf değildir; aracın malı, satıcısı veya ödeme aracısı olmaz. Taraflar arasındaki pazarlık, ödeme, devir ve noter işlemleri tarafların kendi sorumluluğundadır.
 
 Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "aracı hizmet sağlayıcı" ve ikinci el araç mevzuatı kapsamında "ilan platformu" sayılıp sayılmadığı bu bölümün ifadesini belirler.
 
 ### 1.3 Üyelik
 
 - Üye olmak için 18 yaşını doldurmuş olmak ve cep telefonu numarasını WhatsApp'a gönderilen kodla doğrulamak gerekir. Bir telefon numarasıyla yalnızca bir bireysel hesap açılabilir.
-- Kullanıcı, verdiği bilgilerin doğru olduğunu ve hesabının güvenliğinden kendisinin sorumlu olduğunu kabul eder. Doğrulama kodunu kimseyle paylaşmaz; Rengarenk çalışanları kodu hiçbir zaman sormaz.
+- Kullanıcı, verdiği bilgilerin doğru olduğunu ve hesabının güvenliğinden kendisinin sorumlu olduğunu kabul eder. Doğrulama kodunu kimseyle paylaşmaz; Rengarenksite çalışanları kodu hiçbir zaman sormaz.
 - Kurumsal hesap, başvuru ve belge kontrolünden sonra açılır.
 
 ### 1.4 Talepler
@@ -43,12 +43,12 @@ Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "a
 
 - Satıcılar taleplere ilk mesaj gönderir. Bireysel kullanıcıların her gün 5 ücretsiz ilk mesaj hakkı vardır; kurumsal hesapların hakkı paketlerine göre belirlenir. Ek haklar satın alınabilir.
 - **Yasak davranışlar:** aracı görmeden kapora veya ön ödeme istemek; Platform dışı ödeme bağlantısı göndermek; başkası adına hareket etmek; hakaret, tehdit ve taciz; aynı mesajı çok sayıda kullanıcıya göndermek; gerçeğe aykırı araç bilgisi vermek.
-- Rengarenk, dolandırıcılığı önlemek için mesajları otomatik sistemlerle tarar; IBAN, telefon numarası ve şüpheli bağlantıları işaretleyebilir, yüksek riskli mesajları gizleyebilir. Bu tarama kişisel veriler maskelenerek yapılır (KVKK aydınlatma metni, bölüm 2).
+- Rengarenksite, dolandırıcılığı önlemek için mesajları otomatik sistemlerle tarar; IBAN, telefon numarası ve şüpheli bağlantıları işaretleyebilir, yüksek riskli mesajları gizleyebilir. Bu tarama kişisel veriler maskelenerek yapılır (KVKK aydınlatma metni, bölüm 2).
 
 ### 1.6 Ücretli hizmetler
 
 - Ücretli hizmetler: ek talep hakkı, ek ilk mesaj, talep uzatma, üst sıra, acil arıyorum etiketi, ana sayfa vitrini ve kurumsal paketler. Güncel fiyatlar satın alma ekranında KDV dahil gösterilir.
-- Web'den yapılan ödemeler \[PayTR ödeme kuruluşu\] aracılığıyla alınır; kart bilgileri Rengarenk tarafından saklanmaz. Mobil uygulamadan yapılan satın almalar Apple App Store veya Google Play üzerinden yapılır ve o mağazanın koşullarına tabidir.
+- Web'den yapılan ödemeler \[PayTR ödeme kuruluşu\] aracılığıyla alınır; kart bilgileri Rengarenksite tarafından saklanmaz. Mobil uygulamadan yapılan satın almalar Apple App Store veya Google Play üzerinden yapılır ve o mağazanın koşullarına tabidir.
 - Cayma hakkı ve iade kuralları Ön bilgilendirme formunda ve Mesafeli hizmet sözleşmesinde yer alır.
 
 ### 1.7 Satıcı rozetleri ve yıldızlar
@@ -59,17 +59,17 @@ Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "a
 
 ### 1.8 Moderasyon ve yaptırımlar
 
-- Koşullara aykırı durumlarda Rengarenk; uyarı, içeriği gizleme, 24 saatlik askı ve kalıcı engelleme yaptırımlarından birini uygulayabilir. Kararlar ve gerekçeleri kullanıcıya bildirilir.
+- Koşullara aykırı durumlarda Rengarenksite; uyarı, içeriği gizleme, 24 saatlik askı ve kalıcı engelleme yaptırımlarından birini uygulayabilir. Kararlar ve gerekçeleri kullanıcıya bildirilir.
 - Bazı kararlar otomatik sistemlerle verilir. Kullanıcı karardan itibaren 7 gün içinde itiraz edebilir; otomatik kararlara itiraz her zaman bir çalışan tarafından incelenir.
 - Hukuka aykırı içerik bildirimleri yardım merkezindeki form ve \[e-posta\] üzerinden yapılabilir.
 
 ### 1.9 Fikri mülkiyet
 
-Platform'un yazılımı, tasarımı ve markası Rengarenk'e aittir; katalogdaki temsilî araç fotoğrafları açık lisanslıdır ve her fotoğrafın yazarı, lisansı ve kaynağı altında belirtilir. Kullanıcı, yüklediği içerik (talep metni, fotoğraf) için Rengarenk'e Platform'da gösterme ve hizmeti sunma amacıyla sınırlı, ücretsiz ve devredilemez bir kullanım izni verir; bu izin içerik kaldırılınca sona erer.
+Platform'un yazılımı, tasarımı ve markası Rengarenksite'ye aittir; katalogdaki temsilî araç fotoğrafları açık lisanslıdır ve her fotoğrafın yazarı, lisansı ve kaynağı altında belirtilir. Kullanıcı, yüklediği içerik (talep metni, fotoğraf) için Rengarenksite'ye Platform'da gösterme ve hizmeti sunma amacıyla sınırlı, ücretsiz ve devredilemez bir kullanım izni verir; bu izin içerik kaldırılınca sona erer.
 
 ### 1.10 Sorumluluğun sınırları
 
-Rengarenk; aracın durumu, geçmişi, fiyatı ve satıcının beyanlarının doğruluğu için garanti vermez. Kullanıcıya aracı görmeden ödeme yapmaması, ekspertiz yaptırması ve ruhsat bilgilerini kontrol etmesi önerilir. Rengarenk'in sorumluluğu, kanunen sınırlanamayan haller saklı kalmak üzere, kullanıcının son 12 ayda Rengarenk'e ödediği tutarla sınırlıdır.
+Rengarenksite; aracın durumu, geçmişi, fiyatı ve satıcının beyanlarının doğruluğu için garanti vermez. Kullanıcıya aracı görmeden ödeme yapmaması, ekspertiz yaptırması ve ruhsat bilgilerini kontrol etmesi önerilir. Rengarenksite'nin sorumluluğu, kanunen sınırlanamayan haller saklı kalmak üzere, kullanıcının son 12 ayda Rengarenksite'ye ödediği tutarla sınırlıdır.
 
 Avukat notu: tüketiciye karşı sorumluluk sınırı hükmünün geçerliliği değerlendirilmeli.
 
@@ -79,7 +79,7 @@ Kişisel veriler KVKK aydınlatma metnine uygun işlenir. Reklam ölçümü ve t
 
 ### 1.12 Değişiklikler
 
-Rengarenk bu koşulları değiştirebilir. Esaslı değişiklikler yürürlükten en az 15 gün önce bildirilir ve bir sonraki girişte yeni sürüm onaylatılır. Kullanıcı kabul etmezse hesabını kapatabilir; bu durumda kullanılmamış hakların iadesi 1.13'e göre yapılır.
+Rengarenksite bu koşulları değiştirebilir. Esaslı değişiklikler yürürlükten en az 15 gün önce bildirilir ve bir sonraki girişte yeni sürüm onaylatılır. Kullanıcı kabul etmezse hesabını kapatabilir; bu durumda kullanılmamış hakların iadesi 1.13'e göre yapılır.
 
 ### 1.13 Hesabın kapatılması
 
@@ -108,7 +108,7 @@ Yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-po
 | Kimlik ve iletişim: ad soyad, cep telefonu, e-posta | Üyelik, giriş, hesap güvenliği, bildirimler | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | Talep ve portföy bilgileri, fotoğraflar | Talebin yayınlanması, eşleştirme, satıcıların ulaşabilmesi | Sözleşmenin ifası (m.5/2-c) |
 | Mesajlar | Alıcı ile satıcı arasında iletişim; dolandırıcılığa karşı maskeli otomatik tarama | Sözleşmenin ifası (m.5/2-c); meşru menfaat (m.5/2-f) |
-| İşlem bilgileri: sipariş, fatura, iade | Satın alma, faturalandırma, iade | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
+| İşlem bilgileri: sipariş, fatura bilgileri ve fatura adresi, iade | Satın alma, faturalandırma, iade | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
 | Kurumsal başvuru belgeleri: yetki belgesi, vergi levhası, ticaret sicil bilgileri | Galeri doğrulaması | Hukuki yükümlülük (m.5/2-ç); sözleşmenin ifası (m.5/2-c) |
 | Erişim kayıtları: IP adresi, tarih, cihaz | Güvenlik, yasal saklama | Kanunlarda öngörülme ve hukuki yükümlülük (m.5/2-a, ç; 5651 sayılı Kanun) |
 | Yıldızlar, şikâyetler, moderasyon kayıtları | Rozetler, güvenli Platform, itirazların incelenmesi | Meşru menfaat (m.5/2-f); bir hakkın korunması (m.5/2-e) |
@@ -131,14 +131,16 @@ Dolandırıcılığı önlemek, destek taleplerine hızlı yanıt vermek ve tale
 | e-Arşiv fatura entegratörü | Fatura düzenleme | Türkiye |
 | Meta Platforms (WhatsApp Business) | Doğrulama kodu ve kritik bildirimler | Yurt dışı, standart sözleşmeyle |
 | İleti Yönetim Sistemi (İYS) | Ticari ileti onaylarının kaydı | Türkiye |
-| Google (Firebase Cloud Messaging) | Bildirim iletimi | Yurt dışı, standart sözleşmeyle |
+| Google (Firebase Cloud Messaging) | Android bildirimlerinin iletimi | Yurt dışı, standart sözleşmeyle |
+| Apple (Push Notification service) | iPhone bildirimlerinin iletimi | Yurt dışı, standart sözleşmeyle |
+| Google ve Apple ile giriş | Bu yolu seçersen kimliğinin doğrulanması | Yurt dışı |
 | Apple ve Google mağazaları, RevenueCat | Mobil satın almaların doğrulanması | Yurt dışı, standart sözleşmeyle |
 | Meta ve Google (reklam) | Reklam ölçümü, yalnızca açık rıza verenler için | Yurt dışı |
 | Yetkili kamu kurum ve kuruluşları | Yasal talepler | Türkiye |
 
 Yurt dışına aktarımlar KVKK m.9 kapsamında standart sözleşmeyle yapılır ve sözleşmeler imzadan sonra 5 iş günü içinde Kurum'a bildirilir.
 
-Avukat notu: (0) Barındırma 12 Kasım 2026'da Amazon Web Services Frankfurt'a taşındı (Karar 37); avukat Frankfurt'ta kalınmasını uygun buldu (21 Kasım 2026), standart sözleşme ve bildirim yine zorunlu: AWS ile KVKK standart sözleşmesinin nasıl imzalanacağı, bildirimin zamanı, e-Arşiv/fatura kayıtları ve 5651 trafik kayıtlarının yurt dışında tutulabilmesi teyit edilmeli. (1) Meta ve Google'ın reklam ürünleri için KVKK standart sözleşmesi imzalayıp imzalamadığı teyit edilmeli; imzalamıyorlarsa düzenli bir aktarım için açık rıza tek başına yeterli olmayabilir. (2) RevenueCat ile standart sözleşme imkanı araştırılmalı; push bildirimleri için cihaz kimlikleri Google'a (FCM) ve Apple'a (APNs) gider, bunlar için de aynı soru geçerlidir. (3) Maskeli verinin kişisel veri sayılıp sayılmadığı değerlendirilmeli; sayılsa da sayılmasa da standart sözleşme yapılması önerilir.
+Avukat notu: (0) Barındırma 12 Kasım 2026'da Amazon Web Services Frankfurt'a taşındı (Karar 37); avukat Frankfurt'ta kalınmasını uygun buldu (21 Kasım 2026), standart sözleşme ve bildirim yine zorunlu: AWS ile KVKK standart sözleşmesinin nasıl imzalanacağı, bildirimin zamanı, e-Arşiv/fatura kayıtları ve 5651 trafik kayıtlarının yurt dışında tutulabilmesi teyit edilmeli. (1) Meta ve Google'ın reklam ürünleri için KVKK standart sözleşmesi imzalayıp imzalamadığı teyit edilmeli; imzalamıyorlarsa düzenli bir aktarım için açık rıza tek başına yeterli olmayabilir. (2) RevenueCat ile standart sözleşme imkanı araştırılmalı; push bildirimleri için cihaz kimlikleri Android'de Google'a (FCM), iPhone'da doğrudan Apple'a (APNs; 3 Aralık 2026) gider, bunlar ve Google/Apple ile giriş için de aynı soru geçerlidir. (3) Maskeli verinin kişisel veri sayılıp sayılmadığı değerlendirilmeli; sayılsa da sayılmasa da standart sözleşme yapılması önerilir.
 
 ### 2.5 Verileri nasıl topluyoruz
 
@@ -169,27 +171,27 @@ Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, işleme amacını 
 
 Kutu metni (işaretsiz, isteğe bağlı):
 
-> Reklamların etkisini ölçebilmek için Rengarenk'te yaptığım üyelik, talep ve satın alma gibi işlemlerin, çerez ve cihaz kimlikleriyle birlikte Meta ve Google'a aktarılmasına açık rıza veriyorum.
+> Reklamların etkisini ölçebilmek için Rengarenksite'de yaptığım üyelik, talep ve satın alma gibi işlemlerin, çerez ve cihaz kimlikleriyle birlikte Meta ve Google'a aktarılmasına açık rıza veriyorum.
 
 Açıklama (kutunun altında, "Ayrıntılar" bağlantısıyla açılır):
 
 - **Ne paylaşılır:** işlem türü (üyelik, talep oluşturma, satın alma), tarihi, tutarı ve e-posta ile telefonunun geri döndürülemez şekilde şifrelenmiş (karma) hali. Mesajların, talep içeriğin ve adın paylaşılmaz.
 - **Neden:** hangi reklamın işe yaradığını ölçmek ve reklam bütçesini doğru kullanmak.
 - **Kime ve nereye:** Meta Platforms ve Google; veriler yurt dışında işlenir.
-- **Rıza vermezsen:** Rengarenk'i aynı şekilde kullanmaya devam edersin; yalnızca senin işlemlerin ölçüme girmez.
+- **Rıza vermezsen:** Rengarenksite'yi aynı şekilde kullanmaya devam edersin; yalnızca senin işlemlerin ölçüme girmez.
 - **Geri alma:** Ayarlar > Gizlilik veya çerez panelinden istediğin zaman; geri alma ileriye dönük geçerlidir.
 
 ## 4. Ticari elektronik ileti onay metni
 
 Üyelikte ve Ayarlar'da, her kanal için ayrı ve işaretsiz kutu:
 
-> Rengarenk'in kampanya, indirim ve yeniliklerinden haberdar olmak için \[ \] e-posta \[ \] bildirim yoluyla ticari elektronik ileti almayı kabul ediyorum.
+> Rengarenksite'nin kampanya, indirim ve yeniliklerinden haberdar olmak için \[ \] e-posta \[ \] bildirim yoluyla ticari elektronik ileti almayı kabul ediyorum.
 
-Kampanya SMS ya da WhatsApp'tan gönderilmez (sahip kararı, 22 Kasım 2026).
+Kampanya SMS ya da WhatsApp'tan gönderilmez.
 
-- Onay, ret ve geri alma İleti Yönetim Sistemi'ne (İYS) iletilir; İYS üzerinden verilen ret de Rengarenk'e yansır.
+- Onay, ret ve geri alma İleti Yönetim Sistemi'ne (İYS) iletilir; İYS üzerinden verilen ret de Rengarenksite'ye yansır.
 - Her ticari iletide tek tıkla ayrılma bağlantısı bulunur.
-- Ticari ileti haftada en fazla 2 kez ve 21.00–09.00 saatleri dışında gönderilir (Karar 49).
+- Ticari ileti haftada en fazla 2 kez ve 21.00–09.00 saatleri dışında gönderilir.
 - Hesabınla ilgili işlemsel bildirimler (doğrulama kodu, ödeme, "ilk mesajın geldi", talep süresinin dolması) bu onaydan bağımsızdır ve reklam içermez.
 
 Avukat notu: ürün kapsamında not edilen Anayasa Mahkemesi'nin 2026/42 sayılı kararının 6563 sayılı Kanun m.9/1 üzerindeki etkisi bu metni değiştirebilir.
@@ -211,7 +213,7 @@ Siteye ilk girişte panel açılır. "Tümünü kabul et" ve "Yalnızca zorunlu"
 
 ### 5.3 Çerez listesi
 
-Panelde, her çerezin adı, sahibi (Rengarenk veya üçüncü taraf), amacı ve süresi tablo halinde gösterilir. Liste canlıya çıkmadan önce sitedeki gerçek çerezlerden otomatik üretilir ve her sürümde güncellenir.
+Panelde, her çerezin adı, sahibi (Rengarenksite veya üçüncü taraf), amacı ve süresi tablo halinde gösterilir. Liste canlıya çıkmadan önce sitedeki gerçek çerezlerden otomatik üretilir ve her sürümde güncellenir.
 
 ### 5.4 Tercihi değiştirme
 
@@ -224,7 +226,7 @@ Her web ödemesinde sepetin içeriğiyle doldurulur, en az 12 punto gösterilir,
 1. **Hizmet sağlayıcı:** \[Şirket unvanı\], MERSİS \[no\], adres \[adres\], telefon \[numara\], e-posta \[adres\], KEP \[adres\].
 2. **Hizmetin temel nitelikleri:** \[sepetteki kalemler; her biri için adı, adedi ve süresi; örn. "Üst sıra · 7 gün · BMW 3 Serisi talebi"\].
 3. **Toplam fiyat:** \[tutar\] TL, tüm vergiler dahil. Ek ücret yoktur.
-4. **Ödeme:** kredi veya banka kartıyla, PayTR ödeme altyapısı üzerinden. Kart bilgileri Rengarenk'te saklanmaz.
+4. **Ödeme:** kredi veya banka kartıyla, PayTR ödeme altyapısı üzerinden. Kart bilgileri Rengarenksite'de saklanmaz.
 5. **İfa:** haklar ödeme onaylanır onaylanmaz hesabına tanımlanır. Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, aşağıdaki ikinci onayı verdiysen hemen başlar.
 6. **Cayma hakkı:** sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilirsin.
     - Ek talep ve ilk mesaj hakları kullanılmadıysa tam, kısmen kullanıldıysa kullanılmayan kısım oranında iade edilir.
@@ -234,7 +236,7 @@ Her web ödemesinde sepetin içeriğiyle doldurulur, en az 12 punto gösterilir,
 9. **Şikâyet ve başvuru:** destek sohbeti ve \[e-posta\]; parasal sınırlar dahilinde tüketici hakem heyetleri, aşan durumlarda tüketici mahkemeleri.
 10. **Sözleşmenin saklanması:** form ve sözleşme sana e-postayla gönderilir; Haklarım ekranından da erişilebilir.
 
-Onay kutuları (Karar 39):
+Onay kutuları:
 
 - Zorunlu: "Ön Bilgilendirme Formu'nu ve Mesafeli Hizmet Sözleşmesi'ni okudum, onaylıyorum."
 - Sepette hemen başlayan hizmet varsa ayrı ve işaretsiz: "Öne çıkarma ve uzatma hizmetlerinin cayma süresi içinde hemen başlatılmasını talep ediyorum; hizmet başladığında bu kalemlerde cayma hakkımı kaybedeceğimi kabul ediyorum."
@@ -257,7 +259,7 @@ Onay kutuları (Karar 39):
 
 Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) içindir. Tüketici işlemi değildir; Kullanım koşulları bu sözleşmeyle çelişmediği ölçüde geçerlidir.
 
-1. **Taraflar:** \[Şirket unvanı\] ("Rengarenk") ve kurumsal hesabı açan işletme \[unvan, vergi no, MERSİS, adres\] ("Galeri").
+1. **Taraflar:** \[Şirket unvanı\] ("Rengarenksite") ve kurumsal hesabı açan işletme \[unvan, vergi no, MERSİS, adres\] ("Galeri").
 2. **Konu:** Galeri'nin taleplere ilk mesaj göndermesi, portföy yüklemesi, eşleşme bildirimleri ve seçtiği pakette yer alan diğer hizmetler.
 3. **Paketler ve ücret:** Başlangıç, Profesyonel ve Kurumsal paketlerin içeriği ve fiyatları paket seçim ekranında gösterilir; fiyatlara KDV eklenir. Ödeme aylık veya yıllık, kayıtlı kartla dönem başında alınır. Galeri abonelikleri yalnızca web sitesinden satın alınır.
 4. **Deneme:** yeni Galeri'ye kart bilgisi istenmeden 30 günlük deneme tanınır (Profesyonel özellikleri, 15 portföy aracı, günde 10 ilk mesaj). Deneme kendiliğinden sona erer; Galeri paket seçmezse ücret alınmaz.
@@ -272,8 +274,8 @@ Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) içindir. Tüketic
 9. **Kişisel veriler:** Galeri, alıcıyla Platform üzerinden kurduğu iletişimden ve alıcının kendisiyle paylaştığı telefon numarasından sonra yaptığı işlemlerde ayrı bir veri sorumlusudur. Alıcı verilerini yalnızca ilgili araç satışı için kullanır, alıcının onayı olmadan ticari ileti göndermez ve üçüncü kişilerle paylaşmaz.
 10. **Rozetler ve yıldızlar:** rozet kuralları Kullanım koşulları 1.7'dedir. Galeri kendi yıldız ortalamasını ve dağılımını panelinde görür; yıldızı verenin kimliği gösterilmez. Galeri 1 yıldızlı değerlendirmeye itiraz edebilir. Galeri isterse panelinden, portföy fotoğraflarının ilgili modelin temsilî görseli olarak kendi adıyla gösterilmesine izin verebilir; bu izin istediği zaman geri alınır.
 11. **Yaptırımlar:** ihlalde uyarı, ilk mesaj gönderiminin durdurulması, askı ve fesih uygulanabilir. Kapora talebi, sahte araç ve kimlik sahteciliği ağır ihlaldir; hesabın kalıcı olarak kapatılmasına ve ödenmiş dönem ücretinin iade edilmemesine yol açabilir.
-12. **Hizmet sürekliliği:** Rengarenk planlı bakımları en az 24 saat önce duyurur. Rengarenk'ten kaynaklanan ve bir takvim ayında toplam 24 saati aşan kesintilerde, kesinti süresi kadar abonelik uzatılır.
-13. **Sorumluluk:** Rengarenk araç satışının sonucunu garanti etmez. Rengarenk'in toplam sorumluluğu, kast ve ağır ihmal halleri dışında, Galeri'nin son 12 ayda ödediği abonelik bedeliyle sınırlıdır.
+12. **Hizmet sürekliliği:** Rengarenksite planlı bakımları en az 24 saat önce duyurur. Rengarenksite'den kaynaklanan ve bir takvim ayında toplam 24 saati aşan kesintilerde, kesinti süresi kadar abonelik uzatılır.
+13. **Sorumluluk:** Rengarenksite araç satışının sonucunu garanti etmez. Rengarenksite'nin toplam sorumluluğu, kast ve ağır ihmal halleri dışında, Galeri'nin son 12 ayda ödediği abonelik bedeliyle sınırlıdır.
 14. **Süre ve fesih:** sözleşme abonelik süresince geçerlidir. Taraflardan biri ağır ihlalde yazılı bildirimle derhal feshedebilir.
 15. **Uyuşmazlık:** Türk hukuku uygulanır; \[İstanbul (Çağlayan)\] mahkemeleri ve icra daireleri yetkilidir.
 

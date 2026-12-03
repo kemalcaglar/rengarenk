@@ -92,6 +92,7 @@ describe('hesap kapatma (Karar 31, 39, 59; sahip kararı 9 Kasım 2026)', () => 
   it('SMS koduyla kapanır, veri anonimleşir, iade yalnızca öneri olarak Sahip’e düşer', async () => {
     const tel = '+905334440001';
     const ayse = await login(tel, ['Ayşe', 'Yılmaz']);
+    await db.user.update({ where: { id: ayse.userId }, data: { appleSub: 'a-1', appleRefresh: 'kutu' } });
     const o = await satinAl(ayse.token, 'mesaj_10');
     for (let i = 0; i < 6; i++) {
       await db.$transaction((tx) =>
@@ -155,6 +156,10 @@ describe('hesap kapatma (Karar 31, 39, 59; sahip kararı 9 Kasım 2026)', () => 
     await expect(db.accountClosure.delete({ where: { id: k.id } })).rejects.toThrow();
     expect(await db.auditLog.count({ where: { action: 'hesap_kapatildi', entityId: ayse.userId } })).toBe(1);
     expect(await db.outboxEvent.count({ where: { type: 'hesap.kapatildi' } })).toBe(1);
+    // Apple bağlantısını işçi keser; anahtar kullanıcı kaydından silinir
+    const kes = await db.outboxEvent.findFirstOrThrow({ where: { type: 'hesap.apple_kes' } });
+    expect(kes.payload).toMatchObject({ anahtar: 'kutu' });
+    expect((await db.user.findUniqueOrThrow({ where: { id: ayse.userId } })).appleRefresh).toBeNull();
 
     // İade: ajan öneri açar, para iadesi yok; yalnızca Sahip onaylar, yürütücü yapar
     const a = await db.approval.findFirstOrThrow({

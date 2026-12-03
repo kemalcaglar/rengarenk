@@ -7,9 +7,11 @@ import { AgentService } from './agent/agent.service.js';
 import { AnalyticsService } from './analytics/analytics.service.js';
 import { ApprovalService } from './approvals/approval.service.js';
 import { ApprovalExecutor } from './approvals/approval-executor.js';
+import { createAppleTokens } from './auth/apple-tokens.js';
 import { CampaignService } from './campaigns/campaign.service.js';
 import { CatalogPipelineService } from './catalog/catalog-pipeline.service.js';
 import { gorselsizTalep } from './catalog/talep-foto.js';
+import { ENV, type Env } from './config/env.js';
 import { ScheduledReportService } from './dashboard/scheduled-report.service.js';
 import { type Db, PRISMA } from './database/prisma.js';
 import { DemandService } from './demands/demand.service.js';
@@ -34,6 +36,7 @@ import { PrivacyService } from './privacy/privacy.service.js';
 import { RetentionService } from './privacy/retention.service.js';
 import { QueueService } from './queue/queue.service.js';
 import { DemandSearchService } from './search/demand-search.service.js';
+import { SecretBox } from './staff/secret-box.js';
 import { STAFF_ALERT_EVENTS, StaffAlertService } from './staff-alerts/staff-alert.service.js';
 import { SupportService } from './support/support.service.js';
 import { SupportAgent } from './support/support-agent.js';
@@ -293,6 +296,14 @@ for (const [olay, kuyruk] of [
 ] as const) {
   await queue.consume<{ userId: string }>(olay, kuyruk, ({ userId }) => ticari.iysEsitle(iys, userId));
 }
+// Apple ile giren kişi hesabını kapattı: Apple'daki uygulama bağlantısı kesilir; geçici hatada olay yeniden denenir
+const ortam = app.get<Env>(ENV);
+const appleBaglanti = createAppleTokens(ortam);
+const appleKutu = SecretBox.forApple(ortam);
+await queue.consume<{ anahtar: string }>('hesap.apple_kes', 'apple-kes', async ({ anahtar }) => {
+  if (!appleBaglanti) throw new Error('Apple giriş anahtarı yok; bağlantı kesilemedi');
+  await appleBaglanti.revoke(appleKutu.open(anahtar));
+});
 // İade yürütüldü (iade yürütücü süreci): e-Arşiv iptal edilir ya da belge konsoldan beklenir
 await queue.consume<{ refundId: string }>('iade.yurutuldu', 'iade-fatura', ({ refundId }) =>
   orders.issueRefundInvoice(refundId),

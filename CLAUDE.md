@@ -536,6 +536,12 @@ pnpm format        # Biome ile biçimlendir
   "rengarenksite"; ekler "Rengarenksite'nin, 'de, 'ye"); ajan "Rengarenksite Ajanı". Teknik adlar ("rengarenk" veritabanı,
   `@rengarenk/*`, `rengarenk://`, buluş anahtarı `rengarenk`) değişmez. Uygulanmış göçlere dokunulmaz. Uygulama simgesi
   `apps/mobile/assets`, logo dosyaları `Rengarenk Proje Harici\Rengarenk PNG JPEG\Rengarenksite Logo`.
+  **Görsel kuralı (sahip, 3 Aralık 2026):** yeni üretilen her gönderi, hikâye, Reels, banner ve belgede logo yazısı
+  "rengarenksite" (bu klasörden); eski oluşturulmuş gönderi ve videolar düzeltilmez.
+- **Apple bağlantısını kesme (3 Aralık 2026):** Apple ile ilk girişte yetki kodu yenileme anahtarına çevrilir
+  (`auth/apple-tokens.ts`), `users.apple_refresh`'te şifreli durur; hesap kapanınca `hesap.apple_kes` olayıyla işçi Apple'da
+  iptal eder. Ayar `APPLE_GIRIS_KEY` (.p8 base64), `APPLE_GIRIS_KEY_ID`; yoksa giriş çalışır, anahtar saklanmaz. Yasal
+  taslak dosyasında "Avukat notu" ve "İç süreç notu" paragrafları metne girmez. API'de 272 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

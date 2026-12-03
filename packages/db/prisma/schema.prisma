@@ -73,6 +73,8 @@ model User {
   googleSub       String?    @unique @map("google_sub")
   /// @pii Apple kimliği (iPhone'da Apple ile giriş)
   appleSub        String?    @unique @map("apple_sub")
+  /// @pii Apple yenileme anahtarı (şifreli); hesap kapanınca Apple'daki bağlantı bununla kesilir
+  appleRefresh    String?    @map("apple_refresh")
   /// @pii Profildeki il ve ilçe (yeni talebin konumu bununla açılır)
   il              String?
   /// @pii
@@ -2608,6 +2610,8 @@ model PendingSignup {
   provider      String?
   /// @pii Google ya da Apple kimliği
   providerSub   String?  @map("provider_sub")
+  /// @pii Apple yenileme anahtarı (şifreli)
+  appleRefresh  String?  @map("apple_refresh")
   /// Google ya da Apple adresi doğrulanmış verdiyse
   emailVerified Boolean  @default(false) @map("email_verified")
   consents      Json

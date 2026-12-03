@@ -118,6 +118,8 @@ export type EventType =
   | 'destek.memnuniyet'
   // KVKK (Karar 58): veri kopyası istendi (işçi hazırlar) ve hazır; başvuru ve yanıtı
   | 'hesap.kapatildi'
+  // Apple ile giren kişi hesabını kapattı: işçi Apple'daki bağlantıyı keser (anahtar şifreli)
+  | 'hesap.apple_kes'
   | 'imha.yapildi'
   | 'ihlal.basladi'
   | 'resmi.yanitlandi'

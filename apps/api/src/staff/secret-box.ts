@@ -36,6 +36,11 @@ export class SecretBox {
     return new SecretBox(env.MESSAGE_SECRET_KEY ?? `gelistirme:${env.JWT_SECRET}`, 'teslim-kod');
   }
 
+  /** Apple ile giriş yenileme anahtarı (hesap kapanınca bağlantıyı kesmek için) */
+  static forApple(env: Env) {
+    return new SecretBox(env.MESSAGE_SECRET_KEY ?? `gelistirme:${env.JWT_SECRET}`, 'apple-giris');
+  }
+
   /** Ödeme kuruluşundaki saklı kartın kullanıcı anahtarı (galeri aboneliği) */
   static forPayments(env: Env) {
     return new SecretBox(env.MESSAGE_SECRET_KEY ?? `gelistirme:${env.JWT_SECRET}`, 'odeme-kart');

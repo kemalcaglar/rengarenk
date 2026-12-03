@@ -168,6 +168,8 @@ export const googleCallbackSchema = z
 export const appleLoginSchema = z
   .object({
     kimlikJetonu: z.string().min(20).max(8192),
+    /** Tek kullanımlık yetki kodu: hesap kapanınca Apple bağlantısını kesebilmek için */
+    yetkiKodu: z.string().min(10).max(2048).optional(),
     ad: z.string().trim().max(40).optional(),
     soyad: z.string().trim().max(40).optional(),
     platform: platformSchema,

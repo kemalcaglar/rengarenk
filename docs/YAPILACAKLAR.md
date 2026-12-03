@@ -308,7 +308,8 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   3. [x] Push anahtarı (APNs) alındı, Firebase'e yüklendi; sunucu kodu hazır.
   4. [ ] App Store Connect'te uygulama kaydı (Bundle ID `com.rengarenksite.app`). Ad: Rengarenksite (sahip kararı, 3 Aralık
      2026; marka adı da Rengarenksite).
-  5. [ ] App Store için ikinci anahtar: Sign in with Apple (hesap silen kişinin Apple bağlantısını kesmek için).
+  5. [ ] App Store için ikinci anahtar: Sign in with Apple (hesap silen kişinin Apple bağlantısını kesmek için). Kodu hazır
+     (3 Aralık 2026); anahtar gelince `.env.prod`'a `APPLE_GIRIS_KEY`, `APPLE_GIRIS_KEY_ID` girilir.
   6. [ ] İlk iPhone derlemesi ve TestFlight.
 - **Maliyet:** yılda 99 USD (Türkiye'de yaklaşık 1.029 TL). Satışlardan %15 komisyon.
 

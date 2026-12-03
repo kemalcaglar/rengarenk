@@ -117,6 +117,7 @@ export class AccountClosureService {
           passwordHash: null,
           googleSub: null,
           appleSub: null,
+          appleRefresh: null,
           il: null,
           ilce: null,
         },
@@ -243,6 +244,8 @@ export class AccountClosureService {
         },
         tx,
       );
+      // Apple ile giriş bağlantısı Apple'da da kesilir (App Store kuralı)
+      if (u.appleRefresh) await this.outbox.add(tx, 'hesap.apple_kes', { userId, anahtar: u.appleRefresh });
       await this.outbox.add(tx, 'hesap.kapatildi', {
         userId,
         iadeKurus: iadeler.reduce((t, i) => t + i.kurus, 0),

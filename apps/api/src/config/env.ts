@@ -217,6 +217,12 @@ const schema = z.object({
         .map((k) => k.trim())
         .filter(Boolean),
     ),
+  /** "Sign in with Apple" anahtarı (.p8, base64): hesap kapanınca Apple'daki bağlantı kesilir. Takım APNS_TEAM_ID */
+  APPLE_GIRIS_KEY: z.string().optional(),
+  APPLE_GIRIS_KEY_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/)
+    .optional(),
   /** Yönetime girebilecek şirket e-posta alanları, virgülle ayrılır. */
   STAFF_EMAIL_DOMAINS: z
     .string()
@@ -332,6 +338,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error('Vertex AI için VERTEX_SERVICE_ACCOUNT gerekli');
   if (e.PUSH_PROVIDER === 'fcm' && !e.FCM_SERVICE_ACCOUNT)
     throw new Error('FCM için FCM_SERVICE_ACCOUNT gerekli');
+  if (e.APPLE_GIRIS_KEY && !(e.APPLE_GIRIS_KEY_ID && e.APNS_TEAM_ID))
+    throw new Error('Apple giriş anahtarı için APPLE_GIRIS_KEY_ID ve APNS_TEAM_ID gerekli');
   if (e.APNS_KEY && !(e.APNS_KEY_ID && e.APNS_TEAM_ID))
     throw new Error('APNs için APNS_KEY_ID ve APNS_TEAM_ID gerekli');
   if (e.STORE_PROVIDER === 'revenuecat' && !e.REVENUECAT_WEBHOOK_AUTH) {

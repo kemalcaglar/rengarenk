@@ -15,7 +15,7 @@ export interface LegalDraft {
 
 /**
  * docs/kapsam/06-yasal-metin-taslaklari.md dosyasından metinler: "## N. Başlık" bölümleri sırayla anahtarlara
- * karşılık gelir (1 kullanım koşulları … 8 galeri sözleşmesi). "Avukat notu" ile başlayan paragraflar metne
+ * karşılık gelir (1 kullanım koşulları … 8 galeri sözleşmesi). "Avukat notu" ve "İç süreç notu" paragrafları metne
  * girmez (belgenin kendi kuralı); 9. bölüm (avukata sorular) alınmaz.
  */
 export function parseLegalDrafts(markdown: string): LegalDraft[] {
@@ -30,7 +30,7 @@ export function parseLegalDrafts(markdown: string): LegalDraft[] {
     if (!key) continue;
     const body = kacisiCoz(part.slice(nl + 1))
       .split(/\n{2,}/)
-      .filter((para) => !/^\s*(\*\*)?Avukat notu/i.test(para))
+      .filter((para) => !/^\s*(\*\*)?(Avukat notu|İç süreç notu)/i.test(para))
       .join('\n\n')
       .trim();
     out.push({ key, title: (m[2] as string).trim(), body });
