@@ -211,11 +211,17 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 13. adım: ETBİS kaydı
 
-- [ ] **Ne:** e-ticaret bilgi sistemi kaydı. Satışa başlamadan önce zorunlu.
+- [x] **Ne:** e-ticaret bilgi sistemi kaydı. Satışa başlamadan önce zorunlu.
+- **Yapıldı (5 Aralık 2026):** `https://www.rengarenksite.com` kayıtlı (işletme adı RENGARENKSİTE, "Aracı Hizmet
+  Sağlayıcı ve Hizmet Sağlayıcı"). Herkese açık sayfası ETBİS › Site Sorgulama'da.
+- [ ] ETBİS sayfasında KEP adresi boş görünüyor; işletme bilgilerinde girilebiliyorsa `kemal.caglar.2@hs01.kep.tr` eklenir.
 - **Nasıl:**
-  1. Şirket yetkilisi olarak `eticaret.gov.tr`'ye e-Devlet ile gir ve `rengarenksite.com`'u kaydet.
-  2. Verilen karekodu Claude'a gönder; sitenin altına konur.
-  3. Bilgi değişirse 30 gün içinde bildirilir.
+  1. `etbis.ticaret.gov.tr` › İşletme Girişi › e-Devlet ile gir, "Hizmet Sağlayıcı" olarak `rengarenksite.com`'u ve
+     Rengarenksite uygulamasını kaydet (seçimler 5 Aralık 2026'da sahibe adım adım verildi).
+  2. Karekod 2 Eylül 2025'ten beri sitede gösterilmiyor; alt bilgiye bir şey eklenmez.
+  3. Bilgi değişirse (ödeme kuruluşu PayTR gelince, uygulama mağazaya çıkınca) 30 gün içinde güncellenir.
+  4. "Aracı hizmet sağlayıcı" seçeneği şimdilik seçilmez: platformun aracı hizmet sağlayıcı sayılıp sayılmadığı avukata
+     soruların arasında (yasal taslak › 10).
 - **Maliyet:** resmî kaynakta ücret yok.
 
 ### 14. adım: İYS kaydı
