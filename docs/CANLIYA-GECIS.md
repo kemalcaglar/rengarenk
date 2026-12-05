@@ -177,10 +177,10 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
   - **İade:** iade yürütücüsü ayrı anahtarla çalışır (`.env.iade`). Açılması iade akışına dokunduğu için ayrıca senin
     onayınla yapılır.
 - [ ] **e-Arşiv fatura entegratörü.** Fatura kesilmeden satış açılmaz.
-  - Kod hazır: Nilvera bağdaştırıcısı test ortamında denendi (2 Aralık 2026). Sözleşme ve canlı hesap bekleniyor; o
-    zamana kadar `EARSIV_PROVIDER=none` ve faturalar kuyrukta bekler.
-  - Açarken `.env.prod`: `EARSIV_PROVIDER=nilvera`, `NILVERA_ORTAM=canli`, `NILVERA_API_KEY`, `NILVERA_EARSIV_SERI`,
-    `NILVERA_EFATURA_SERI`. Canlı ortam yalnızca gerçek PayTR ödemesiyle açılır (`env.ts` denetler).
+  - Kod hazır: Nilvera bağdaştırıcısı test ortamında denendi (2 Aralık 2026). Sözleşme imzalandı, canlı hesap ve API
+    anahtarı hazır (6 Aralık 2026; gizli klasörde `nilvera-api-key.txt`). PayTR gerçeğe geçene kadar canlı fatura kapalı.
+  - Açarken `.env.prod`: `EARSIV_PROVIDER=nilvera`, `NILVERA_ORTAM=canli`, `NILVERA_API_KEY`, `NILVERA_EARSIV_SERI=ARR`,
+    `NILVERA_EFATURA_SERI=RGR`. Canlı ortam yalnızca gerçek PayTR ödemesiyle açılır (`env.ts` denetler).
   - İade belgesi hazır: kullanılmamış bireysel satış 7 gün içindeyse e-Arşiv iptal edilir; gider pusulası ve kurumsal
     alıcının iade faturası Konsol › Ödemeler › İadeler'e elle yüklenir (YAPILACAKLAR 19. adım).
 - [ ] **Apple Developer Program.** Apple, şahıs şirketlerinin "bireysel" hesapla kaydolmasını istiyor; o zaman mağazada

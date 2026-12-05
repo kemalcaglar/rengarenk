@@ -229,6 +229,12 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 - [ ] **Ne:** ileti yönetim sistemi. Ticari e-posta göndermeden önce zorunlu.
 - **Nasıl:**
   1. iys.org.tr'de hizmet sağlayıcı olarak kaydol (marka: Rengarenksite). Entegratöre gerek yok.
+     **MERSİS yok (şahıs işletmesi): elle başvuru** (İYS sitesindeki "MERSİS numarası yoksa" yönergesi, 5 Aralık 2026):
+     bilgiler ve PDF belgeler (vergi levhası, kimlik, imza beyannamesi, oda kayıt belgesi, kaşeli ve imzalı Temel
+     Hizmetler Kullanım Taahhütnamesi) `onkayit@iys.org.tr`'ye; taahhütnamenin ıslak imzalı aslı kargoyla İYS A.Ş.
+     Hukuk Departmanı, TOBB İkiz Kuleleri C Blok Kat 21, Dumlupınar Bulv. No:252, 06530 Çankaya / Ankara. İşletme adı
+     RENGARENKSİTE marka adıyla aynı olduğu için marka belgesi gerekmez.
+     - [ ] E-posta gönderildi  - [ ] Taahhütnamenin aslı kargolandı  - [ ] İYS onayı geldi
   2. Her gün Konsol › Uyum ve KVKK › Rıza ve çerez kayıtları › İYS'ye aktarım'dan CSV'yi indir.
   3. Dosyayı İYS Web'e Bireysel olarak yükle, sonra konsolda "Yüklendi"ye bas.
   4. Ayrıntılar `docs/CANLIYA-GECIS.md` › İYS'de.
@@ -310,8 +316,12 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
      - Kurumsal alıcı: iade faturası alıcıdan istenir, gelince aynı yere yüklenir.
      - [ ] e-Gider Pusulası'nı sisteme kestirmek istersen önce karar ver: iadede müşteriden T.C. kimlik no istemek
        (KVKK metnine eklenir, avukata sorulur).
-  4. [ ] Sözleşme 7 Aralık 2026'da imzalanacak (sahibin bildirdiği). Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
-     gizli klasöre koy, Claude'a dosya adını ve serileri söyle.
+  4. [x] Sözleşme imzalandı, canlı hesap açık (6 Aralık 2026). API anahtarı `rengarenk-nilvera-api`, gizli klasörde
+     `nilvera-api-key.txt`. Canlı hesapta salt okuma denemesi geçti: firma KEMAL ÇAĞLAR (Yomra V.D.), e-Fatura posta
+     kutuları tanımlı, seriler e-Fatura `RGR`, e-Arşiv `ARR` (ikisi de etkin ve varsayılan).
+  5. [ ] Nilvera firma bilgisindeki telefon cep numaran; faturada görünür. Portalda 0850 510 05 17 yapman önerilir.
+  6. [ ] Sunucuya canlı ayar gerçek PayTR ile birlikte girer (`env.ts` başka türlü izin vermez): `EARSIV_PROVIDER=nilvera`,
+     `NILVERA_ORTAM=canli`, `NILVERA_EARSIV_SERI=ARR`, `NILVERA_EFATURA_SERI=RGR`, anahtar gizli dosyadan.
 - **Maliyet:** Nilvera'nın 300 kontörlük paketi (fiyatı yazılacak). Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
 
 ### 20. adım: Apple Developer Program

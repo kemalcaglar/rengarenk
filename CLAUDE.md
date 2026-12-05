@@ -518,7 +518,7 @@ pnpm format        # Biome ile biçimlendir
   Sunucu hizmet hesabı `rengarenk-push` (yalnızca FCM). Anahtarı `Desktop\gizli\firebase-push-hizmet-hesabi.json`;
   anahtar oluşturma kuralı yalnızca bu projede kapalı.
 - **Fatura: Nilvera (2 Aralık 2026):** `EARSIV_PROVIDER=nilvera` (`apps/api/src/payments/nilvera.ts`), test ortamında
-  denendi, sözleşme bekleniyor. Alıcı e-Fatura mükellefiyse e-Fatura, değilse e-Arşiv (Nilvera bunu engellemez, denetim
+  denendi; sözleşme imzalandı, canlı anahtar `nilvera-api-key.txt`, seriler e-Arşiv `ARR`, e-Fatura `RGR` (6 Aralık 2026). Alıcı e-Fatura mükellefiyse e-Fatura, değilse e-Arşiv (Nilvera bunu engellemez, denetim
   bizde); ETTN sipariş no'dan türetilir, yeniden denemede ikinci fatura kesilmez. `NILVERA_ORTAM=canli` yalnızca gerçek
   PayTR ile. e-Arşivde durum "unknown" = rapor gece gidecek, hata değildir. İade belgesi
   (sahip onayı 2 Aralık 2026; para iadesi ve kilit değişmedi): `refundDocumentKind` (ortak `refunds.ts`), işçide
