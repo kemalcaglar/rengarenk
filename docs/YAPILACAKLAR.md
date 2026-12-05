@@ -182,7 +182,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 10. adım: Yasal metinleri konsoldan yayınla
 
-- [ ] **Ne:** sunucuda 8 metnin hepsi hâlâ taslak.
+- [ ] **Ne:** sunucuda 9 metnin hepsi hâlâ taslak (künye 5 Aralık 2026'da eklendi, test-22273d4).
   - Bu metinleri yalnızca sen onaylayabilirsin.
   - Üyelikte kullanım koşulları onaylatıldığı için açılıştan önce hepsi yayında olmalı.
 - **Nasıl:** Konsol › Görünüm › Yardım ve yasal metinler › ilgili metin › taslak › onayla.
