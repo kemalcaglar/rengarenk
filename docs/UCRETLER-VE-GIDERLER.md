@@ -310,7 +310,7 @@ kapsamda olduğunu yaz:
 | İYS fiyat tablosunun güncel olup olmadığı | iys.org.tr |
 | EİDS entegrasyonunun ücreti ve başvuru yolu | Ticaret Bakanlığı |
 | KDV2: krediyle 0 USD çıkan AWS faturası, 2 No.lu beyannamenin damga vergisi | Mali müşavir |
-| TSB yazılı izninin bir ücreti olup olmadığı | TSB |
+| ~~TSB yazılı izninin bir ücreti olup olmadığı~~ izin gerekmedi (6 Aralık 2026) | TSB |
 
 ### Ne zaman ne ödenir
 

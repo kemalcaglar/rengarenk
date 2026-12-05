@@ -45,7 +45,7 @@ Bunları sahip yürütüyor; tarihten sonra gelirse ilgili aşama bekler.
 | PayTR üye işyeri sözleşmesi | 18 | 21 Haz 2027 |
 | e-Arşiv entegratörü | 19 | 5 Tem 2027 |
 | İYS kaydı (entegratörsüz, elle CSV; SMS yedek sağlayıcı isteğe bağlı) | 21 | 2 Ağu 2027 |
-| TSB yazılı izni (katalog zaten TSB ile kuruluyor) | — | Lansmandan önce |
+| ~~TSB yazılı izni~~ gerekmedi (6 Aralık 2026, TSB: herkese açık veri) | — | — |
 
 ## Çalışma düzeni
 

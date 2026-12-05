@@ -117,8 +117,8 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
   - İYS kaydı yapılana kadar paket yüklenemeyeceği için ticari e-posta zaten gitmez. Uygulama içi kampanya
     bildirimini de durdurmak istersen Konsol › Büyüme › Bildirim merkezi'nde ticari iletiyi kapat. İşlemsel iletiler
     (kod, talep ve mesaj bildirimi) bundan etkilenmez.
-- [ ] **TSB yazılı izni.** Katalog TSB listesini kullanıyor; yazışma taslağı Claude dokümanında. İzin yazısı gelince
-  Veri kaynakları sayfasına işlenir.
+- [x] **TSB yazılı izni.** Gerek yok (6 Aralık 2026): TSB listenin herkese açık veri olduğunu, izin gerekmediğini söyledi.
+  Kasko bedeli yine saklanmaz ve gösterilmez (Karar 33).
 - [ ] **VERBİS:** 50 çalışan ve 100 milyon TL bilanço altında zorunlu değil (Karar 37); bir şey yapmana gerek yok.
   Avukat aksini söylerse kayıt yapılır.
 

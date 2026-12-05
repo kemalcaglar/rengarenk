@@ -260,10 +260,11 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 16. adım: TSB yazılı izni
 
-- [ ] **Ne:** katalog TSB listesini kullanıyor; yazılı izin isteniyor.
-- **Nasıl:** yazışma taslağı Claude dokümanında hazır. TSB'ye gönder; izin yazısı gelince Claude, Veri kaynakları
-  sayfasına işler.
-- **Maliyet:** bilinmiyor; TSB'ye sor.
+- [x] **Gerek yok (6 Aralık 2026, sahibin TSB ile görüşmesi):** TSB, listenin herkese açık veri olduğunu ve yazılı izin
+  gerekmediğini söyledi. Yanıt yazılıysa (e-posta) bir kopyasını gizli klasörde sakla.
+  - Önlemler yine sürer (Karar 33): kasko bedeli hiçbir yerde saklanmaz ve gösterilmez, yalnızca yayınlanan aylık
+    dosyalar kullanılır, TSB kayıtları ayrılabilir tutulur, kaynak Veri kaynakları sayfasında yazılı.
+- **Maliyet:** yok.
 
 ### 17. adım: EİDS ve kurum doğrulamaları için Ticaret Bakanlığı'na başvur
 

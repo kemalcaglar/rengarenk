@@ -727,7 +727,7 @@ Katalogda seçilemeyen araç bırakılmaz ve kimse elle veri girmez. Kaynaklar o
   başına değer düzeltir ya da ekler, donanım listesi ve ek satır girer, satır gizler. Kayıtlar silinmez, kaldırılınca
   kaynaktaki değer döner; otomatik eşleştirme yeniden çalışınca düzeltme kaybolmaz.
 - "Listede yok" bildirimi ve yönetici onayı kaldırıldı. Yönetim panelindeki katalog bölümü kaynakları izler; elle iş yalnızca ad eşleme, araç görselleri ve teknik özellik düzeltmesindedir (yukarıda, Karar 34). Bir kaynak 48 saat güncellenmezse e-posta uyarısı gelir.
-- **Gerekenler:** Sahip kararıyla (7 Kasım 2026) katalog TSB listesiyle kurulur, yazılı izin sonra resmî kanaldan istenir; auto-data.net'e gerek kalmadı. Hukuki risk bilerek alındı: liste FSEK Ek m.8 (veri tabanı hakkı) ve TTK m.55 (haksız rekabet) kapsamında korunabilir. Riski sınırlamak için kasko değerleri hiçbir yerde gösterilmez, yalnızca yayınlanan aylık dosyalar kullanılır, her kaydın kaynağı saklanır ve TSB verisi ayrılabilir tutulur. İzin reddedilirse TSB kayıtları açık kaynaklar ve kullanıcı girdileriyle değiştirilir.
+- **Gerekenler:** Sahip kararıyla (7 Kasım 2026) katalog TSB listesiyle kurulur, yazılı izin sonra resmî kanaldan istenir; auto-data.net'e gerek kalmadı. Hukuki risk bilerek alındı: liste FSEK Ek m.8 (veri tabanı hakkı) ve TTK m.55 (haksız rekabet) kapsamında korunabilir. Riski sınırlamak için kasko değerleri hiçbir yerde gösterilmez, yalnızca yayınlanan aylık dosyalar kullanılır, her kaydın kaynağı saklanır ve TSB verisi ayrılabilir tutulur. İzin reddedilirse TSB kayıtları açık kaynaklar ve kullanıcı girdileriyle değiştirilir. **Güncelleme (6 Aralık 2026):** sahip TSB ile görüştü; liste herkese açık veri, yazılı izin gerekmiyor. Yukarıdaki önlemler sürer.
 - **Kalan risk:** TSB'nin teknik erişim yolu resmî bir API değil, değişebilir; geçiş yıllarında yanlış kasa ataması olabilir; Türkiye'ye özel modeller (Egea, Togg) açık kaynaklarda eksik olabilir, bu durumda TSB kaydı kasa bilgisi olmadan yayına girer ve ajan galeri girdilerinden tamamlar.
 
 ## Karar 34: Gerçek araç fotoğrafı (Wikimedia Commons)
@@ -1034,7 +1034,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 * [x] Araç görseli kaynağı: Wikimedia Commons, ücretsiz ve açık lisanslı gerçek fotoğraf (Karar 34)
 * [x] Galeri kullanıcı sayıları: Başlangıç 2, Profesyonel 5, Kurumsal 15 (Karar 20, 12.2)
 * [x] Ödeme ekranındaki onay metinleri, cayma hakkı ve hesap kapatmada iade kuralı için varsayılanlar belirlendi (Karar 39); avukat görüşmesinde gözden geçirilecek
-* [ ] TSB'den yazılı ticari kullanım izni : katalog TSB ile kuruluyor, izin sonra resmî kanaldan istenecek (Karar 33)
+* [x] TSB'den yazılı ticari kullanım izni: gerekmedi (6 Aralık 2026; sahip TSB ile görüştü, liste herkese açık veri). Kasko bedeli yine saklanmaz ve gösterilmez (Karar 33)
 * [ ] AWS ile KVKK standart sözleşmesi ve 5 iş günü içinde Kurum'a bildirim, canlıya çıkmadan önce zorunlu (Karar 37); taslak hazır
 * [ ] Avukat görüşmesi: Karar 39'daki varsayılanlar ve sorulacaklar
 * [ ] Veri ve hizmetlere e-posta atmadan erişmenin yollarını araştır (kullanım koşulları, self-servis paketler, deneme anahtarları, konsoldaki sözleşmeler); gerekirse taslakları güncelleyip gönder: Yazışma taslakları

@@ -33,7 +33,7 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–59), teknik tasarım `02-t
 | Aşama | Aşama 0–9'un kodu bitti (planda lansman 14 Ocak 2028; kod tarafı plandan çok önde) |
 | Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-16b685f`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
-| Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, TSB izni, EEA) |
+| Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
 | Testler | API 255, ortak paket 151, katalog 72 test; hepsi geçiyor. Lint ve tür denetimi temiz |
 | Depo | `main` dalı GitHub'da (kemalcaglar/rengarenk). İmajlar sunucuda derlenir (`deploy.yml` kullanılmaz); her `git push` ve kurulum sahip onayıyla |
 | Plan dosyası | `docs/kapsam/03-gelistirme-plani.md`: 250'den fazla madde işaretli |
@@ -274,7 +274,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 | Google Ads | Ads hesabı, Data Manager erişimi | Çevrimdışı dönüşüm ve harcama çekimi | 1–2 gün |
 | AWS Bedrock (yapay zekâ) | `rengarenk-bedrock` IAM anahtarı | Bağdaştırıcı hazır; gerçek modelle deneme, ajanın sınıflandırma ve yorumları | 1 gün |
 | EEA teknik değerleri | EEA'dan erişim biçimi | İçe aktarma hattı | 1–2 gün |
-| TSB yazılı izni | İzin yazısı | (kod gerekmez; Veri kaynakları metni) | — |
+| TSB yazılı izni | Gerekmedi (6 Aralık 2026, TSB: herkese açık veri) | — | — |
 | Avukat görüşü | Yasal metinlerin son hali | Metinler konsoldan yayınlanır (Sahip onayı); çerezsiz ölçüm ve Google Fonts notu | 1 gün |
 
 ### 4.2 Altyapı ve canlıya çıkış

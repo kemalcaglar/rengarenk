@@ -546,7 +546,7 @@ pnpm format        # Biome ile biçimlendir
   `06-yasal-metin-taslaklari.md` › 9 (avukata sorular artık 10. bölüm), dolu sürüm gizli klasörde. 6 Aralık 2026'da dokuz yasal metnin hepsi sahip onayıyla yayında (künye s.2).
   Esnaf sicil 118630, Yomra Esnaf ve Sanatkârlar Odası (oda sicil 4111), KEP `kemal.caglar.2@hs01.kep.tr`. EİDS başvurusu
   eids@ticaret.gov.tr'ye e-postayla (Firma Kodu, sunucu IP'si, `returnUrl` `https://rengarenksite.com/eids/donus`).
-- **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google
+- **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.
 - **SMS (22 Kasım 2026'dan beri kapalı yedek, yalnızca doğrulama kodunun yedeği):** ana sağlayıcı İleti Merkezi (bağdaştırıcı hazır; 11 Kasım 2026'da hesap açıldı, `ILETIMERKEZI_KEY/HASH`
