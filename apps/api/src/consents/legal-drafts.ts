@@ -15,8 +15,8 @@ export interface LegalDraft {
 
 /**
  * docs/kapsam/06-yasal-metin-taslaklari.md dosyasından metinler: "## N. Başlık" bölümleri sırayla anahtarlara
- * karşılık gelir (1 kullanım koşulları … 8 galeri sözleşmesi). "Avukat notu" ve "İç süreç notu" paragrafları metne
- * girmez (belgenin kendi kuralı); 9. bölüm (avukata sorular) alınmaz.
+ * karşılık gelir (1 kullanım koşulları … 8 galeri sözleşmesi, 9 künye). "Avukat notu" ve "İç süreç notu" paragrafları
+ * metne girmez (belgenin kendi kuralı); 10. bölüm (avukata sorular) alınmaz.
  */
 export function parseLegalDrafts(markdown: string): LegalDraft[] {
   const out: LegalDraft[] = [];

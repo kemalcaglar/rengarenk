@@ -13,6 +13,7 @@ export const LEGAL_KEYS = [
   'on_bilgilendirme',
   'mesafeli_sozlesme',
   'galeri_sozlesmesi',
+  'kunye',
 ] as const;
 export type LegalKey = (typeof LEGAL_KEYS)[number];
 

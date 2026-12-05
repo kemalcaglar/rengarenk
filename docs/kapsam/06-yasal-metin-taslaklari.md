@@ -281,7 +281,27 @@ Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) içindir. Tüketic
 
 Avukat notu: Galeri'nin veri sorumlusu sıfatı (madde 9), ağır ihlalde iade edilmeme (madde 11) ve yetki sözleşmesi (madde 15) maddeleri gözden geçirilmeli.
 
-## 9. Avukata götürülecek sorular
+## 9. Künye
+
+Rengarenksite'yi işleten hizmet sağlayıcının bilgileri.
+
+- **Hizmet sağlayıcı:** \[Şirket unvanı\] (işyeri unvanı: \[işyeri unvanı\])
+- **Vergi dairesi ve vergi numarası:** \[vergi dairesi ve no\]
+- **Adres:** \[adres\]
+- **E-posta:** \[destek e-posta adresi\]
+- **KVKK başvuruları:** \[kvkk e-posta adresi\]
+- **Telefon:** \[numara\]
+- **KEP adresi:** \[KEP adresi\]
+- **Bağlı olduğu meslek kuruluşu:** \[oda adı\] (oda sicil no \[oda sicil no\])
+- **Esnaf ve sanatkâr sicili:** \[sicil müdürlüğü\], sicil no \[esnaf sicil no\]
+- **Faaliyet:** diğer bilgi hizmeti faaliyetleri (NACE 63.92)
+- **Sunucular:** Amazon Web Services, Frankfurt (Almanya)
+
+Rengarenksite, alıcıların aradıkları araçları talep olarak yayınladığı ve uygun aracı olan satıcıların bu taleplere yazdığı bir ilan platformudur. Araç satışının tarafı ya da aracısı değildir; yalnızca kendi hizmetleri (ek talep hakkı, ilk mesaj hakkı, öne çıkarma, galeri paketi) için ücret alır.
+
+İç süreç notu: e-ticaret yönetmeliği (RG 29.12.2022) md. 5/1 ve mesafeli sözleşmeler yönetmeliği md. 5/1-b'nin istediği bilgiler. Dolu sürüm depoda tutulmaz; sunucuya `yasal:yukle` ile taslak olarak girer, sahip onayıyla yayınlanır. ETBİS karekodu kaydından sonra sitenin alt bilgisine eklenir.
+
+## 10. Avukata götürülecek sorular
 
 - <span class="ck">○</span> <span class="todo">Platformun aracı hizmet sağlayıcı ve ilan platformu sayılıp sayılmadığı; buna göre doğrulama, saklama ve bildirim yükümlülükleri</span>
 - <span class="ck">○</span> <span class="todo">Hakların (ek talep, ilk mesaj) cayma istisnasına girip girmediği ve oranlı iade kuralı</span>

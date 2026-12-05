@@ -128,6 +128,7 @@ export const LANDING_RESERVED = [
   'itiraz',
   'kullanim-kosullari',
   'kurumsal-basvuru',
+  'kunye',
   'kvkk',
   'mesafeli-sozlesme',
   'mesajlarim',

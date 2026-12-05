@@ -297,6 +297,10 @@ export default function Hesabim() {
           ·{' '}
           <T style={{ fontSize: 12, color: colors.muted }} onPress={() => Linking.openURL(`${WEB}/kvkk`)}>
             Aydınlatma metni
+          </T>{' '}
+          ·{' '}
+          <T style={{ fontSize: 12, color: colors.muted }} onPress={() => Linking.openURL(`${WEB}/kunye`)}>
+            Künye
           </T>
         </T>
       </ScrollView>

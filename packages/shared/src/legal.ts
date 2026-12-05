@@ -19,6 +19,8 @@ export const LEGAL_TEXTS = {
   },
   mesafeli_sozlesme: { ad: 'Mesafeli hizmet sözleşmesi', kullanim: 'Her ödemede onaylatılır' },
   galeri_sozlesmesi: { ad: 'Galeri hizmet sözleşmesi', kullanim: 'Galeri başvurusunda ve abonelikte' },
+  /** Hizmet sağlayıcı bilgileri (e-ticaret yönetmeliği md. 5; 5651 tanıtıcı bilgi); onaylatılmaz, yalnızca gösterilir */
+  kunye: { ad: 'Künye', kullanim: 'Sitenin altında ve uygulamada bağlantı' },
 } as const;
 export type LegalKey = keyof typeof LEGAL_TEXTS;
 export const LEGAL_KEY_LIST = Object.keys(LEGAL_TEXTS) as LegalKey[];
@@ -41,6 +43,7 @@ export const LEGAL_PATHS: Record<LegalKey, string> = {
   on_bilgilendirme: 'on-bilgilendirme',
   mesafeli_sozlesme: 'mesafeli-sozlesme',
   galeri_sozlesmesi: 'galeri-sozlesmesi',
+  kunye: 'kunye',
 };
 
 export const LEGAL_STATUS = { taslak: 'Taslak', yayinda: 'Yayında', eski: 'Eski sürüm' } as const;

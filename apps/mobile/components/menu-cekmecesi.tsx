@@ -257,6 +257,13 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
             >
               Çerezler
             </T>
+            {' · '}
+            <T
+              style={{ fontSize: 11.5, color: colors.muted }}
+              onPress={() => Linking.openURL(`${WEB}/kunye`)}
+            >
+              Künye
+            </T>
           </T>
         </View>
       </SafeAreaView>

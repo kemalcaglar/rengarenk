@@ -218,7 +218,8 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
 
 Gelene kadar galeri başvuruları insana düşer; konsoldan sen ya da çalışan onaylar.
 
-- [ ] **EİDS (Ticaret Bakanlığı).** Bakanlıktan entegrasyon erişimi iste. Gelene kadar canlıda `EIDS_PROVIDER=none`
+- [ ] **EİDS (Ticaret Bakanlığı).** Bakanlıktan entegrasyon erişimi iste (eids@ticaret.gov.tr'ye e-posta: Firma Kodu,
+  Basic Authentication, sunucu IP'si ve `returnUrl`; ayrıntı `YAPILACAKLAR.md` › 17. adım). Gelene kadar canlıda `EIDS_PROVIDER=none`
   kalır ve galerinin portföy araçları alıcılara gösterilmez. Galeriler taleplere yine mesaj atabilir.
 - [ ] **Yetki belgesi, GİB vergi, MERSİS doğrulaması.** Kurum erişimi gelince Claude bağdaştırıcıyı yazar
   (`verification.ts`).

@@ -77,12 +77,14 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   - 63.91.02 "Web arama portalı" internet arama motorları içindir; bize uymaz.
   - "Aracılık" geçen kodlar (47.92.00, 47.91.15) seçilmedi, çünkü platform araç satışına aracılık etmiyor.
 - **Nasıl:**
-  1. [ ] **Bağ-Kur durumunu mali müşavirle netleştir** (aşağıdaki maliyet tablosu).
-  2. [ ] **Elektronikçiler (bilgisayarcılar) esnaf odasına kaydol** (mali müşavirin söylediği). Kayıt ücretini ve
+  1. [x] **Bağ-Kur durumunu mali müşavirle netleştir.** Gerekmiyor (5 Aralık 2026, sahibin bildirdiği: başka bir
+     işyerinde SGK'lı çalışıyor).
+  2. [x] **Elektronikçiler (bilgisayarcılar) esnaf odasına kaydol** (5 Aralık 2026, sahibin bildirdiği: esnaf sicili ve oda kaydı tamam) (mali müşavirin söylediği). Kayıt ücretini ve
      yıllık aidatı odaya sor. Site künyesinde "bağlı olduğun meslek odası" olarak bu oda yazılır.
      - **Süre:** esnaf siciline tescil, işe başlamadan sonra **30 gün içinde** (5362 md. 68). Önce sicil, sonra oda
        kaydı yapılır. Kaydı olmayanın faaliyeti kayıt yapılana kadar durdurulabilir.
-  3. Vergi levhanı, oda adını ve sicil numaranı Claude'a ver. Bunlar site künyesine, ön bilgilendirme formuna ve
+  3. [x] Vergi levhanı, oda adını ve sicil numaranı Claude'a ver (5 Aralık 2026): Yomra Esnaf ve Sanatkârlar Odası
+     (oda sicil no 4111, meslek F.01), esnaf sicil no 118630 (Trabzon Esnaf ve Sanatkârlar Odaları Birliği). Künyeye yazıldı. Bunlar site künyesine, ön bilgilendirme formuna ve
      sözleşmelere yazılır.
 - [ ] **Yurt dışından alınan hizmetlerin KDV'si (2 No.lu KDV beyannamesi; KDV Kanunu md. 9, sorumlu sıfatıyla).**
   - Mali müşavirin söylediği iş. Yurt dışı firmalardan aldığın hizmetin KDV'sini (%20) her ay sen beyan eder ve
@@ -142,7 +144,9 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 7. adım: Nitelikli e-imza ve KEP adresi al
 
-- [ ] **Ne:** e-imza; e-Arşiv bağlantısı, KEP ve bazı kurum başvuruları için gerekir. KEP adresi zorunlu:
+- [x] **e-imza alındı** (5 Aralık 2026). **İmza beyannamesi** de alındı (PayTR başvurusunda istenir).
+- [x] **KEP adresi** açıldı (5 Aralık 2026, PTT): `kemal.caglar.2@hs01.kep.tr`. Künyeye yazıldı.
+- **Ne:** e-imza; e-Arşiv bağlantısı, KEP ve bazı kurum başvuruları için gerekir. KEP adresi zorunlu:
   e-ticaret yönetmeliği sitede yazılmasını istiyor. Yıllık 215 TL, ileti başı 8,70 TL (PTT).
 - **Nasıl:** PTT şubesinden ya da PTT'nin e-imza sayfasından başvur. Mali mühür gerekip gerekmediğini e-Arşiv
   entegratörüne sor (gerçek kişi mükellef çoğu zaman e-imzayla idare eder).
@@ -253,9 +257,14 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 - [ ] **Ne:**
   - EİDS erişimi olmadan galerilerin kara taşıtı ilanları canlıda yayına giremez (yönetmelik m.22/ç).
   - Yetki belgesi, GİB ve MERSİS erişimi gelirse galeri başvuruları otomatik kontrol edilir. Gelmezse elle incelenir.
-- **Nasıl:**
-  1. Ticaret Bakanlığı'ndan ilan platformu olarak EİDS entegrasyon erişimi iste: başvuru yolu, entegrasyon belgesi ve
-     test ortamı.
+- **Nasıl (Bakanlığın entegrasyon belgelerinden, 5 Aralık 2026):** başvuru dilekçeyle ya da KEP'le değil,
+  **eids@ticaret.gov.tr** adresine e-postayla yapılır. Bakanlık firmaya bir **Firma Kodu** ve servis için kullanıcı
+  adı/şifre (Basic Authentication) verir; servise yalnızca bildirilen sunucu IP adresinden erişilir. Firma, e-Devlet
+  dönüş adresini (`returnUrl`) ve sunucu IP'sini (63.184.9.173) bildirir. Servisler: `EidsAracApi` (araç ilanına
+  yetki) ve `EidsApi/Kullanici/GetKullaniciKodu` (e-Devlet ile doğrulanan kişinin kodu; yetki kodu 2 dakika geçerli).
+  Dönüş adresi olarak `https://rengarenksite.com/eids/donus` bildirildi; sayfası entegrasyonla yazılacak.
+  1. Ticaret Bakanlığı'ndan ilan platformu olarak EİDS entegrasyon erişimi iste: Firma Kodu, servis erişimi,
+     güncel entegrasyon belgesi ve test ortamı.
   2. Gelen belgeyi Claude'a ver; Claude sağlayıcıyı yazar (yaklaşık 2 gün).
   3. Yetki belgesi doğrulaması için de aynı başvuruda sor.
 - **Maliyet:** entegrasyon ücretine dair kaynak bulunamadı; Bakanlığa sor.
@@ -295,7 +304,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
      - Kurumsal alıcı: iade faturası alıcıdan istenir, gelince aynı yere yüklenir.
      - [ ] e-Gider Pusulası'nı sisteme kestirmek istersen önce karar ver: iadede müşteriden T.C. kimlik no istemek
        (KVKK metnine eklenir, avukata sorulur).
-  4. [ ] Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
+  4. [ ] Sözleşme 7 Aralık 2026'da imzalanacak (sahibin bildirdiği). Sözleşme ve hesap açılınca portalda iki fatura serisi (e-Arşiv, e-Fatura) ve bir API anahtarı oluştur; anahtarı
      gizli klasöre koy, Claude'a dosya adını ve serileri söyle.
 - **Maliyet:** Nilvera'nın 300 kontörlük paketi (fiyatı yazılacak). Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
 
