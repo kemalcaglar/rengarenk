@@ -319,7 +319,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   4. [x] Sözleşme imzalandı, canlı hesap açık (6 Aralık 2026). API anahtarı `rengarenk-nilvera-api`, gizli klasörde
      `nilvera-api-key.txt`. Canlı hesapta salt okuma denemesi geçti: firma KEMAL ÇAĞLAR (Yomra V.D.), e-Fatura posta
      kutuları tanımlı, seriler e-Fatura `RGR`, e-Arşiv `ARR` (ikisi de etkin ve varsayılan).
-  5. [ ] Nilvera firma bilgisindeki telefon cep numaran; faturada görünür. Portalda 0850 510 05 17 yapman önerilir.
+  5. [x] Nilvera firma bilgisindeki telefon 0850 510 05 17 yapıldı (6 Aralık 2026; faturada bu numara görünür).
   6. [ ] Sunucuya canlı ayar gerçek PayTR ile birlikte girer (`env.ts` başka türlü izin vermez): `EARSIV_PROVIDER=nilvera`,
      `NILVERA_ORTAM=canli`, `NILVERA_EARSIV_SERI=ARR`, `NILVERA_EFATURA_SERI=RGR`, anahtar gizli dosyadan.
 - **Maliyet:** Nilvera'nın 300 kontörlük paketi (fiyatı yazılacak). Piyasada 1.000 faturalık kontör yaklaşık 2.750 – 5.250 TL + KDV.
