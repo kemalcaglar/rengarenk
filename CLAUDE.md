@@ -543,7 +543,7 @@ pnpm format        # Biome ile biçimlendir
   iptal eder. Ayar `APPLE_GIRIS_KEY` (.p8 base64), `APPLE_GIRIS_KEY_ID`; yoksa giriş çalışır, anahtar saklanmaz. Yasal
   taslak dosyasında "Avukat notu" ve "İç süreç notu" paragrafları metne girmez. API'de 272 test.
 - **Künye (5 Aralık 2026):** yasal metinlerin dokuzuncusu (`kunye`, web `/kunye`, alt bilgide ve mobilde bağlantı); taslak
-  `06-yasal-metin-taslaklari.md` › 9 (avukata sorular artık 10. bölüm), dolu sürüm gizli klasörde, yayın sahip onayıyla.
+  `06-yasal-metin-taslaklari.md` › 9 (avukata sorular artık 10. bölüm), dolu sürüm gizli klasörde. 6 Aralık 2026'da dokuz yasal metnin hepsi sahip onayıyla yayında (künye s.2).
   Esnaf sicil 118630, Yomra Esnaf ve Sanatkârlar Odası (oda sicil 4111), KEP `kemal.caglar.2@hs01.kep.tr`. EİDS başvurusu
   eids@ticaret.gov.tr'ye e-postayla (Firma Kodu, sunucu IP'si, `returnUrl` `https://rengarenksite.com/eids/donus`).
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, TSB yazılı izni, EEA veri erişimi, hesaplar (Apple, Google

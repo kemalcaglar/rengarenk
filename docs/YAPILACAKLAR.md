@@ -182,9 +182,10 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 10. adım: Yasal metinleri konsoldan yayınla
 
-- [ ] **Ne:** sunucuda 9 metnin hepsi hâlâ taslak (künye 5 Aralık 2026'da eklendi, test-22273d4).
-  - Bu metinleri yalnızca sen onaylayabilirsin.
-  - Üyelikte kullanım koşulları onaylatıldığı için açılıştan önce hepsi yayında olmalı.
+- [x] **Ne:** 9 metnin hepsi yayında (6 Aralık 2026, sahip onayıyla): kullanım koşulları, KVKK aydınlatma, ticari ileti,
+  ön bilgilendirme, mesafeli sözleşme, galeri sözleşmesi s.3; reklam ölçümü, çerez politikası, künye s.2.
+  - Bu metinleri yalnızca sen onaylayabilirsin. Değişiklik yeni sürüm açar; esaslı değişiklikte kullanıcılardan
+    yeniden onay istenir.
 - **Nasıl:** Konsol › Görünüm › Yardım ve yasal metinler › ilgili metin › taslak › onayla.
 - **Maliyet:** yok.
 

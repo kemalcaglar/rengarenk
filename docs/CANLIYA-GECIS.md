@@ -22,7 +22,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 | Konsol girişi | Google Workspace ile açık, sahip hesabın tanımlı |
 | E-posta (SES) | Hazır: alan adı doğrulandı, **üretim erişimi verildi** (günde 50.000 e-posta) |
 | Google ile üye girişi | **Yayında** (21 Kasım 2026, sahip): kök alan adının dönüş adresi eklendi |
-| Yasal metinler | Sunucuda 8 metnin **hepsi taslak, hiçbiri yayında değil**. KVKK aydınlatma metninin iki taslağında da barındırma yeri hâlâ "Radore" |
+| Yasal metinler | **9 metnin hepsi yayında** (6 Aralık 2026, sahip onayıyla; künye dahil). Barındırma yeri AWS Frankfurt |
 | Telefon kodu | Gönderilmiyor; kapalı testte ekranda gösteriliyor (`VERIFY_CHANNELS=ekran`, `KAPALI_TEST=1`) |
 | Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
 | SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none` ve `WHATSAPP_PROVIDER=none` (Meta hesabı gelene kadar; kritik WhatsApp bildirimi teslim kaydına "atlandı" yazılır) |
@@ -82,13 +82,10 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
     bildirimin biçimini avukat söyler.
   - Aynı işlem, açıldıkça öteki yurt dışı aktarımlar için de yapılır: WhatsApp (Meta; telefon numarası ve kritik
     bildirim metni gider), Firebase/Apple push, Meta ve Google reklam ölçümü, hata raporlama.
-- [ ] **Yasal metinleri güncelle ve yayınla.**
-  - Nasıl: Konsol › Görünüm › Yardım ve yasal metinler › ilgili metin › taslak › düzenle › onayla. Bu metinleri
-    yalnızca sen onaylayabilirsin. Sunucuda 8 metnin hepsi henüz taslak; açılıştan önce hepsi yayına alınmalı (üyelikte
-    kullanım koşulları onaylatılıyor).
-  - Bilinen düzeltme: KVKK aydınlatma metni barındırma yeri olarak hâlâ "Radore" yazıyor; "Amazon Web Services,
-    Frankfurt (Almanya)" olmalı. Avukatın son hâli gelince bütün metinler (kullanım koşulları, KVKK aydınlatma, çerez,
-    ön bilgilendirme, mesafeli sözleşme) yayına alınır. Esaslı değişiklikte kullanıcılardan yeniden onay istenir.
+- [x] **Yasal metinleri güncelle ve yayınla.** 9 metnin hepsi yayında (6 Aralık 2026, sahip onayıyla).
+  - Nasıl (sonraki değişiklikler): Konsol › Görünüm › Yardım ve yasal metinler › ilgili metin › düzenle › Onaya gönder,
+    sonra Onay kuyruğu. Bu metinleri yalnızca sen onaylayabilirsin. Esaslı değişiklikte kullanıcılardan yeniden onay
+    istenir.
 - [ ] **ETBİS kaydı** (e-ticaret bilgi sistemi; Karar 39 yayın öncesi listesi).
   - Nasıl: şirket yetkilisi etbis.ticaret.gov.tr'ye e-Devlet ile girer ve `rengarenksite.com`'u kaydeder.
   - Kayıttan sonra verilen karekodu Claude'a gönder; sitenin altına konur.
