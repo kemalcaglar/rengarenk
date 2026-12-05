@@ -297,7 +297,7 @@ Rengarenksite'yi işleten hizmet sağlayıcının bilgileri.
 - **Faaliyet:** diğer bilgi hizmeti faaliyetleri (NACE 63.92)
 - **Sunucular:** Amazon Web Services, Frankfurt (Almanya)
 
-Rengarenksite, alıcıların aradıkları araçları talep olarak yayınladığı ve uygun aracı olan satıcıların bu taleplere yazdığı bir ilan platformudur. Araç satışının tarafı ya da aracısı değildir; yalnızca kendi hizmetleri (ek talep hakkı, ilk mesaj hakkı, öne çıkarma, galeri paketi) için ücret alır.
+Rengarenksite, alıcıların aradıkları araçları talep olarak yayınladığı ve uygun aracı olan satıcıların bu taleplere yazdığı bir ilan platformudur. Araç satışının tarafı değildir; satış ve ödeme, platform dışında alıcı ile satıcı arasında yapılır. Rengarenksite yalnızca kendi hizmetleri (ek talep hakkı, ilk mesaj hakkı, öne çıkarma, galeri paketi) için ücret alır.
 
 İç süreç notu: e-ticaret yönetmeliği (RG 29.12.2022) md. 5/1 ve mesafeli sözleşmeler yönetmeliği md. 5/1-b'nin istediği bilgiler. Dolu sürüm depoda tutulmaz; sunucuya `yasal:yukle` ile taslak olarak girer, sahip onayıyla yayınlanır. ETBİS karekodu kaydından sonra sitenin alt bilgisine eklenir.
 
