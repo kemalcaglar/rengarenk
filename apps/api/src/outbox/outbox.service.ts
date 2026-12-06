@@ -90,6 +90,13 @@ export type EventType =
   | 'portfoy.kalkti'
   // Eşleştirme (Karar 06.2, Teknik tasarım §6): eşiği geçen yeni eşleşme; anlık ya da günlük özet (Aşama 7)
   | 'eslesme.bulundu'
+  // Garajım (Karar 60–64): EİDS sonucu, talip olan alıcı, hatırlatmalar, ek yerin bitişi ve beklemeye düşen araç
+  | 'garaj.dogrulandi'
+  | 'garaj.reddedildi'
+  | 'garaj.alici_var'
+  | 'garaj.hatirlatma'
+  | 'garaj.yer_bitiyor'
+  | 'garaj.beklemede'
   // Mesajlaşma (Karar 11, 25, 27): bildirim katmanı (Aşama 7) ve moderasyon sinyali (Aşama 8)
   | 'mesaj.ilk'
   | 'mesaj.geldi'

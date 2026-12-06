@@ -41,6 +41,11 @@ export class SecretBox {
     return new SecretBox(env.MESSAGE_SECRET_KEY ?? `gelistirme:${env.JWT_SECRET}`, 'apple-giris');
   }
 
+  /** Garaj aracının plakası ve ruhsat sahibinin kimlik numarası (Karar 60); fotoğraf bağlantılarının imzası */
+  static forGarage(env: Env) {
+    return new SecretBox(env.MESSAGE_SECRET_KEY ?? `gelistirme:${env.JWT_SECRET}`, 'garaj');
+  }
+
   /** Ödeme kuruluşundaki saklı kartın kullanıcı anahtarı (galeri aboneliği) */
   static forPayments(env: Env) {
     return new SecretBox(env.MESSAGE_SECRET_KEY ?? `gelistirme:${env.JWT_SECRET}`, 'odeme-kart');

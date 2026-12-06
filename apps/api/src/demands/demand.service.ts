@@ -39,12 +39,15 @@ import { sha256 } from '../auth/tokens.js';
 import { CatalogImageService } from '../catalog/catalog-image.service.js';
 import { fotoVerisi, talepFotolari } from '../catalog/talep-foto.js';
 import { elleKayitlari, kayitlariSec, type MotorDonanimi } from '../catalog/teknik-duzeltme.js';
+import { ENV, type Env } from '../config/env.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { EntitlementService } from '../entitlements/entitlement.service.js';
+import { takasKarti } from '../garage/trade-card.js';
 import { ContentRulesService } from '../moderation/content-rules.service.js';
 import { ModerationService } from '../moderation/moderation.service.js';
 import { type EventType, OutboxService } from '../outbox/outbox.service.js';
 import { REDIS, ready } from '../redis/redis.module.js';
+import { SecretBox } from '../staff/secret-box.js';
 
 const DAY = 86_400_000;
 
@@ -104,7 +107,16 @@ export class DemandService {
     private readonly moderation: ModerationService,
     @Optional() private readonly ads?: AdsService,
     @Optional() @Inject(REDIS) private readonly redis?: Redis,
-  ) {}
+    @Optional() @Inject(ENV) env?: Env,
+  ) {
+    this.gbox = env ? SecretBox.forGarage(env) : null;
+  }
+  /** Takas kartındaki garaj fotoğraflarının imzası (Karar 62) */
+  private readonly gbox: SecretBox | null;
+
+  private takas(demandId: string, sahibi: boolean) {
+    return this.gbox ? takasKarti(this.db, this.gbox, demandId, sahibi) : Promise.resolve(null);
+  }
 
   // ── Okuma ─────────────────────────────────────────────────────
 
@@ -219,6 +231,8 @@ export class DemandService {
       contact: { phoneVisible: d.phoneVisible, whatsappVisible: d.whatsappVisible, nameMode: d.nameMode },
       schema: def && { version, fields: effectiveFields(def), rules: def.rules },
       actions: this.actions(d),
+      /** Garajdan takasa konan araç (Karar 62) */
+      takas: await this.takas(d.id, true),
     };
   }
 
@@ -259,6 +273,8 @@ export class DemandService {
             : data.alanlar,
       },
       gorunum: await this.gorunum(d, data),
+      /** Garajdan takasa konan araç (Karar 62) */
+      takas: await this.takas(d.id, viewerUserId === d.userId),
       schema: { version: d.schemaVersion, fields: effectiveFields(def), rules: def.rules },
       owner: {
         name: galeri

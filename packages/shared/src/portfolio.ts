@@ -59,9 +59,9 @@ export const COLORS = [
   { key: 'bordo', ad: 'Bordo' },
 ] as const;
 
-const FUEL_KEYS = FUELS.map((f) => f.key) as [string, ...string[]];
-const GEAR_KEYS = GEARBOXES.map((f) => f.key) as [string, ...string[]];
-const COLOR_KEYS = COLORS.map((f) => f.key) as [string, ...string[]];
+export const FUEL_KEYS = FUELS.map((f) => f.key) as [string, ...string[]];
+export const GEAR_KEYS = GEARBOXES.map((f) => f.key) as [string, ...string[]];
+export const COLOR_KEYS = COLORS.map((f) => f.key) as [string, ...string[]];
 const PART_KEYS = PAINT_PARTS.map((p) => p.key) as [string, ...string[]];
 const STATE_KEYS = PAINT_STATES.map((p) => p.key) as [string, ...string[]];
 

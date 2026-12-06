@@ -1,7 +1,14 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 
-export type EntitlementKind = 'talep' | 'ilk_mesaj' | 'uzatma' | 'ust_sira' | 'acil' | 'vitrin';
+export type EntitlementKind =
+  | 'talep'
+  | 'ilk_mesaj'
+  | 'uzatma'
+  | 'ust_sira'
+  | 'acil'
+  | 'vitrin'
+  | 'garaj_yeri';
 
 export interface LedgerSource {
   sourceType: string;
@@ -57,6 +64,7 @@ export class EntitlementService {
         ust_sira: 'üst sıra',
         acil: '"acil arıyorum"',
         vitrin: 'vitrin',
+        garaj_yeri: 'ek garaj yeri',
       };
       throw new ConflictException({
         code: 'hak_yetersiz',

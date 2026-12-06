@@ -9,9 +9,9 @@ import { couponCodeSchema } from './coupons.js';
 
 export const VAT_RATE = 20;
 
-export type ProductGroup = 'talep' | 'mesaj' | 'one_cikarma';
+export type ProductGroup = 'talep' | 'mesaj' | 'one_cikarma' | 'garaj';
 export type PromotionKind = 'ust_sira' | 'acil' | 'vitrin';
-export type EntitlementProductKind = 'talep' | 'ilk_mesaj' | 'uzatma';
+export type EntitlementProductKind = 'talep' | 'ilk_mesaj' | 'uzatma' | 'garaj_yeri';
 
 export interface Product {
   key: string;
@@ -122,12 +122,23 @@ export const PRODUCTS: readonly Product[] = [
     oneCikarma: { tur: 'vitrin', gun: 7 },
     hemenBaslar: true,
   },
+  {
+    key: 'garaj_yeri',
+    grup: 'garaj',
+    ad: 'Ek garaj yeri · 12 ay',
+    not: 'Garajında aynı anda 1 araç daha (Karar 60)',
+    tl: 149,
+    mobil: 179.99,
+    hak: { kind: 'garaj_yeri', adet: 1 },
+    hemenBaslar: true,
+  },
 ];
 
 export const PRODUCT_GROUP_NAMES: Record<ProductGroup, string> = {
   talep: 'Talep hakları',
   mesaj: 'Mesaj hakları (satıcı olarak yazarken)',
   one_cikarma: 'Öne çıkarma',
+  garaj: 'Garajım',
 };
 
 export const PROMOTION_NAMES: Record<PromotionKind, string> = {

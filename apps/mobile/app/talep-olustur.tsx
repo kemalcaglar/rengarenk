@@ -24,6 +24,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { type TakasSecim, TakasSecimi, useGarajAcik } from '../components/garaj';
 import { Ikon } from '../components/ikon';
 import { T, TInput } from '../components/t';
 import { AciklamaEditoru } from '../components/talep/aciklama-editoru';
@@ -108,6 +109,8 @@ interface Taslak {
   hesap: { id: string; ad: string } | null;
   /** Talep asistanı bu kişi için açık mı (Karar 42) */
   asistan?: boolean;
+  /** Garajdan takasa konan araç (Karar 62) */
+  takas?: { aracId: string; nakit: number | null } | null;
 }
 interface Haklar {
   ucretsizTalep: boolean;
@@ -213,6 +216,10 @@ export default function TalepOlustur() {
   const [galeriler, setGaleriler] = useState<{ accountId: string; ad: string }[]>([]);
   const [hesap, setHesap] = useState<string | null>(params.hesap ?? null);
   const [busy, setBusy] = useState(false);
+  // Takaslı talep (Karar 62): garajdan doğrulanmış araç ve üstüne nakit; anahtar kapalıysa eski "Takas" alanı
+  const garajAcik = useGarajAcik();
+  const [takasArac, setTakasArac] = useState<TakasSecim>(null);
+  const takasIlk = useRef<string | null>(null);
   const kirli = useRef(false);
   const kaydirma = useRef<ComponentRef<typeof ScrollView>>(null);
   // Kaydırma konumu ve görünen yükseklik: yeni açılan soru yalnızca görünmüyorsa, gerektiği kadar kaydırılır
@@ -234,6 +241,8 @@ export default function TalepOlustur() {
       if (!['DRAFT', 'PUBLISHED', 'PASSIVE'].includes(t.status))
         return router.replace('/(sekmeler)/taleplerim');
       setTaslak(t);
+      setTakasArac(t.takas ? { aracId: t.takas.aracId, nakit: t.takas.nakit } : null);
+      takasIlk.current = t.takas?.aracId ?? null;
       const ilk = {
         alanlar: t.data?.alanlar ?? {},
         alternatifler: t.data?.alternatifler?.length ? t.data.alternatifler : [{}],
@@ -407,6 +416,14 @@ export default function TalepOlustur() {
           step: ADIMLAR.findIndex(([k]) => k === adim) + 1,
         },
       });
+      // Takas aracı yayından önce talebe konur (arama dizini yayında onu da yazar)
+      if (garajAcik && (takasArac || takasIlk.current)) {
+        await istek(`/garaj/takas/${taslak.id}`, {
+          method: 'PUT',
+          body: { aracId: takasArac?.aracId ?? null, nakit: takasArac?.nakit ?? null },
+        });
+        takasIlk.current = takasArac?.aracId ?? null;
+      }
       kirli.current = false;
       if (cik || duzenle) return router.replace('/(sekmeler)/taleplerim');
       await istek(`/demands/${taslak.id}/publish`, { method: 'POST' });
@@ -1044,7 +1061,22 @@ export default function TalepOlustur() {
               .filter(
                 (f) => f.step === 'konum_iletisim' && !['konum', 'aciklama'].includes(f.key) && gorunur(f),
               )
-              .map((f) => kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key))}
+              .map((f) =>
+                f.key === 'takas' && garajAcik
+                  ? kart(
+                      <TakasSecimi
+                        deger={deger(f) as boolean | undefined}
+                        arac={takasArac}
+                        onDeger={(v) => yaz(f)(v)}
+                        onArac={(v) => {
+                          kirli.current = true;
+                          setTakasArac(v);
+                        }}
+                      />,
+                      f.key,
+                    )
+                  : kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key),
+              )}
             <T style={{ fontSize: 16, fontWeight: '800', marginTop: 10, marginBottom: 8 }}>
               Satıcılar sana nasıl ulaşsın?
             </T>

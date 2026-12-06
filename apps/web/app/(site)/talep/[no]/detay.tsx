@@ -14,10 +14,12 @@ import { AciklamaGoster } from '../../../../components/aciklama';
 import { AracKapak } from '../../../../components/arac-kapak';
 import { AracSemasiGorunum } from '../../../../components/arac-semasi';
 import { Banner } from '../../../../components/banner';
+import { GarajIletKutusu, TakasKarti, type TakasKartVeri } from '../../../../components/garaj';
 import { GorselBuyut } from '../../../../components/gorsel-buyut';
 import { IlkMesaj } from '../../../../components/ilk-mesaj';
 import { Sikayet } from '../../../../components/sikayet';
 import { TeknikTablo } from '../../../../components/teknik-tablo';
+import { useBayrak } from '../../../../lib/bayrak';
 import { cx } from '../../../../lib/cx';
 import { API, istek, useGiris } from '../../../../lib/istemci';
 import { butceAraligi, deger, etiket, uzunTarih } from '../../../../lib/talep-bicim';
@@ -68,6 +70,8 @@ export interface TalepVeri {
       motorlar?: { ad: string; model?: string; ozet: TeknikOzet }[];
     }[];
   };
+  /** Garajdan takasa konan araç (Karar 62) */
+  takas?: TakasKartVeri | null;
   owner: {
     name: string;
     memberSince: string;
@@ -143,6 +147,7 @@ export function TalepDetay({
   benzer: { no: number; baslik: string; il: string | null; yilMin: number | null; yilMax: number | null }[];
 }) {
   const giris = useGiris();
+  const garaj = useBayrak('garaj');
   const [alt, setAlt] = useState(0);
   const [sekme, setSekme] = useState<'aciklama' | 'teknik'>('aciklama');
   /** Fotoğraf büyütüldü (tam ekran) */
@@ -249,7 +254,11 @@ export function TalepDetay({
   const tramer = t.data.alanlar.tramer as number | undefined;
   const genel = [
     [t.il, t.ilce].filter(Boolean).join(', '),
-    f.some((x) => x.key === 'takas') ? `Takas: ${t.data.alanlar.takas ? 'düşünüyor' : 'düşünmüyor'}` : null,
+    t.takas
+      ? 'Takas: garajındaki aracını veriyor'
+      : f.some((x) => x.key === 'takas')
+        ? `Takas: ${t.data.alanlar.takas ? 'düşünüyor' : 'düşünmüyor'}`
+        : null,
     (() => {
       const kim = t.data.alanlar.kimden as string[] | undefined;
       if (!f.some((x) => x.key === 'kimden')) return null;
@@ -712,6 +721,10 @@ export function TalepDetay({
         </div>
 
         <aside aria-label="Talep sahibi" className={stil.kutu33}>
+          {t.takas ? <TakasKarti k={t.takas} sahibi={sahip.isYou} /> : null}
+          {garaj && giris && yayinda && !sahip.isYou ? (
+            <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
+          ) : null}
           <section className={stil.kutu15}>
             <div className={stil.kutu34}>
               <span aria-hidden="true" className={stil.metin25}>

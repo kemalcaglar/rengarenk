@@ -1,0 +1,839 @@
+import {
+  butonOran,
+  COLORS,
+  colors,
+  type Damage,
+  FUELS,
+  GARAGE_CATEGORIES,
+  GARAGE_PHOTO_MAX,
+  GARAGE_PHOTO_MIN,
+  type GarageVehicleInput,
+  GEARBOXES,
+  garageVehicleSchema,
+  ILLER,
+  ilBul,
+  radii,
+} from '@rengarenk/shared';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, Image, Pressable, ScrollView, Switch, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ikon } from '../../components/ikon';
+import { T, TInput } from '../../components/t';
+import { girdiStil, kartStil, ParcaSecimi, Secici } from '../../components/talep/ortak';
+import { API } from '../../lib/api';
+import { useKatalog } from '../../lib/katalog';
+import { useKategoriler } from '../../lib/kategoriler';
+import { IstekHatasi, useOturum } from '../../lib/oturum';
+
+type Veri = GarageVehicleInput & { hasar: Damage };
+export interface GarajDetay {
+  id: string;
+  ad: string;
+  durum: 'AKTIF' | 'BEKLEMEDE' | 'CIKARILDI';
+  dogrulama: 'TASLAK' | 'BEKLIYOR' | 'DOGRULANDI' | 'REDDEDILDI';
+  dogrulamaAd: string;
+  eidsNot: string | null;
+  veri: Veri;
+  fotolar: { id: string; url: string }[];
+  ekspertiz: { ad: string; tarih: string | null; url: string } | null;
+}
+
+const ADIMLAR = [
+  'Araç',
+  'Durum',
+  'Fotoğraf ve ekspertiz',
+  'Fiyat ve bildirim',
+  'e-Devlet doğrulaması',
+] as const;
+const ALT = [
+  'Katalogdan seç; teknik bilgiler kendiliğinden gelir.',
+  'Talep sahipleri iletilen kartta bunları görür.',
+  'İlettiğin kişi aracını bu fotoğraflarla görür.',
+  'Beklediğin fiyatı ve ne zaman haber vereceğimizi seç.',
+  'Aracın senin olduğunu Ticaret Bakanlığı üzerinden doğrularız.',
+];
+const BOS_HASAR: Damage = {
+  parcalar: {},
+  tramer: 0,
+  sasiIslem: false,
+  podyeIslem: false,
+  airbagAcildi: false,
+  agirHasar: false,
+};
+const binlik = (n?: number | null) => (n ? new Intl.NumberFormat('tr-TR').format(n) : '');
+const sayi = (s: string) => Number(s.replace(/\D/g, '')) || 0;
+const tarihGecerli = (s?: string | null) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+function Etiketli({ ad, children, tam }: { ad: string; children: React.ReactNode; tam?: boolean }) {
+  return (
+    <View style={{ width: tam ? '100%' : '48.5%' }}>
+      <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 4 }}>{ad}</T>
+      {children}
+    </View>
+  );
+}
+
+function Onay({ secili, yazi, onPress }: { secili: boolean; yazi: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: secili }}
+      onPress={onPress}
+      style={{ flexDirection: 'row', gap: 10, marginTop: 10, alignItems: 'center' }}
+    >
+      <View
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: butonOran(5),
+          borderWidth: 2,
+          borderColor: secili ? colors.blue : '#AEB5C4',
+          backgroundColor: secili ? colors.blue : colors.surface,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {secili ? <Ikon d="onay" size={14} width={3} color={colors.surface} /> : null}
+      </View>
+      <T style={{ flex: 1, fontSize: 13.5, color: '#3A4052' }}>{yazi}</T>
+    </Pressable>
+  );
+}
+
+/**
+ * Garaja araç ekle (AracEkleMobil.dc.html; Karar 60): 1 Araç, 2 Durum, 3 Fotoğraf ve ekspertiz, 4 Fiyat ve bildirim,
+ * 5 e-Devlet doğrulaması. Araç ilk adımın sonunda kaydedilir (garaj doluysa "Garajın dolu" penceresine dönülür), sonraki
+ * adımlar aynı kaydı günceller. Doğrulama sonraya bırakılabilir (taslak). Bildirim kanalları Ayarlar'daki tercihlerdir.
+ */
+export default function GarajaEkle() {
+  const p = useLocalSearchParams<{ id?: string; adim?: string }>();
+  const { istek } = useOturum();
+  const kategoriler = useKategoriler().filter((c) =>
+    (GARAGE_CATEGORIES as readonly string[]).includes(c.slug),
+  );
+  const [adim, setAdim] = useState(Math.min(5, Math.max(1, Number(p.adim) || 1)));
+  const [id, setId] = useState<string | undefined>(p.id);
+  const [d, setD] = useState<GarajDetay | null>(null);
+  const [v, setV] = useState<Veri>({
+    kategori: 'otomobil',
+    yil: new Date().getFullYear() - 3,
+    km: 0,
+    hasar: BOS_HASAR,
+    il: '',
+    haberVer: true,
+  });
+  const [plaka, setPlaka] = useState('');
+  const [tckn, setTckn] = useState('');
+  const [hata, setHata] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (p.id) {
+      istek<GarajDetay>(`/garaj/${p.id}`)
+        .then((x) => {
+          setD(x);
+          setV({ ...x.veri, hasar: x.veri.hasar ?? BOS_HASAR });
+        })
+        .catch((e: Error) => setHata(e.message));
+      return;
+    }
+    // Aracın bulunduğu il: profildeki il
+    istek<{ profil: { il: string | null; ilce: string | null } }>('/garaj')
+      .then((o) => setV((x) => ({ ...x, il: x.il || o.profil.il || '', ilce: x.ilce ?? o.profil.ilce })))
+      .catch(() => undefined);
+  }, [p.id, istek]);
+
+  const set = <K extends keyof Veri>(k: K, x: Veri[K]) => setV((o) => ({ ...o, [k]: x }));
+  const k = useKatalog(v.kategori, v.marka ? { make: v.marka, series: v.seri, model: v.model } : undefined);
+  const il = ilBul(v.il);
+
+  async function calis(ad: string, fn: () => Promise<unknown>) {
+    setBusy(ad);
+    setHata(null);
+    try {
+      await fn();
+    } catch (e) {
+      if (e instanceof IstekHatasi && e.body.code === 'garaj_dolu') {
+        Alert.alert('Garajın dolu', e.message, [
+          {
+            text: 'Garajıma dön',
+            onPress: () => router.replace({ pathname: '/garaj', params: { dolu: '1' } }),
+          },
+        ]);
+        return;
+      }
+      setHata((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** Kaydeder (ilk kez POST, sonra PUT) */
+  async function kaydet(): Promise<GarajDetay | null> {
+    const r = garageVehicleSchema.safeParse(v);
+    if (!r.success) {
+      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol et');
+      return null;
+    }
+    for (const t of [v.muayene, v.trafik, v.kasko])
+      if (!tarihGecerli(t)) {
+        setHata('Tarihleri YYYY-AA-GG biçiminde yaz (ör. 2027-03-14)');
+        return null;
+      }
+    const x = id
+      ? await istek<GarajDetay>(`/garaj/${id}`, { method: 'PUT', body: v })
+      : await istek<GarajDetay>('/garaj', { method: 'POST', body: v });
+    setId(x.id);
+    setD(x);
+    return x;
+  }
+
+  const ileri = () =>
+    calis('ileri', async () => {
+      if (adim === 3) {
+        if ((d?.fotolar.length ?? 0) < GARAGE_PHOTO_MIN) {
+          setHata(`En az ${GARAGE_PHOTO_MIN} fotoğraf ekle`);
+          return;
+        }
+        setAdim(4);
+        return;
+      }
+      if (!(await kaydet())) return;
+      setAdim((a) => Math.min(5, a + 1));
+    });
+
+  const yukle = (uri: string, tip: string, yol: string, ad = 'foto.jpg') =>
+    calis('foto', async () => {
+      const x = id ? d : await kaydet();
+      if (!x) return;
+      const blob = await (await fetch(uri)).blob();
+      setD(await istek<GarajDetay>(`/garaj/${x.id}/${yol}`, { dosya: { blob, tur: tip, ad } }));
+    });
+
+  function fotoEkle() {
+    Alert.alert('Fotoğraf ekle', `En az ${GARAGE_PHOTO_MIN}, en fazla ${GARAGE_PHOTO_MAX} fotoğraf`, [
+      {
+        text: 'Kamerayla çek',
+        onPress: async () => {
+          const izin = await ImagePicker.requestCameraPermissionsAsync();
+          if (!izin.granted) return Alert.alert('Kamera izni gerekli');
+          const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 });
+          const a = r.canceled ? null : r.assets[0];
+          if (a) await yukle(a.uri, a.mimeType ?? 'image/jpeg', 'fotolar');
+        },
+      },
+      {
+        text: 'Galeriden seç',
+        onPress: async () => {
+          const r = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            quality: 0.7,
+            allowsMultipleSelection: true,
+            selectionLimit: 10,
+          });
+          for (const a of r.canceled ? [] : r.assets)
+            await yukle(a.uri, a.mimeType ?? 'image/jpeg', 'fotolar');
+        },
+      },
+      { text: 'Vazgeç', style: 'cancel' },
+    ]);
+  }
+
+  async function raporEkle() {
+    const r = await DocumentPicker.getDocumentAsync({
+      type: ['application/pdf', 'image/*'],
+      copyToCacheDirectory: true,
+    });
+    const a = r.canceled ? null : r.assets[0];
+    if (!a) return;
+    const bugun = new Date().toISOString().slice(0, 10);
+    await yukle(a.uri, a.mimeType ?? 'application/pdf', `ekspertiz?tarih=${bugun}`, a.name);
+  }
+
+  const dogrula = () =>
+    calis('dogrula', async () => {
+      if (!id) return;
+      setD(await istek<GarajDetay>(`/garaj/${id}/dogrula`, { method: 'POST', body: { plaka, tckn } }));
+    });
+  const kontrol = () =>
+    calis('kontrol', async () => {
+      if (!id) return;
+      setD(await istek<GarajDetay>(`/garaj/${id}/dogrula/kontrol`, { method: 'POST' }));
+    });
+
+  const ikili = { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' } as const;
+  const e = d?.dogrulama;
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top', 'bottom']}>
+      <View
+        style={{
+          backgroundColor: colors.surface,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.line,
+          padding: 8,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+        }}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Geri"
+          onPress={() => (adim > 1 ? setAdim(adim - 1) : router.back())}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Ikon d="geri" />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <T accessibilityRole="header" numberOfLines={1} style={{ fontSize: 16, fontWeight: '800' }}>
+            {ADIMLAR[adim - 1]}
+          </T>
+          <T style={{ fontSize: 12, color: colors.muted }}>
+            Adım {adim} / 5{d ? ` · ${d.ad}` : ''}
+          </T>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 4, paddingHorizontal: 12, paddingTop: 8 }}>
+        {ADIMLAR.map((a, i) => (
+          <View
+            key={a}
+            style={{
+              flex: 1,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: i < adim ? colors.blue : colors.line,
+            }}
+          />
+        ))}
+      </View>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        contentContainerStyle={{ padding: 12, paddingBottom: 24 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 13, color: colors.muted }}>
+          {ALT[adim - 1]}
+        </T>
+        {hata ? (
+          <T
+            style={{
+              marginBottom: 10,
+              backgroundColor: '#FFF0EE',
+              color: '#A3271F',
+              borderRadius: butonOran(12),
+              padding: 12,
+            }}
+          >
+            {hata}
+          </T>
+        ) : null}
+
+        {adim === 1 ? (
+          <View style={kartStil}>
+            <View style={ikili}>
+              <Etiketli ad="Araç türü" tam>
+                <Secici
+                  etiket="Araç türü"
+                  deger={v.kategori}
+                  secenekler={kategoriler.map((c) => ({ key: c.slug, ad: c.name }))}
+                  onSec={(x) =>
+                    x &&
+                    setV((o) => ({
+                      ...o,
+                      kategori: x,
+                      marka: undefined,
+                      seri: undefined,
+                      model: undefined,
+                      kasa: undefined,
+                      paket: undefined,
+                    }))
+                  }
+                />
+              </Etiketli>
+              <Etiketli ad="Marka">
+                <Secici
+                  etiket="Marka"
+                  deger={v.marka}
+                  secenekler={(k.makes ?? []).map((m) => ({ key: m.key, ad: m.name }))}
+                  onSec={(x) =>
+                    setV((o) => ({
+                      ...o,
+                      marka: x,
+                      seri: undefined,
+                      model: undefined,
+                      kasa: undefined,
+                      paket: undefined,
+                    }))
+                  }
+                />
+              </Etiketli>
+              <Etiketli ad="Seri">
+                <Secici
+                  etiket="Seri"
+                  deger={v.seri}
+                  disabled={!k.series?.length}
+                  secenekler={(k.series ?? []).map((m) => ({ key: m.key, ad: m.name }))}
+                  onSec={(x) =>
+                    setV((o) => ({ ...o, seri: x, model: undefined, kasa: undefined, paket: undefined }))
+                  }
+                />
+              </Etiketli>
+              <Etiketli ad="Motor">
+                <Secici
+                  etiket="Motor"
+                  deger={v.model}
+                  disabled={!k.models?.length}
+                  secenekler={(k.models ?? []).map((m) => ({ key: m.key, ad: m.name }))}
+                  onSec={(x) => set('model', x)}
+                />
+              </Etiketli>
+              <Etiketli ad="Kasa">
+                <Secici
+                  etiket="Kasa"
+                  deger={v.kasa}
+                  disabled={!k.kusaklar.length}
+                  secenekler={k.kusaklar.map((x) => ({ key: x.value, ad: `${x.label} (${x.alt})` }))}
+                  onSec={(x) => set('kasa', x)}
+                />
+              </Etiketli>
+              <Etiketli ad="Paket">
+                <Secici
+                  etiket="Paket"
+                  deger={v.paket}
+                  disabled={!k.paketler.length}
+                  secenekler={k.paketler.map((x) => ({ key: x.key, ad: x.name }))}
+                  onSec={(x) => set('paket', x)}
+                />
+              </Etiketli>
+              <Etiketli ad="Model yılı">
+                <TInput
+                  keyboardType="number-pad"
+                  value={v.yil ? String(v.yil) : ''}
+                  onChangeText={(x) => set('yil', sayi(x))}
+                  style={girdiStil}
+                />
+              </Etiketli>
+              <Etiketli ad="Kilometre">
+                <TInput
+                  keyboardType="number-pad"
+                  value={binlik(Number(v.km))}
+                  onChangeText={(x) => set('km', sayi(x))}
+                  style={girdiStil}
+                />
+              </Etiketli>
+              <Etiketli ad="Yakıt">
+                <Secici
+                  etiket="Yakıt"
+                  deger={v.yakit}
+                  secenekler={[...FUELS]}
+                  onSec={(x) => set('yakit', x as Veri['yakit'])}
+                />
+              </Etiketli>
+              <Etiketli ad="Vites">
+                <Secici
+                  etiket="Vites"
+                  deger={v.vites}
+                  secenekler={[...GEARBOXES]}
+                  onSec={(x) => set('vites', x as Veri['vites'])}
+                />
+              </Etiketli>
+              <Etiketli ad="Renk" tam>
+                <Secici
+                  etiket="Renk"
+                  deger={v.renk}
+                  secenekler={[...COLORS]}
+                  onSec={(x) => set('renk', x as Veri['renk'])}
+                />
+              </Etiketli>
+            </View>
+            <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted }}>
+              Garaj yalnızca sana görünür. Garaja plakalı kara taşıtları eklenir.
+            </T>
+          </View>
+        ) : null}
+
+        {adim === 2 ? (
+          <View style={kartStil}>
+            <ParcaSecimi
+              beyan
+              value={{ limit: 0, parts: v.hasar.parcalar as Record<string, string> }}
+              onChange={(b) => set('hasar', { ...v.hasar, parcalar: b.parts as Damage['parcalar'] })}
+            />
+            <View style={{ ...ikili, marginTop: 12 }}>
+              <Etiketli ad="Tramer (TL)" tam>
+                <TInput
+                  keyboardType="number-pad"
+                  value={binlik(v.hasar.tramer)}
+                  onChangeText={(x) => set('hasar', { ...v.hasar, tramer: sayi(x) })}
+                  style={girdiStil}
+                />
+              </Etiketli>
+            </View>
+            <Onay
+              secili={Boolean(v.hasar.agirHasar)}
+              yazi="Ağır hasar kaydı var"
+              onPress={() => set('hasar', { ...v.hasar, agirHasar: !v.hasar.agirHasar })}
+            />
+            <Onay
+              secili={Boolean(v.hasar.sasiIslem)}
+              yazi="Şasi işlemi var"
+              onPress={() => set('hasar', { ...v.hasar, sasiIslem: !v.hasar.sasiIslem })}
+            />
+            <Onay
+              secili={Boolean(v.hasar.airbagAcildi)}
+              yazi="Hava yastığı açıldı"
+              onPress={() => set('hasar', { ...v.hasar, airbagAcildi: !v.hasar.airbagAcildi })}
+            />
+            <T
+              style={{ fontSize: 12, fontWeight: '700', color: colors.muted, marginTop: 14, marginBottom: 4 }}
+            >
+              Araç hakkında not
+            </T>
+            <TInput
+              multiline
+              maxLength={1000}
+              value={v.aciklama ?? ''}
+              onChangeText={(x) => set('aciklama', x)}
+              placeholder="Bakımları yetkili serviste yapıldı, lastikler yeni…"
+              style={{ ...girdiStil, minHeight: 90, textAlignVertical: 'top' }}
+            />
+          </View>
+        ) : null}
+
+        {adim === 3 ? (
+          <View style={kartStil}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {(d?.fotolar ?? []).map((f, i) => (
+                <Pressable
+                  key={f.id}
+                  accessibilityLabel={`Fotoğraf ${i + 1}, seçenekler için basılı tut`}
+                  onLongPress={() =>
+                    Alert.alert('Fotoğraf', undefined, [
+                      { text: 'Vazgeç', style: 'cancel' },
+                      {
+                        text: 'Kapak yap',
+                        onPress: () =>
+                          calis('kapak', async () =>
+                            setD(
+                              await istek<GarajDetay>(`/garaj/${d?.id}/fotolar/${f.id}/kapak`, {
+                                method: 'POST',
+                              }),
+                            ),
+                          ),
+                      },
+                      {
+                        text: 'Sil',
+                        style: 'destructive',
+                        onPress: () =>
+                          calis('sil', async () =>
+                            setD(
+                              await istek<GarajDetay>(`/garaj/${d?.id}/fotolar/${f.id}`, {
+                                method: 'DELETE',
+                              }),
+                            ),
+                          ),
+                      },
+                    ])
+                  }
+                  style={{
+                    width: '23.5%',
+                    aspectRatio: 1,
+                    borderRadius: butonOran(10),
+                    overflow: 'hidden',
+                    borderWidth: i === 0 ? 2 : 1,
+                    borderColor: i === 0 ? colors.blue : colors.line,
+                  }}
+                >
+                  <Image source={{ uri: `${API}${f.url}` }} style={{ width: '100%', height: '100%' }} />
+                </Pressable>
+              ))}
+              {(d?.fotolar.length ?? 0) < GARAGE_PHOTO_MAX ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={fotoEkle}
+                  disabled={busy === 'foto'}
+                  style={{
+                    width: '23.5%',
+                    aspectRatio: 1,
+                    borderRadius: butonOran(10),
+                    borderWidth: 1.5,
+                    borderStyle: 'dashed',
+                    borderColor: '#C9CFDB',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <T style={{ fontSize: 11, fontWeight: '700', color: colors.link, textAlign: 'center' }}>
+                    {busy === 'foto' ? 'Yükleniyor…' : '+ Fotoğraf'}
+                  </T>
+                </Pressable>
+              ) : null}
+            </View>
+            <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
+              {d?.fotolar.length ?? 0} / en az {GARAGE_PHOTO_MIN} · ilk fotoğraf kapak olur · basılı tutunca
+              kapak yap ya da sil
+            </T>
+            <T
+              style={{
+                marginTop: 10,
+                fontSize: 12.5,
+                color: '#7A5300',
+                backgroundColor: '#FFF6DF',
+                borderRadius: butonOran(10),
+                overflow: 'hidden',
+                padding: 10,
+              }}
+            >
+              Fotoğraflarda plakan görünmesin.
+            </T>
+            <Pressable
+              accessibilityRole="button"
+              onPress={raporEkle}
+              style={{
+                marginTop: 10,
+                borderWidth: 1,
+                borderColor: '#D5DAE5',
+                borderRadius: butonOran(12),
+                padding: 12,
+                alignItems: 'center',
+              }}
+            >
+              <T style={{ fontSize: 14, fontWeight: '700' }}>
+                {d?.ekspertiz ? `Ekspertiz: ${d.ekspertiz.ad}` : 'Ekspertiz raporu ekle (PDF ya da fotoğraf)'}
+              </T>
+            </Pressable>
+            <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
+              Ekspertiz isteğe bağlı; varsa iletilen kartta alıcı açabilir.
+            </T>
+          </View>
+        ) : null}
+
+        {adim === 4 ? (
+          <View style={kartStil}>
+            <View style={ikili}>
+              <Etiketli ad="Beklediğin fiyat (TL)" tam>
+                <TInput
+                  keyboardType="number-pad"
+                  placeholder="İsteğe bağlı"
+                  value={binlik(Number(v.beklenenFiyat) || null)}
+                  onChangeText={(x) => set('beklenenFiyat', sayi(x) || null)}
+                  style={girdiStil}
+                />
+              </Etiketli>
+              <Etiketli ad="Aracın bulunduğu il">
+                <Secici
+                  etiket="İl"
+                  deger={v.il || undefined}
+                  secenekler={ILLER.map((x) => ({ key: x.ad, ad: x.ad }))}
+                  onSec={(x) => setV((o) => ({ ...o, il: x ?? '', ilce: null }))}
+                />
+              </Etiketli>
+              <Etiketli ad="İlçe">
+                <Secici
+                  etiket="İlçe"
+                  deger={v.ilce ?? undefined}
+                  disabled={!il}
+                  secenekler={(il?.ilceler ?? []).map((x) => ({ key: x, ad: x }))}
+                  onSec={(x) => set('ilce', x ?? null)}
+                />
+              </Etiketli>
+            </View>
+            <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
+              Fiyat yalnızca sana görünür; iletirken kartta göstermeyi sen seçersin.
+            </T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
+              <View style={{ flex: 1 }}>
+                <T style={{ fontSize: 14, fontWeight: '800' }}>Alıcı çıkarsa haber ver</T>
+                <T style={{ fontSize: 12, color: colors.muted }}>
+                  Uyan yeni talep açılınca; haftada en çok 3. Kanallar Ayarlar'daki tercihlerin.
+                </T>
+              </View>
+              <Switch value={v.haberVer ?? true} onValueChange={(x) => set('haberVer', x)} />
+            </View>
+            <T style={{ fontSize: 14, fontWeight: '800', marginTop: 16 }}>Hatırlatmalar (isteğe bağlı)</T>
+            <T style={{ fontSize: 12, color: colors.muted, marginBottom: 8 }}>
+              30 ve 7 gün kala hatırlatırız.
+            </T>
+            <View style={ikili}>
+              {(
+                [
+                  ['muayene', 'Muayene bitişi'],
+                  ['trafik', 'Trafik sigortası bitişi'],
+                  ['kasko', 'Kasko bitişi'],
+                ] as const
+              ).map(([a, ad]) => (
+                <Etiketli key={a} ad={ad} tam>
+                  <TInput
+                    placeholder="YYYY-AA-GG"
+                    value={v[a] ?? ''}
+                    onChangeText={(x) => set(a, x || null)}
+                    style={girdiStil}
+                  />
+                </Etiketli>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {adim === 5 ? (
+          <View style={kartStil}>
+            {e === 'DOGRULANDI' ? (
+              <View style={{ alignItems: 'center', paddingVertical: 12 }}>
+                <T style={{ fontSize: 34 }}>✅</T>
+                <T style={{ fontSize: 17, fontWeight: '800', marginTop: 6 }}>Aracın garajında</T>
+                <T style={{ fontSize: 13.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
+                  e-Devlet ile doğrulandı. Uyan taleplere iletebilir, takasa koyabilirsin.
+                </T>
+              </View>
+            ) : e === 'BEKLIYOR' ? (
+              <View>
+                <T style={{ fontSize: 15, fontWeight: '800' }}>e-Devlet onayı bekleniyor</T>
+                <T style={{ fontSize: 13.5, color: '#3A4052', marginTop: 6, lineHeight: 20 }}>
+                  Ruhsat sahibi e-Devlet'e girip "İlan Doğrulama" bölümünden bu isteği onaylamalı. Onay
+                  gelince sana haber veririz.
+                </T>
+                {d?.eidsNot ? (
+                  <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6 }}>{d.eidsNot}</T>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={kontrol}
+                  disabled={busy === 'kontrol'}
+                  style={{
+                    marginTop: 14,
+                    borderWidth: 1,
+                    borderColor: '#D5DAE5',
+                    borderRadius: radii.buton,
+                    paddingVertical: 12,
+                    alignItems: 'center',
+                  }}
+                >
+                  <T style={{ fontSize: 14, fontWeight: '800' }}>
+                    {busy === 'kontrol' ? 'Bakılıyor…' : 'Onay verdim, kontrol et'}
+                  </T>
+                </Pressable>
+              </View>
+            ) : (
+              <View>
+                {e === 'REDDEDILDI' ? (
+                  <T
+                    style={{
+                      marginBottom: 10,
+                      fontSize: 13,
+                      color: '#A3271F',
+                      backgroundColor: '#FDECEC',
+                      borderRadius: butonOran(10),
+                      overflow: 'hidden',
+                      padding: 10,
+                    }}
+                  >
+                    Doğrulanamadı{d?.eidsNot ? `: ${d.eidsNot}` : ''}. Bilgileri kontrol edip yeniden dene.
+                  </T>
+                ) : null}
+                <View style={ikili}>
+                  <Etiketli ad="Plaka" tam>
+                    <TInput
+                      autoCapitalize="characters"
+                      placeholder="34 ABC 123"
+                      value={plaka}
+                      onChangeText={(x) => setPlaka(x.toLocaleUpperCase('tr-TR'))}
+                      style={girdiStil}
+                    />
+                  </Etiketli>
+                  <Etiketli ad="Ruhsat sahibinin T.C. kimlik numarası" tam>
+                    <TInput
+                      keyboardType="number-pad"
+                      maxLength={11}
+                      value={tckn}
+                      onChangeText={(x) => setTckn(x.replace(/\D/g, ''))}
+                      style={girdiStil}
+                    />
+                  </Etiketli>
+                </View>
+                <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted, lineHeight: 17 }}>
+                  Plaka ve kimlik numarası yalnızca Ticaret Bakanlığı'na doğrulama isteği için kullanılır;
+                  kimseye gösterilmez, sonuç gelince kimlik numarası silinir.
+                </T>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={dogrula}
+                  disabled={busy === 'dogrula' || !plaka || tckn.length !== 11}
+                  style={{
+                    marginTop: 14,
+                    backgroundColor: colors.blue,
+                    borderRadius: radii.buton,
+                    paddingVertical: 13,
+                    alignItems: 'center',
+                    opacity: busy === 'dogrula' || !plaka || tckn.length !== 11 ? 0.55 : 1,
+                  }}
+                >
+                  <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
+                    e-Devlet ile doğrula
+                  </T>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        ) : null}
+      </ScrollView>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 8,
+          padding: 12,
+          backgroundColor: colors.surface,
+          borderTopWidth: 1,
+          borderTopColor: colors.line,
+        }}
+      >
+        {adim < 5 ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={Boolean(busy)}
+            onPress={ileri}
+            style={{
+              flex: 1,
+              backgroundColor: colors.blue,
+              borderRadius: radii.buton,
+              paddingVertical: 14,
+              alignItems: 'center',
+              opacity: busy ? 0.55 : 1,
+            }}
+          >
+            <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
+              {busy === 'ileri' ? 'Kaydediliyor…' : 'Devam'}
+            </T>
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.replace('/garaj')}
+            style={{
+              flex: 1,
+              borderWidth: e === 'DOGRULANDI' ? 0 : 1,
+              borderColor: '#D5DAE5',
+              backgroundColor: e === 'DOGRULANDI' ? colors.green : colors.surface,
+              borderRadius: radii.buton,
+              paddingVertical: 14,
+              alignItems: 'center',
+            }}
+          >
+            <T
+              style={{
+                fontSize: 15,
+                fontWeight: '800',
+                color: e === 'DOGRULANDI' ? colors.onGreen : colors.ink,
+              }}
+            >
+              {e === 'DOGRULANDI' || e === 'BEKLIYOR' ? 'Garajıma dön' : 'Sonra doğrularım'}
+            </T>
+          </Pressable>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}

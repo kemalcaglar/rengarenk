@@ -293,6 +293,39 @@ export class PrivacyService {
         })),
       })),
       odemeler: siparisler.map((o) => ({ ...o, totalKurus: Number(o.totalKurus) })),
+      // Garajım (Karar 60): plaka ve kimlik numarası saklanmadığı için kopyada da yok
+      garaj: (
+        await this.db.garageVehicle.findMany({
+          where: { userId },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            makeKey: true,
+            seriesKey: true,
+            modelKey: true,
+            makeName: true,
+            modelName: true,
+            year: true,
+            km: true,
+            fuel: true,
+            gearbox: true,
+            color: true,
+            damage: true,
+            description: true,
+            expectedPriceTl: true,
+            il: true,
+            ilce: true,
+            verify: true,
+            status: true,
+            inspectionUntil: true,
+            trafficUntil: true,
+            cascoUntil: true,
+            createdAt: true,
+          },
+        })
+      ).map((v) => ({
+        ...v,
+        expectedPriceTl: v.expectedPriceTl === null ? null : Number(v.expectedPriceTl),
+      })),
       rizalar,
       // Reklam ölçümü (Karar 35): ilk ve son temas, izin durumuyla
       reklamTemasi: await this.db.userAttribution.findUnique({

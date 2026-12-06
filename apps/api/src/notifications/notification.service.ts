@@ -123,7 +123,7 @@ export class NotificationService implements OnModuleDestroy {
   }
 
   async prefs(userId: string) {
-    const [satir, uye, user, ticari] = await Promise.all([
+    const [satir, uye, user, ticari, garaj] = await Promise.all([
       this.db.notificationPref.findMany({ where: { userId } }),
       this.db.accountMember.count({
         where: { userId, account: { kind: 'BUSINESS', gallery: { isNot: null } } },
@@ -133,9 +133,13 @@ export class NotificationService implements OnModuleDestroy {
         select: { email: true, emailVerifiedAt: true },
       }),
       this.ticariOnay(userId),
+      this.db.garageVehicle.count({ where: { userId } }),
     ]);
     return {
-      konular: TOPIC_KEYS.filter((k) => !('galeri' in NOTIFY_TOPICS[k]) || uye > 0).map((k) => {
+      // Galeri konusu galeri üyesine, Garajım konusu garajına araç eklemiş kişiye
+      konular: TOPIC_KEYS.filter(
+        (k) => (!('galeri' in NOTIFY_TOPICS[k]) || uye > 0) && (k !== 'garaj' || garaj > 0),
+      ).map((k) => {
         const t = NOTIFY_TOPICS[k];
         return {
           konu: k,

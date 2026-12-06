@@ -165,6 +165,11 @@ export const demandSearchQuerySchema = z
       .union([z.literal(true), z.enum(['1', 'true'])])
       .transform(() => true as const)
       .optional(),
+    /** Takaslı talepler (Karar 62): takas kabul eden ya da garajından takas aracı koyan */
+    takas: z
+      .union([z.literal(true), z.enum(['1', 'true'])])
+      .transform(() => true as const)
+      .optional(),
     q: z.string().max(120).optional(),
     sira: z.enum(['onerilen', 'yeni', 'butce_azalan', 'butce_artan']).optional(),
     sayfa: z.coerce.number().int().min(1).max(500).optional(),

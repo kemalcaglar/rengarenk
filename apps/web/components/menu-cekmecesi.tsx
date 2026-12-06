@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../lib/cx';
 import { istek, useGiris } from '../lib/istemci';
-import { OGELER } from './hesabim-menu';
+import { useOgeler } from './hesabim-menu';
 import { Logo } from './logo';
 import stil from './menu-cekmecesi.module.css';
 
@@ -39,6 +39,7 @@ interface Ben {
  * kenar çubuğundadır.
  */
 export function MenuCekmecesi({ kategoriler }: { kategoriler: MenuKategori[] }) {
+  const ogeler = useOgeler();
   const [acik, setAcik] = useState(false);
   const [vasita, setVasita] = useState(true);
   const giris = useGiris();
@@ -161,17 +162,19 @@ export function MenuCekmecesi({ kategoriler }: { kategoriler: MenuKategori[] }) 
             {giris ? (
               // Hesabım bağlantıları (geniş ekranda sayfanın kenarındaki Hesabım menüsü)
               <nav aria-label="Hesabım" className={stil.kutu5}>
-                {OGELER.filter((o) => o.href && o.href !== '/yardim').map((o) => (
-                  <Link
-                    key={o.ad}
-                    href={o.href as string}
-                    onClick={kapat}
-                    aria-current={o.href === yol ? 'page' : undefined}
-                    className={cx(stil.bag2, o.href === yol ? stil.bag3 : stil.bag4)}
-                  >
-                    {o.ad}
-                  </Link>
-                ))}
+                {ogeler
+                  .filter((o) => o.href && o.href !== '/yardim')
+                  .map((o) => (
+                    <Link
+                      key={o.ad}
+                      href={o.href as string}
+                      onClick={kapat}
+                      aria-current={o.href === yol ? 'page' : undefined}
+                      className={cx(stil.bag2, o.href === yol ? stil.bag3 : stil.bag4)}
+                    >
+                      {o.ad}
+                    </Link>
+                  ))}
               </nav>
             ) : null}
 

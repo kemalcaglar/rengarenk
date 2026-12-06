@@ -12,7 +12,7 @@ import stil from './page.module.css';
 
 interface Urun {
   key: string;
-  grup: 'talep' | 'mesaj' | 'one_cikarma';
+  grup: 'talep' | 'mesaj' | 'one_cikarma' | 'garaj';
   grupAd: string;
   ad: string;
   not: string;
@@ -286,7 +286,7 @@ export default function Haklarim() {
                 <h2 id="mg" className={stil.baslik2}>
                   Hak ve öne çıkarma satın al
                 </h2>
-                {(['talep', 'mesaj', 'one_cikarma'] as const).map((g) => {
+                {(['talep', 'mesaj', 'one_cikarma', 'garaj'] as const).map((g) => {
                   const liste = urunler.filter((u) => u.grup === g);
                   if (!liste.length) return null;
                   const oneCikarma = g === 'one_cikarma';

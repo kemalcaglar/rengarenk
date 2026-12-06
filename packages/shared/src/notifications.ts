@@ -79,6 +79,15 @@ export const NOTIFY_TOPICS = {
     kilitli: [],
     galeri: true,
   },
+  garaj: {
+    ad: 'Garajım: aracına uyan alıcılar ve hatırlatmalar',
+    not: 'Haftada en fazla 3 alıcı bildirimi; muayene ve sigorta 30 ve 7 gün önce',
+    tur: 'islemsel',
+    varsayilan: { uygulama: true, eposta: true, whatsapp: false },
+    kilitli: [],
+    // WhatsApp için Meta'da onaylı şablon gerekir; şimdilik uygulama içi, bildirim ve e-posta (Karar 48)
+    kapali: ['whatsapp'],
+  },
 } as const satisfies Record<string, NotifyTopic>;
 export type TopicKey = keyof typeof NOTIFY_TOPICS;
 export const TOPIC_KEYS = Object.keys(NOTIFY_TOPICS) as TopicKey[];
@@ -90,7 +99,7 @@ export const TOPIC_KEYS = Object.keys(NOTIFY_TOPICS) as TopicKey[];
 export type TemplateTopic = TopicKey | 'guvenlik' | 'genel';
 
 /** Bildirim listesindeki süzgeç ve simge grubu (AnasayfaMobil.dc.html › bildirimler) */
-export type NotifyGroup = 'mesaj' | 'talep' | 'guvenlik' | 'kampanya' | 'odeme' | 'galeri';
+export type NotifyGroup = 'mesaj' | 'talep' | 'guvenlik' | 'kampanya' | 'odeme' | 'galeri' | 'garaj';
 export const NOTIFY_GROUP_STYLE: Record<NotifyGroup, { ikon: string; tint: string }> = {
   mesaj: { ikon: '💬', tint: '#FFEEF6' },
   talep: { ikon: '⏳', tint: '#FFF6DF' },
@@ -98,6 +107,7 @@ export const NOTIFY_GROUP_STYLE: Record<NotifyGroup, { ikon: string; tint: strin
   kampanya: { ikon: '🏷️', tint: '#EEF3FF' },
   odeme: { ikon: '🧾', tint: '#E7FAF0' },
   galeri: { ikon: '🚗', tint: '#EEF3FF' },
+  garaj: { ikon: '🔑', tint: '#E7FAF0' },
 };
 
 /**
@@ -313,6 +323,73 @@ export const NOTIFY_TEMPLATES = {
     baslik: 'Güvenlik uyarısı',
     metin: 'Bir mesajda {{neden}} geçiyor. Aracı görmeden ödeme yapma, kapora gönderme.',
     url: '/mesajlarim?sohbet={{conversationId}}',
+  },
+  'garaj.alici_var': {
+    ad: 'Garaj: aracına uyan alıcı (Karar 63)',
+    konu: 'garaj',
+    grup: 'garaj',
+    baslik: 'Aracına uyan bir alıcı var',
+    metin: '{{arac}} · “{{talep}}” talebinin bütçesi {{butce}}. Aracını garajından iletebilirsin.',
+    url: '/garajim',
+    eposta: {
+      konu: '{{arac}} için bir alıcı çıktı',
+      paragraflar: [
+        'Merhaba {{ad}},',
+        'Garajındaki {{arac}} aracına uyan yeni bir talep açıldı: “{{talep}}”. Talebin bütçesi {{butce}}.',
+        'Satmayı düşünürsen aracını garajından tek dokunuşla iletebilirsin. Bu bildirimleri garajında araç başına kapatabilirsin.',
+      ],
+      dugme: { yazi: 'Garajıma git', url: '/garajim' },
+    },
+  },
+  'garaj.hatirlatma': {
+    ad: 'Garaj: muayene ve sigorta hatırlatması (Karar 64)',
+    konu: 'garaj',
+    grup: 'garaj',
+    baslik: '{{arac}}: {{tur}} {{gun}} gün sonra bitiyor',
+    metin: 'Bitiş tarihi {{tarih}}. Yeniledikten sonra garajında yeni tarihi yazabilirsin.',
+    url: '/garajim',
+    eposta: {
+      konu: '{{tur}} {{gun}} gün sonra bitiyor',
+      paragraflar: [
+        'Merhaba {{ad}},',
+        'Garajındaki {{arac}} aracının {{tur}} bitişi {{tarih}}; {{gun}} gün kaldı.',
+        'Yeniledikten sonra yeni tarihi garajına yazarsan bir sonrakini de hatırlatırız.',
+      ],
+      dugme: { yazi: 'Garajıma git', url: '/garajim' },
+    },
+  },
+  'garaj.yer_bitiyor': {
+    ad: 'Garaj: ek garaj yeri bitiyor',
+    konu: 'garaj',
+    grup: 'garaj',
+    baslik: 'Ek garaj yerin {{gun}} gün sonra bitiyor',
+    metin:
+      'Süre dolunca fazla araç silinmez, beklemeye düşer. Devam etmek için yeni bir ek garaj yeri alabilirsin.',
+    url: '/garajim',
+  },
+  'garaj.beklemede': {
+    ad: 'Garaj: araç beklemeye düştü',
+    konu: 'garaj',
+    grup: 'garaj',
+    baslik: 'Ek garaj yerinin süresi doldu',
+    metin: '{{arac}} beklemeye alındı.{{takas}} Hangi aracın etkin kalacağını garajında seçebilirsin.',
+    url: '/garajim',
+  },
+  'garaj.dogrulandi': {
+    ad: 'Garaj: araç e-Devlet ile doğrulandı',
+    konu: 'garaj',
+    grup: 'garaj',
+    baslik: 'Aracın e-Devlet ile doğrulandı',
+    metin: '{{arac}} artık uyan taleplere iletilebilir ve takasa konabilir.',
+    url: '/garajim',
+  },
+  'garaj.reddedildi': {
+    ad: 'Garaj: araç doğrulanamadı',
+    konu: 'garaj',
+    grup: 'garaj',
+    baslik: 'Aracın doğrulanamadı',
+    metin: '{{arac}} için e-Devlet onayı gelmedi: {{not}}',
+    url: '/garajim',
   },
   'eslesme.bulundu': {
     ad: 'Portföye uyan talep (galeri)',

@@ -1,10 +1,15 @@
+'use client';
+
 import Link from 'next/link';
+import { useBayrak } from '../lib/bayrak';
 import { cx } from '../lib/cx';
 import stil from './hesabim-menu.module.css';
 
 /** Hesabım menüsü (Taleplerim.dc.html, Favoriler.dc.html). Henüz yapılmamış ekranlar soluk ve tıklanmaz. */
 export const OGELER: { ad: string; href?: string }[] = [
   { ad: 'Taleplerim', href: '/taleplerim' },
+  // Garajım (Karar 60): yalnızca `garaj` anahtarı açıkken (useOgeler)
+  { ad: 'Garajım', href: '/garajim' },
   { ad: 'Mesajlarım', href: '/mesajlarim' },
   { ad: 'Favoriler ve aramalar', href: '/favoriler' },
   { ad: 'Haklarım ve ödemeler', href: '/haklarim' },
@@ -15,7 +20,14 @@ export const OGELER: { ad: string; href?: string }[] = [
   { ad: 'Kurumsal hesap', href: '/galeri-paneli' },
 ];
 
+/** Anahtarı kapalı ögeler süzülmüş Hesabım listesi */
+export function useOgeler() {
+  const garaj = useBayrak('garaj');
+  return OGELER.filter((o) => garaj || o.href !== '/garajim');
+}
+
 export function HesabimMenu({ aktif }: { aktif: string }) {
+  const ogeler = useOgeler();
   return (
     <nav
       aria-label="Hesabım"
@@ -23,7 +35,7 @@ export function HesabimMenu({ aktif }: { aktif: string }) {
       className={`rr-yalniz-genis ${stil.kutu1}`}
     >
       <span className={`rr-serit-baslik ${stil.metin1}`}>Hesabım</span>
-      {OGELER.map((o) =>
+      {ogeler.map((o) =>
         o.href ? (
           <Link
             key={o.ad}

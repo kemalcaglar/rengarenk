@@ -21,6 +21,8 @@ export interface DemandQuery {
   il?: string;
   ilce?: string;
   telefon?: boolean;
+  /** Takaslı talepler (Karar 62) */
+  takas?: boolean;
   q?: string;
   sira?: 'onerilen' | 'yeni' | 'butce_azalan' | 'butce_artan';
   sayfa?: number;
@@ -56,6 +58,9 @@ export interface DemandHit {
   acil: boolean;
   /** Üst sırada (ücretli öne çıkarma) */
   ustSira: boolean;
+  /** Takas kabul ediyor (Karar 62) ve garajından takas aracı koyduysa kısa adı ("Clio 2021") */
+  takas: boolean;
+  takasArac: string | null;
 }
 
 /** "2019–2023", "2019 ve sonrası", "2015 ve öncesi" */
@@ -114,6 +119,9 @@ const MAPPING = {
       ustSira: { type: 'date' },
       acil: { type: 'date' },
       vitrin: { type: 'date' },
+      /** Takaslı talep (Karar 62): takas kabul ediyor ya da garajından takas aracı koydu */
+      takas: { type: 'boolean' },
+      takasArac: { type: 'keyword', index: false },
     },
   },
 } as const;
@@ -141,6 +149,8 @@ const hit = (s: Record<string, unknown>): DemandHit =>
     kapakBilgi: (s.kapakBilgi as string[] | undefined) ?? [],
     acil: suruyor(s.acil),
     ustSira: suruyor(s.ustSira),
+    takas: s.takas === true,
+    takasArac: (s.takasArac as string | undefined) ?? null,
   }) as DemandHit;
 
 /**
@@ -230,7 +240,20 @@ export class DemandSearchService {
   private async document(id: string) {
     const d = await this.db.demand.findUnique({
       where: { id },
-      include: { category: { include: { parent: { select: { slug: true } } } } },
+      include: {
+        category: { include: { parent: { select: { slug: true } } } },
+        tradeVehicle: {
+          select: {
+            makeKey: true,
+            seriesKey: true,
+            makeName: true,
+            modelName: true,
+            year: true,
+            verify: true,
+            status: true,
+          },
+        },
+      },
     });
     if (d?.status !== 'PUBLISHED' || !d.schemaVersion) return null;
     const v = await this.db.categorySchemaVersion.findUnique({
@@ -348,7 +371,33 @@ export class DemandSearchService {
       foto,
       kapakBilgi,
       ...(await this.promotions(d.id)),
+      ...(await this.takas(d.tradeVehicle, data.alanlar?.takas === true)),
     };
+  }
+
+  /** Takas bilgisi (Karar 62): garajdan konan araç yalnızca doğrulanmış ve etkinse yazılır */
+  private async takas(
+    t: {
+      makeKey: string | null;
+      seriesKey: string | null;
+      makeName: string | null;
+      modelName: string | null;
+      year: number;
+      verify: string;
+      status: string;
+    } | null,
+    kabul: boolean,
+  ) {
+    if (!t || t.verify !== 'DOGRULANDI' || t.status !== 'AKTIF') return { takas: kabul, takasArac: null };
+    const seri = t.seriesKey
+      ? await this.db.catalogSeries.findUnique({ where: { key: t.seriesKey }, select: { name: true } })
+      : null;
+    const marka =
+      !seri && t.makeKey
+        ? await this.db.catalogMake.findUnique({ where: { key: t.makeKey }, select: { name: true } })
+        : null;
+    const ad = seri?.name ?? t.modelName ?? marka?.name ?? t.makeName ?? 'Araç';
+    return { takas: true, takasArac: `${ad} ${t.year}` };
   }
 
   /** Süren öne çıkarmaların bitişi; ardışık alınanlar kesintisiz sürdüğü için en geç bitiş alınır */
@@ -383,6 +432,7 @@ export class DemandSearchService {
     if (q.il) filter.push({ term: { il: q.il } });
     if (q.ilce) filter.push({ term: { ilce: q.ilce } });
     if (q.telefon) filter.push({ term: { telefon: true } });
+    if (q.takas) filter.push({ term: { takas: true } });
     if (q.yayinSonra) filter.push({ range: { yayin: { gt: q.yayinSonra.toISOString() } } });
     const must: unknown[] = [];
     const text = q.q?.trim();

@@ -5,6 +5,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -27,7 +28,17 @@ interface Mesaj {
   metin: string;
   zaman: string;
   gonderen: string | null;
-  kart: { no: number; ad: string; ozet: string; fiyat: number; foto: string | null; satista: boolean } | null;
+  kart: {
+    /** Garaj aracında yok (Karar 61) */
+    no: number | null;
+    ad: string;
+    ozet: string;
+    /** Garaj aracında yalnızca satıcı fiyatı göstermeyi seçtiyse */
+    fiyat: number | null;
+    foto: string | null;
+    satista: boolean;
+    garaj?: { dogrulandi: boolean; fotolar: string[]; ekspertiz: string | null; boya: string[] };
+  } | null;
   uyari: { baslik: string; metin: string } | null;
   /** Moderasyon gizledi (Karar 53) */
   gizli?: boolean;
@@ -516,6 +527,7 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
       </T>
     );
   }
+  if (m.tip === 'kart' && m.kart?.garaj) return <GarajKarti k={m.kart} giden={m.yon === 'giden'} />;
   if (m.tip === 'kart' && m.kart) {
     const k = m.kart;
     return (
@@ -572,8 +584,8 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
               marginTop: 8,
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800', color: colors.link }}>{binlik(k.fiyat)} TL</T>
-            {k.satista ? (
+            <T style={{ fontSize: 15, fontWeight: '800', color: colors.link }}>{binlik(k.fiyat ?? 0)} TL</T>
+            {k.satista && k.no ? (
               <T
                 accessibilityRole="link"
                 onPress={() => router.push(`/arac/${k.no}`)}
@@ -676,6 +688,134 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
           </T>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * Garajdan iletilen araç kartı (GarajIlet.dc.html; Karar 61): "Bireysel satıcının aracı", fotoğraflar, boya özeti,
+ * ekspertiz; fiyat yalnızca satıcı seçtiyse. Araç garajdan çıktıysa "Bu araç artık satışta değil".
+ */
+function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolean }) {
+  const g = k.garaj as NonNullable<NonNullable<Mesaj['kart']>['garaj']>;
+  const [sira, setSira] = useState(0);
+  const foto = g.fotolar[sira] ?? k.foto;
+  return (
+    <View
+      style={{
+        alignSelf: giden ? 'flex-end' : 'flex-start',
+        width: 270,
+        borderWidth: 1,
+        borderColor: colors.line,
+        borderRadius: radii.buton,
+        overflow: 'hidden',
+        backgroundColor: colors.surface,
+      }}
+    >
+      <Pressable
+        accessibilityRole="imagebutton"
+        accessibilityLabel={g.fotolar.length > 1 ? 'Sonraki fotoğraf' : 'Araç fotoğrafı'}
+        disabled={g.fotolar.length < 2}
+        onPress={() => setSira((i) => (i + 1) % g.fotolar.length)}
+        style={{ backgroundColor: '#FFF6DF', height: 140 }}
+      >
+        {foto ? <Image source={{ uri: `${API}${foto}` }} style={{ width: '100%', height: '100%' }} /> : null}
+        {g.fotolar.length > 1 ? (
+          <T
+            style={{
+              position: 'absolute',
+              right: 8,
+              bottom: 8,
+              fontSize: 11,
+              fontWeight: '700',
+              color: '#FFFFFF',
+              backgroundColor: 'rgba(30,35,51,0.7)',
+              borderRadius: radii.etiket,
+              overflow: 'hidden',
+              paddingVertical: 2,
+              paddingHorizontal: 7,
+            }}
+          >
+            {sira + 1} / {g.fotolar.length}
+          </T>
+        ) : null}
+        {!k.satista ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(255,255,255,0.78)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <T
+              style={{
+                fontSize: 13,
+                fontWeight: '800',
+                color: '#FFFFFF',
+                backgroundColor: '#1E2333',
+                borderRadius: radii.etiket,
+                overflow: 'hidden',
+                paddingVertical: 7,
+                paddingHorizontal: 12,
+              }}
+            >
+              Bu araç artık satışta değil
+            </T>
+          </View>
+        ) : null}
+      </Pressable>
+      <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          <T style={{ fontSize: 11.5, fontWeight: '800', color: '#A3236A' }}>Bireysel satıcının aracı</T>
+          {g.dogrulandi ? (
+            <T
+              style={{
+                fontSize: 11,
+                fontWeight: '700',
+                paddingVertical: 2,
+                paddingHorizontal: 7,
+                borderRadius: radii.etiket,
+                overflow: 'hidden',
+                backgroundColor: '#E7FAF0',
+                color: '#11683F',
+              }}
+            >
+              e-Devlet ile doğrulandı
+            </T>
+          ) : null}
+        </View>
+        <T style={{ fontSize: 14, fontWeight: '800', marginTop: 6 }}>{k.ad}</T>
+        <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{k.ozet}</T>
+        {g.boya.length ? (
+          <T style={{ fontSize: 12, color: '#3A4052', marginTop: 4 }}>{g.boya.join(' · ')}</T>
+        ) : null}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: 8,
+          }}
+        >
+          <T style={{ fontSize: 15, fontWeight: '800', color: k.fiyat ? colors.link : colors.muted }}>
+            {k.fiyat ? `${binlik(k.fiyat)} TL` : 'Fiyat sohbette'}
+          </T>
+          {k.satista && g.ekspertiz ? (
+            <T
+              accessibilityRole="link"
+              onPress={() => Linking.openURL(`${API}${g.ekspertiz}`)}
+              style={{ fontSize: 13, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
+            >
+              Ekspertiz raporu
+            </T>
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 }

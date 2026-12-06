@@ -17,6 +17,7 @@ import { DemandsModule } from './demands/demands.module.js';
 import { EntitlementsModule } from './entitlements/entitlements.module.js';
 import { FlagsModule } from './flags/flags.module.js';
 import { GalleriesModule } from './galleries/galleries.module.js';
+import { GarageModule } from './garage/garage.module.js';
 import { HealthController } from './health/health.controller.js';
 import { SystemHealthModule } from './health/health.module.js';
 import { LandingModule } from './landing/landing.module.js';
@@ -65,6 +66,7 @@ import { TrustModule } from './trust/trust.module.js';
     FlagsModule,
     GalleriesModule,
     PortfolioModule,
+    GarageModule,
     MatchingModule,
     MessagesModule,
     ModerationModule,

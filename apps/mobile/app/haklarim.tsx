@@ -35,6 +35,8 @@ const AD: Record<string, [string, (talep?: string) => string]> = {
   ust_sira_30: ['Üst sıra', (t) => `30 gün · ${t ?? 'talebin'}`],
   acil_7: ['Acil arıyorum', () => '7 gün · pembe etiket'],
   vitrin_7: ['Ana sayfa vitrini', (t) => `7 gün · ${t ?? 'talebin'}`],
+  // Garajım (Karar 60): garajda aynı anda 1 araç daha, 12 ay, kendiliğinden yenilenmez
+  garaj_yeri: ['Ek garaj yeri', () => '12 ay · garajında 1 araç daha'],
 };
 
 const kart = {

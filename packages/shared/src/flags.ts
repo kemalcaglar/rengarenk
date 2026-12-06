@@ -15,6 +15,11 @@ export const FEATURE_FLAGS = [
   { key: 'web_push', ad: 'Web push bildirimleri', not: 'Tarayıcı bildirimi izni isteme' },
   { key: 'emlak', ad: 'Emlak dikeyi', not: 'Karar 23 · taslak' },
   { key: 'ajan', ad: 'Rengarenksite Ajanı', not: 'Kapatılırsa ajan hiçbir görev çalıştırmaz (Karar 41)' },
+  {
+    key: 'garaj',
+    ad: 'Garajım',
+    not: 'Kendi aracın, iletme, takas (Karar 60–64); EİDS erişimi gelene kadar kapalı',
+  },
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number]['key'];

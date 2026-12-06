@@ -122,6 +122,7 @@ export const LANDING_RESERVED = [
   'galeri',
   'galeri-paneli',
   'galeri-sozlesmesi',
+  'garajim',
   'giris',
   'haklarim',
   'iletisim',

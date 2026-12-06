@@ -1,0 +1,260 @@
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { uuidv7 } from '@rengarenk/db';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Db } from '../src/database/prisma.js';
+import { FeatureFlagService } from '../src/flags/feature-flag.service.js';
+import { GarageService } from '../src/garage/garage.service.js';
+import { call, createTestApp, uyeOl } from './helpers.js';
+
+let app: NestFastifyApplication;
+let db: Db;
+let garaj: GarageService;
+
+const JPG = (i: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, i, 9, 8, 7]);
+const TCKN = '10000000146';
+
+beforeAll(async () => {
+  ({ app, db } = await createTestApp());
+  garaj = app.get(GarageService);
+  const bmw = await db.catalogMake.create({ data: { id: uuidv7(), key: 'bmw', name: 'BMW' } });
+  const s = await db.catalogSeries.create({
+    data: { id: uuidv7(), key: 'bmw/3-serisi', makeId: bmw.id, name: '3 Serisi', categories: ['otomobil'] },
+  });
+  await db.catalogModel.create({
+    data: { id: uuidv7(), key: 'bmw/3-serisi/320i', makeId: bmw.id, seriesId: s.id, name: '320i' },
+  });
+  const vw = await db.catalogMake.create({ data: { id: uuidv7(), key: 'volkswagen', name: 'Volkswagen' } });
+  const p = await db.catalogSeries.create({
+    data: { id: uuidv7(), key: 'volkswagen/passat', makeId: vw.id, name: 'Passat', categories: ['otomobil'] },
+  });
+  await db.catalogModel.create({
+    data: { id: uuidv7(), key: 'volkswagen/passat/1-5-tsi', makeId: vw.id, seriesId: p.id, name: '1.5 TSI' },
+  });
+});
+afterAll(() => app.close());
+
+async function login(phone: string) {
+  const b = await uyeOl(app, phone);
+  return { token: b.accessToken as string, userId: b.userId as string };
+}
+
+async function garajAc(acik: boolean) {
+  await db.featureFlag.upsert({
+    where: { key: 'garaj' },
+    create: { key: 'garaj', enabled: acik, percent: 100 },
+    update: { enabled: acik, percent: 100 },
+  });
+  await app.get(FeatureFlagService).invalidate();
+}
+
+const BMW = {
+  kategori: 'otomobil',
+  marka: 'bmw',
+  seri: 'bmw/3-serisi',
+  model: 'bmw/3-serisi/320i',
+  yil: 2020,
+  km: 62_000,
+  yakit: 'benzin',
+  vites: 'otomatik',
+  renk: 'beyaz',
+  hasar: { parcalar: { motorKaputu: 'lokal' }, tramer: 0 },
+  beklenenFiyat: 2_300_000,
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+};
+const PASSAT = { ...BMW, marka: 'volkswagen', seri: 'volkswagen/passat', model: 'volkswagen/passat/1-5-tsi' };
+
+async function talep(token: string) {
+  const d = await call(app, 'POST', '/demands', { kategori: 'otomobil' }, token);
+  const data = {
+    alanlar: {
+      model: { make: 'bmw', series: 'bmw/3-serisi', model: 'bmw/3-serisi/320i' },
+      konum: { il: 'İstanbul', ilce: 'Kadıköy' },
+    },
+    alternatifler: [{ butce: { min: 2_100_000, max: 2_450_000 }, yil: { min: 2019, max: 2023 }, km: 80_000 }],
+  };
+  await call(app, 'PATCH', `/demands/${d.body.id}`, { data, step: 6 }, token);
+  const p = await call(app, 'POST', `/demands/${d.body.id}/publish`, {}, token);
+  expect(p.status).toBe(200);
+  return { id: d.body.id as string, no: p.body.no as number };
+}
+
+async function hesap(userId: string) {
+  const m = await db.accountMember.findFirstOrThrow({
+    where: { userId, role: 'OWNER', account: { kind: 'INDIVIDUAL' } },
+  });
+  return m.accountId;
+}
+
+describe('Garajım (Karar 60–64)', () => {
+  it('anahtar kapalıyken uçlar kapalı; 1 ücretsiz yer, ek garaj yeri hak defterinden', async () => {
+    const u = await login('+905339990001');
+    await garajAc(false);
+    expect((await call(app, 'GET', '/garaj', undefined, u.token)).status).toBe(404);
+    await garajAc(true);
+
+    const a = await call(app, 'POST', '/garaj', BMW, u.token);
+    expect(a.status).toBe(201);
+    expect(a.body).toMatchObject({ ad: '2020 BMW 3 Serisi 320i', durum: 'AKTIF', dogrulama: 'TASLAK' });
+    expect(a.body.ozet).toContain('62.000 km');
+
+    // Garaja yalnızca plakalı kara taşıtı; ikinci araç ücretli
+    const dolu = await call(app, 'POST', '/garaj', PASSAT, u.token);
+    expect(dolu.status).toBe(409);
+    expect(dolu.body.code).toBe('garaj_dolu');
+
+    const accountId = await hesap(u.userId);
+    await db.entitlementLedger.create({
+      data: {
+        accountId,
+        kind: 'garaj_yeri',
+        delta: 1,
+        reason: 'satin_alma',
+        sourceType: 'test',
+        sourceId: uuidv7(),
+        createdBy: u.userId,
+      },
+    });
+    expect((await call(app, 'POST', '/garaj', PASSAT, u.token)).status).toBe(201);
+    const o = await call(app, 'GET', '/garaj', undefined, u.token);
+    expect(o.body.kapasite).toMatchObject({ toplam: 2, etkin: 2, ucretsiz: 1 });
+    expect(o.body.kapasite.ekler).toHaveLength(1);
+    expect(o.body.urun).toMatchObject({ key: 'garaj_yeri', tl: 149, mobil: 179.99 });
+
+    // Ek yerin süresi dolunca en yeni araç beklemeye düşer, silinmez
+    // (hak defteri yalnızca ekleme kabul eder: günlük iş 13 ay sonrasıymış gibi çalışır)
+    const g = await garaj.gunluk(new Date(Date.now() + 400 * 86_400_000));
+    expect(g.beklemede).toBe(1);
+    const o2 = await call(app, 'GET', '/garaj', undefined, u.token);
+    expect(o2.body.araclar.map((x: { durum: string }) => x.durum)).toEqual(['AKTIF', 'BEKLEMEDE']);
+    expect(await db.outboxEvent.count({ where: { type: 'garaj.beklemede' } })).toBe(1);
+
+    // Beklemedeki araç yer varken (bugün ek yer hâlâ geçerli) yeniden etkin yapılır
+    const pasat = o2.body.araclar[1].id as string;
+    const e = await call(app, 'POST', `/garaj/${pasat}/etkin`, {}, u.token);
+    expect(e.status).toBe(200);
+    expect(e.body.araclar.map((x: { durum: string }) => x.durum)).toEqual(['AKTIF', 'AKTIF']);
+  });
+
+  it('fotoğraf imzalı bağlantıyla açılır; e-Devlet doğrulaması kimlik numarasını saklamaz', async () => {
+    const u = await login('+905339990002');
+    const a = await call(app, 'POST', '/garaj', BMW, u.token);
+    const id = a.body.id as string;
+    const f = await app.inject({
+      method: 'POST',
+      url: `/garaj/${id}/fotolar`,
+      payload: JPG(1),
+      headers: { authorization: `Bearer ${u.token}`, 'content-type': 'image/jpeg' },
+    });
+    expect(f.statusCode).toBe(201);
+    const url = (JSON.parse(f.body).fotolar[0].url as string).replace(/^\/garaj/, '/garaj');
+    expect((await app.inject({ method: 'GET', url })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: url.replace(/s=[0-9a-f]/, 's=x') })).statusCode).toBe(404);
+
+    // Geçersiz kimlik numarası ve plaka reddedilir
+    expect(
+      (await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 123', tckn: '12345678901' }, u.token))
+        .status,
+    ).toBe(400);
+    // "0" ile biten plaka: ruhsat sahibi onaylamadı
+    const r = await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 120', tckn: TCKN }, u.token);
+    expect(r.body).toMatchObject({ dogrulama: 'REDDEDILDI' });
+    const d = await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 123', tckn: TCKN }, u.token);
+    expect(d.status).toBe(200);
+    expect(d.body).toMatchObject({ dogrulama: 'DOGRULANDI' });
+    const row = await db.garageVehicle.findUniqueOrThrow({ where: { id } });
+    expect(row.tcknSealed).toBeNull();
+    expect(row.plateSealed).toBeNull();
+    expect(row.plateHash).not.toBeNull();
+    expect(await db.outboxEvent.count({ where: { type: 'garaj.dogrulandi' } })).toBeGreaterThan(0);
+  });
+
+  it('uyan talebe iletme ilk mesaj hakkıyla ve araç kartıyla; alıcı bildirimi haftada en çok 3', async () => {
+    const satici = await login('+905339990003');
+    const alici = await login('+905339990004');
+    const v = await call(app, 'POST', '/garaj', BMW, satici.token);
+    const id = v.body.id as string;
+    const t = await talep(alici.token);
+
+    // Alıcı bildirimi: talep başına bir kez
+    expect(await garaj.talepYayinlandi(t.id)).toBeGreaterThanOrEqual(1);
+    expect(await db.garageNotice.count({ where: { vehicleId: id, demandId: t.id } })).toBe(1);
+    expect(await garaj.talepYayinlandi(t.id)).toBe(0);
+
+    const l = await call(app, 'GET', `/garaj/talep/${t.no}`, undefined, satici.token);
+    expect(l.body.uyan).toHaveLength(1);
+    expect(l.body.uyan[0]).toMatchObject({ id, dogrulandi: false, iletildi: false });
+
+    // Doğrulanmamış araç iletilmez
+    const once = await call(
+      app,
+      'POST',
+      `/garaj/${id}/ilet`,
+      { talepNo: t.no, metin: 'Aracım uyuyor' },
+      satici.token,
+    );
+    expect(once.status).toBe(422);
+    await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 DEF 456', tckn: TCKN }, satici.token);
+    const ilet = await call(
+      app,
+      'POST',
+      `/garaj/${id}/ilet`,
+      { talepNo: t.no, metin: 'Aracım talebine uyuyor', fiyatGoster: true },
+      satici.token,
+    );
+    expect(ilet.status).toBe(201);
+    expect(await db.garageForward.count({ where: { vehicleId: id, demandId: t.id } })).toBe(1);
+    expect(
+      (await call(app, 'POST', `/garaj/${id}/ilet`, { talepNo: t.no, metin: 'Tekrar' }, satici.token)).status,
+    ).toBe(409);
+
+    const tl = await call(app, 'GET', `/garaj/${id}/talipler`, undefined, satici.token);
+    expect(tl.body.liste[0]).toMatchObject({ no: t.no, iletildi: true });
+
+    // Alıcı sohbette garaj kartını görür; araç garajdan çıkınca "satışta değil"
+    const c = await db.conversation.findFirstOrThrow({ where: { demandId: t.id } });
+    const s = await call(app, 'GET', `/conversations/${c.id}`, undefined, alici.token);
+    const kart = JSON.stringify(s.body);
+    expect(kart).toContain('"fiyat":2300000');
+    expect(kart).toContain('"satista":true');
+    await call(app, 'POST', `/garaj/${id}/cikar`, { neden: 'sattim' }, satici.token);
+    const s2 = await call(app, 'GET', `/conversations/${c.id}`, undefined, alici.token);
+    expect(JSON.stringify(s2.body)).toContain('"satista":false');
+  });
+
+  it('takaslı talep: yalnızca doğrulanmış araç; araç çıkınca talep takassız sürer', async () => {
+    const u = await login('+905339990005');
+    const v = await call(app, 'POST', '/garaj', PASSAT, u.token);
+    const id = v.body.id as string;
+    const t = await talep(u.token);
+    expect(
+      (await call(app, 'PUT', `/garaj/takas/${t.id}`, { aracId: id, nakit: 400_000 }, u.token)).status,
+    ).toBe(422);
+    await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 GHI 777', tckn: TCKN }, u.token);
+    const k = await call(app, 'PUT', `/garaj/takas/${t.id}`, { aracId: id, nakit: 400_000 }, u.token);
+    expect(k.status).toBe(200);
+    expect(k.body).toMatchObject({ aracId: id, nakit: 400_000, beklenenFiyat: 2_300_000 });
+    const p = await call(app, 'GET', `/talepler/${t.no}`);
+    expect(p.body.takas).toMatchObject({ aracId: id, nakit: 400_000, beklenenFiyat: null });
+    expect(JSON.stringify(p.body.takas)).not.toContain('34 GHI');
+
+    await call(app, 'POST', `/garaj/${id}/cikar`, { neden: 'vazgectim' }, u.token);
+    expect((await call(app, 'GET', `/talepler/${t.no}`)).body.takas).toBeNull();
+    const d = await db.demand.findUniqueOrThrow({ where: { id: t.id } });
+    expect(d.tradeVehicleId).toBeNull();
+  });
+
+  it('muayene ve sigorta hatırlatması eşik başına bir kez', async () => {
+    const u = await login('+905339990006');
+    const gun = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const v = await call(app, 'POST', '/garaj', { ...BMW, muayene: gun(5), kasko: gun(20) }, u.token);
+    expect(v.body.hatirlatmalar.find((h: { tur: string }) => h.tur === 'muayene').kalan).toBeLessThanOrEqual(
+      5,
+    );
+    const once = await db.garageReminder.count({ where: { ref: v.body.id } });
+    await garaj.gunluk();
+    expect(await db.garageReminder.count({ where: { ref: v.body.id } })).toBe(once + 2);
+    await garaj.gunluk();
+    expect(await db.garageReminder.count({ where: { ref: v.body.id } })).toBe(once + 2);
+  });
+});

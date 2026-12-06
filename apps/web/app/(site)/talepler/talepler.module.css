@@ -303,7 +303,8 @@
   margin-top: 6px;
 }
 .rozetAcil,
-.rozetUst {
+.rozetUst,
+.rozetTakas {
   font-size: 12px;
   font-weight: 700;
   padding: 3px 9px;
@@ -316,6 +317,12 @@
 .rozetUst {
   background: #ffeef6;
   color: #9b1c5b;
+}
+/* Takaslı talep (Takas.dc.html): kart etiketi */
+.rozetTakas {
+  background: #ffeef6;
+  color: #a3236a;
+  font-weight: 800;
 }
 .zaman {
   font-size: 12.5px;

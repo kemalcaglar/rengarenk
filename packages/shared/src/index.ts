@@ -19,6 +19,7 @@ export * from './experiments.js';
 export * from './flags.js';
 export * from './gallery.js';
 export * from './gallery-care.js';
+export * from './garage.js';
 export * from './home-layout.js';
 export * from './il-komsulari.js';
 export * from './iller.js';

@@ -19,6 +19,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { useBayrak } from '../../lib/bayrak';
 import { cx } from '../../lib/cx';
 import { useWebFiyat } from '../../lib/fiyat';
 import { ApiHatasi, binlik, istek, useGiris } from '../../lib/istemci';
@@ -31,6 +32,7 @@ import { type BoyaDegeri, BoyaSemasi, boyaOzeti } from './boya';
 import { ButceKoluSaglayici, butceOlayi, useDeneyKolu } from './deney';
 import { type KatalogDegeri, katalogKategorisi, useKatalog } from './katalog';
 import stil from './sihirbaz.module.css';
+import { type TakasSecim, TakasSecimi } from './takas';
 import { SihirbazTanitimi } from './tanitim';
 
 const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0', '#F3EFFF', '#FFF0EA'];
@@ -94,6 +96,8 @@ interface Taslak {
   hesap: { id: string; ad: string } | null;
   /** Talep asistanı bu kişi için açık mı (Karar 42) */
   asistan?: boolean;
+  /** Garajdan takasa konan araç (Karar 62) */
+  takas?: { aracId: string; nakit: number | null } | null;
 }
 interface Haklar {
   ucretsizTalep: boolean;
@@ -134,6 +138,10 @@ export function Sihirbaz() {
   const [galeriler, setGaleriler] = useState<{ accountId: string; ad: string }[]>([]);
   const [hesap, setHesap] = useState<string | null>(null);
   const kirli = useRef(false);
+  // Garajdan takas (Karar 62): seçim yayında ya da kayıtta PUT /garaj/takas ile yazılır
+  const garajAcik = useBayrak('garaj');
+  const [takasSecim, setTakasSecim] = useState<TakasSecim>({ aracId: null, nakit: null });
+  const takasKirli = useRef(false);
   // Bütçe adımı deneyi (Karar 44): üyenin kolu ve adımı görme / geçme olayları
   const butceKolu = useDeneyKolu(giris);
   const oncekiAdim = useRef<AdimKey>(adim);
@@ -158,6 +166,8 @@ export function Sihirbaz() {
       alternatifler: t.data?.alternatifler?.length ? t.data.alternatifler : [{}],
     });
     setIletisim(t.contact);
+    setTakasSecim({ aracId: t.takas?.aracId ?? null, nakit: t.takas?.nakit ?? null });
+    takasKirli.current = false;
     setBaslik(t.headline ?? '');
     setAdim(
       t.status === 'DRAFT' ? (ADIMLAR[Math.max(0, Math.min(5, t.step - 1))]?.key ?? 'ana_arac') : 'ana_arac',
@@ -357,6 +367,13 @@ export function Sihirbaz() {
         },
       });
       kirli.current = false;
+      if (garajAcik && !taslak.hesap && takasKirli.current) {
+        await istek(`/garaj/takas/${taslak.id}`, {
+          method: 'PUT',
+          body: { aracId: takasSecim.aracId, nakit: takasSecim.aracId ? takasSecim.nakit : null },
+        });
+        takasKirli.current = false;
+      }
       if (duzenle) {
         router.push('/taleplerim');
         return;
@@ -748,6 +765,16 @@ export function Sihirbaz() {
                             value={deger(f) as string | undefined}
                             onChange={yaz(f)}
                             hata={hataOf(f)}
+                          />
+                        ) : f.key === 'takas' && garajAcik && !taslak.hesap ? (
+                          <TakasSecimi
+                            deger={deger(f) as boolean | undefined}
+                            secim={takasSecim}
+                            degis={(v, sc) => {
+                              yaz(f)(v);
+                              takasKirli.current = true;
+                              setTakasSecim(sc);
+                            }}
                           />
                         ) : (
                           <Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />

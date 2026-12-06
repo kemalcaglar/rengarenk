@@ -299,7 +299,13 @@ export function evaluateMatch(
   def: CategoryDefinition,
   demand: MatchDemand,
   v: MatchVehicle,
-  opts: { trimOrder?: readonly string[] } = {},
+  opts: {
+    trimOrder?: readonly string[];
+    /** Aracın sahibi: galeri (portföy) ya da sahibinden (garaj aracı, Karar 63) */
+    kimden?: 'galeri' | 'sahibinden';
+    /** Beklenen fiyatı yazılmamış garaj aracında bütçe sınırı uygulanmaz */
+    fiyatYok?: boolean;
+  } = {},
 ): MatchResult {
   const fields = effectiveFields(def);
   const alanlar = demand.alanlar ?? {};
@@ -310,7 +316,7 @@ export function evaluateMatch(
   if (konum?.il && konum.il !== v.il && !komsular(konum.il).includes(v.il))
     return { ok: false, reason: 'konum' };
   const kimden = asList(alanlar.kimden);
-  if (kimden && !kimden.includes('galeri')) return { ok: false, reason: 'kimden' };
+  if (kimden && !kimden.includes(opts.kimden ?? 'galeri')) return { ok: false, reason: 'kimden' };
   const islem = fields.find((f) => f.key === 'islemKabul');
   if (islem && fieldVisible(islem, alanlar)) {
     const kabul = asList(alanlar.islemKabul) ?? [];
@@ -326,7 +332,7 @@ export function evaluateMatch(
   alts.forEach((alt, i) => {
     const values = { ...alanlar, ...alt };
     const butce = asRange(alt.butce);
-    if (butce?.max !== undefined && v.price > butce.max * 1.05) return;
+    if (!opts.fiyatYok && butce?.max !== undefined && v.price > butce.max * 1.05) return;
     const criteria: MatchCriterion[] = [];
     for (const f of fields) {
       if (f.key === 'konum') {

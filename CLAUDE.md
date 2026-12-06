@@ -546,6 +546,18 @@ pnpm format        # Biome ile biçimlendir
   `06-yasal-metin-taslaklari.md` › 9 (avukata sorular artık 10. bölüm), dolu sürüm gizli klasörde. 6 Aralık 2026'da dokuz yasal metnin hepsi sahip onayıyla yayında (künye s.2).
   Esnaf sicil 118630, Yomra Esnaf ve Sanatkârlar Odası (oda sicil 4111), KEP `kemal.caglar.2@hs01.kep.tr`. EİDS başvurusu
   eids@ticaret.gov.tr'ye e-postayla (Firma Kodu, sunucu IP'si, `returnUrl` `https://rengarenksite.com/eids/donus`).
+- **Garajım (7 Aralık 2026, Karar 60–64, sahip kararı):** `apps/api/src/garage/` (`garage.service.ts`, uçlar `/garaj/*`,
+  işçide EİDS yoklaması, `talep.yayinlandi` → alıcı bildirimi, sabah 09.00 günlük iş), `packages/shared/src/garage.ts`,
+  tablolar `garage_vehicles`, `garage_photos`, `garage_forwards`, `garage_notices`, `garage_reminders`, talepte
+  `trade_vehicle_id`/`trade_cash_tl`, mesajda `garage_vehicle_id`. Garaj yeri tablo tutmaz: 1 ücretsiz + son 12 aydaki
+  `entitlement_ledger` `garaj_yeri` satırları (iade eksi satırla yeri düşürür; iade koduna dokunulmadı); ürün `garaj_yeri`
+  (`hemenBaslar`). Fiyat listesinde olmayan yeni ürün `kitapAninda` içinde başlangıç fiyatıyla tamamlanır. Plaka ve T.C.
+  kimlik no `SecretBox.forGarage` ile şifreli, EİDS kararından sonra silinir (plakadan yalnızca özet). Fotoğraf ve rapor
+  imzalı bağlantıyla (`garage-links.ts`, 7 gün); araç çıkınca ve hesap kapanınca dosyalar silinir. Eşleşme
+  `evaluateMatch(..., { kimden: 'sahibinden', fiyatYok })`. Takas kartı `garage/trade-card.ts` (talep sayfası `takas`),
+  arama süzgeci `takas`. Anahtar `garaj` (uçlar `GarajAcik` ile kapalı); canlıda EİDS gelene kadar kapalı. Garaj
+  bildirimleri WhatsApp'tan gitmez (Meta şablonu yok). Testte ek yerin bitişi `garaj.gunluk(ilerideBirTarih)` ile denenir
+  (hak defteri güncellenemez). API'de garaj testleri `test/garage.test.ts`.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

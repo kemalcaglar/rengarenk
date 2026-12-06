@@ -41,6 +41,9 @@ interface Sonuc {
   /** Öne çıkarmalar (Karar 12.6) */
   acil: boolean;
   ustSira: boolean;
+  /** Takaslı talep (Karar 62) ve garajdan konan takas aracının kısa adı ("Clio 2021") */
+  takas?: boolean;
+  takasArac?: string | null;
 }
 interface Yanit {
   toplam: number;
@@ -137,6 +140,7 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
       ? `Bütçe ${butceAraligi(Number(tek(q.butceMin)) || null, Number(tek(q.butceMax)) || null)}`
       : null,
     tek(q.telefon) ? 'Telefonla ulaşılabilir' : null,
+    tek(q.takas) ? 'Takaslı' : null,
   ].filter((x): x is string => Boolean(x));
   const sayfalar = y ? Math.ceil(y.toplam / y.boyut) : 0;
   const sayfa = y?.sayfa ?? 1;
@@ -348,6 +352,9 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
               <Isaret name="telefon" value="1" on={Boolean(tek(q.telefon))}>
                 Telefonla ulaşılabilir
               </Isaret>
+              <Isaret name="takas" value="1" on={Boolean(tek(q.takas))}>
+                Takaslı
+              </Isaret>
             </div>
             <button type="submit" className={css.filtrele}>
               Filtrele
@@ -414,6 +421,11 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
                   <div className={css.rozetler}>
                     {t.acil ? <span className={css.rozetAcil}>Acil arıyorum</span> : null}
                     {t.ustSira ? <span className={css.rozetUst}>Öne çıkan</span> : null}
+                    {t.takasArac ? (
+                      <span className={css.rozetTakas}>Takas: {t.takasArac}</span>
+                    ) : t.takas ? (
+                      <span className={css.rozetTakas}>Takaslı</span>
+                    ) : null}
                     <span className={css.zaman}>{zaman(t.yayin)}</span>
                   </div>
                 </div>

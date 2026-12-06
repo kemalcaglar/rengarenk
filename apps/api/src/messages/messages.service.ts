@@ -28,6 +28,7 @@ import {
 import { ENV, type Env } from '../config/env.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { EntitlementService } from '../entitlements/entitlement.service.js';
+import { garajLinki } from '../garage/garage-links.js';
 import { ContentRulesService } from '../moderation/content-rules.service.js';
 import { ModerationService } from '../moderation/moderation.service.js';
 import { SanctionService } from '../moderation/sanctions.service.js';
@@ -85,6 +86,7 @@ type Taraf = 'alici' | 'satici';
 @Injectable()
 export class MessagesService {
   private readonly box: SecretBox;
+  private readonly gbox: SecretBox;
 
   constructor(
     @Inject(PRISMA) private readonly db: Db,
@@ -99,6 +101,7 @@ export class MessagesService {
     private readonly pricing: PricingService,
   ) {
     this.box = SecretBox.forMessages(env);
+    this.gbox = SecretBox.forGarage(env);
   }
 
   // ── Bağlam ve haklar ──────────────────────────────────────────
@@ -241,7 +244,11 @@ export class MessagesService {
   // ── İlk mesaj ─────────────────────────────────────────────────
 
   /** Talebe ilk mesaj (Karar 08.1, 11.1, 26). Galeri isterse yayındaki portföy aracını kart olarak ekler. */
-  async sendFirst(userId: string, no: number, b: { metin: string; hesap?: string; aracId?: string }) {
+  async sendFirst(
+    userId: string,
+    no: number,
+    b: { metin: string; hesap?: string; aracId?: string; garaj?: { id: string; fiyatGoster: boolean } },
+  ) {
     const d = await this.db.demand.findUnique({ where: { no: BigInt(no) } });
     if (!d) throw new NotFoundException('Talep bulunamadı');
     if (d.status !== 'PUBLISHED') throw new ConflictException('Talep yayında değil; satıcılar yazamaz');
@@ -274,6 +281,7 @@ export class MessagesService {
       );
     }
     if (b.aracId) await this.kartKontrol(s, b.aracId, alanlar, def);
+    if (b.garaj) await this.garajKontrol(s, b.garaj.id, alanlar, def);
     await this.sanctions.assertCanMessage(userId, s.accountId);
     const flags = scanMessage(b.metin);
     const kelimeler = await this.icerik.yasakli(b.metin);
@@ -316,6 +324,29 @@ export class MessagesService {
           b.metin,
         );
         if (b.aracId) await this.kart(tx, id, 'satici', userId, b.aracId);
+        if (b.garaj) {
+          // Garajdan iletme (Karar 61): talep başına bir kez; kart plakasız gider
+          await tx.message.create({
+            data: {
+              id: uuidv7(),
+              conversationId: id,
+              side: 'satici',
+              senderUserId: userId,
+              kind: 'kart',
+              body: this.box.seal(''),
+              garageVehicleId: b.garaj.id,
+            },
+          });
+          await tx.garageForward.create({
+            data: {
+              id: uuidv7(),
+              vehicleId: b.garaj.id,
+              demandId: d.id,
+              conversationId: id,
+              showPrice: b.garaj.fiyatGoster,
+            },
+          });
+        }
         await this.outbox.add(tx, 'mesaj.ilk', {
           conversationId: id,
           messageId: mid,
@@ -347,6 +378,44 @@ export class MessagesService {
     });
     if (!v) throw new UnprocessableEntityException('Yalnızca yayındaki, EİDS doğrulanmış araç eklenebilir');
     // "Seçmediğin işlemlerden biri olan araçlar sana yazamaz" (talep sihirbazı, Kabul ettiğin işlemler)
+    if (def?.fields.some((f) => f.key === 'islemKabul')) {
+      const kabul = (alanlar.islemKabul as string[] | undefined) ?? [];
+      const h = v.damage as Record<string, unknown>;
+      const islem = (
+        [
+          ['sasi', 'sasiIslem'],
+          ['podye', 'podyeIslem'],
+          ['airbag', 'airbagAcildi'],
+          ['agir', 'agirHasar'],
+        ] as const
+      ).some(([k, alan]) => h[alan] === true && !kabul.includes(k));
+      if (islem) {
+        throw new UnprocessableEntityException(
+          'Bu araçta alıcının kabul etmediği bir işlem var; bu araçla yazamazsın',
+        );
+      }
+    }
+  }
+
+  /**
+   * Garaj aracı kartı (Karar 61): bireysel satıcının kendi, e-Devlet ile doğrulanmış ve etkin garaj aracı; alıcının
+   * kabul etmediği işlem varsa yazamaz.
+   */
+  private async garajKontrol(
+    s: Satici,
+    garajId: string,
+    alanlar: Record<string, unknown>,
+    def: CategoryDefinition | null,
+  ) {
+    if (s.galeri) throw new ForbiddenException('Garaj aracı yalnızca kendi adına iletilir');
+    const v = await this.db.garageVehicle.findFirst({
+      where: { id: garajId, userId: s.userId },
+      select: { damage: true, verify: true, status: true },
+    });
+    if (!v) throw new NotFoundException('Garaj aracı bulunamadı');
+    if (v.status !== 'AKTIF') throw new ConflictException('Bu araç etkin değil; garajında etkin yap');
+    if (v.verify !== 'DOGRULANDI')
+      throw new UnprocessableEntityException('İletmek için aracı önce e-Devlet ile doğrula');
     if (def?.fields.some((f) => f.key === 'islemKabul')) {
       const kabul = (alanlar.islemKabul as string[] | undefined) ?? [];
       const h = v.damage as Record<string, unknown>;
@@ -911,6 +980,10 @@ export class MessagesService {
       ]),
     );
 
+    // Garaj aracı kartları (Karar 61): plakasız; fotoğraf ve ekspertiz imzalı bağlantıyla
+    const garajIds = [...new Set(c.messages.flatMap((m) => (m.garageVehicleId ? [m.garageVehicleId] : [])))];
+    const garajKartlari = garajIds.length ? await this.garajKartlari(garajIds, c.id) : new Map();
+
     // İçerik filtreleri (konsol › Moderasyon): uyarı bandı ve telefon izni kapalı alıcıda numara gizleme (Karar 13.2)
     const { filtre } = await this.icerik.filtreler();
     const acikMi = (k: string) => filtre.get(k) ?? true;
@@ -936,7 +1009,11 @@ export class MessagesService {
           m.side === 'satici' && g && gonderen
             ? [gonderen.firstName, gonderen.lastName].filter(Boolean).join(' ')
             : null,
-        kart: m.vehicleId ? (kartlar.get(m.vehicleId) ?? null) : null,
+        kart: m.vehicleId
+          ? (kartlar.get(m.vehicleId) ?? null)
+          : m.garageVehicleId
+            ? (garajKartlari.get(m.garageVehicleId) ?? null)
+            : null,
         // Uyarı bandı yalnızca alıcıya, satıcının mesajında (Karar 25)
         uyari:
           !gizli && taraf === 'alici' && m.side === 'satici' && flags.length
@@ -987,5 +1064,59 @@ export class MessagesService {
       saticiHesap: taraf === 'satici' ? c.sellerAccountId : null,
       mesajlar,
     };
+  }
+
+  /** Garaj aracı kartları: ad, özet, (seçildiyse) beklenen fiyat, fotoğraflar, ekspertiz; satıldıysa "satışta değil" */
+  private async garajKartlari(ids: string[], conversationId: string) {
+    const [vs, ilet] = await Promise.all([
+      this.db.garageVehicle.findMany({
+        where: { id: { in: ids } },
+        include: { photos: { orderBy: { sort: 'asc' }, select: { id: true } } },
+      }),
+      this.db.garageForward.findMany({
+        where: { conversationId, vehicleId: { in: ids } },
+        select: { vehicleId: true, showPrice: true },
+      }),
+    ]);
+    const fiyatli = new Set(ilet.filter((f) => f.showPrice).map((f) => f.vehicleId));
+    const n = await vehicleNames(this.db, vs);
+    const gbox = this.gbox;
+    return new Map(
+      vs.map((v) => {
+        const satista = v.status === 'AKTIF' && v.verify === 'DOGRULANDI';
+        const h = v.damage as { tramer?: number; parcalar?: Record<string, string> };
+        const sayi = (d: string) => Object.values(h.parcalar ?? {}).filter((x) => x === d).length;
+        const boya = [
+          sayi('lokal') ? `${sayi('lokal')} parça lokal boya` : null,
+          sayi('boya') ? `${sayi('boya')} parça boyalı` : null,
+          sayi('degisen') ? `${sayi('degisen')} parça değişen` : null,
+        ].filter((x): x is string => Boolean(x));
+        return [
+          v.id,
+          {
+            no: null,
+            ad: n(v).ad,
+            ozet: [
+              `${binlik(v.km)} km`,
+              ad(FUELS, v.fuel),
+              ad(GEARBOXES, v.gearbox),
+              ad(COLORS, v.color),
+              h.tramer ? `Tramer ${binlik(h.tramer)} TL` : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            fiyat: fiyatli.has(v.id) && v.expectedPriceTl !== null ? Number(v.expectedPriceTl) : null,
+            foto: satista && v.photos[0] ? garajLinki(gbox, 'foto', v.photos[0].id) : null,
+            satista,
+            garaj: {
+              dogrulandi: v.verify === 'DOGRULANDI',
+              fotolar: satista ? v.photos.map((p) => garajLinki(gbox, 'foto', p.id)) : [],
+              ekspertiz: satista && v.reportKey ? garajLinki(gbox, 'ekspertiz', v.id) : null,
+              boya,
+            },
+          },
+        ];
+      }),
+    );
   }
 }

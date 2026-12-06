@@ -115,6 +115,7 @@ export class OrdersService {
   // ── Haklarım ve ödemeler (Haklarim.dc.html) ───────────────────
 
   async overview(userId: string) {
+    const garajAcik = await this.flags.isOn('garaj', { userId });
     const accountId = await this.personal(userId);
     const [ekMesaj, gunlukKullanilan, uzatmaHakki, ucretsizUzatma, talepler, aktif, gecmis, odeme] =
       await Promise.all([
@@ -173,7 +174,8 @@ export class OrdersService {
         not: odeme.on ? odeme.note : magaza === 'none' ? 'Uygulama içi satın alma yakında açılacak' : null,
       },
       // Web fiyatı yürürlükteki fiyat listesinden (Kurallar ve fiyatlar, Karar 56)
-      urunler: PRODUCTS.map((p) => ({
+      // Ek garaj yeri yalnızca Garajım açıkken (Karar 60)
+      urunler: PRODUCTS.filter((p) => p.grup !== 'garaj' || garajAcik).map((p) => ({
         key: p.key,
         grup: p.grup,
         grupAd: PRODUCT_GROUP_NAMES[p.grup],
@@ -255,6 +257,8 @@ export class OrdersService {
     for (const k of input.kalemler) {
       const p = productByKey(k.urun);
       if (!p) throw new BadRequestException('Ürün bulunamadı');
+      if (p.grup === 'garaj' && !(await this.flags.isOn('garaj', { userId })))
+        throw new BadRequestException('Garajım henüz açık değil');
       if (galeri && !(GALLERY_EXTRAS as readonly string[]).includes(p.key)) {
         throw new BadRequestException('Bu ürün galeri hesabıyla alınamaz');
       }

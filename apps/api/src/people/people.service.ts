@@ -308,6 +308,14 @@ export class PeopleService {
           select: { il: true, ilce: true },
         }),
       ]);
+    // Garajım (Karar 60): araç sayısı ve doğrulanmış olanlar (plaka ve kimlik konsolda gösterilmez)
+    const garaj = await this.db.garageVehicle.groupBy({
+      by: ['verify'],
+      where: { userId: id, status: { not: 'CIKARILDI' } },
+      _count: true,
+    });
+    const garajToplam = garaj.reduce((a, g) => a + g._count, 0);
+    const garajDogru = garaj.find((g) => g.verify === 'DOGRULANDI')?._count ?? 0;
     const cihaz = u.devices[0];
     const rozet = [
       ...(u.status === 'SUSPENDED' ? [{ t: 'Kalıcı engelli', bg: '#FDECEC', fg: '#A3271F' }] : []),
@@ -353,6 +361,7 @@ export class PeopleService {
         { ad: 'Ödeme', deger: tlYaz(Number(odeme._sum.totalKurus ?? 0n)) },
         { ad: 'Şikâyet', deger: `${sikayetAldi} aldı · ${sikayetYapti} yaptı` },
         { ad: 'Verdiği yıldız', deger: String(yildiz) },
+        ...(garajToplam ? [{ ad: 'Garaj', deger: `${garajToplam} araç · ${garajDogru} doğrulandı` }] : []),
       ],
       gecmis: await this.gecmis({ userId: id, accountIds: hesaplar, uyelik: u.createdAt }),
       cihazlar: await this.cihazlar(id),

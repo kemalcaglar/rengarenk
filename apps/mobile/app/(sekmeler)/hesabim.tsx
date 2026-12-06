@@ -89,6 +89,15 @@ const MENU: {
   },
 ];
 
+/** Garajım (Karar 60): yalnızca `garaj` özellik anahtarı açıkken Satıcı menüsünün başında */
+const GARAJ = {
+  ikon: '🔑',
+  tint: '#E7FAF0',
+  ad: 'Garajım',
+  alt: 'Kendi aracın · alıcı çıkarsa haber al',
+  git: () => router.push('/garaj'),
+};
+
 const kart = {
   get backgroundColor() {
     return colors.surface;
@@ -107,6 +116,7 @@ const kart = {
 export default function Hesabim() {
   const { durum, me, cikis, istek } = useOturum();
   const [sayilar, setSayilar] = useState<Record<string, number>>({});
+  const [garaj, setGaraj] = useState(false);
   // Özet kutuları: aktif talep ve favori sayısı; sohbet sayısı mesajlaşmayla gelir
   useFocusEffect(
     useCallback(() => {
@@ -119,6 +129,9 @@ export default function Hesabim() {
           }),
         )
         .catch(() => undefined);
+      istek<{ flags: Record<string, boolean> }>('/flags')
+        .then((f) => setGaraj(Boolean(f.flags.garaj)))
+        .catch(() => setGaraj(false));
     }, [durum, istek]),
   );
   if (durum !== 'uye') {
@@ -209,70 +222,73 @@ export default function Hesabim() {
             </View>
           ))}
         </View>
-        {MENU.map((g) => (
-          <View key={g.ad}>
-            <T
-              accessibilityRole="header"
-              style={{
-                marginTop: 18,
-                marginHorizontal: 6,
-                marginBottom: 8,
-                fontSize: 12.5,
-                fontWeight: '800',
-                color: colors.muted,
-                textTransform: 'uppercase',
-                letterSpacing: 0.5,
-              }}
-            >
-              {g.ad}
-            </T>
-            <View style={{ ...kart, borderRadius: kartOran(16), overflow: 'hidden' }}>
-              {g.ogeler.map((ham, i) => {
-                // Galeri üyesine başvuru yerine panel (Karar 20)
-                const galeri = me?.memberships.find((m) => m.account.kind === 'BUSINESS');
-                const o =
-                  ham.ad === 'Kurumsal hesap başvurusu' && galeri
-                    ? { ...ham, ad: 'Galeri paneli', alt: galeri.account.name }
-                    : ham;
-                return (
-                  <Pressable
-                    key={o.ad}
-                    accessibilityRole="link"
-                    accessibilityState={{ disabled: !o.git }}
-                    onPress={o.git}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 12,
-                      paddingVertical: 13,
-                      paddingHorizontal: 14,
-                      borderTopWidth: i ? 1 : 0,
-                      borderTopColor: '#EEF0F5',
-                    }}
-                  >
-                    <View
+        {MENU.map((ana) => {
+          const g = ana.ad === 'Satıcı' && garaj ? { ...ana, ogeler: [GARAJ, ...ana.ogeler] } : ana;
+          return (
+            <View key={g.ad}>
+              <T
+                accessibilityRole="header"
+                style={{
+                  marginTop: 18,
+                  marginHorizontal: 6,
+                  marginBottom: 8,
+                  fontSize: 12.5,
+                  fontWeight: '800',
+                  color: colors.muted,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.5,
+                }}
+              >
+                {g.ad}
+              </T>
+              <View style={{ ...kart, borderRadius: kartOran(16), overflow: 'hidden' }}>
+                {g.ogeler.map((ham, i) => {
+                  // Galeri üyesine başvuru yerine panel (Karar 20)
+                  const galeri = me?.memberships.find((m) => m.account.kind === 'BUSINESS');
+                  const o =
+                    ham.ad === 'Kurumsal hesap başvurusu' && galeri
+                      ? { ...ham, ad: 'Galeri paneli', alt: galeri.account.name }
+                      : ham;
+                  return (
+                    <Pressable
+                      key={o.ad}
+                      accessibilityRole="link"
+                      accessibilityState={{ disabled: !o.git }}
+                      onPress={o.git}
                       style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: butonOran(10),
-                        backgroundColor: o.tint,
+                        flexDirection: 'row',
                         alignItems: 'center',
-                        justifyContent: 'center',
+                        gap: 12,
+                        paddingVertical: 13,
+                        paddingHorizontal: 14,
+                        borderTopWidth: i ? 1 : 0,
+                        borderTopColor: '#EEF0F5',
                       }}
                     >
-                      <T style={{ fontSize: 15 }}>{o.ikon}</T>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <T style={{ fontSize: 14.5, fontWeight: '700' }}>{o.ad}</T>
-                      <T style={{ fontSize: 12, color: colors.muted, marginTop: 1 }}>{o.alt}</T>
-                    </View>
-                    <T style={{ fontSize: 18, color: '#AEB5C4' }}>›</T>
-                  </Pressable>
-                );
-              })}
+                      <View
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: butonOran(10),
+                          backgroundColor: o.tint,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <T style={{ fontSize: 15 }}>{o.ikon}</T>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <T style={{ fontSize: 14.5, fontWeight: '700' }}>{o.ad}</T>
+                        <T style={{ fontSize: 12, color: colors.muted, marginTop: 1 }}>{o.alt}</T>
+                      </View>
+                      <T style={{ fontSize: 18, color: '#AEB5C4' }}>›</T>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
         <Pressable
           accessibilityRole="button"
           onPress={cikis}

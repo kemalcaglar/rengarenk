@@ -4,6 +4,7 @@ import { DEPOSIT_NOTE, MESSAGE_MAX } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type CSSProperties, type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { GarajSohbetKarti, type GarajSohbetKartVeri } from '../../../components/garaj';
 import { PuanVer } from '../../../components/puan-ver';
 import { Sikayet } from '../../../components/sikayet';
 import { useCanli } from '../../../lib/canli';
@@ -34,7 +35,19 @@ interface Mesaj {
   metin: string;
   zaman: string;
   gonderen: string | null;
-  kart: { no: number; ad: string; ozet: string; fiyat: number; foto: string | null; satista: boolean } | null;
+  /** Galeri portföy aracı (`no` dolu) ya da bireysel satıcının garaj aracı (`garaj` dolu, Karar 61) */
+  kart:
+    | {
+        no: number;
+        ad: string;
+        ozet: string;
+        fiyat: number;
+        foto: string | null;
+        satista: boolean;
+        garaj?: undefined;
+      }
+    | ({ no: null } & GarajSohbetKartVeri)
+    | null;
   uyari: { baslik: string; metin: string } | null;
   /** Moderasyon gizledi (Karar 53) */
   gizli?: boolean;
@@ -569,7 +582,10 @@ function MesajGorunumu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
   if (m.tip === 'sistem') {
     return <div className={stil.kutu17}>{m.metin}</div>;
   }
-  if (m.tip === 'kart' && m.kart) {
+  if (m.tip === 'kart' && m.kart?.garaj) {
+    return <GarajSohbetKarti k={m.kart} className={m.yon === 'giden' ? stil.kutu19 : stil.kutu20} />;
+  }
+  if (m.tip === 'kart' && m.kart && m.kart.no !== null) {
     const k = m.kart;
     return (
       <div className={cx(stil.kutu18, m.yon === 'giden' ? stil.kutu19 : stil.kutu20)}>

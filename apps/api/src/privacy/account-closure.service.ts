@@ -192,6 +192,27 @@ export class AccountClosureService {
         // Hesabın fotoğrafları katalogda temsilî görsel olarak kalmaz (Karar 34)
         await galeriFotoGeriCek(tx, { accountId: hesap });
       }
+      // Garajım (Karar 60): araçlar garajdan çıkar; plaka, kimlik ve konum silinir, takas talepten düşer
+      await tx.demand.updateMany({
+        where: { tradeVehicle: { userId } },
+        data: { tradeVehicleId: null, tradeCashTl: null },
+      });
+      await tx.garageVehicle.updateMany({
+        where: { userId, status: { not: 'CIKARILDI' } },
+        data: { status: 'CIKARILDI', removeReason: 'hesap_kapandi', removedAt: now },
+      });
+      await tx.garageVehicle.updateMany({
+        where: { userId },
+        data: {
+          plateSealed: null,
+          plateHash: null,
+          tcknSealed: null,
+          eidsReference: null,
+          il: '',
+          ilce: null,
+          description: null,
+        },
+      });
       // Galeri ekibinden çıkar (sahiplik engelde denetlendi)
       await tx.accountMember.deleteMany({ where: { userId, role: { not: 'OWNER' } } });
 

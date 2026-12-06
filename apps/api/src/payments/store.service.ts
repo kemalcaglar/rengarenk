@@ -133,6 +133,8 @@ export class StoreService {
     const accountId = await this.orders.personal(userId);
     const p = productByKey(input.urun);
     if (!p) throw new BadRequestException('Ürün bulunamadı');
+    if (p.grup === 'garaj' && !(await this.flags.isOn('garaj', { userId })))
+      throw new BadRequestException('Garajım henüz açık değil');
     const kalem = this.kalem(p);
     if (p.oneCikarma) {
       const d = await this.db.demand.findFirst({

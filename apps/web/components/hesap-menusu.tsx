@@ -6,7 +6,7 @@ import { useCanli } from '../lib/canli';
 import { cx } from '../lib/cx';
 import { cikisYap, istek, useGiris } from '../lib/istemci';
 import { BildirimAcilir } from './bildirim-acilir';
-import { OGELER } from './hesabim-menu';
+import { useOgeler } from './hesabim-menu';
 import stil from './hesap-menusu.module.css';
 
 interface Ben {
@@ -93,6 +93,7 @@ export function HesapMenusu() {
 
 /** Hesabım açılır menüsü: üzerine gelince (ya da tıklayınca, dokunmatikte) açılır; Esc ve dışarı tıklama kapatır. */
 function HesapAcilir({ ad, bas }: { ad: string; bas: string }) {
+  const ogeler = useOgeler();
   const [acik, setAcik] = useState(false);
   const [cikiyor, setCikiyor] = useState(false);
   const kutu = useRef<HTMLDivElement>(null);
@@ -150,17 +151,19 @@ function HesapAcilir({ ad, bas }: { ad: string; bas: string }) {
         <div className={stil.kutu3}>
           <div role="menu" aria-label="Hesabım" className={stil.kutu4}>
             <span className={stil.metin3}>Hesabım</span>
-            {OGELER.filter((o) => o.href).map((o) => (
-              <Link
-                key={o.ad}
-                href={o.href as string}
-                role="menuitem"
-                className={`hesap-oge ${stil.bag3}`}
-                onClick={() => setAcik(false)}
-              >
-                {o.ad}
-              </Link>
-            ))}
+            {ogeler
+              .filter((o) => o.href)
+              .map((o) => (
+                <Link
+                  key={o.ad}
+                  href={o.href as string}
+                  role="menuitem"
+                  className={`hesap-oge ${stil.bag3}`}
+                  onClick={() => setAcik(false)}
+                >
+                  {o.ad}
+                </Link>
+              ))}
             <div className={stil.kutu5} />
             <button
               type="button"

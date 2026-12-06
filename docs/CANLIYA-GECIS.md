@@ -223,6 +223,9 @@ Gelene kadar galeri başvuruları insana düşer; konsoldan sen ya da çalışan
 - [ ] **EİDS (Ticaret Bakanlığı).** Bakanlıktan entegrasyon erişimi iste (eids@ticaret.gov.tr'ye e-posta: Firma Kodu,
   Basic Authentication, sunucu IP'si ve `returnUrl`; ayrıntı `YAPILACAKLAR.md` › 17. adım). Gelene kadar canlıda `EIDS_PROVIDER=none`
   kalır ve galerinin portföy araçları alıcılara gösterilmez. Galeriler taleplere yine mesaj atabilir.
+- [ ] **Garajım (Karar 60–64).** Kullanıcının garaj aracı da EİDS ile doğrulanır; erişim gelene kadar canlıda `garaj`
+  özellik anahtarı kapalı kalır. Garaj bildirimleri (alıcı var, hatırlatma) WhatsApp'tan gitmez; WhatsApp istenirse Meta'da
+  yardımcı türünde şablon onaylatılmalı.
 - [ ] **Yetki belgesi, GİB vergi, MERSİS doğrulaması.** Kurum erişimi gelince Claude bağdaştırıcıyı yazar
   (`verification.ts`).
 

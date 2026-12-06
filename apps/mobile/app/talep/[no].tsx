@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AciklamaGoster } from '../../components/aciklama';
 import { AracKapak } from '../../components/arac-kapak';
 import { Banner } from '../../components/banner';
+import { GarajIletKutusu, TakasKarti, type TakasKartVeri } from '../../components/garaj';
 import { Ikon } from '../../components/ikon';
 import { IlkMesaj } from '../../components/ilk-mesaj';
 import { Sikayet } from '../../components/sikayet';
@@ -76,6 +77,8 @@ interface Talep {
       motorlar?: { ad: string; model?: string; ozet: TeknikOzet }[];
     }[];
   };
+  /** Garajdan takasa konan araç (Karar 62) */
+  takas?: TakasKartVeri | null;
   owner: {
     name: string;
     isYou: boolean;
@@ -654,6 +657,9 @@ export default function TalepDetay() {
             ) : null}
           </View>
         ) : null}
+
+        {t.takas ? <TakasKarti k={t.takas} /> : null}
+        {durum === 'uye' && !t.owner.isYou ? <GarajIletKutusu talepNo={t.no} yayinda={yayinda} /> : null}
 
         <View style={{ marginTop: 12, backgroundColor: '#FFF6DF', borderRadius: kartOran(16), padding: 14 }}>
           <T style={{ fontSize: 14.5, fontWeight: '800', color: '#5C3F00', marginBottom: 4 }}>

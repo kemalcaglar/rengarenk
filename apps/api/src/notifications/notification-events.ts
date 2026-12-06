@@ -104,6 +104,12 @@ export const NOTIFY_EVENTS = [
   'kvkk.yanitlandi',
   'resmi.yanitlandi',
   'yasal.guncellendi',
+  'garaj.dogrulandi',
+  'garaj.reddedildi',
+  'garaj.alici_var',
+  'garaj.hatirlatma',
+  'garaj.yer_bitiyor',
+  'garaj.beklemede',
 ] as const;
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number];
 
@@ -665,6 +671,45 @@ export class NotificationEvents {
           veri: { arac: (await vehicleNames(this.db, [v]))(v).ad },
         });
       }
+      // Garajım (Karar 60–64): yalnızca aracın sahibine
+      case 'garaj.dogrulandi':
+      case 'garaj.reddedildi':
+      case 'garaj.alici_var':
+      case 'garaj.hatirlatma':
+      case 'garaj.beklemede': {
+        const v = await this.db.garageVehicle.findUnique({ where: { id: s('vehicleId') } });
+        if (!v) return 0;
+        const isim = (await vehicleNames(this.db, [v]))(v);
+        const arac = [isim.marka, isim.seri ?? isim.model, v.year].filter(Boolean).join(' ');
+        const veri: Record<string, unknown> = { arac };
+        if (type === 'garaj.reddedildi') veri.not = s('not') || 'Ruhsat sahibi onaylamadı';
+        if (type === 'garaj.beklemede')
+          veri.takas = p.takas ? ' Takasa koyduğun talep takassız sürüyor.' : '';
+        if (type === 'garaj.hatirlatma') {
+          const tur = s('tur');
+          veri.tur = tur === 'muayene' ? 'muayenesi' : tur === 'trafik' ? 'trafik sigortası' : 'kaskosu';
+          veri.gun = p.gun ?? 0;
+          veri.tarih = p.tarih ? tarih(s('tarih')) : '';
+        }
+        if (type === 'garaj.alici_var') {
+          const d = await this.talep(s('demandId'));
+          if (!d) return 0;
+          const b = await this.db.demand.findUnique({
+            where: { id: d.id },
+            select: { budgetMin: true, budgetMax: true },
+          });
+          veri.talep = kisa(d.ad, 60);
+          veri.butce =
+            b?.budgetMax != null
+              ? tlYaz(Number(b.budgetMax) * 100)
+              : b?.budgetMin != null
+                ? `${tlYaz(Number(b.budgetMin) * 100)} ve üstü`
+                : 'belirtilmemiş';
+        }
+        return this.notifications.notify({ userIds: [v.userId], sablon: type, veri });
+      }
+      case 'garaj.yer_bitiyor':
+        return this.notifications.notify({ userIds: [s('userId')], sablon: type, veri: { gun: p.gun ?? 0 } });
     }
   }
 

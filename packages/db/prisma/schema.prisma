@@ -117,6 +117,8 @@ model User {
   specReports         CatalogSpecReport[]
   iysRecords          IysRecord[]
 
+  garageVehicles GarageVehicle[]
+
   @@map("users")
 }
 
@@ -1216,6 +1218,8 @@ model Category {
   demands  Demand[]
   vehicles PortfolioVehicle[]
 
+  garageVehicles GarageVehicle[]
+
   @@index([parentId, sort])
   @@map("categories")
 }
@@ -1328,15 +1332,20 @@ model Demand {
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  account       Account             @relation(fields: [accountId], references: [id], onDelete: Restrict)
-  user          User                @relation(fields: [userId], references: [id], onDelete: Restrict)
-  category      Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  events        DemandEvent[]
-  favorites     Favorite[]
-  matches       Match[]
-  conversations Conversation[]
-  promotions    DemandPromotion[]
-  specReports   CatalogSpecReport[]
+  /// Takasa verilen garaj aracı (Karar 62; yalnızca e-Devlet ile doğrulanmış) ve üstüne nakit
+  tradeVehicleId String?             @map("trade_vehicle_id") @db.Uuid
+  tradeCashTl    BigInt?             @map("trade_cash_tl")
+  account        Account             @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  user           User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  category       Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  events         DemandEvent[]
+  favorites      Favorite[]
+  matches        Match[]
+  conversations  Conversation[]
+  promotions     DemandPromotion[]
+  specReports    CatalogSpecReport[]
+
+  tradeVehicle GarageVehicle? @relation("takas", fields: [tradeVehicleId], references: [id], onDelete: SetNull)
 
   @@index([accountId, status])
   @@index([status, categoryId, publishedAt])
@@ -1772,22 +1781,24 @@ model Conversation {
 
 /// Mesaj: gövde şifreli saklanır (Teknik tasarım §8). Sistem mesajı ve araç kartı da satırdır.
 model Message {
-  id             String    @id @db.Uuid
-  conversationId String    @map("conversation_id") @db.Uuid
+  id              String    @id @db.Uuid
+  conversationId  String    @map("conversation_id") @db.Uuid
   /// alici | satici | sistem
-  side           String
-  senderUserId   String?   @map("sender_user_id") @db.Uuid
+  side            String
+  senderUserId    String?   @map("sender_user_id") @db.Uuid
   /// metin | kart | sistem
-  kind           String
+  kind            String
   /// @pii Şifreli metin (AES-256-GCM); kartta ve sistem mesajında da şifreli
-  body           String
+  body            String
   /// Araç kartı (Karar 26)
-  vehicleId      String?   @map("vehicle_id") @db.Uuid
+  vehicleId       String?   @map("vehicle_id") @db.Uuid
+  /// Bireysel satıcının garaj aracı kartı (Karar 61)
+  garageVehicleId String?   @map("garage_vehicle_id") @db.Uuid
   /// Güvenlik kuralları: kapora, odeme, iban, telefon, baglanti (Karar 25)
-  flags          String[]  @default([])
+  flags           String[]  @default([])
   /// Moderasyon gizledi (Karar 53): karşı tarafa "Bu mesaj gizlendi" görünür
-  hiddenAt       DateTime? @map("hidden_at") @db.Timestamptz(3)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  hiddenAt        DateTime? @map("hidden_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   conversation Conversation @relation(fields: [conversationId], references: [id])
 
@@ -3455,4 +3466,154 @@ model DesignVersion {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("design_versions")
+}
+
+// ── Garajım (Karar 60–64) ────────────────────────────────────────
+
+enum GarageVerify {
+  TASLAK
+  BEKLIYOR
+  DOGRULANDI
+  REDDEDILDI
+}
+
+enum GarageStatus {
+  AKTIF
+  BEKLEMEDE
+  CIKARILDI
+}
+
+/// Kullanıcının kendi aracı (Karar 60). Yalnızca sahibine görünür; e-Devlet (EİDS) ile doğrulanınca iletilebilir ve
+/// takasa konabilir. Garajdan çıkarılınca plaka ve kimlik bilgisi silinir, kayıt saklama kurallarına tabidir.
+model GarageVehicle {
+  id                String       @id @db.Uuid
+  userId            String       @map("user_id") @db.Uuid
+  categoryId        String       @map("category_id") @db.Uuid
+  makeKey           String?      @map("make_key")
+  seriesKey         String?      @map("series_key")
+  modelKey          String?      @map("model_key")
+  generationKey     String?      @map("generation_key")
+  trimKey           String?      @map("trim_key")
+  makeName          String?      @map("make_name")
+  modelName         String?      @map("model_name")
+  year              Int
+  km                Int
+  fuel              String?
+  gearbox           String?
+  color             String?
+  /// Parça durumları, tramer, şasi/podye, airbag, ağır hasar (damageSchema)
+  damage            Json
+  description       String?
+  /// Beklenen fiyat (yalnızca sahibine; iletirken kartta göstermeyi seçebilir)
+  expectedPriceTl   BigInt?      @map("expected_price_tl")
+  /// @pii Aracın bulunduğu il (eşleşmede konum)
+  il                String
+  /// @pii
+  ilce              String?
+  /// @pii Plaka (şifreli; yalnızca EİDS isteği)
+  plateSealed       String?      @map("plate_sealed")
+  /// @pii Plakanın anahtarlı özeti (aynı plaka garajda iki kez doğrulanmasın)
+  plateHash         String?      @map("plate_hash")
+  /// @pii T.C. kimlik numarası (şifreli; yalnızca EİDS isteği)
+  tcknSealed        String?      @map("tckn_sealed")
+  verify            GarageVerify @default(TASLAK)
+  eidsProvider      String?      @map("eids_provider")
+  eidsReference     String?      @map("eids_reference")
+  eidsNote          String?      @map("eids_note")
+  verifyRequestedAt DateTime?    @map("verify_requested_at") @db.Timestamptz(3)
+  verifiedAt        DateTime?    @map("verified_at") @db.Timestamptz(3)
+  status            GarageStatus @default(AKTIF)
+  /// sattim | baska | vazgectim | hesap_kapandi
+  removeReason      String?      @map("remove_reason")
+  removedAt         DateTime?    @map("removed_at") @db.Timestamptz(3)
+  /// "Alıcı çıkarsa haber ver" (Karar 63)
+  notifyBuyers      Boolean      @default(true) @map("notify_buyers")
+  /// Muayene ve sigorta bitişleri (Karar 64)
+  inspectionUntil   DateTime?    @map("inspection_until") @db.Date
+  trafficUntil      DateTime?    @map("traffic_until") @db.Date
+  cascoUntil        DateTime?    @map("casco_until") @db.Date
+  reportKey         String?      @map("report_key")
+  reportName        String?      @map("report_name")
+  reportMime        String?      @map("report_mime")
+  reportDate        DateTime?    @map("report_date") @db.Date
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User            @relation(fields: [userId], references: [id])
+  category Category        @relation(fields: [categoryId], references: [id])
+  photos   GaragePhoto[]
+  forwards GarageForward[]
+  notices  GarageNotice[]
+  trades   Demand[]        @relation("takas")
+
+  @@index([userId, status])
+  @@index([categoryId, status])
+  @@index([plateHash])
+  @@map("garage_vehicles")
+}
+
+model GaragePhoto {
+  id         String   @id @db.Uuid
+  vehicleId  String   @map("vehicle_id") @db.Uuid
+  storageKey String   @map("storage_key")
+  mime       String
+  size       Int
+  sha256     String
+  phash      BigInt?
+  sort       Int
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  vehicle GarageVehicle @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId, sort])
+  @@map("garage_photos")
+}
+
+/// Garajdan talebe iletilen araç (Karar 61): talep başına bir kez
+model GarageForward {
+  id             String   @id @db.Uuid
+  vehicleId      String   @map("vehicle_id") @db.Uuid
+  demandId       String   @map("demand_id") @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  /// Beklenen fiyat kartta gösterilsin mi
+  showPrice      Boolean  @default(false) @map("show_price")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  vehicle GarageVehicle @relation(fields: [vehicleId], references: [id])
+
+  @@unique([vehicleId, demandId])
+  @@index([conversationId])
+  @@map("garage_forwards")
+}
+
+/// "Alıcı çıkarsa haber ver" bildirimleri (Karar 63): talep başına bir kez, kişi başına haftada en çok 3
+model GarageNotice {
+  id        String   @id @db.Uuid
+  vehicleId String   @map("vehicle_id") @db.Uuid
+  demandId  String   @map("demand_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  score     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  vehicle GarageVehicle @relation(fields: [vehicleId], references: [id])
+
+  @@unique([vehicleId, demandId])
+  @@index([userId, createdAt])
+  @@map("garage_notices")
+}
+
+/// Gönderilen hatırlatmalar (Karar 64 ve ek garaj yerinin bitişi): aynı tarih için bir kez
+model GarageReminder {
+  id         String   @id @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  /// Garaj aracı ya da ek garaj yeri (hak defteri satırı) kimliği
+  ref        String
+  /// muayene | trafik | kasko | yer
+  kind       String
+  dueDate    DateTime @map("due_date") @db.Date
+  daysBefore Int      @map("days_before")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([ref, kind, dueDate, daysBefore])
+  @@map("garage_reminders")
 }

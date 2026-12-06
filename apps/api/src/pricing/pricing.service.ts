@@ -41,9 +41,11 @@ export async function kitapAninda(
     where: { status: 'zamanlandi', effectiveAt: { lte: at } },
     orderBy: { effectiveAt: 'desc' },
   });
-  return r
-    ? { book: r.data as unknown as PriceBook, id: r.id, since: r.effectiveAt }
-    : { book: DEFAULT_PRICE_BOOK, id: null, since: null };
+  if (!r) return { book: DEFAULT_PRICE_BOOK, id: null, since: null };
+  // Listeden sonra eklenen ürün (ör. ek garaj yeri) başlangıç fiyatıyla tamamlanır
+  const data = r.data as unknown as PriceBook;
+  const book = { ...data, urunler: { ...DEFAULT_PRICE_BOOK.urunler, ...data.urunler } };
+  return { book, id: r.id, since: r.effectiveAt };
 }
 const DAY = 86_400_000;
 /** Yürürlükteki liste bu kadar süre bellekte tutulur (API ve işçi ayrı süreçler) */

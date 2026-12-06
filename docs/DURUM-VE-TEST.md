@@ -192,6 +192,16 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - SMS'in yerine WhatsApp: doğrulama kodu ve kritik bildirimler (talebin son günü, paket ödemesi alınamadı) Meta'nın onaylı
   şablonlarıyla; kampanya yalnızca e-posta ve bildirimle; eski kampanya SMS onayları İYS'ye ret. Arayüzde "WhatsApp kodu".
 
+### Garajım (7 Aralık 2026, Karar 60–64)
+- Kişi kendi aracını garajına ekler (yalnızca kendisi görür): araç, durum ve boya, fotoğraf ve ekspertiz, beklenen fiyat,
+  muayene/trafik/kasko tarihleri. Aynı anda 1 araç ücretsiz; her ek araç için "Ek garaj yeri" (12 ay, 149 TL web,
+  179,99 TL mağaza, kendiliğinden yenilenmez). Süre dolunca fazla araç silinmez, beklemeye düşer.
+- e-Devlet doğrulaması EİDS ile (plaka + ruhsat sahibinin T.C. kimlik no; kimlik no karar gelince silinir). Doğrulanan
+  araç uyan taleplere ilk mesaj hakkıyla "Garajımdan ilet"ilir (Karar 61) ve talebe takas olarak konur (Karar 62).
+- "Aracına talip olanlar" ve "alıcı çıkarsa haber ver" (haftada en çok 3; Karar 63), 30 ve 7 gün kala hatırlatmalar (Karar 64).
+- Özellik anahtarı `garaj`; canlıda EİDS erişimi gelene kadar kapalı. Test sunucusunda sahte EİDS ile açık
+  (plakası 0 ile biten araç reddedilir, 9 ile biten bekler).
+
 ---
 
 ## 3. Alınan notlar ve sahip kararları

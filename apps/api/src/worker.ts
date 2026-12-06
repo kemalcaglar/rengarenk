@@ -17,6 +17,7 @@ import { type Db, PRISMA } from './database/prisma.js';
 import { DemandService } from './demands/demand.service.js';
 import { GalleryService } from './galleries/gallery.service.js';
 import { GalleryApplicationService } from './galleries/gallery-application.service.js';
+import { GarageService } from './garage/garage.service.js';
 import { SystemHealthService } from './health/system-health.service.js';
 import { MatchingService } from './matching/matching.service.js';
 import { MessageSafety } from './messages/message-safety.js';
@@ -83,6 +84,7 @@ const ajan = app.get(AgentService);
 const uyarilar = app.get(StaffAlertService);
 const mesajGuvenligi = app.get(MessageSafety);
 const iys = app.get<IysProvider>(IYS);
+const garaj = app.get(GarageService);
 await queue.start();
 
 await queue.consume<{ approvalId: string }>('onay.onaylandi', 'onay-yurut', async ({ approvalId }) => {
@@ -174,6 +176,15 @@ await queue.consume<{ reportId: string }>(
     });
   },
 );
+// Garajım: kapanan hesabın garaj fotoğrafları ve raporları depodan silinir (kayıtlar kapanışta anonimleşti)
+await queue.consume<{ userId: string }>('hesap.kapatildi', 'garaj-dosya-sil', ({ userId }) =>
+  garaj.dosyalariSil({ userId }),
+);
+// Garajım (Karar 63): yeni talebe uyan garaj aracının sahibine "alıcı var" (haftada en çok 3)
+await queue.consume<{ demandId: string }>('talep.yayinlandi', 'garaj-alici', async ({ demandId }) => {
+  const n = await garaj.talepYayinlandi(demandId);
+  if (n) log.log(`garaj: ${n} araç sahibine alıcı bildirimi`);
+});
 // Eşleştirme (Teknik tasarım §6): talep ve araç olaylarında yeniden skorlanır
 for (const event of [
   'talep.yayinlandi',
@@ -361,6 +372,8 @@ while (!stopping) {
       // Galeri denemesi (Karar 12.5): bitişe 7/3/1 gün kala ve bitince olay
       const eids = await portfolio.processEids();
       if (eids) log.log(`EİDS: ${eids} araç sonuçlandı`);
+      // Garajım (Karar 60): onay bekleyen e-Devlet doğrulamaları
+      await garaj.bekleyenler();
       const trials = await galleries.remindTrials();
       if (trials) log.log(`galeri denemesi: ${trials} hatırlatma`);
       // Ödemeler: bekleyen e-Arşiv faturaları yeniden denenir, süresi geçen ödenmemiş siparişler iptal sayılır
@@ -479,6 +492,15 @@ while (!stopping) {
   const gun = trSaat.toISOString().slice(0, 10);
   if (trSaat.getUTCHours() >= 9 && sonOzetGunu !== gun) {
     sonOzetGunu = gun;
+    // Garajım (Karar 60, 64): süresi dolan ek yer, muayene/sigorta ve ek yer hatırlatmaları
+    await garaj
+      .gunluk()
+      .then(
+        (r) =>
+          (r.beklemede || r.hatirlatma) &&
+          log.log(`garaj: ${r.beklemede} beklemeye, ${r.hatirlatma} hatırlatma`),
+      )
+      .catch((err: Error) => log.error(`garaj günlük: ${err.message}`));
     await bildirimOlaylari
       .dailyDigest()
       .then((n) => n && log.log(`kayıtlı arama özeti: ${n} kişi`))
