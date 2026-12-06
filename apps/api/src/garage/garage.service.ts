@@ -620,6 +620,8 @@ export class GarageService {
           eidsNote: ok ? null : (r.not ?? 'Ruhsat sahibi onaylamadı'),
           tcknSealed: null,
           plateSealed: null,
+          // Sahte sağlayıcının referansı plakayı taşır; karar gelince referans da silinir
+          eidsReference: null,
           ...(ok ? {} : { plateHash: null }),
         },
       });
