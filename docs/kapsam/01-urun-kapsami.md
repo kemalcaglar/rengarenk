@@ -1012,12 +1012,14 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 **Sahip kararı, 7 Aralık 2026.** Kullanıcı (bireysel ya da galeri çalışanı, kendi adına) sahip olduğu aracı garajına ekler. Garaj başka kimseye görünmez.
 
 - **e-Devlet doğrulaması zorunlu:** araç eklenirken plaka ve TCKN alınır, araç EİDS ile doğrulanır (aracın sahibi kendisi olmalı). Doğrulanmamış araç taslak kalır: talip olanlar görünür ve hatırlatmalar çalışır, ama iletilemez ve takasa konamaz. EİDS erişimi gelene kadar özellik anahtarı kapalıdır (Karar 15, yarım özellik).
+- **Hangi araçlar:** yalnızca plakalı kara taşıtları (otomobil, arazi/SUV/pickup, elektrikli, motosiklet, minivan/panelvan, ticari, karavan, klasik). Deniz ve hava araçlarının e-Devlet doğrulaması olmadığı için garaja girmez.
+- **Ekleme adımları:** araç, durum, fotoğraf ve ekspertiz, fiyat ve bildirim, e-Devlet doğrulaması (tasarım `AracEkle.dc.html`). Doğrulama "sonra" seçilirse araç taslak kalır; garaj doluysa önce ek garaj yeri penceresi açılır.
 - **Araç bilgisi katalogdan:** marka, seri, model, yıl, paket ve kasa sihirbazla seçilir; km, renk, hasar, tramer, boya/değişen talep alanlarıyla aynı şemadan (Karar 45).
 - **Fotoğraf ve ekspertiz:** fotoğraflar portföydeki gibi yüklenir (plaka bulanıklaştırma, kopya fotoğraf tespiti, moderasyon); ekspertiz raporu PDF ya da fotoğraf olarak eklenir.
 - **Gizlilik:** plaka, şasi numarası ve TCKN şifreli saklanır (`@pii`), hiçbir ekranda ve kartta gösterilmez. Garaj yalnızca sahibine görünür; çalışanlar yalnızca moderasyon ve destek için, işlem kaydıyla açar.
 - **Satıldı / garajdan çıkar:** araç satılınca ya da çıkarılınca iletilmiş kartlar "Bu araç artık satışta değil" olur; kayıt anonimleştirilerek saklama kurallarına (Karar 59) tabidir.
 - **KVKK:** TCKN, plaka ve araç verisi yeni işleme amacıdır; aydınlatma metni esaslı değişiklikle güncellenir ve avukata sorulur.
-- **Ücret (sahip kararı, 7 Aralık 2026):** garajda aynı anda 1 araç ücretsizdir. Her ek araç için "Ek garaj yeri" satın alınır (12 ay, fiyat 12.8'de; web'de PayTR, mobilde mağaza fiyatıyla, Karar 38). Süre dolunca fazla araç silinmez, "beklemede" olur: talip olanlar, bildirim, hatırlatma, iletme ve takas durur; kişi hangi aracın etkin kalacağını seçer. Takasa konmuş araç beklemeye düşerse talep takassız sürer ve alıcıya bildirilir. Hak defterine yazılır (Karar 31 ve iade kuralları aynen).
+- **Ücret (sahip kararı, 7 Aralık 2026):** garajda aynı anda 1 araç ücretsizdir. Her ek araç için "Ek garaj yeri" satın alınır (12 ay, fiyat 12.8'de; web'de PayTR, mobilde mağaza fiyatıyla, Karar 38). Ek garaj yeri otomatik yenilenmez; süre dolmadan 30 ve 7 gün önce haber verilir. Süre dolunca fazla araç silinmez, "beklemede" olur: talip olanlar, bildirim, hatırlatma, iletme ve takas durur; kişi hangi aracın etkin kalacağını seçer. Takasa konmuş araç beklemeye düşerse talep takassız sürer ve alıcıya bildirilir. Hak defterine yazılır (Karar 31 ve iade kuralları aynen).
 
 ## Karar 61: Garajdan araç iletme
 

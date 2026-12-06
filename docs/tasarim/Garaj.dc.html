@@ -202,6 +202,28 @@ button,input{font-family:inherit}
 </div>
 </sc-if>
 
+<sc-if value="{{yer.acik}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(30,35,51,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+<div role="dialog" aria-modal="true" aria-labelledby="yerb" style="width: 100%; max-width: 500px; background: #FFFFFF; border-radius: 20px; padding: 24px">
+<h2 id="yerb" style="margin: 0 0 6px; font-size: 20px; font-weight: 800">{{yer.baslik}}</h2>
+<p style="margin: 0 0 16px; font-size: 14px; color: #5A6073; line-height: 1.5">{{yer.alt}}</p>
+<div style="border: 1.5px solid #3DD68C; background: #F3FCF7; border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div><strong style="display: block; font-size: 16px">Ek garaj yeri</strong><span style="font-size: 13.5px; color: #3A4052">Aynı anda 1 araç daha · 12 ay</span></div>
+<strong style="font-size: 22px">149 TL</strong>
+</div>
+<ul style="margin: 12px 0 0; padding: 0 0 0 18px; font-size: 13px; color: #3A4052; line-height: 1.6">
+<li>Otomatik yenilenmez; süre dolmadan 30 ve 7 gün önce haber veririz.</li>
+<li>Süre dolunca araç silinmez, beklemeye düşer. Hangi aracın etkin kalacağını sen seçersin.</li>
+<li>Ödeme kartla, faturan e-postana gelir.</li>
+</ul>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px">
+<button type="button" onClick="{{yer.vazgec}}" style="border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 11px 16px; font-size: 14.5px; font-weight: 700; color: #1E2333; cursor: pointer">Vazgeç</button>
+<button type="button" onClick="{{yer.odeme}}" style="border: 0; background: #3DD68C; border-radius: 12px; padding: 11px 18px; font-size: 14.5px; font-weight: 800; color: #1E2333; cursor: pointer">Ödemeye geç · 149 TL</button>
+</div>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{toast.var}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1E2333; color: #FFFFFF; border-radius: 14px; padding: 13px 18px; font-size: 14.5px; font-weight: 600; z-index: 11">{{toast.yazi}}</div>
 </sc-if>
@@ -211,7 +233,7 @@ button,input{font-family:inherit}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { arac: ['clio', 'mt25'], dogru: { clio: true, mt25: false }, haber: { clio: true, mt25: true }, iletildi: {}, dlg: null, cik: null, neden: 'sattim', hak: 4, hatirlatma: true, toast: '' };
+    this.state = { arac: ['clio', 'mt25'], dogru: { clio: true, mt25: false }, haber: { clio: true, mt25: true }, iletildi: {}, dlg: null, cik: null, yer: false, neden: 'sattim', hak: 4, hatirlatma: true, toast: '' };
   }
   renderVals() {
     var self = this, st = this.state;
@@ -276,8 +298,15 @@ class Component extends DCLogic {
     return {
       yerYazi: dolu + ' / 2 dolu',
       yerNotu: 'Garajında ' + dolu + ' araç var. Aynı anda bir araç daha için ek garaj yeri gerekir (12 ay).',
-      ekleAc: function () { self.setState({ toast: 'Araç ekleme ekranı açılır (ayrı tasarım).' }); },
-      yerAl: function () { self.setState({ toast: 'Haklarım ve ödemeler sayfasına gider.' }); },
+      ekleAc: function () { if (dolu >= 2) self.setState({ yer: true, toast: '' }); else window.location.href = 'AracEkle.dc.html'; },
+      yerAl: function () { self.setState({ yer: true, toast: '' }); },
+      yer: {
+        acik: !!st.yer,
+        baslik: dolu >= 2 ? 'Garajın dolu' : 'Bir garaj yeri daha',
+        alt: dolu >= 2 ? 'Garajında ' + dolu + ' araç var. Yeni bir araç eklemek için ek garaj yeri al ya da bir aracını garajdan çıkar.' : 'Garajında 1 araç ücretsiz durur. Aynı anda bir araç daha için ek garaj yeri gerekir.',
+        vazgec: function () { self.setState({ yer: false }); },
+        odeme: function () { self.setState({ yer: false, toast: 'Ödeme sayfasına gider (ön bilgilendirme ve sözleşme onayıyla), sonra araç ekleme açılır.' }); }
+      },
       hatirlatmaVar: st.hatirlatma && st.arac.indexOf('clio') >= 0,
       hatirlatmaKapat: function () { self.setState({ hatirlatma: false }); },
       araclar: araclar,

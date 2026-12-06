@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Rengarenksite · Garaja araç ekle (mobil)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1E2333}
+a{color:#2450C8;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+</style>
+</helmet>
+<!-- Garaja araç ekleme · mobil (Karar 60). Web'deki AracEkle.dc.html ile aynı beş adım ve kurallar. -->
+<div style="width: 390px; min-height: 844px; box-sizing: border-box; background: #F6F8FD; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1E2333; display: flex; flex-direction: column">
+<header style="background: #FFFFFF; padding: 14px 16px 12px; border-bottom: 1px solid #E3E6EF">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" onClick="{{geri}}" aria-label="Geri" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: 1; min-width: 0"><span style="display: block; font-size: 12px; font-weight: 700; color: #2450C8">Adım {{step}} / 5 · {{adimAdi}}</span><h1 style="margin: 0; font-size: 19px; font-weight: 800">{{title}}</h1></div>
+<a href="GarajMobil.dc.html" style="font-size: 13px; font-weight: 700; color: #5A6073">Kaydet, çık</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 12px" aria-hidden="true">
+<sc-for list="{{cubuk}}" as="c" hint-placeholder-count="5"><span style="height: 5px; border-radius: 3px; background: {{c}}"></span></sc-for>
+</div>
+</header>
+
+<div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13.5px; color: #5A6073">{{subtitle}}</p>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; overflow: hidden; flex-wrap: wrap">
+<sc-for list="{{kategoriler}}" as="k" hint-placeholder-count="4"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.aria}}" style="display: flex; align-items: center; gap: 6px; border: {{k.border}}; background: {{k.bg}}; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: {{k.weight}}; color: #1E2333; cursor: pointer"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{k.dot}}"></span>{{k.ad}}</button></sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px; overflow: hidden">
+<sc-for list="{{secimler}}" as="x" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border-bottom: 1px solid #F0F2F7; font-size: 14.5px"><span style="color: #5A6073">{{x.k}}</span><span style="display: flex; align-items: center; gap: 6px; font-weight: 700">{{x.v}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#AEB5C4" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span></div>
+</sc-for>
+</div>
+<span style="font-size: 13.5px; font-weight: 800">Kasa ve makyaj</span>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{kasalar}}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.aria}}" style="flex: 1; text-align: left; border: {{c.border}}; background: {{c.bg}}; border-radius: 12px; padding: 9px 12px; font-size: 13.5px; font-weight: 700; color: #1E2333; cursor: pointer">{{c.ad}}<span style="display: block; font-size: 11.5px; font-weight: 600; color: #5A6073">{{c.yil}}</span></button></sc-for>
+</div>
+<div style="background: #EEF3FF; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color: #3A4052"><strong style="color: #1E2333">Katalogda eşleşti:</strong> Clio 1.0 TCe Touch X-Tronic · 2021. Teknik özellikler kartta kendiliğinden görünür.</div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div><label for="mkm" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">Kilometre</label><input id="mkm" value="48.200" inputmode="numeric" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 12px; font-size: 15px; color: #1E2333"></div>
+<div><label for="mtr" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">Tramer (TL)</label><input id="mtr" value="12.400" inputmode="numeric" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 12px; font-size: 15px; color: #1E2333"></div>
+</div>
+<div><label for="mrenk" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">Renk</label><select id="mrenk" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 12px; font-size: 15px; background: #FFFFFF; color: #1E2333"><option>Beyaz</option></select></div>
+<div>
+<span style="display: block; font-size: 13px; font-weight: 700">Boya ve değişen</span>
+<span style="display: block; font-size: 12px; color: #5A6073; margin: 2px 0 8px">Dokundukça değişir: orijinal → boyalı → lokal boyalı → değişen</span>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+<sc-for list="{{parcalar}}" as="p" hint-placeholder-count="12"><button type="button" onClick="{{p.degis}}" style="text-align: left; border: 1px solid {{p.cizgi}}; background: {{p.bg}}; border-radius: 10px; padding: 7px 10px; cursor: pointer"><span style="display: block; font-size: 12.5px; font-weight: 700; color: #1E2333">{{p.ad}}</span><span style="display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: {{p.renk}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{p.nokta}}"></span>{{p.durum}}</span></button></sc-for>
+</div>
+</div>
+<div><label for="mnot" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">Araç hakkında not <span style="font-weight: 500; color: #5A6073">(isteğe bağlı)</span></label><textarea id="mnot" rows="3" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #1E2333">Tek kullanıcıdan, bakımları yetkili serviste yapıldı.</textarea></div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px">
+<sc-for list="{{fotolar}}" as="f" hint-placeholder-count="9"><div style="aspect-ratio: 1 / 1; border-radius: 12px; background: {{f.bg}}; border: {{f.border}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; font-size: 11.5px; font-weight: 700; color: #5A6073">
+<sc-if value="{{f.dolu}}" hint-placeholder-val="{{ true }}"><svg width="48" height="20" viewBox="0 0 112 46" fill="none" aria-hidden="true"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="#5B8CFF"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle></svg><span style="position: absolute; left: 5px; bottom: 5px; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(30,35,51,0.72); color: #FFFFFF">{{f.ad}}</span></sc-if>
+<sc-if value="{{f.kapak}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 5px; top: 5px; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #FFC84A; color: #1E2333">Kapak</span></sc-if>
+<sc-if value="{{f.bos}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6073" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{f.ad}}</sc-if>
+</div></sc-for>
+</div>
+<div style="background: #E7FAF0; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45"><strong>Plakan kendiliğinden bulanıklaşır.</strong> En az 4, en fazla 20 fotoğraf.</div>
+<div style="display: flex; gap: 8px">
+<button type="button" style="flex: 1; border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 11px; font-size: 13.5px; font-weight: 700; color: #1E2333">Kamerayla çek</button>
+<button type="button" style="flex: 1; border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 11px; font-size: 13.5px; font-weight: 700; color: #1E2333">Galeriden seç</button>
+</div>
+<span style="font-size: 13.5px; font-weight: 800">Ekspertiz raporu <span style="font-weight: 500; color: #5A6073">(isteğe bağlı)</span></span>
+<div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 12px; padding: 10px 12px">
+<span style="flex: none; width: 34px; height: 42px; border-radius: 7px; background: #FFEEF6; color: #A3236A; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800">PDF</span>
+<div style="flex: 1; min-width: 0"><strong style="display: block; font-size: 13.5px">ekspertiz-ekim-2026.pdf</strong><span style="font-size: 12px; color: #5A6073">1,8 MB · 14 Ekim 2026</span></div>
+<a href="#" style="font-size: 13px; font-weight: 700">Değiştir</a>
+</div>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+<div><label for="mfiyat" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">Beklediğin fiyat <span style="font-weight: 500; color: #5A6073">(isteğe bağlı)</span></label><div style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #D5DAE5; border-radius: 12px; padding: 0 12px"><input id="mfiyat" value="1.450.000" inputmode="numeric" style="flex: 1; min-width: 0; border: 0; padding: 12px 0; font-size: 17px; font-weight: 800; color: #1E2333; outline: none"><span style="font-weight: 700; color: #5A6073">TL</span></div><span style="display: block; font-size: 12px; color: #5A6073; margin-top: 4px">Yalnızca sana görünür.</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 14px; padding: 12px 14px"><span style="display: block; font-size: 12px; font-weight: 700; color: #5A6073">Bugün bu araca uyan</span><strong style="font-size: 18px">7 talep</strong><span style="display: block; font-size: 13px; color: #3A4052">Bütçeler 1.350.000 – 1.600.000 TL</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 14px; padding: 12px 14px">
+<button type="button" role="switch" aria-checked="{{haberAria}}" onClick="{{haberDegis}}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer"><span><span style="display: block; font-size: 14.5px; font-weight: 800; color: #1E2333">Alıcı çıkarsa haber ver</span><span style="display: block; font-size: 12px; color: #5A6073">Haftada en fazla 3 bildirim</span></span><span style="flex: none; width: 42px; height: 24px; border-radius: 999px; background: {{anahtarBg}}; position: relative"><span style="position: absolute; top: 3px; left: {{anahtarSol}}; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+<sc-if value="{{haber}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px"><sc-for list="{{kanallar}}" as="k" hint-placeholder-count="4"><button type="button" onClick="{{k.degis}}" aria-pressed="{{k.aria}}" style="border: {{k.border}}; background: {{k.bg}}; border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; color: #1E2333; cursor: pointer">{{k.isaret}}{{k.ad}}</button></sc-for></div></sc-if>
+</div>
+<span style="font-size: 13.5px; font-weight: 800">Hatırlatmalar <span style="font-weight: 500; color: #5A6073">· 30 ve 7 gün önce</span></span>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 14px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #F0F2F7; font-size: 14px"><span style="color: #5A6073">Muayene bitişi</span><strong>14 Mart 2027</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #F0F2F7; font-size: 14px"><span style="color: #5A6073">Trafik sigortası bitişi</span><strong>2 Ocak 2027</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 14px; font-size: 14px"><span style="color: #5A6073">Kasko bitişi</span><a href="#" style="font-weight: 700">Tarih ekle</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{eForm}}" hint-placeholder-val="{{ true }}">
+<div><label for="mplaka" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">Plaka</label><input id="mplaka" value="34 ABC 123" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #1E2333"></div>
+<div><label for="mtc" style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px">T.C. kimlik numaran</label><input id="mtc" value="•••••••••12" inputmode="numeric" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 12px; font-size: 15px; letter-spacing: 1px; color: #1E2333"><span style="display: block; font-size: 12px; color: #5A6073; margin-top: 4px">Ruhsatta sahip olarak sen yazılı olmalısın.</span></div>
+<ol style="margin: 0; padding: 0; list-style: none; background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 14px">
+<li style="display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #F0F2F7; font-size: 13px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #5B8CFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">1</span><span><strong>İsteği biz açarız</strong> · Ticaret Bakanlığı ilan doğrulama sistemi (EİDS)</span></li>
+<li style="display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #F0F2F7; font-size: 13px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #FF6FB5; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span><span><strong>e-Devlet'te onaylarsın</strong> · "İlan Doğrulama" ekranında</span></li>
+<li style="display: flex; gap: 10px; padding: 10px 12px; font-size: 13px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: #3DD68C; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span><span><strong>Uygulamaya dönersin</strong> · aracın "doğrulandı" olur</span></li>
+</ol>
+<div style="display: flex; gap: 8px; background: #EEF3FF; border: 1px solid #C9D8FF; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2450C8" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Plakan ve kimlik numaran şifreli saklanır, hiçbir yerde gösterilmez. <a href="#">Aydınlatma metni</a></span></div>
+</sc-if>
+<sc-if value="{{eBekliyor}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px; padding: 20px 16px; text-align: center"><span style="display: inline-flex; width: 52px; height: 52px; border-radius: 50%; background: #FFF6DF; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7A5300" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><h2 style="margin: 10px 0 4px; font-size: 18px; font-weight: 800">e-Devlet onayın bekleniyor</h2><p style="margin: 0; font-size: 13.5px; color: #5A6073; line-height: 1.5">Onay verdiysen birkaç dakika içinde "doğrulandı" görünür. Sonuç gelince bildirim göndeririz.</p></div>
+</sc-if>
+<sc-if value="{{eTamam}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px; padding: 20px 16px; text-align: center"><span style="display: inline-flex; width: 52px; height: 52px; border-radius: 50%; background: #E7FAF0; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#11683F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><h2 style="margin: 10px 0 4px; font-size: 18px; font-weight: 800">Aracın doğrulandı</h2><p style="margin: 0; font-size: 13.5px; color: #5A6073; line-height: 1.5">Aracına uyan 7 talep var. Uygun olanlara garajından iletebilirsin.</p></div>
+</sc-if>
+<sc-if value="{{eTaslak}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px; padding: 20px 16px; text-align: center"><h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 800">Aracın garajında, taslak olarak</h2><p style="margin: 0; font-size: 13.5px; color: #5A6073; line-height: 1.5">Talip olanları görürsün. İletmek ve takasa koymak için garajında "e-Devlet ile doğrula"ya bas.</p></div>
+</sc-if>
+</sc-if>
+</div>
+
+<div style="position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E6EF; padding: 12px 16px 24px">
+<button type="button" onClick="{{ana.fn}}" style="width: 100%; border: 0; background: {{ana.bg}}; border-radius: 12px; padding: 14px; font-size: 15.5px; font-weight: 800; color: #1E2333; cursor: pointer">{{ana.yazi}}</button>
+<sc-if value="{{ikinci.var}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ikinci.fn}}" style="width: 100%; margin-top: 8px; border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 12px; font-size: 14.5px; font-weight: 700; color: #1E2333; cursor: pointer">{{ikinci.yazi}}</button><span style="display: block; margin-top: 6px; font-size: 11.5px; color: #5A6073; text-align: center">Sonra doğrularsan araç taslak kalır: iletemez ve takasa koyamazsın.</span></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 1, kat: 'otomobil', kasa: 'v', parca: {}, haber: true, kanal: { uyg: true, push: true, eposta: true, wa: false }, e: 'form' };
+  }
+  renderVals() {
+    var self = this, st = this.state, step = st.step;
+    var ADIM = ['Araç', 'Durum', 'Fotoğraf', 'Fiyat ve bildirim', 'e-Devlet'];
+    var BAS = [['Aracını seç', 'Katalogdan seç; teknik bilgiler kendiliğinden gelir.'], ['Aracının durumu', 'Talep sahipleri iletilen kartta bunları görür.'], ['Fotoğraf ve ekspertiz', 'İlettiğin kişi aracını bu fotoğraflarla görür.'], ['Fiyat ve bildirim', 'Beklediğin fiyatı ve ne zaman haber vereceğimizi seç.'], ['e-Devlet ile doğrula', 'Aracın senin olduğunu Ticaret Bakanlığı üzerinden doğrularız.']];
+    var KAT = [['otomobil', 'Otomobil', '#5B8CFF'], ['suv', 'Arazi, SUV & Pickup', '#3DD68C'], ['motosiklet', 'Motosiklet', '#FF6FB5'], ['diger', 'Diğer', '#FFC84A']];
+    var kategoriler = KAT.map(function (k) { var s = st.kat === k[0]; return { ad: k[1], dot: k[2], aria: s ? 'true' : 'false', border: s ? '1.5px solid #5B8CFF' : '1px solid #D5DAE5', bg: s ? '#EEF3FF' : '#FFFFFF', weight: s ? 800 : 600, pick: function () { self.setState({ kat: k[0] }); } }; });
+    var kasalar = [['iv', 'Clio IV makyajlı', '2016–2019'], ['v', 'Clio V', '2019–2023']].map(function (c) { var s = st.kasa === c[0]; return { ad: c[1], yil: c[2], aria: s ? 'true' : 'false', border: s ? '1.5px solid #5B8CFF' : '1px solid #D5DAE5', bg: s ? '#EEF3FF' : '#FFFFFF', pick: function () { self.setState({ kasa: c[0] }); } }; });
+    var DUR = [['Orijinal', '#3DD68C', '#11683F', '#FFFFFF', '#E3E6EF'], ['Boyalı', '#5B8CFF', '#2450C8', '#EEF3FF', '#C9D8FF'], ['Lokal boyalı', '#FFC84A', '#7A5300', '#FFF6DF', '#F4DC9A'], ['Değişen', '#FF6FB5', '#A3236A', '#FFEEF6', '#F7C3DE']];
+    var BASL = { 'Sağ ön çamurluk': 2, 'Arka tampon': 1 };
+    var parcalar = ['Kaput', 'Tavan', 'Bagaj kapağı', 'Ön tampon', 'Arka tampon', 'Sol ön çamurluk', 'Sağ ön çamurluk', 'Sol ön kapı', 'Sağ ön kapı', 'Sol arka kapı', 'Sağ arka kapı', 'Sol arka çamurluk'].map(function (p) { var d = st.parca[p] != null ? st.parca[p] : (BASL[p] || 0), D = DUR[d]; return { ad: p, durum: D[0], nokta: D[1], renk: D[2], bg: D[3], cizgi: D[4], degis: function () { var n = Object.assign({}, self.state.parca); n[p] = (d + 1) % 4; self.setState({ parca: n }); } }; });
+    var fotolar = ['Ön', 'Arka', 'Sol yan', 'Sağ yan', 'Konsol', 'Koltuk', 'Bagaj', 'Motor', 'Ekle'].map(function (f, i) { var d = i < 6; return { ad: f, dolu: d, bos: !d, kapak: i === 0, bg: d ? '#EEF3FF' : '#FFFFFF', border: d ? '1px solid #E3E6EF' : '1.5px dashed #C9CFDB' }; });
+    var kanallar = [['uyg', 'Uygulama içi'], ['push', 'Bildirim'], ['eposta', 'E-posta'], ['wa', 'WhatsApp']].map(function (k) { var s = !!st.kanal[k[0]]; return { ad: k[1], aria: s ? 'true' : 'false', isaret: s ? '✓ ' : '', border: s ? '1.5px solid #5B8CFF' : '1px solid #D5DAE5', bg: s ? '#EEF3FF' : '#FFFFFF', degis: function () { var n = Object.assign({}, self.state.kanal); n[k[0]] = !n[k[0]]; self.setState({ kanal: n }); } }; });
+    var ileri = function () { self.setState({ step: Math.min(5, self.state.step + 1) }); };
+    var ana, ikinci = { var: false, yazi: '', fn: function () {} };
+    if (step < 5) ana = { yazi: 'Devam', bg: '#5B8CFF', fn: ileri };
+    else if (st.e === 'form') { ana = { yazi: 'e-Devlet\'e git ve onayla', bg: '#5B8CFF', fn: function () { self.setState({ e: 'bekliyor' }); } }; ikinci = { var: true, yazi: 'Sonra doğrula', fn: function () { self.setState({ e: 'taslak' }); } }; }
+    else if (st.e === 'bekliyor') ana = { yazi: 'Onay verdim, kontrol et', bg: '#5B8CFF', fn: function () { self.setState({ e: 'tamam' }); } };
+    else ana = { yazi: st.e === 'tamam' ? 'Talip olanları gör' : 'Garajıma dön', bg: st.e === 'tamam' ? '#3DD68C' : '#5B8CFF', fn: function () { window.location.href = 'GarajMobil.dc.html'; } };
+    return {
+      step: step, adimAdi: ADIM[step - 1], title: BAS[step - 1][0], subtitle: BAS[step - 1][1],
+      cubuk: ADIM.map(function (a, i) { return i < step ? '#5B8CFF' : '#E3E6EF'; }),
+      s1: step === 1, s2: step === 2, s3: step === 3, s4: step === 4, s5: step === 5,
+      kategoriler: kategoriler, kasalar: kasalar, parcalar: parcalar, fotolar: fotolar, kanallar: kanallar,
+      secimler: [{ k: 'Marka', v: 'Renault' }, { k: 'Seri', v: 'Clio' }, { k: 'Model yılı', v: '2021' }, { k: 'Motor', v: '1.0 TCe 90 hp' }, { k: 'Paket', v: 'Touch' }, { k: 'Vites', v: 'Otomatik' }],
+      haber: st.haber, haberAria: st.haber ? 'true' : 'false', anahtarBg: st.haber ? '#3DD68C' : '#C9CFDB', anahtarSol: st.haber ? '21px' : '3px',
+      haberDegis: function () { self.setState({ haber: !self.state.haber }); },
+      eForm: st.e === 'form', eBekliyor: st.e === 'bekliyor', eTamam: st.e === 'tamam', eTaslak: st.e === 'taslak',
+      ana: ana, ikinci: ikinci,
+      geri: function () { if (self.state.step > 1) self.setState({ step: self.state.step - 1, e: 'form' }); else window.location.href = 'GarajMobil.dc.html'; }
+    };
+  }
+}
+</script>
+</body>
+</html>

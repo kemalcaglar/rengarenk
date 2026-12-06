@@ -341,6 +341,23 @@
    "h": 1560,
    "title": "Garajım · mobil (Karar 60–64)",
    "is_interactive": true
+  },
+  "AracEkle.dc.html": {
+   "x": 1990,
+   "y": 36900,
+   "w": 1440,
+   "h": 1200,
+   "title": "Garaja araç ekle · web (Karar 60)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AracEkleMobil.dc.html": {
+   "x": 3510,
+   "y": 36900,
+   "w": 390,
+   "h": 900,
+   "title": "Garaja araç ekle · mobil (Karar 60)",
+   "is_interactive": true
   }
  },
  "order": [
@@ -382,7 +399,9 @@
   "GaleriProfilMobil.dc.html",
   "BasvuruMobil.dc.html",
   "Garaj.dc.html",
-  "GarajMobil.dc.html"
+  "GarajMobil.dc.html",
+  "AracEkle.dc.html",
+  "AracEkleMobil.dc.html"
  ],
  "notes": {
   "baslik1": {
@@ -502,7 +521,7 @@
    "y": 36600,
    "text": "Garajım · kendi aracın, talip olanlar, garajdan iletme, takas",
    "kind": "title1",
-   "maxW": 1910
+   "maxW": 3900
   }
  },
  "designSystems": []
