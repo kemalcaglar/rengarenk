@@ -557,7 +557,8 @@ pnpm format        # Biome ile biçimlendir
   `evaluateMatch(..., { kimden: 'sahibinden', fiyatYok })`. Takas kartı `garage/trade-card.ts` (talep sayfası `takas`),
   arama süzgeci `takas`. Anahtar `garaj` (uçlar `GarajAcik` ile kapalı); canlıda EİDS gelene kadar kapalı. Garaj
   bildirimleri WhatsApp'tan gitmez (Meta şablonu yok). Testte ek yerin bitişi `garaj.gunluk(ilerideBirTarih)` ile denenir
-  (hak defteri güncellenemez). API'de garaj testleri `test/garage.test.ts`.
+  (hak defteri güncellenemez). API'de garaj testleri `test/garage.test.ts`. Sahibin test rehberi `docs/GARAJ-TEST-REHBERI.md`;
+  test sunucusunda `garaj` açık (7 Aralık 2026, sürüm `test-1870437`).
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.
