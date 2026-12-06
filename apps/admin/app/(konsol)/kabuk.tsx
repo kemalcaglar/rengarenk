@@ -29,6 +29,9 @@ type Item =
  * Menü tasarımla birebir (YonetimEkip.dc.html, MENU): sekiz grup, aynı sırayla. Henüz yazılmamış ekranlar
  * tasarımın "sonra" biçiminde soluk ve tıklanmaz görünür (sahip kararı, 8 Kasım 2026).
  */
+/** Grup başlıklarındaki renk noktaları: paletin dört rengi sırayla */
+const GRUP_RENK = ['var(--blue)', 'var(--pink)', 'var(--yellow)', 'var(--green)'];
+
 const MENU: { grup: string; ogeler: Item[] }[] = [
   {
     grup: 'Genel',
@@ -215,12 +218,20 @@ export function Kabuk({ me: initial, logo, children }: { me: Me; logo: ReactNode
         ) : null}
         <div className="k-body">
           <nav className="k-nav" aria-label="Yönetim konsolu">
-            {MENU.map((g) => {
+            {MENU.map((g, gi) => {
               const items = g.ogeler.filter((i) => 'sonra' in i || !i.izin || me.permissions[i.izin]);
               if (items.length === 0) return null;
+              // Grup ayrımı (sahip isteği, 6 Aralık 2026): her grup ayrı blok, başlıkta renk noktası, öğeler içeride
               return (
-                <div key={g.grup}>
-                  <span className="k-nav-group">{g.grup}</span>
+                <div key={g.grup} className="k-nav-blok">
+                  <span className="k-nav-group">
+                    <span
+                      className="k-nav-nokta"
+                      style={{ background: GRUP_RENK[gi % GRUP_RENK.length] }}
+                      aria-hidden="true"
+                    />
+                    {g.grup}
+                  </span>
                   {items.map((i) =>
                     'sonra' in i ? (
                       <span key={i.ad} className="k-soon">

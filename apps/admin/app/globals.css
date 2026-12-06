@@ -206,14 +206,29 @@
     border-radius: 18px;
     padding: 12px;
   }
+  /* Grup ayrımı (sahip isteği, 6 Aralık 2026): başlık ile öğeler karışmasın diye her grup ayrı blok, aralarında
+     çizgi; başlık koyu ve renk noktalı, öğeler sol kılavuz çizgisiyle içeride. */
+  .k-nav-blok + .k-nav-blok {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #eef0f5;
+  }
   .k-nav-group {
-    display: block;
-    padding: 12px 10px 6px;
-    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px 6px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--ink);
+  }
+  .k-nav-nokta {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
   }
   .k-nav a,
   .k-nav .k-soon {
@@ -221,14 +236,20 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 14px;
-    font-weight: 600;
+    margin-left: 13px;
+    border-left: 2px solid #eef0f5;
+    border-radius: 0 10px 10px 0;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-weight: 500;
     color: #3a4052;
+  }
+  .k-nav a:hover {
+    background: #f6f8fd;
   }
   .k-nav a[aria-current="page"] {
     background: #f3efff;
+    border-left-color: #9b7bff;
     font-weight: 800;
     color: var(--ink);
   }
