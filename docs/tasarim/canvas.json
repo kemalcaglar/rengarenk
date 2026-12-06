@@ -358,6 +358,22 @@
    "h": 900,
    "title": "Garaja araç ekle · mobil (Karar 60)",
    "is_interactive": true
+  },
+  "GarajIlet.dc.html": {
+   "x": 0,
+   "y": 38800,
+   "w": 1000,
+   "h": 900,
+   "title": "Garajımdan ilet ve araç kartı (Karar 61)",
+   "is_interactive": true
+  },
+  "Takas.dc.html": {
+   "x": 1080,
+   "y": 38800,
+   "w": 1640,
+   "h": 820,
+   "title": "Takaslı talep: sihirbaz, talep kartı, süzgeç (Karar 62)",
+   "is_interactive": true
   }
  },
  "order": [
@@ -401,7 +417,9 @@
   "Garaj.dc.html",
   "GarajMobil.dc.html",
   "AracEkle.dc.html",
-  "AracEkleMobil.dc.html"
+  "AracEkleMobil.dc.html",
+  "GarajIlet.dc.html",
+  "Takas.dc.html"
  ],
  "notes": {
   "baslik1": {

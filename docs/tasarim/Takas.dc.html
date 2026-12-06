@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Rengarenksite · Takaslı talep</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1E2333}
+a{color:#2450C8;text-decoration:none}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<!--
+  Karar 62: takaslı talep. 1) Sihirbazın bütçe adımında "Takas" bölümü: Hayır / Garajımdan araç ver / Evet, garajım yok
+  (eski bilgi amaçlı "evet"). Yalnızca e-Devlet ile doğrulanmış garaj aracı seçilebilir; üstüne nakit yazılır.
+  2) Talep sayfasında takas kartı ve "takas aracı + nakit" bütçe. 3) Galeri talep listesinde "Takaslı" süzgeci ve kart etiketi.
+-->
+<div style="background: #F6F8FD; min-height: 100vh; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+
+<section style="flex: 0 0 560px; background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 20px; padding: 24px" aria-label="Sihirbaz bütçe adımı">
+<span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #5A6073">Sihirbaz · Bütçe adımı</span>
+<h2 style="margin: 8px 0 14px; font-size: 20px; font-weight: 800">Takas</h2>
+<div role="radiogroup" aria-label="Takas" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{secenekler}}" as="o" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{o.aria}}" onClick="{{o.pick}}" style="display: flex; align-items: center; gap: 10px; text-align: left; border: {{o.border}}; background: {{o.bg}}; border-radius: 12px; padding: 12px 14px; cursor: pointer"><span style="flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{o.dot}}; box-shadow: inset 0 0 0 3px #FFFFFF; background: {{o.fill}}"></span><span><span style="display: block; font-size: 14.5px; font-weight: 700; color: #1E2333">{{o.ad}}</span><span style="display: block; font-size: 12.5px; color: #5A6073">{{o.alt}}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{garajdan}}" hint-placeholder-val="{{ true }}">
+<span style="display: block; font-size: 13.5px; font-weight: 700; margin: 16px 0 8px">Garajından takas aracı</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{araclar}}" as="a" hint-placeholder-count="2">
+<button type="button" onClick="{{a.pick}}" aria-pressed="{{a.aria}}" style="display: flex; align-items: center; gap: 12px; text-align: left; border: {{a.border}}; background: {{a.bg}}; border-radius: 14px; padding: 10px 12px; cursor: {{a.imlec}}; opacity: {{a.opak}}">
+<span style="flex: 0 0 64px; height: 46px; border-radius: 10px; background: {{a.tint}}; display: flex; align-items: center; justify-content: center"><svg width="46" height="19" viewBox="0 0 112 46" fill="none" aria-hidden="true"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="{{a.ink}}"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14.5px; font-weight: 800; color: #1E2333">{{a.ad}}</span><span style="display: block; font-size: 12.5px; color: {{a.altRenk}}">{{a.alt}}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px">
+<div><label for="nakit" style="display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px">Üstüne nakit</label><div style="display: flex; align-items: center; border: 1px solid #D5DAE5; border-radius: 12px; padding: 0 12px"><input id="nakit" value="350.000" style="flex: 1; min-width: 0; border: 0; padding: 12px 0; font-size: 16px; font-weight: 800; color: #1E2333; outline: none"><span style="font-weight: 700; color: #5A6073">TL</span></div></div>
+<div style="background: #F6F8FD; border-radius: 12px; padding: 10px 12px"><span style="display: block; font-size: 12px; color: #5A6073">Toplam bütçe</span><strong style="display: block; font-size: 16px">Clio + 350.000 TL</strong><span style="font-size: 11.5px; color: #5A6073">Clio için beklediğin: 1.450.000 TL</span></div>
+</div>
+<p style="margin: 10px 0 0; font-size: 12.5px; color: #5A6073; line-height: 1.5">Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plakan görünmez. Pazarlık ve anlaşma senin ile satıcı arasındadır.</p>
+</sc-if>
+</section>
+
+<section style="flex: 0 0 420px; display: flex; flex-direction: column; gap: 16px" aria-label="Talep sayfası takas kartı">
+<span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #5A6073">Talep sayfası · takas kartı</span>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 20px; padding: 18px 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px; color: #5A6073">Bütçe</span><span style="font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #FFEEF6; color: #A3236A">Takaslı</span></div>
+<strong style="display: block; font-size: 22px; margin-top: 2px">Takas aracı + 350.000 TL</strong>
+<div style="margin-top: 14px; border: 1px solid #E3E6EF; border-radius: 14px; overflow: hidden">
+<div style="height: 120px; background: #EEF3FF; display: flex; align-items: center; justify-content: center; position: relative"><svg width="100" height="41" viewBox="0 0 112 46" fill="none" aria-hidden="true"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="#5B8CFF"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle></svg><span style="position: absolute; left: 10px; top: 10px; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #E7FAF0; color: #11683F">✓ e-Devlet ile doğrulandı</span></div>
+<div style="padding: 12px 14px"><span style="font-size: 11.5px; font-weight: 800; color: #A3236A">Takasa verilecek araç</span><strong style="display: block; font-size: 15px">Renault Clio 1.0 TCe Touch · 2021</strong><span style="font-size: 13px; color: #5A6073">48.200 km · Otomatik · Beyaz · Tramer 12.400 TL · Ekspertizli</span>
+<a href="#" style="display: block; margin-top: 10px; font-size: 13.5px; font-weight: 700">8 fotoğraf ve ekspertiz raporu</a></div>
+</div>
+</div>
+</section>
+
+<section style="flex: 0 0 560px; display: flex; flex-direction: column; gap: 12px" aria-label="Galeri talep listesi">
+<span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #5A6073">Talep listesi · süzgeç</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 600">İstanbul</span>
+<span style="border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 600">Otomobil</span>
+<button type="button" onClick="{{suzDegis}}" aria-pressed="{{suzAria}}" style="border: {{suzBorder}}; background: {{suzBg}}; border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 800; color: #1E2333; cursor: pointer">{{suzIsaret}}Takaslı</button>
+</div>
+<sc-for list="{{kartlar}}" as="k" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+<span style="flex: none; width: 10px; height: 10px; border-radius: 50%; background: {{k.renk}}"></span>
+<div style="flex: 1; min-width: 0"><strong style="display: block; font-size: 15px">{{k.baslik}}</strong><span style="font-size: 12.5px; color: #5A6073">{{k.alt}}</span></div>
+<div style="text-align: right"><strong style="display: block; font-size: 15px">{{k.butce}}</strong><sc-if value="{{k.takas}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #FFEEF6; color: #A3236A">Takas: {{k.takasArac}}</span></sc-if></div>
+</div>
+</sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1640,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { takas: 'garaj', arac: 'clio', suz: true }; }
+  renderVals() {
+    var self = this, st = this.state;
+    var S = [['hayir', 'Takas yok', 'Yalnızca nakit'], ['garaj', 'Garajımdan araç vereceğim', 'Doğrulanmış aracın ve üstüne nakit'], ['evet', 'Takas olabilir', 'Aracım garajımda değil; satıcıyla konuşurum']];
+    var secenekler = S.map(function (s) { var on = st.takas === s[0]; return { ad: s[1], alt: s[2], aria: on ? 'true' : 'false', border: on ? '1.5px solid #5B8CFF' : '1px solid #D5DAE5', bg: on ? '#EEF3FF' : '#FFFFFF', dot: on ? '#5B8CFF' : '#AEB5C4', fill: on ? '#5B8CFF' : '#FFFFFF', pick: function () { self.setState({ takas: s[0] }); } }; });
+    var A = [['clio', 'Renault Clio 1.0 TCe Touch · 2021', '48.200 km · e-Devlet ile doğrulandı', true, '#EEF3FF', '#5B8CFF'], ['mt25', 'Yamaha MT-25 · 2022', 'Doğrulanmadı · takasa konamaz', false, '#FFF6DF', '#FFC84A']];
+    var araclar = A.map(function (a) { var on = st.arac === a[0] && a[3]; return { ad: a[1], alt: a[2], tint: a[4], ink: a[5], altRenk: a[3] ? '#11683F' : '#7A5300', aria: on ? 'true' : 'false', border: on ? '1.5px solid #5B8CFF' : '1px solid #E3E6EF', bg: on ? '#EEF3FF' : '#FFFFFF', imlec: a[3] ? 'pointer' : 'not-allowed', opak: a[3] ? 1 : 0.6, pick: function () { if (a[3]) self.setState({ arac: a[0] }); } }; });
+    var K = [{ baslik: 'Volkswagen Golf 1.5 eTSI · 2022 ve üzeri', alt: 'İstanbul · Kadıköy · bugün', butce: '1.800.000 TL', renk: '#5B8CFF', takas: true, takasArac: 'Clio 2021' }, { baslik: 'Toyota Corolla Hybrid · 2021 ve üzeri', alt: 'İstanbul · Beşiktaş · 2 gün önce', butce: '1.650.000 TL', renk: '#3DD68C', takas: false, takasArac: '' }, { baslik: 'Hyundai i20 · otomatik', alt: 'İstanbul · Ataşehir · 3 gün önce', butce: '1.100.000 TL', renk: '#FFC84A', takas: true, takasArac: 'Fiesta 2017' }];
+    return {
+      secenekler: secenekler, garajdan: st.takas === 'garaj', araclar: araclar,
+      kartlar: st.suz ? K.filter(function (k) { return k.takas; }) : K,
+      suzAria: st.suz ? 'true' : 'false', suzBorder: st.suz ? '1.5px solid #FF6FB5' : '1px solid #D5DAE5', suzBg: st.suz ? '#FFEEF6' : '#FFFFFF', suzIsaret: st.suz ? '✓ ' : '',
+      suzDegis: function () { self.setState({ suz: !self.state.suz }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

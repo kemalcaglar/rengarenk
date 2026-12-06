@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Rengarenksite · Garajımdan ilet ve araç kartı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1E2333}
+a{color:#2450C8;text-decoration:none}
+button,textarea{font-family:inherit}
+</style>
+</helmet>
+<!--
+  Karar 61: talep sayfasında "Garajımdan ilet" (bireysel kullanıcı, kendi talebi değil, garajında doğrulanmış araç var).
+  Sol: talep sayfasının sağ sütunundaki kutu (Main.dc.html'deki "Mesaj gönder" kutusunun yerine/üstüne).
+  Sağ: alıcının sohbetinde garaj aracı kartı (Bireysel satıcı rozeti; plaka yok) ve satıldıktan sonraki hali.
+-->
+<div style="background: #F6F8FD; min-height: 100vh; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<section style="flex: 0 0 380px; display: flex; flex-direction: column; gap: 16px" aria-label="Talep sayfası sağ sütun">
+<span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #5A6073">Talep sayfası · sağ sütun</span>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 20px; padding: 20px">
+<span style="font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #E7FAF0; color: #11683F">Garajındaki aracın bu talebe uyuyor</span>
+<div style="display: flex; gap: 12px; margin-top: 12px; align-items: center">
+<div style="flex: 0 0 84px; height: 62px; border-radius: 12px; background: #EEF3FF; display: flex; align-items: center; justify-content: center"><svg width="62" height="26" viewBox="0 0 112 46" fill="none" aria-hidden="true"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="#5B8CFF"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle></svg></div>
+<div style="min-width: 0"><strong style="display: block; font-size: 15px; line-height: 1.3">Renault Clio 1.0 TCe Touch · 2021</strong><span style="font-size: 12.5px; color: #5A6073">48.200 km · Otomatik · %92 uyum</span></div>
+</div>
+<sc-if value="{{gitmedi}}" hint-placeholder-val="{{ true }}">
+<label for="ilk" style="display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px">İlk mesajın</label>
+<textarea id="ilk" rows="3" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #1E2333; resize: vertical">Merhaba, aradığınız araca uygun bir Clio'm var. Ekspertizi ve fotoğrafları kartta.</textarea>
+<label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer"><span style="width: 18px; height: 18px; border-radius: 5px; background: #5B8CFF; color: #FFFFFF; font-size: 12px; display: flex; align-items: center; justify-content: center">✓</span>Beklediğim fiyatı kartta göster (1.450.000 TL)</label>
+<button type="button" onClick="{{gonder}}" style="width: 100%; margin-top: 14px; border: 0; background: #5B8CFF; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 800; color: #1E2333; cursor: pointer">Garajımdan ilet</button>
+<p style="margin: 8px 0 0; font-size: 12px; color: #5A6073; text-align: center">İlk mesaj hakkından 1 düşer · bugün kalan 4</p>
+</sc-if>
+<sc-if value="{{gitti}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 14px; background: #E7FAF0; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45"><strong>Aracını ilettin.</strong> Yanıt gelince Mesajlarım'da görürsün. <a href="Mesajlar.dc.html">Sohbete git</a></div>
+</sc-if>
+<a href="Garaj.dc.html" style="display: block; margin-top: 12px; font-size: 13px; font-weight: 700; text-align: center">Garajıma git</a>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 20px; padding: 18px 20px">
+<span style="font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #FFF6DF; color: #7A5300">Garajındaki aracın doğrulanmamış</span>
+<p style="margin: 10px 0 0; font-size: 13.5px; color: #3A4052; line-height: 1.5"><strong>Yamaha MT-25 · 2022</strong> bu talebe uyuyor. İletmek için önce e-Devlet ile doğrula.</p>
+<a href="AracEkle.dc.html" style="display: block; margin-top: 12px; text-align: center; border: 1px solid #D5DAE5; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 800; color: #1E2333">e-Devlet ile doğrula</a>
+</div>
+
+<div style="background: #FFFFFF; border: 1px dashed #C9CFDB; border-radius: 20px; padding: 18px 20px">
+<strong style="display: block; font-size: 14.5px">Aracın bu talebe uyuyor mu?</strong>
+<p style="margin: 6px 0 0; font-size: 13.5px; color: #5A6073; line-height: 1.5">Aracını garajına ekle; uyan taleplere tek dokunuşla iletebilirsin. Garaj yalnızca sana görünür.</p>
+<a href="AracEkle.dc.html" style="display: block; margin-top: 12px; text-align: center; background: #3DD68C; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 800; color: #1E2333">Garajıma araç ekle</a>
+</div>
+</section>
+
+<section style="flex: 0 0 520px; display: flex; flex-direction: column; gap: 16px" aria-label="Alıcının sohbeti">
+<span style="font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #5A6073">Alıcının sohbeti · garaj aracı kartı</span>
+<div style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 20px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #E3E6EF">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #FFF6DF; color: #7A5300; display: flex; align-items: center; justify-content: center; font-weight: 800">MK</span>
+<div style="flex: 1"><strong style="display: block; font-size: 15px">Mehmet K.</strong><span style="font-size: 12.5px; color: #5A6073">Bireysel satıcı · Talep #48213 · Renault Clio 2020 ve üzeri</span></div>
+</div>
+<div style="padding: 18px; display: flex; flex-direction: column; gap: 12px; background: #F9FAFD">
+<div style="align-self: flex-start; max-width: 380px; background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px 16px 16px 4px; overflow: hidden">
+<div style="height: 150px; background: #EEF3FF; position: relative; display: flex; align-items: center; justify-content: center"><svg width="120" height="50" viewBox="0 0 112 46" fill="none" aria-hidden="true"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="#5B8CFF"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle></svg>
+<span style="position: absolute; left: 10px; top: 10px; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #E7FAF0; color: #11683F">✓ e-Devlet ile doğrulandı</span>
+<span style="position: absolute; right: 10px; bottom: 10px; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(30,35,51,0.72); color: #FFFFFF">1 / 8</span>
+<sc-if value="{{satildi}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(255,255,255,0.78); display: flex; align-items: center; justify-content: center"><span style="font-size: 14px; font-weight: 800; padding: 8px 14px; border-radius: 999px; background: #1E2333; color: #FFFFFF">Bu araç artık satışta değil</span></div></sc-if>
+</div>
+<div style="padding: 12px 14px">
+<span style="font-size: 11.5px; font-weight: 800; color: #A3236A">Bireysel satıcının aracı</span>
+<strong style="display: block; font-size: 15.5px; margin-top: 2px">Renault Clio 1.0 TCe Touch · 2021</strong>
+<span style="display: block; font-size: 13px; color: #5A6073">48.200 km · Otomatik · Benzin · Beyaz · Tramer 12.400 TL</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><span style="font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #F3F5FA">Ekspertiz raporu</span><span style="font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #FFF6DF; color: #7A5300">1 parça lokal boya</span><span style="font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #EEF3FF; color: #2450C8">1 parça boyalı</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #EEF0F5"><span style="font-size: 12.5px; color: #5A6073">Satıcının beklediği</span><strong style="font-size: 16px">1.450.000 TL</strong></div>
+<sc-if value="{{satista}}" hint-placeholder-val="{{ true }}"><a href="#" style="display: block; margin-top: 10px; text-align: center; border: 1px solid #D5DAE5; border-radius: 10px; padding: 9px; font-size: 13.5px; font-weight: 800; color: #1E2333">Fotoğrafları ve ekspertizi aç</a></sc-if>
+</div>
+</div>
+<div style="align-self: flex-start; max-width: 380px; background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 16px 16px 16px 4px; padding: 10px 14px; font-size: 14px; line-height: 1.45">Merhaba, aradığınız araca uygun bir Clio'm var. Ekspertizi ve fotoğrafları kartta.<span style="display: block; font-size: 11.5px; color: #5A6073; margin-top: 4px">14:32</span></div>
+<div style="background: #FFF6DF; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: #5A3D00; line-height: 1.45">Rengarenksite araç satışına aracılık etmez. Aracı görmeden kapora gönderme; satışı noterde yap.</div>
+</div>
+</div>
+<button type="button" onClick="{{satildiDegis}}" style="align-self: flex-start; border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #1E2333; cursor: pointer">{{satildiYazi}}</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { gitti: false, satildi: false }; }
+  renderVals() {
+    var self = this, st = this.state;
+    return {
+      gitmedi: !st.gitti, gitti: st.gitti,
+      gonder: function () { self.setState({ gitti: true }); },
+      satildi: st.satildi, satista: !st.satildi,
+      satildiYazi: st.satildi ? 'Satıştaki hali' : 'Satıldıktan sonraki hali',
+      satildiDegis: function () { self.setState({ satildi: !self.state.satildi }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
