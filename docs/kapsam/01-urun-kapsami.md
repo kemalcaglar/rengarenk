@@ -8,7 +8,7 @@ Platform, aradığı aracı tanımlayan alıcıyla o araca sahip satıcıyı bul
 
 Araç için platform üzerinden teklif, fiyat pazarlığı, ödeme, kapora veya satış işlemi yapılmaz; platform yalnızca kendi hizmetleri için ücret alır (Karar 12). İşleyiş sahibinden.com mantığındadır: anlaşma tamamen taraflar arasındadır.
 
-Sürüm 0.59 · 59 karar kesinleşti; hukuki varsayılanlar (Karar 31 ve 39) avukat görüşmesinde gözden geçirilecek.
+Sürüm 0.64 · 64 karar kesinleşti (60–64 tasarım aşamasında, 7 Aralık 2026); hukuki varsayılanlar (Karar 31 ve 39) avukat görüşmesinde gözden geçirilecek.
 
 ## Kararlar
 
@@ -31,7 +31,7 @@ Sürüm 0.59 · 59 karar kesinleşti; hukuki varsayılanlar (Karar 31 ve 39) avu
 | 15 | İlk sürüm kapsamı | Kararların tamamı ilk sürümde, fazlara bölünmeden | Kesinleşti |
 | 16 | Teknoloji yığını | TypeScript monorepo: Next.js + React Native (Expo) + NestJS; PostgreSQL, Redis, OpenSearch; başlangıçta tek sunucuda Docker Compose, kuyruk pg-boss (teknik tasarım T05, T06; Kubernetes büyüme eşiğinde) | Kesinleşti |
 | 17 | Portföy görünürlüğü ve ilan platformu yükümlülükleri | Portföy alıcıya görünür; EİDS, yetki belgesi kontrolü ve diğer yükümlülükler kapsamda; avukat teyidi | Kesinleşti |
-| 18 | Bireysel kullanıcı doğrulaması ve üyelik | Üye ol ve Giriş yap ayrı; Google, Apple ya da e-posta ve şifreyle; ad, soyad, e-posta ve telefon zorunlu, telefon üyelikte bir kez WhatsApp koduyla doğrulanır ve başka hesapta doğrulanamaz; e-Devlet yok (12 Kasım 2026'da değişti) | Kesinleşti |
+| 18 | Bireysel kullanıcı doğrulaması ve üyelik | Üye ol ve Giriş yap ayrı; Google, Apple ya da e-posta ve şifreyle; ad, soyad, e-posta ve telefon zorunlu, telefon üyelikte bir kez WhatsApp koduyla doğrulanır ve başka hesapta doğrulanamaz; üyelikte e-Devlet yok (12 Kasım 2026'da değişti), garaja araç eklerken e-Devlet (Karar 60, 7 Aralık 2026) | Kesinleşti |
 | 19 | Vasıta kategorileri | 14 kategorinin tamamı ilk sürümde | Kesinleşti |
 | 20 | Galeri çalışan hesapları | Birden fazla çalışan; sahip, yönetici ve satış temsilcisi rolleri; haklar ortak havuz | Kesinleşti |
 | 21 | Talep oluşturma arayüzü | Adım adım sihirbaz, ilerleme çubuğu ve taslak kaydı | Kesinleşti |
@@ -39,7 +39,7 @@ Sürüm 0.59 · 59 karar kesinleşti; hukuki varsayılanlar (Karar 31 ve 39) avu
 | 23 | Kategori menüsü ve genişleme | Sahibinden gibi solda dikey kategori menüsü; ileride emlak ve diğer ikinci el kategorileri aynı yapıya eklenir | Kesinleşti |
 | 24 | Talepte araç görseli | Model ve kasa kuşağına göre katalogdan otomatik seçilen temsili görsel; görsel kaynağı karar bekliyor | Kesinleşti |
 | 25 | Mesaj güvenliği uyarısı | Kapora, IBAN, ödeme isteği ve harici bağlantı tespiti; mesajın altında uyarı bandı | Kesinleşti |
-| 26 | Galeri mesajında araç kartı | Galeriler portföydeki EİDS doğrulanmış aracı mesaja kart olarak ekleyebilir; bireysel satıcıda yasak sürer | Kesinleşti |
+| 26 | Mesajda araç kartı | Galeriler portföydeki, bireyseller garajındaki EİDS doğrulanmış aracı mesaja kart olarak ekleyebilir; doğrulanmamış araçla kart ve fotoğraf yasak sürer (7 Aralık 2026'de değişti) | Kesinleşti |
 | 27 | Alıcıdan galeriye mesaj | Alıcı portföy aracı için galeriye ilk mesajı atabilir; ücretsiz, günlük sınırlı | Kesinleşti |
 | 28 | Galeri takibi | Takip edilen galerinin talebe uyan yeni araçları günlük özetle bildirilir | Kesinleşti |
 | 29 | Görünen ad ve aranabilir saatler | Tam ad veya soyadının baş harfi; saat dışında telefon ve WhatsApp gizli | Kesinleşti |
@@ -73,6 +73,11 @@ Sürüm 0.59 · 59 karar kesinleşti; hukuki varsayılanlar (Karar 31 ve 39) avu
 | 57 | Yapay zekâ bütçesi | Başlangıç sınırı aylık 150 USD; sahip panelden artırıp azaltır; %80'de uyarı, sınırda yalnız kritik görevler | Kesinleşti |
 | 58 | KVKK başvuruları ve veri indirme | Başvurulara ajan taslak yazar, yanıtı insan gönderir; kullanıcı kendi verisini Ayarlar'dan indirir | Kesinleşti |
 | 59 | Saklama, imha, ihlal ve VERBİS | Silmede anonimleştirme, 6 ayda bir periyodik imha, 72 saat ihlal bildirimi; VERBİS eşik altında, eşik izlenir | Kesinleşti |
+| 60 | Garajım | Kullanıcı kendi aracını garajına ekler; araç e-Devlet (EİDS) ile doğrulanır, fotoğraf ve ekspertiz eklenir; garaj yalnızca sahibine görünür | Kesinleşti, tasarımda |
+| 61 | Garajdan araç iletme | Doğrulanmış garaj aracı uygun taleplere "Garajımdan araç ekle ve ilet" ile araç kartı olarak gönderilir; iletilen kişi aracı görür | Kesinleşti, tasarımda |
+| 62 | Takaslı talep | Alıcı talebinde garajındaki doğrulanmış aracı takasa koyup üstüne nakit yazabilir; galeriler takaslı talepleri süzer | Kesinleşti, tasarımda |
+| 63 | Aracına talip olanlar | Garaj aracına uyan talepler ve bütçe aralığı gösterilir; beklenen fiyata uyan yeni talepte bildirim (uygulama içi, push, e-posta, WhatsApp) | Kesinleşti, tasarımda |
+| 64 | Muayene ve sigorta hatırlatması | Garaj aracına isteğe bağlı muayene ve sigorta bitiş tarihi; süre dolmadan hatırlatma | Kesinleşti, tasarımda |
 
 ## Karar 01–05: Temel yapı
 
@@ -581,10 +586,11 @@ Galeri portföyü fotoğraf ve fiyatıyla alıcılara gösterilmeye devam eder; 
 - **E-posta doğrulanır:** formla üye olana doğrulama bağlantısı gider (Amazon SES, Karar 50). Google'ın ve Apple'ın doğruladığı adres doğrulanmış sayılır.
 - **Mobil uygulamada Google ile giriş olduğu için iPhone'da Apple ile giriş de vardır** (App Store kuralı).
 - **Galeri sahibi ve çalışanları da aynı yoldan üye olur;** galeri hesabına daha sonra bağlanır (Karar 20).
-- e-Devlet veya TCKN doğrulaması istenmez.
+- Üyelikte e-Devlet veya TCKN doğrulaması istenmez.
 
-- Bireysel kullanıcılar portföy veya satış ilanı yayınlamaz; talep açar ve mesaj atar. Bu yüzden yönetmeliğin ilan verene yönelik TCKN doğrulama yükümlülüğü (m.22/b) doğmaması beklenir; avukata teyit ettirilir.
+- Bireysel kullanıcılar portföy veya herkese açık satış ilanı yayınlamaz; talep açar ve mesaj atar. Bu yüzden yönetmeliğin ilan verene yönelik TCKN doğrulama yükümlülüğü (m.22/b) doğmaması beklenir; avukata teyit ettirilir.
 - Bu ayrımı korumak için bireysel satıcı mesajlarında fotoğraf ve araç kartı gönderimi yasak kalır (8.3).
+- **7 Aralık 2026'de değişti (sahip kararı, Karar 60–62):** bireysel kullanıcı aracını garajına ekleyebilir. Garaj aracı e-Devlet (EİDS) ile doğrulanır; TCKN ve plaka bu adımda alınır. Yalnızca doğrulanmış garaj aracı başkasına iletilebilir, mesaja kart olarak eklenebilir ve takasa konabilir. Böylece m.22/b'nin istediği doğrulama, aracı gösteren her bireysel kullanıcı için yapılmış olur. Doğrulanmamış araçla fotoğraf ve kart yasağı sürer.
 
 ## Karar 19: Vasıta kategorileri
 
@@ -651,6 +657,7 @@ Galeriler ilk mesajına veya sohbete portföyündeki bir aracı araç kartı ola
 - Yalnızca EİDS doğrulamasından geçmiş ve yayında olan portföy araçları eklenebilir (Karar 17).
 - Araç satılıp portföyden kaldırılınca kart "Bu araç artık satışta değil" olarak görünür.
 - Bireysel satıcılar mesajlarında fotoğraf veya araç kartı gönderemez (Karar 18).
+- **7 Aralık 2026'de değişti (Karar 61):** bireysel kullanıcı garajındaki EİDS doğrulanmış aracı da kart olarak ekleyebilir. Kart fotoğrafı, yılı, km'yi, beklenen fiyatı (yazdıysa) ve ekspertizi gösterir; plaka hiçbir zaman görünmez. Doğrulanmamış araçla yasak sürer.
 
 ## Karar 27: Alıcı, portföy aracı için galeriye yazabilir
 
@@ -999,6 +1006,48 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 - **Resmi makam talepleri** (mahkeme, savcılık, kolluk) ayrı kuyrukta, yalnız sahip ve yönetici görür; verilen her veri kaydedilir.
 - **VERBİS:** yıllık çalışan sayısı 50'den az ve yıllık mali bilanço toplamı 100 milyon TL'den az olan, ana faaliyeti özel nitelikli kişisel veri işlemek olmayan veri sorumluları kayıttan muaftır; Rengarenk başlangıçta bu kapsamdadır. Kişisel veri envanteri yine de tutulur; eşiklerden biri aşılınca ajan kayıt için hatırlatır. Avukat teyidi gerekir.
 
+## Karar 60: Garajım
+
+**Sahip kararı, 7 Aralık 2026.** Kullanıcı (bireysel ya da galeri çalışanı, kendi adına) sahip olduğu aracı garajına ekler. Garaj başka kimseye görünmez.
+
+- **e-Devlet doğrulaması zorunlu:** araç eklenirken plaka ve TCKN alınır, araç EİDS ile doğrulanır (aracın sahibi kendisi olmalı). Doğrulanmamış araç taslak kalır: talip olanlar görünür ve hatırlatmalar çalışır, ama iletilemez ve takasa konamaz. EİDS erişimi gelene kadar özellik anahtarı kapalıdır (Karar 15, yarım özellik).
+- **Araç bilgisi katalogdan:** marka, seri, model, yıl, paket ve kasa sihirbazla seçilir; km, renk, hasar, tramer, boya/değişen talep alanlarıyla aynı şemadan (Karar 45).
+- **Fotoğraf ve ekspertiz:** fotoğraflar portföydeki gibi yüklenir (plaka bulanıklaştırma, kopya fotoğraf tespiti, moderasyon); ekspertiz raporu PDF ya da fotoğraf olarak eklenir.
+- **Gizlilik:** plaka, şasi numarası ve TCKN şifreli saklanır (`@pii`), hiçbir ekranda ve kartta gösterilmez. Garaj yalnızca sahibine görünür; çalışanlar yalnızca moderasyon ve destek için, işlem kaydıyla açar.
+- **Satıldı / garajdan çıkar:** araç satılınca ya da çıkarılınca iletilmiş kartlar "Bu araç artık satışta değil" olur; kayıt anonimleştirilerek saklama kurallarına (Karar 59) tabidir.
+- **KVKK:** TCKN, plaka ve araç verisi yeni işleme amacıdır; aydınlatma metni esaslı değişiklikle güncellenir ve avukata sorulur.
+
+## Karar 61: Garajdan araç iletme
+
+**Sahip kararı, 7 Aralık 2026.** Doğrulanmış garaj aracının sahibi, aracına uyan bir talebe "Garajımdan araç ekle ve ilet" ile aracını gönderir.
+
+- İletim ilk mesaj olarak gider ve araç kartını taşır (Karar 26); ilk mesaj hakları ve günlük sınırlar aynen uygulanır (Karar 12).
+- İletilen kişi kartı açınca aracın fotoğraflarını, ekspertizini, bilgilerini ve beklenen fiyatı görür; plaka görünmez.
+- Aynı araç aynı talebe bir kez iletilir. Mesaj güvenliği kuralları (Karar 25) geçerlidir.
+
+## Karar 62: Takaslı talep
+
+**Sahip kararı, 7 Aralık 2026.** Alıcı talep açarken takasa vereceği aracı garajından seçer ("Garajdan seç") ve üstüne vereceği nakdi yazar.
+
+- Takasa yalnızca EİDS doğrulanmış garaj aracı konabilir; araç sıfırdan yazılmaz.
+- Talep sayfasında takas kartı görünür: marka, model, yıl, km, kasa, fotoğraflar ve ekspertiz; plaka görünmez. Toplam bütçe "takas aracı + nakit" olarak yazılır.
+- Galeriler talep listesinde "Takaslı" süzgecini kullanabilir; kayıtlı aramada da süzgeç olarak tutulur.
+- Platform yine fiyat pazarlığı ve teklif sistemi kurmaz (Karar 12): nakit tutar talebin bütçesinin bir parçasıdır, anlaşma taraflar arasındadır.
+- Mevcut "Takas: evet/hayır" alanı bu kararla genişler; garajı olmayan alıcı için "evet" eskisi gibi yalnızca bilgi olarak kalır.
+
+## Karar 63: Aracına talip olanlar
+
+**Sahip kararı, 7 Aralık 2026.**
+
+- **Beklenen fiyat:** garaj aracına isteğe bağlı beklenen fiyat yazılır (yalnızca sahibine ve iletilen kişiye görünür).
+- **Talip olanlar:** garajda her aracın altında, araca uyan yayındaki taleplerin sayısı ve bütçe aralığı gösterilir ("şu an 7 talep uyuyor, bütçeler 1,35 – 1,6 milyon TL"). Kendi talep verimizdir; kasko bedeli kullanılmaz (Karar 33). Talepler portföydeki gibi eşleştirme motoruyla bulunur (Karar 06, 45; aracın şeması).
+- **Bildirim:** "Alıcı çıkarsa haber ver" araç başına açılır; ekleme ekranında hazır işaretli gelir, kişi kapatabilir. Beklenen fiyat yazılmışsa yalnızca bütçesi buna yakın ya da üstünde olan yeni talepte gider. Kanallar uygulama içi, push, e-posta ve WhatsApp (Meta'da onaylı şablonla); kişinin kendi istediği uyarıdır, kampanya sayılmaz (Karar 49; avukata teyit). Haftalık üst sınır konsoldan ayarlanır, başlangıç haftada 3.
+- Bildirimden talebe tek dokunuşla gidilir; doğrulanmış araçta "Garajımdan ilet" hazır gelir.
+
+## Karar 64: Muayene ve sigorta hatırlatması
+
+**Sahip kararı, 7 Aralık 2026.** Garaj aracına isteğe bağlı muayene, trafik sigortası ve kasko bitiş tarihi yazılır; 30 ve 7 gün önce uygulama içi, push ve e-posta ile hatırlatılır. Tarihler yalnızca sahibine görünür. Hatırlatma işlemsel bildirimdir; ticari ileti eklenmez.
+
 ## Açık konular
 
 - [x] Talep yayın süresi: 30 gün, 7 / 3 / 1 gün önce hatırlatma
@@ -1037,6 +1086,8 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 * [x] TSB'den yazılı ticari kullanım izni: gerekmedi (6 Aralık 2026; sahip TSB ile görüştü, liste herkese açık veri). Kasko bedeli yine saklanmaz ve gösterilmez (Karar 33)
 * [ ] AWS ile KVKK standart sözleşmesi ve 5 iş günü içinde Kurum'a bildirim, canlıya çıkmadan önce zorunlu (Karar 37); taslak hazır
 * [ ] Avukat görüşmesi: Karar 39'daki varsayılanlar ve sorulacaklar
+* [ ] Avukata (Karar 60–63, 7 Aralık 2026): bireyselin garaj aracını bir talebe iletmesi ya da takasa koyması yönetmelik anlamında ilan sayılır mı, EİDS onayı yeter mi; bireyselin yılda kaç araç satınca ticari faaliyet sayıldığı ve bizim denetim yükümlülüğümüz; TCKN ve plaka için aydınlatma metni; "alıcı çıkarsa haber ver" bildiriminin ticari ileti sayılıp sayılmadığı
+* [ ] EİDS erişimi gelince Karar 60–62'nin özellik anahtarı açılır (Bakanlık başvurusu 5 Aralık 2026)
 * [ ] Veri ve hizmetlere e-posta atmadan erişmenin yollarını araştır (kullanım koşulları, self-servis paketler, deneme anahtarları, konsoldaki sözleşmeler); gerekirse taslakları güncelleyip gönder: Yazışma taslakları
 * [x] Yapay zekâ sağlayıcısı: AWS Bedrock (Amazon Nova, AB bölgesi; 12 Kasım 2026'da Google Vertex AI'dan değişti); maskeleme kuralları Karar 57'de; standart sözleşme AWS ile birlikte (teknik tasarım T11)
 * [x] Satıcı puanının kuralları (kim puanlar, ne zaman görünür): Karar 55
@@ -1051,6 +1102,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 | 8 | Teklif ve fiyatlandırma sistemi | Teklifsiz iletişim modeli; fiyatı yalnızca alıcı belirler |
 | 8.3 | Mesajlaşma, telefon ve WhatsApp | Metin mesajlaşma + alıcı izinli telefon + WhatsApp |
 | Numaralandırma | İletişim altyapısı ve talep yönetimi ikisi de "Karar 09" | 08 iletişim, 09 talep yönetimi |
+| Karar 18, 26 (7 Aralık 2026) | Bireysel kullanıcı araç gösteremez; fotoğraf ve araç kartı yasak | EİDS doğrulanmış garaj aracı iletilebilir, kart olarak eklenebilir, takasa konabilir (Karar 60–62) |
 
 ## Kaynaklar
 
