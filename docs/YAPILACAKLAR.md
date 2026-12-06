@@ -247,8 +247,8 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 - **Durum (6 Aralık 2026):** hesap, numara (0850 510 05 17) ve üç şablon hazır; deneme mesajları ulaştı; test sunucusunda açık.
   - [ ] Meta işletme doğrulaması (değerlendirmede). Doğrulanmamış işletmenin günlük gönderim sınırı düşük; kapalı beta
     için yeter, herkese açmadan önce gerekir.
-  - [ ] Jetonu yenile: İşletme ayarları › Sistem kullanıcıları › yeni jeton, gizli klasörde `whatsapp.txt`'ye yaz;
-    Claude sunucuya girer.
+  - [x] Jeton yenilenmeyecek (sahip kararı, 6 Aralık 2026). Meta'da tanınmayan gönderim ya da ücret görülürse
+    İşletme ayarları › Sistem kullanıcıları'ndan yenilenir, gizli klasörde `whatsapp.txt`'ye yazılır, Claude sunucuya girer.
 - **Nasıl:**
   1. business.facebook.com'da işletme hesabı aç ve şirket belgeleriyle işletme doğrulamasını yap.
   2. WhatsApp Business Platform'a, normal WhatsApp'ta kullanılmayan **ayrı bir telefon numarası** ekle.

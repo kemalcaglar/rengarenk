@@ -132,8 +132,8 @@ Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
   - **Durum (6 Aralık 2026):** numara 0850 510 05 17 bağlı ve doğrulanmış (görünen ad Rengarenksite), üç şablon onaylı, dört
     numaraya üç şablonun deneme gönderimi ulaştı. Test sunucusunda `WHATSAPP_PROVIDER=meta`,
     `VERIFY_CHANNELS=whatsapp,ekran`. Açık kalanlar: işletme doğrulaması (Meta'da değerlendirmede; herkese açmadan
-    önce), jetonun yenilenmesi (jeton 6 Aralık 2026'da bir araç çıktısına yazıldı; yenisi gizli klasöre konunca Claude sunucuya
-    girer).
+    önce). Jeton 6 Aralık 2026'da bir araç çıktısına yazıldı; sahip yenilememeye karar verdi, şüpheli gönderimde
+    yenilenir.
   1. business.facebook.com'da işletme hesabı aç. Şahıs şirketi kurulunca işletme doğrulamasını yap (vergi levhası
      ve adres belgesiyle). Doğrulanmamış işletmenin günlük gönderim sınırı düşüktür; kapalı beta için yeter, herkese
      açmadan önce doğrulama gerekir (Meta'nın güncel sınırına bak).
