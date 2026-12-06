@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Rengarenksite · Garajım</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1E2333}
+a{color:#2450C8;text-decoration:none}a:hover{color:#1A3C99;text-decoration:underline}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<!--
+  Garajım (Karar 60–64, sahip kararı 7 Aralık 2026). Garaj yalnızca sahibine görünür. Araç e-Devlet (EİDS) ile
+  doğrulanınca iletilebilir ve takasa konabilir; doğrulanmamış araçta talip olanlar ve hatırlatmalar çalışır.
+  1 araç ücretsiz, her ek araç için "Ek garaj yeri" (12 ay, 149 TL). Plaka, şasi ve TCKN hiçbir yerde gösterilmez.
+-->
+<div style="background: #F6F8FD; min-height: 100vh; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1E2333; position: relative">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E6EF">
+<div style="max-width: 1360px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<a href="Anasayfa.dc.html" style="display: flex; align-items: center; gap: 8px; color: #1E2333; text-decoration: none" aria-label="Rengarenksite ana sayfa">
+<span style="display: flex; gap: 3px" aria-hidden="true"><span style="width: 10px; height: 22px; border-radius: 5px; background: #5B8CFF"></span><span style="width: 10px; height: 22px; border-radius: 5px; background: #FF6FB5"></span><span style="width: 10px; height: 22px; border-radius: 5px; background: #FFC84A"></span><span style="width: 10px; height: 22px; border-radius: 5px; background: #3DD68C"></span></span>
+<span style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">rengarenksite</span>
+</a>
+<form style="flex: 999 1 320px; min-width: 0; display: flex; align-items: center; gap: 8px; background: #F3F5FA; border: 1px solid #E3E6EF; border-radius: 12px; padding: 0 8px 0 14px" role="search">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6073" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<label for="ara" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Talep ara</label>
+<input id="ara" type="search" placeholder="Marka, model veya talep no ile ara" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 15px; padding: 12px 0; color: #1E2333; outline: none">
+<button type="submit" style="border: 0; border-radius: 9px; background: #5B8CFF; color: #1E2333; font-weight: 700; font-size: 14px; padding: 9px 16px; cursor: pointer">Ara</button>
+</form>
+<nav style="display: flex; align-items: center; gap: 10px" aria-label="Hesap">
+<a href="#" style="display: flex; align-items: center; gap: 8px; color: #1E2333; font-weight: 600; font-size: 14.5px; padding: 8px 6px; text-decoration: none"><span style="width: 34px; height: 34px; border-radius: 50%; background: #FFEEF6; color: #A3236A; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px" aria-hidden="true">AY</span>Ayşe Yılmaz</a>
+<a href="Sihirbaz.dc.html" style="display: flex; align-items: center; gap: 8px; background: #5B8CFF; color: #1E2333; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 12px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Talep oluştur</a>
+</nav>
+</div>
+</header>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+<nav style="flex: 1 1 220px; max-width: 250px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 18px; padding: 12px" aria-label="Hesabım">
+<span style="display: block; padding: 8px 10px 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #5A6073">Hesabım</span>
+<a href="Taleplerim.dc.html" style="display: block; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #3A4052">Taleplerim</a>
+<a href="Garaj.dc.html" aria-current="page" style="display: flex; justify-content: space-between; align-items: center; background: #EEF3FF; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 800; color: #1E2333">Garajım<span style="font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #E7FAF0; color: #11683F">Yeni</span></a>
+<a href="Mesajlar.dc.html" style="display: block; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #3A4052">Mesajlarım</a>
+<a href="Favoriler.dc.html" style="display: block; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #3A4052">Favoriler ve aramalar</a>
+<a href="Haklarim.dc.html" style="display: block; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #3A4052">Haklarım ve ödemeler</a>
+<a href="Ayarlar.dc.html" style="display: block; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #3A4052">Ayarlar</a>
+<a href="Yardim.dc.html" style="display: block; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #3A4052">Yardım</a>
+</nav>
+
+<main style="flex: 999 1 760px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px">
+<div><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.4px">Garajım</h1>
+<p style="margin: 4px 0 0; font-size: 14.5px; color: #5A6073">Garaj yerin: <strong style="color: #1E2333">{{yerYazi}}</strong> · 1 araç ücretsiz, ek garaj yeri 149 TL / 12 ay</p></div>
+<button type="button" onClick="{{ekleAc}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: #3DD68C; border-radius: 12px; padding: 11px 18px; font-size: 15px; font-weight: 800; color: #1E2333; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Araç ekle</button>
+</div>
+
+<div style="display: flex; align-items: flex-start; gap: 12px; background: #EEF3FF; border: 1px solid #C9D8FF; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2450C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<p style="margin: 0; font-size: 14px; color: #1E2333"><strong>Garajın yalnızca sana görünür.</strong> Plaka, şasi numarası ve kimlik bilgin hiçbir zaman gösterilmez. Aracını sen iletmedikçe kimse göremez; aracına uyan bir talep açıldığında sana haber veririz.</p>
+</div>
+
+<sc-if value="{{hatirlatmaVar}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: #FFF6DF; border: 1px solid #F4DC9A; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px" role="status">
+<span style="font-size: 14.5px"><strong>Clio'nun trafik sigortası 26 gün sonra bitiyor</strong> (2 Ocak 2027). 7 gün kala bir kez daha hatırlatırız.</span>
+<button type="button" onClick="{{hatirlatmaKapat}}" style="border: 0; background: transparent; padding: 6px; font-size: 13.5px; font-weight: 700; color: #7A5300; cursor: pointer">Tamam</button>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{araclar}}" as="a" hint-placeholder-count="2">
+<article style="background: #FFFFFF; border: 1px solid #E3E6EF; border-radius: 18px; overflow: hidden">
+<div style="padding: 18px; display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 0 0 190px; height: 128px; border-radius: 14px; background: {{a.tint}}; display: flex; align-items: center; justify-content: center; position: relative" aria-hidden="true">
+<svg width="132" height="54" viewBox="0 0 112 46" fill="none"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="{{a.ink}}" opacity="0.85"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle><circle cx="30" cy="38" r="3" fill="#FFFFFF"></circle><circle cx="84" cy="38" r="3" fill="#FFFFFF"></circle></svg>
+<span style="position: absolute; left: 8px; bottom: 8px; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(30,35,51,0.72); color: #FFFFFF">{{a.foto}}</span>
+</div>
+<div style="flex: 999 1 300px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px">
+<sc-if value="{{a.dogru}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #E7FAF0; color: #11683F"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>e-Devlet ile doğrulandı</span></sc-if>
+<sc-if value="{{a.dogruDegil}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #FFF6DF; color: #7A5300">Doğrulanmadı</span></sc-if>
+<sc-if value="{{a.beklemede}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #F3F5FA; color: #3A4052">Beklemede · garaj yeri süresi doldu</span></sc-if>
+<span style="font-size: 12.5px; color: #5A6073">{{a.kategori}} · {{a.yer}}</span>
+</div>
+<h2 style="margin: 6px 0 2px; font-size: 19px; font-weight: 800">{{a.baslik}}</h2>
+<p style="margin: 0; font-size: 14px; color: #3A4052">{{a.ozet}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+<sc-for list="{{a.belgeler}}" as="b" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #F3F5FA; color: #3A4052"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{b.renk}}" aria-hidden="true"></span>{{b.ad}}</span></sc-for>
+</div>
+</div>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px; justify-content: center">
+<div style="background: #F6F8FD; border: 1px solid #E3E6EF; border-radius: 12px; padding: 10px 12px">
+<span style="display: block; font-size: 12px; font-weight: 700; color: #5A6073">Beklediğin fiyat</span>
+<span style="display: block; font-size: 18px; font-weight: 800">{{a.fiyat}}</span>
+<span style="display: block; font-size: 11.5px; color: #5A6073">Yalnızca sana ve ilettiğin kişiye görünür</span>
+</div>
+<sc-if value="{{a.dogruDegil}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{a.dogrula}}" style="border: 0; background: #5B8CFF; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #1E2333; cursor: pointer">e-Devlet ile doğrula</button>
+</sc-if>
+<a href="#" style="display: block; text-align: center; border: 1px solid #D5DAE5; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 700; color: #1E2333">Düzenle</a>
+<button type="button" onClick="{{a.cikar}}" style="border: 0; background: transparent; padding: 6px; font-size: 13.5px; font-weight: 700; color: #5A6073; cursor: pointer">Sattım / garajdan çıkar</button>
+</div>
+</div>
+
+<div style="border-top: 1px solid #EEF0F5; display: flex; flex-wrap: wrap">
+<section style="flex: 999 1 420px; min-width: 0; padding: 16px 18px" aria-label="Aracına talip olanlar">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px">
+<h3 style="margin: 0; font-size: 15.5px; font-weight: 800">Aracına talip olanlar</h3>
+<span style="font-size: 13.5px; color: #3A4052"><strong style="color: #1E2333">{{a.talipSayi}} talep</strong> uyuyor · bütçeler <strong style="color: #1E2333">{{a.butce}}</strong></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px">
+<sc-for list="{{a.talipler}}" as="t" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border: 1px solid #E3E6EF; border-radius: 12px; padding: 10px 12px">
+<span style="flex: none; width: 9px; height: 9px; border-radius: 50%; background: {{t.renk}}" aria-hidden="true"></span>
+<div style="flex: 999 1 220px; min-width: 0">
+<a href="Main.dc.html" style="display: block; font-size: 14.5px; font-weight: 700; color: #1E2333">{{t.baslik}}</a>
+<span style="font-size: 12.5px; color: #5A6073">{{t.alt}}</span>
+</div>
+<span style="font-size: 14.5px; font-weight: 800">{{t.butce}}</span>
+<sc-if value="{{t.iletildi}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px; background: #E7FAF0; color: #11683F">İletildi</span></sc-if>
+<sc-if value="{{t.iletilebilir}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{t.ilet}}" style="border: 0; background: #5B8CFF; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 800; color: #1E2333; cursor: pointer">Garajımdan ilet</button></sc-if>
+<sc-if value="{{t.kilitli}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; font-weight: 700; color: #7A5300" title="Aracı iletmek için önce e-Devlet ile doğrula">İletmek için doğrula</span></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{a.talipYok}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5A6073">Şu an uyan talep yok. Açıldığında haber veririz.</p></sc-if>
+</div>
+</section>
+<aside style="flex: 1 1 260px; min-width: 0; padding: 16px 18px; background: #FBFCFE; border-left: 1px solid #EEF0F5" aria-label="Bildirim ve hatırlatmalar">
+<button type="button" role="switch" aria-checked="{{a.haberAria}}" onClick="{{a.haberDegis}}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer">
+<span><span style="display: block; font-size: 14.5px; font-weight: 800; color: #1E2333">Alıcı çıkarsa haber ver</span><span style="display: block; font-size: 12.5px; color: #5A6073">{{a.haberAlt}}</span></span>
+<span style="flex: none; width: 42px; height: 24px; border-radius: 999px; background: {{a.anahtarBg}}; position: relative"><span style="position: absolute; top: 3px; left: {{a.anahtarSol}}; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span>
+</button>
+<h3 style="margin: 16px 0 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #5A6073">Hatırlatmalar</h3>
+<sc-for list="{{a.tarihler}}" as="h" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #EEF0F5; font-size: 13.5px">
+<span style="color: #3A4052">{{h.ad}}</span>
+<sc-if value="{{h.var}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 700; color: {{h.renk}}">{{h.tarih}}</span></sc-if>
+<sc-if value="{{h.yok}}" hint-placeholder-val="{{ false }}"><a href="#" style="font-weight: 700">Tarih ekle</a></sc-if>
+</div>
+</sc-for>
+</aside>
+</div>
+</article>
+</sc-for>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; background: #FFFFFF; border: 1px dashed #C9CFDB; border-radius: 18px; padding: 18px 20px">
+<div style="min-width: 0">
+<strong style="display: block; font-size: 15.5px">Bir araç daha mı var?</strong>
+<span style="font-size: 14px; color: #5A6073">{{yerNotu}}</span>
+</div>
+<button type="button" onClick="{{yerAl}}" style="border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 10px 16px; font-size: 14.5px; font-weight: 800; color: #1E2333; cursor: pointer">Ek garaj yeri al · 149 TL</button>
+</div>
+</div>
+</main>
+</div>
+
+<sc-if value="{{dlg.acik}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(30,35,51,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+<div role="dialog" aria-modal="true" aria-labelledby="dlgb" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 20px; padding: 24px">
+<h2 id="dlgb" style="margin: 0 0 6px; font-size: 20px; font-weight: 800">Garajımdan ilet</h2>
+<p style="margin: 0 0 14px; font-size: 14px; color: #5A6073"><strong style="color: #1E2333">{{dlg.talep}}</strong> talebinin sahibine aracın kart olarak gider. Plakan ve kimlik bilgin görünmez.</p>
+<div style="display: flex; gap: 12px; border: 1px solid #E3E6EF; border-radius: 14px; padding: 12px; margin-bottom: 14px">
+<div style="flex: 0 0 96px; height: 66px; border-radius: 10px; background: #EEF3FF; display: flex; align-items: center; justify-content: center" aria-hidden="true"><svg width="70" height="29" viewBox="0 0 112 46" fill="none"><path d="M8 34c0-6 4-9 10-10l14-10c4-3 8-4 13-4h22c6 0 10 2 14 6l8 8c8 1 15 3 15 10v4H8z" fill="#5B8CFF" opacity="0.85"></path><circle cx="30" cy="38" r="7" fill="#1E2333"></circle><circle cx="84" cy="38" r="7" fill="#1E2333"></circle></svg></div>
+<div style="min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #E7FAF0; color: #11683F">e-Devlet ile doğrulandı</span>
+<strong style="display: block; margin-top: 4px; font-size: 15px">Renault Clio 1.0 TCe Touch · 2021</strong>
+<span style="font-size: 13px; color: #3A4052">48.200 km · Otomatik · Beyaz · 8 fotoğraf · ekspertiz · 1.450.000 TL</span>
+</div>
+</div>
+<label for="ilmesaj" style="display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px">Mesajın</label>
+<textarea id="ilmesaj" rows="3" style="width: 100%; box-sizing: border-box; border: 1px solid #D5DAE5; border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 14.5px; color: #1E2333; resize: vertical">Merhaba, aradığınız araca uygun bir Clio'm var. Ekspertizi ve fotoğrafları kartta. Görmek isterseniz yazın.</textarea>
+<p style="margin: 8px 0 0; font-size: 12.5px; color: #5A6073">İlk mesaj hakkından 1 düşer · kalan <strong style="color: #1E2333">{{dlg.hak}}</strong>. Kapora isteme ve verme.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px">
+<button type="button" onClick="{{dlg.vazgec}}" style="border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 11px 16px; font-size: 14.5px; font-weight: 700; color: #1E2333; cursor: pointer">Vazgeç</button>
+<button type="button" onClick="{{dlg.onay}}" style="border: 0; background: #5B8CFF; border-radius: 12px; padding: 11px 18px; font-size: 14.5px; font-weight: 800; color: #1E2333; cursor: pointer">Aracımı ilet</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{cik.acik}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(30,35,51,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+<div role="dialog" aria-modal="true" aria-labelledby="cikb" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 20px; padding: 24px">
+<h2 id="cikb" style="margin: 0 0 6px; font-size: 20px; font-weight: 800">{{cik.baslik}} garajdan çıksın mı?</h2>
+<p style="margin: 0 0 16px; font-size: 14px; color: #5A6073">İlettiğin kartlarda "Bu araç artık satışta değil" yazar. Takasa koyduğun bir talep varsa takassız sürer.</p>
+<div role="radiogroup" aria-label="Neden çıkarıyorsun" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{cik.secenek}}" as="o" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{o.aria}}" onClick="{{o.pick}}" style="display: flex; align-items: center; gap: 10px; text-align: left; border: {{o.border}}; background: {{o.bg}}; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; font-weight: 600; color: #1E2333; cursor: pointer"><span style="flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{o.dot}}; box-shadow: inset 0 0 0 3px #FFFFFF; background: {{o.fill}}"></span>{{o.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px">
+<button type="button" onClick="{{cik.vazgec}}" style="border: 1px solid #D5DAE5; background: #FFFFFF; border-radius: 12px; padding: 11px 16px; font-size: 14.5px; font-weight: 700; color: #1E2333; cursor: pointer">Vazgeç</button>
+<button type="button" onClick="{{cik.onay}}" style="border: 0; background: #FF6FB5; border-radius: 12px; padding: 11px 18px; font-size: 14.5px; font-weight: 800; color: #1E2333; cursor: pointer">Garajdan çıkar</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{toast.var}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1E2333; color: #FFFFFF; border-radius: 14px; padding: 13px 18px; font-size: 14.5px; font-weight: 600; z-index: 11">{{toast.yazi}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { arac: ['clio', 'mt25'], dogru: { clio: true, mt25: false }, haber: { clio: true, mt25: true }, iletildi: {}, dlg: null, cik: null, neden: 'sattim', hak: 4, hatirlatma: true, toast: '' };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var A = {
+      clio: {
+        baslik: 'Renault Clio 1.0 TCe Touch · 2021', kategori: 'Otomobil', yer: 'Ücretsiz garaj yeri', tint: '#EEF3FF', ink: '#5B8CFF', foto: '8 fotoğraf',
+        ozet: '48.200 km · Otomatik · Benzin · Beyaz · Ağır hasar kaydı yok · Tramer 6.400 TL · 1 parça lokal boya',
+        belgeler: [{ ad: 'Ekspertiz raporu · Kasım 2026', renk: '#3DD68C' }, { ad: '8 fotoğraf · plaka bulanık', renk: '#5B8CFF' }],
+        fiyat: '1.450.000 TL', talipSayi: 7, butce: '1.350.000 – 1.600.000 TL',
+        talipler: [
+          { id: 't1', baslik: 'Renault Clio 2020 ve üzeri · otomatik', alt: 'İstanbul · Kadıköy · 2 gün önce · Takas yok', butce: '1.500.000 TL', renk: '#3DD68C' },
+          { id: 't2', baslik: 'Clio veya Fiesta · 60.000 km altı', alt: 'İstanbul · Ataşehir · 5 gün önce', butce: '1.450.000 TL', renk: '#5B8CFF' },
+          { id: 't3', baslik: 'Benzinli otomatik hatchback · 2021 ve üzeri', alt: 'Kocaeli · Gebze · bugün · Takaslı', butce: '1.600.000 TL', renk: '#FFC84A' }
+        ],
+        tarihler: [{ ad: 'Muayene', tarih: '14 Mart 2027 · 97 gün', renk: '#3A4052' }, { ad: 'Trafik sigortası', tarih: '2 Ocak 2027 · 26 gün', renk: '#A35A00' }, { ad: 'Kasko', tarih: '' }]
+      },
+      mt25: {
+        baslik: 'Yamaha MT-25 · 2022', kategori: 'Motosiklet', yer: 'Ek garaj yeri · 12 Eylül 2027’ye kadar', tint: '#FFF6DF', ink: '#FFC84A', foto: '3 fotoğraf',
+        ozet: '9.800 km · Benzin · Mavi · Ağır hasar kaydı yok',
+        belgeler: [{ ad: '3 fotoğraf · plaka bulanık', renk: '#5B8CFF' }, { ad: 'Ekspertiz yok', renk: '#AEB5C4' }],
+        fiyat: 'Yazılmadı', talipSayi: 2, butce: '240.000 – 275.000 TL',
+        talipler: [
+          { id: 't4', baslik: 'Yamaha MT-25 veya Kawasaki Z250', alt: 'İzmir · Bornova · 3 gün önce', butce: '275.000 TL', renk: '#FF6FB5' },
+          { id: 't5', baslik: 'A2 ehliyete uygun naked · 2021 ve üzeri', alt: 'Manisa · Yunusemre · 1 hafta önce', butce: '240.000 TL', renk: '#3DD68C' }
+        ],
+        tarihler: [{ ad: 'Muayene', tarih: '' }, { ad: 'Trafik sigortası', tarih: '20 Haziran 2027 · 195 gün', renk: '#3A4052' }, { ad: 'Kasko', tarih: '' }]
+      }
+    };
+    var araclar = st.arac.map(function (id) {
+      var a = A[id], dogru = !!st.dogru[id], haber = !!st.haber[id];
+      return Object.assign({}, a, {
+        dogru: dogru, dogruDegil: !dogru, beklemede: false,
+        talipYok: a.talipler.length === 0,
+        talipler: a.talipler.map(function (t) {
+          var gitti = !!st.iletildi[t.id];
+          return Object.assign({}, t, {
+            iletildi: gitti, iletilebilir: dogru && !gitti, kilitli: !dogru && !gitti,
+            ilet: function () { self.setState({ dlg: { id: t.id, talep: t.baslik }, toast: '' }); }
+          });
+        }),
+        haberAria: haber ? 'true' : 'false', anahtarBg: haber ? '#3DD68C' : '#C9CFDB', anahtarSol: haber ? '21px' : '3px',
+        haberAlt: haber ? (a.fiyat === 'Yazılmadı' ? 'Uyan her yeni talepte · haftada en fazla 3' : 'Bütçesi beklediğin fiyata yakın yeni talepte · haftada en fazla 3') : 'Kapalı · talip olanları yine burada görürsün',
+        haberDegis: function () { var n = Object.assign({}, self.state.haber); n[id] = !n[id]; self.setState({ haber: n, toast: n[id] ? 'Uyan talep açılınca haber vereceğiz.' : 'Bu araç için bildirim kapandı.' }); },
+        tarihler: a.tarihler.map(function (h) { return { ad: h.ad, tarih: h.tarih, renk: h.renk || '#3A4052', var: !!h.tarih, yok: !h.tarih }; }),
+        dogrula: function () { var n = Object.assign({}, self.state.dogru); n[id] = true; self.setState({ dogru: n, toast: 'e-Devlet onayı alındı. Aracın artık iletilebilir.' }); },
+        cikar: function () { self.setState({ cik: id, neden: 'sattim', toast: '' }); }
+      });
+    });
+    var dolu = st.arac.length;
+    var NEDEN = [['sattim', 'Sattım (Rengarenksite’de tanıştığım biriyle)'], ['baska', 'Başka yerden sattım'], ['vazgectim', 'Satmaktan vazgeçtim, garajımda tutmak istemiyorum']];
+    var cik = st.cik ? {
+      acik: true, baslik: A[st.cik].baslik.split(' · ')[0],
+      secenek: NEDEN.map(function (s) { var on = st.neden === s[0]; return { label: s[1], aria: on ? 'true' : 'false', border: on ? '1.5px solid #FF6FB5' : '1px solid #D5DAE5', bg: on ? '#FFEEF6' : '#FFFFFF', dot: on ? '#FF6FB5' : '#AEB5C4', fill: on ? '#FF6FB5' : '#FFFFFF', pick: function () { self.setState({ neden: s[0] }); } }; }),
+      vazgec: function () { self.setState({ cik: null }); },
+      onay: function () { var id = self.state.cik; self.setState({ arac: self.state.arac.filter(function (x) { return x !== id; }), cik: null, toast: 'Araç garajdan çıkarıldı. Hayırlı olsun!' }); }
+    } : { acik: false, baslik: '', secenek: [], vazgec: function () {}, onay: function () {} };
+    var dlg = st.dlg ? {
+      acik: true, talep: st.dlg.talep, hak: String(st.hak),
+      vazgec: function () { self.setState({ dlg: null }); },
+      onay: function () { var n = Object.assign({}, self.state.iletildi); n[self.state.dlg.id] = true; self.setState({ iletildi: n, dlg: null, hak: self.state.hak - 1, toast: 'Aracın iletildi. Yanıt gelince Mesajlarım’da görürsün.' }); }
+    } : { acik: false, talep: '', hak: '', vazgec: function () {}, onay: function () {} };
+    return {
+      yerYazi: dolu + ' / 2 dolu',
+      yerNotu: 'Garajında ' + dolu + ' araç var. Aynı anda bir araç daha için ek garaj yeri gerekir (12 ay).',
+      ekleAc: function () { self.setState({ toast: 'Araç ekleme ekranı açılır (ayrı tasarım).' }); },
+      yerAl: function () { self.setState({ toast: 'Haklarım ve ödemeler sayfasına gider.' }); },
+      hatirlatmaVar: st.hatirlatma && st.arac.indexOf('clio') >= 0,
+      hatirlatmaKapat: function () { self.setState({ hatirlatma: false }); },
+      araclar: araclar,
+      dlg: dlg, cik: cik,
+      toast: { var: !!st.toast, yazi: st.toast }
+    };
+  }
+}
+</script>
+</body>
+</html>

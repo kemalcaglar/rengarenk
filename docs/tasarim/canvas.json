@@ -324,6 +324,23 @@
    "h": 1100,
    "title": "Kurumsal başvuru · mobil",
    "is_interactive": true
+  },
+  "Garaj.dc.html": {
+   "x": 0,
+   "y": 36900,
+   "w": 1440,
+   "h": 1700,
+   "title": "Garajım · web (Karar 60–64)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "GarajMobil.dc.html": {
+   "x": 1520,
+   "y": 36900,
+   "w": 390,
+   "h": 1560,
+   "title": "Garajım · mobil (Karar 60–64)",
+   "is_interactive": true
   }
  },
  "order": [
@@ -363,7 +380,9 @@
   "GaleriMobil.dc.html",
   "HesapMobil.dc.html",
   "GaleriProfilMobil.dc.html",
-  "BasvuruMobil.dc.html"
+  "BasvuruMobil.dc.html",
+  "Garaj.dc.html",
+  "GarajMobil.dc.html"
  ],
  "notes": {
   "baslik1": {
@@ -477,6 +496,13 @@
    "text": "Mobil uygulama · alt sekme çubuğu ve kalan ekranlar",
    "kind": "title1",
    "maxW": 3210
+  },
+  "baslik17": {
+   "x": 0,
+   "y": 36600,
+   "text": "Garajım · kendi aracın, talip olanlar, garajdan iletme, takas",
+   "kind": "title1",
+   "maxW": 1910
   }
  },
  "designSystems": []

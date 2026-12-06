@@ -73,7 +73,7 @@ Sürüm 0.64 · 64 karar kesinleşti (60–64 tasarım aşamasında, 7 Aralık 2
 | 57 | Yapay zekâ bütçesi | Başlangıç sınırı aylık 150 USD; sahip panelden artırıp azaltır; %80'de uyarı, sınırda yalnız kritik görevler | Kesinleşti |
 | 58 | KVKK başvuruları ve veri indirme | Başvurulara ajan taslak yazar, yanıtı insan gönderir; kullanıcı kendi verisini Ayarlar'dan indirir | Kesinleşti |
 | 59 | Saklama, imha, ihlal ve VERBİS | Silmede anonimleştirme, 6 ayda bir periyodik imha, 72 saat ihlal bildirimi; VERBİS eşik altında, eşik izlenir | Kesinleşti |
-| 60 | Garajım | Kullanıcı kendi aracını garajına ekler; araç e-Devlet (EİDS) ile doğrulanır, fotoğraf ve ekspertiz eklenir; garaj yalnızca sahibine görünür | Kesinleşti, tasarımda |
+| 60 | Garajım | Kullanıcı kendi aracını garajına ekler; araç e-Devlet (EİDS) ile doğrulanır, fotoğraf ve ekspertiz eklenir; garaj yalnızca sahibine görünür; 1 araç ücretsiz, ek garaj yeri ücretli (12 ay) | Kesinleşti, tasarımda |
 | 61 | Garajdan araç iletme | Doğrulanmış garaj aracı uygun taleplere "Garajımdan araç ekle ve ilet" ile araç kartı olarak gönderilir; iletilen kişi aracı görür | Kesinleşti, tasarımda |
 | 62 | Takaslı talep | Alıcı talebinde garajındaki doğrulanmış aracı takasa koyup üstüne nakit yazabilir; galeriler takaslı talepleri süzer | Kesinleşti, tasarımda |
 | 63 | Aracına talip olanlar | Garaj aracına uyan talepler ve bütçe aralığı gösterilir; beklenen fiyata uyan yeni talepte bildirim (uygulama içi, push, e-posta, WhatsApp) | Kesinleşti, tasarımda |
@@ -317,6 +317,7 @@ Bireysel fiyatlar KDV dahildir; galerilere aynı tutarlar KDV hariç faturalanı
 | Üst sıra | 30 gün | 449 TL |
 | "Acil arıyorum" etiketi | 7 gün | 79 TL |
 | Ana sayfa vitrini | 7 gün | 299 TL |
+| Ek garaj yeri (Karar 60) | 1 araç daha, 12 ay | 149 TL |
 
 ### 12.9 Fiyat güncelleme kuralı
 
@@ -1016,6 +1017,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 - **Gizlilik:** plaka, şasi numarası ve TCKN şifreli saklanır (`@pii`), hiçbir ekranda ve kartta gösterilmez. Garaj yalnızca sahibine görünür; çalışanlar yalnızca moderasyon ve destek için, işlem kaydıyla açar.
 - **Satıldı / garajdan çıkar:** araç satılınca ya da çıkarılınca iletilmiş kartlar "Bu araç artık satışta değil" olur; kayıt anonimleştirilerek saklama kurallarına (Karar 59) tabidir.
 - **KVKK:** TCKN, plaka ve araç verisi yeni işleme amacıdır; aydınlatma metni esaslı değişiklikle güncellenir ve avukata sorulur.
+- **Ücret (sahip kararı, 7 Aralık 2026):** garajda aynı anda 1 araç ücretsizdir. Her ek araç için "Ek garaj yeri" satın alınır (12 ay, fiyat 12.8'de; web'de PayTR, mobilde mağaza fiyatıyla, Karar 38). Süre dolunca fazla araç silinmez, "beklemede" olur: talip olanlar, bildirim, hatırlatma, iletme ve takas durur; kişi hangi aracın etkin kalacağını seçer. Takasa konmuş araç beklemeye düşerse talep takassız sürer ve alıcıya bildirilir. Hak defterine yazılır (Karar 31 ve iade kuralları aynen).
 
 ## Karar 61: Garajdan araç iletme
 
