@@ -23,9 +23,9 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 | E-posta (SES) | Hazır: alan adı doğrulandı, **üretim erişimi verildi** (günde 50.000 e-posta) |
 | Google ile üye girişi | **Yayında** (21 Kasım 2026, sahip): kök alan adının dönüş adresi eklendi |
 | Yasal metinler | **9 metnin hepsi yayında** (6 Aralık 2026, sahip onayıyla; künye dahil). Barındırma yeri AWS Frankfurt |
-| Telefon kodu | Gönderilmiyor; kapalı testte ekranda gösteriliyor (`VERIFY_CHANNELS=ekran`, `KAPALI_TEST=1`) |
+| Telefon kodu | **WhatsApp'tan gidiyor** (6 Aralık 2026): `VERIFY_CHANNELS=whatsapp,ekran`, `KAPALI_TEST=1`; WhatsApp reddederse kapalı testte kod ekranda gösterilir. Herkese açılırken `ekran` kaldırılır |
 | Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
-| SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none` ve `WHATSAPP_PROVIDER=none` (Meta hesabı gelene kadar; kritik WhatsApp bildirimi teslim kaydına "atlandı" yazılır) |
+| SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none`; `WHATSAPP_PROVIDER=meta` (6 Aralık 2026) |
 | Ödeme, fatura, mağaza, push, yapay zekâ | Kapalı (`none`). Kod hazır, hesaplar bekleniyor. Henüz yazılmayanlar (İYS'ye izinler CSV ile elle yüklenir): mobilde RevenueCat |
 | Yedek, izleme, sırların şifrelenmesi | **Henüz kurulmadı** |
 | AWS kredisi | Activate kabul edildi: 1.000 USD (21 Kasım 2026). Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden |
@@ -128,7 +128,12 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 
 Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
 
-- [ ] **WhatsApp doğrulama kodu (Karar 18).** Üyelikte telefon kodu önce WhatsApp'tan gider.
+- [x] **WhatsApp doğrulama kodu (Karar 18).** Üyelikte telefon kodu önce WhatsApp'tan gider.
+  - **Durum (6 Aralık 2026):** numara 0850 510 05 17 bağlı ve doğrulanmış (görünen ad Rengarenksite), üç şablon onaylı, dört
+    numaraya üç şablonun deneme gönderimi ulaştı. Test sunucusunda `WHATSAPP_PROVIDER=meta`,
+    `VERIFY_CHANNELS=whatsapp,ekran`. Açık kalanlar: işletme doğrulaması (Meta'da değerlendirmede; herkese açmadan
+    önce), jetonun yenilenmesi (jeton 6 Aralık 2026'da bir araç çıktısına yazıldı; yenisi gizli klasöre konunca Claude sunucuya
+    girer).
   1. business.facebook.com'da işletme hesabı aç. Şahıs şirketi kurulunca işletme doğrulamasını yap (vergi levhası
      ve adres belgesiyle). Doğrulanmamış işletmenin günlük gönderim sınırı düşüktür; kapalı beta için yeter, herkese
      açmadan önce doğrulama gerekir (Meta'nın güncel sınırına bak).

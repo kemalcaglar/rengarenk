@@ -81,7 +81,7 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
   kullanıcısıyla, `EMAIL_PROVIDER=smtp`. Üretim erişimi verildi (günde 50.000 e-posta; 19 Kasım 2026'da doğrulandı).
 - Telefon kodu (13 Kasım 2026, sahip isteği): İleti Merkezi'nin `APITEST` başlığı kodu değil sabit bir deneme metni
   gönderdiği için WhatsApp hazır olana kadar `VERIFY_CHANNELS=ekran` ve `KAPALI_TEST=1`: kod gönderilmez, ekrandaki
-  kutuya yazılır. Site herkese açılmadan önce ikisi de kaldırılır (`ekran` tek başına canlıda açılmaz, env.ts).
+  kutuya yazılır. 6 Aralık 2026'dan beri `whatsapp,ekran`: kod WhatsApp'tan gider, yalnızca o reddederse ekranda. Site herkese açılmadan önce ikisi de kaldırılır (`ekran` tek başına canlıda açılmaz, env.ts).
 - Galeri denemesi (23 Kasım 2026, sahip kararı): `GALLERY_VERIFY_PROVIDER=fake`, `EIDS_PROVIDER=fake`,
   `PAYMENT_PROVIDER=fake`. Canlı ayarlarda yalnızca `KAPALI_TEST=1` iken izinli (env.ts); para hareketi ve fatura yok.
   Herkese açılırken üçü `none` yapılır. Davranışları `docs/GALERI-TEST-REHBERI.md`'de.
@@ -89,8 +89,10 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
 - SMS (22 Kasım 2026, sahip kararı: SMS'in yerine WhatsApp): sunucuda `SMS_PROVIDER=none`, kapalı yedek. İleti Merkezi
   anahtarları `.env.prod`'da duruyor; yedek açılırsa `SMS_PROVIDER=iletimerkezi`, `SMS_SENDER_ID=RENGARENK` (başlık
   onaylanınca) ve `VERIFY_CHANNELS=whatsapp,sms`.
-- WhatsApp: Meta hesabı ve şablonlar gelene kadar `WHATSAPP_PROVIDER=none` (kritik WhatsApp bildirimi teslim kaydına
-  "atlandı"). Gelince `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` ve `WHATSAPP_PROVIDER=meta`; `api` ve `worker` yeniden açılır.
+- WhatsApp (6 Aralık 2026'dan beri açık): `WHATSAPP_PROVIDER=meta`, `WHATSAPP_TOKEN` (gizli klasörde `whatsapp.txt`),
+  `WHATSAPP_PHONE_NUMBER_ID=1468682769663973`, `VERIFY_CHANNELS=whatsapp,ekran` (WhatsApp reddederse kapalı testte kod
+  ekranda). Değişiklikten sonra yalnızca `api` ve `worker` yeniden açılır (`up -d --no-deps --force-recreate api worker`;
+  iade yürütücüsüne dokunulmaz). Yedek `.env.prod.yedek-whatsapp-20261206`.
 
 ### Veri aktarımı (13 Kasım 2026, sahip kararı)
 

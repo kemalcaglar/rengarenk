@@ -256,7 +256,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 
 | İş | Senden gereken | Kod tarafında yapılacak | Tahmini süre |
 | --- | --- | --- | --- |
-| WhatsApp (Meta Cloud API) | İşletme hesabı, numara, üç onaylı şablon (`rengarenk_kod`, `rengarenk_talep_doluyor`, `rengarenk_odeme_alinamadi`) | Sunucuda `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_PROVIDER=meta` | 1 gün |
+| WhatsApp (Meta Cloud API) | Hazır (6 Aralık 2026): numara, üç onaylı şablon; işletme doğrulaması değerlendirmede | Test sunucusunda açık (`WHATSAPP_PROVIDER=meta`) | — |
 | SMS kapalı yedek (İleti Merkezi; isteğe bağlı, yalnızca doğrulama kodunun yedeği) | **Hesap açıldı, anahtar `.env`'de (11 Kasım 2026).** Eksik: SMS paketi (bakiye 0) ve `RENGARENK` gönderici başlığı onayı | Bağdaştırıcı gerçek API'yle denendi (kimlik doğrulama geçti; başlık onaysız olduğu için kod 450). Paket ve başlık gelince `sms:dene` ile deneme SMS'i, sonra canlıda `SMS_PROVIDER=iletimerkezi` | 0,5 gün |
 | SMS yedek (aday Netgsm; isteğe bağlı) | Hesap ve API belgesi | `apps/api/src/sms/` altına bağdaştırıcı, yedeğe geçiş testi | 1 gün |
 | Google Workspace (konsol girişi) | **Bitti** (13 Kasım 2026): konsol girişi Google Workspace ile, Google ile üye girişi yayında (21 Kasım 2026) | — | — |

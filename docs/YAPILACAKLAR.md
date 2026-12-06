@@ -243,7 +243,12 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 15. adım: WhatsApp (Meta) hesabı ve şablonlar
 
-- [ ] **Ne:** üyelikte telefon kodu ve kritik bildirimler WhatsApp'tan gider. Bu olmadan yeni kullanıcı üye olamaz.
+- [x] **Ne:** üyelikte telefon kodu ve kritik bildirimler WhatsApp'tan gider. Bu olmadan yeni kullanıcı üye olamaz.
+- **Durum (6 Aralık 2026):** hesap, numara (0850 510 05 17) ve üç şablon hazır; deneme mesajları ulaştı; test sunucusunda açık.
+  - [ ] Meta işletme doğrulaması (değerlendirmede). Doğrulanmamış işletmenin günlük gönderim sınırı düşük; kapalı beta
+    için yeter, herkese açmadan önce gerekir.
+  - [ ] Jetonu yenile: İşletme ayarları › Sistem kullanıcıları › yeni jeton, gizli klasörde `whatsapp.txt`'ye yaz;
+    Claude sunucuya girer.
 - **Nasıl:**
   1. business.facebook.com'da işletme hesabı aç ve şirket belgeleriyle işletme doğrulamasını yap.
   2. WhatsApp Business Platform'a, normal WhatsApp'ta kullanılmayan **ayrı bir telefon numarası** ekle.

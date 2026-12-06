@@ -360,8 +360,8 @@ pnpm format        # Biome ile biçimlendir
   (`sesBasliklari`, `SES_YAPILANDIRMA_ISLEMSEL/TICARI`); üretim erişimi verildi (19 Kasım 2026'da doğrulandı, günde 50.000). Sırlar sohbete yazılmaz:
   sahip dosyayı `Desktop\gizli\`'ye kaydeder, değerler ekrana basılmadan sunucuya aktarılır. API'de 229 test.
   Google ya da Apple'dan gelen ad, soyad ve e-posta üyelikte kilitli (jetondaki değer yazılır, formdaki yok sayılır).
-  WhatsApp gelene kadar test sunucusunda `VERIFY_CHANNELS=ekran` + `KAPALI_TEST=1`: kod gönderilmez, yanıtta
-  `devCode` ile döner; herkese açmadan kaldırılır. Konsol yönlendirmeleri `konsolAdresi` (admin `lib/oturum.ts`) ile:
+  Test sunucusunda `VERIFY_CHANNELS=whatsapp,ekran` + `KAPALI_TEST=1` (6 Aralık 2026'dan beri WhatsApp açık,
+  `WHATSAPP_PROVIDER=meta`): kod WhatsApp'tan gider, yalnızca o reddederse yanıtta `devCode`; `ekran` herkese açmadan kaldırılır. Konsol yönlendirmeleri `konsolAdresi` (admin `lib/oturum.ts`) ile:
   kapsayıcıda `req.url` iç adres taşır, `new URL(yol, req.url)` kullanma.
 - **Katalog doğruluğu (13 Kasım 2026, sahip isteği: adım adım, önce otomobil):** 1. adım Türkiye'de satılan otomobiller
   (yıl, yakıt, marka, model, paket) TSB'den; ayrıştırıcı `TSB_PARSER = '2026-11-13'`. Doğruluk testi
