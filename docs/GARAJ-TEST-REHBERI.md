@@ -8,7 +8,7 @@ görüntüsüyle Claude'a söyle.
 
 | Parça | Test sunucusunda |
 | --- | --- |
-| Özellik anahtarı `garaj` | Açık (herkese). Konsol › Sistem › Özellik anahtarları'ndan kapatılabilir; kapanınca menüden kaybolur, uçlar kapanır |
+| Özellik anahtarı `garaj` | Açık (herkese). Konsol › Özellik anahtarları ve bakım'dan kapatılabilir; kapanınca menüden kaybolur, uçlar kapanır |
 | e-Devlet doğrulaması (EİDS) | **Sahte.** Sonucu plakanın son rakamı belirler: **0** reddedilir, **9** onay bekler (hiç sonuçlanmaz), diğerleri hemen onaylanır |
 | Ek garaj yeri ödemesi | Web'de sahte ödeme sayfası (kart istemez, para hareketi ve fatura yok). Mobilde mağaza ödemesi kapalı |
 | Bildirimler | Uygulama içi (zil) ve e-posta. Garaj bildirimleri WhatsApp'tan gitmez |
@@ -104,8 +104,8 @@ Canlıda EİDS erişimi Ticaret Bakanlığı'ndan gelene kadar `garaj` kapalı k
 
 ## 10. Konsolda
 
-- Kişiler › A'nın kartı: sayılarda "Garaj: 2 araç · 1 doğrulandı". Plaka ve kimlik no konsolda görünmez.
-- Sistem › Özellik anahtarları: `garaj` açık. Kapatıp web'i yenile: Hesabım'da Garajım kaybolmalı, Haklarım'da ek garaj
+- Kullanıcılar ve galeriler › A'nın kartı: sayılarda "Garaj: 2 araç · 1 doğrulandı". Plaka ve kimlik no konsolda görünmez.
+- Sistem › Özellik anahtarları ve bakım: `garaj` açık. Kapatıp web'i yenile: Hesabım'da Garajım kaybolmalı, Haklarım'da ek garaj
   yeri görünmemeli. Sonra yeniden aç.
 
 ## 11. Mobil uygulama
