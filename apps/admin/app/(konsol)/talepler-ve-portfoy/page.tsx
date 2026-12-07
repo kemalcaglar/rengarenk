@@ -12,7 +12,7 @@ import {
   type PublicCategory,
   VEHICLE_ACTIONS,
 } from '@rengarenk/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../../lib/cx';
 import { yonetim } from '../../../lib/istemci';
 import { useKonsol } from '../kabuk';
@@ -66,6 +66,7 @@ export default function TaleplerVePortfoy() {
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const [acik, setAcik] = useState<string | null>(null);
+  const islemCubugu = useRef<HTMLDivElement | null>(null);
 
   const yukle = useCallback(() => {
     setSatirlar(null);
@@ -244,7 +245,7 @@ export default function TaleplerVePortfoy() {
       ) : null}
 
       {secili.length && !taslak ? (
-        <div className={stil.kutu4}>
+        <div className={stil.kutu4} ref={islemCubugu}>
           <div className={stil.kutu5}>
             <span className={stil.metin1}>{secili.length} seçili</span>
             {Object.entries(islemler).map(([k, ad]) => (
@@ -417,6 +418,16 @@ export default function TaleplerVePortfoy() {
                   tur={tur}
                   id={t.id}
                   duzenleyebilir={izinli('ilan.yonet')}
+                  islemler={islemler}
+                  islemSec={(k) => {
+                    // Tek ilan için işlem (sahip bildirimi, 7 Aralık 2026: kaldırma düğmesi bulunamıyordu): yalnızca bu
+                    // satır seçilir ve işlem çubuğu açılır
+                    setSecim({ [t.id]: true });
+                    setIslem(k);
+                    requestAnimationFrame(() =>
+                      islemCubugu.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+                    );
+                  }}
                   degisti={(m) => {
                     setBilgi(m);
                     yukle();
@@ -436,11 +447,16 @@ function Ayrinti({
   tur,
   id,
   duzenleyebilir,
+  islemler,
+  islemSec,
   degisti,
 }: {
   tur: ListingTab;
   id: string;
   duzenleyebilir: boolean;
+  /** Yetkinin izin verdiği işlemler (kaldır, yayına al, süre…); düğmeye basınca yalnızca bu ilan seçilir */
+  islemler: Record<string, string>;
+  islemSec: (islem: string) => void;
   degisti: (mesaj: string) => void;
 }) {
   const [d, setD] = useState<ListingDetail | null>(null);
@@ -513,6 +529,20 @@ function Ayrinti({
         {taslak ? ' · taslak, salt okunur' : ''}
       </p>
       {d.kaldirmaNotu ? <p className={stil.metin8}>Kaldırma gerekçesi: {d.kaldirmaNotu}</p> : null}
+      {!taslak && Object.keys(islemler).length ? (
+        <div className={stil.kutu16}>
+          {Object.entries(islemler).map(([k, ad]) => (
+            <button
+              key={k}
+              type="button"
+              className={k === 'kaldir' ? 'k-btn' : 'k-btn-line'}
+              onClick={() => islemSec(k)}
+            >
+              {ad}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <dl className={stil.liste1}>
         {d.bilgiler.map(([k, v]) => (
           <div key={k}>

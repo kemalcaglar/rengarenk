@@ -579,27 +579,22 @@ pnpm format        # Biome ile biçimlendir
   girişliyken kısayollar (`components/ust-kisayollar.tsx`: Taleplerim, Garajım, Mesajlarım, Favoriler ve aramalar; dar
   masaüstünde yalnızca simge, telefonda ☰ çekmecesinde "Hesabım" başlığı altında). Motor kayıtlarında batarya ve menzil
   yalnızca elektrikli ve hibritte (`elektrikliDegilse`, `VMM_TEKNIK_PARSER = '2026-12-07-1'`; benzinli Megane'de 9,8 kWh). Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
-- **Ajanın teknik özellik kontrolü (7 Aralık 2026, sahip kararı; Karar 41, 57):** talep yayına girince
-  (`talep.yayinlandi`) `TeknikAjanService.talepYayinlandi` (`apps/api/src/catalog/teknik-ajan.service.ts`) talepteki her
-  araç için `catalog_spec_checks`'e bir satır açar; anahtar `model|paket ya da *|vites ya da *|yıllar` tekil, aynı araç
-  bir kez kontrol edilir (paket ve vites ayrı araçtır; talep başına 8, günde 100). İşçi `katalog.teknik_kontrol` ile
-  `kontrolEt` çalıştırır: web araştırması ayrı sağlayıcıdan (`ai/arastirma.provider.ts`, `AI_ARASTIRMA_PROVIDER`
-  none/fake/bedrock; Bedrock Nova 2 Lite + `nova_grounding`, yalnızca ABD bölgesi `AI_ARASTIRMA_REGION`, istekte yalnızca
-  araç adı ve katalog değerleri, `maskPii` yine uygulanır), bütçe ve kayıt `AiGatewayService.arastir` (görev
-  `teknik_kontrol`). Kaynaksız ya da güveni 0,7'nin altındaki yanıt hiçbir şey yazmaz; düzeltme
-  `TeknikDuzeltmeService.ekle` ile ajan kimliğinden ve aynı işlemde `agent.kaydet` (`teknik_duzeltme`, geri alınır).
-  Konsol Katalog › Teknik özellikler › "Ajanın kontrolleri" (`ajan-kontrolleri.tsx`; önce/sonra, kaynaklar, Geri al,
-  Yeniden dene, Elle düzenle). Talep sayfasının yıl aralığı kuralı `demands/teknik-aralik.ts` (ajan da onu kullanır).
-  Durdurma `ajan` anahtarı. Test `test/teknik-ajan.test.ts`. İstem `teknik-kontrol-v3` (sahip isteği, 7 Aralık 2026):
-  Türkiye'de satılan sürüm araştırılır, yalnızca sahibin alan listesi (`TEKNIK_GUNCEL_ALANLAR`; `eski: true` alanlar
-  talep sayfasında, konsolda ve ajanda yok, veride durur) istenir, bulunamayan boş kalır; metin değerleri `teknikCevir`
-  ile Türkçe, emisyon `euroTemiz` ("6d-TEMP"). Donanım yalnızca sabit listeden (`packages/shared/src/donanim.ts`
+- **Teknik özellik ve donanım elle girilir (7 Aralık 2026, sahip kararı: "yapay zekâ bunu iyi yapamıyor"):** ajanın
+  web araştırması (eski `TeknikAjanService`, `AI_ARASTIRMA_PROVIDER`, görev `teknik_kontrol`, konsolda "Ajanın
+  kontrolleri" ve "Bu aracı yeniden araştır") kaldırıldı; teknik özellik ve donanım yalnızca konsoldan elle girilir
+  (Katalog › Teknik özellikler). Teknik özelliklere yapay zekâ ekleme. `catalog_spec_checks` tablosu eski kayıtlar için
+  durur; ajanın eski düzeltmeleri `teknik_duzeltme` ajan işlemi olarak Ajan sayfasından geri alınabilir. İşçi açılışta
+  eski kuyrukları `QueueService.retire` ile siler (bir dinleyiciyi kaldırırken bunu kullan). Talep sayfasının yıl aralığı
+  kuralı `demands/teknik-aralik.ts`. Alanlar sahibin listesi `TEKNIK_GUNCEL_ALANLAR` (`eski: true` alanlar talep
+  sayfasında ve konsolda yok, veride durur). Donanım yalnızca sabit listeden (`packages/shared/src/donanim.ts`
   `DONANIM_LISTESI`; araca özel seçenekler, ör. metalik boya, spor jant, listede yok): serbest metin `donanimEsle` ile
   listedeki öğeye çevrilir, `donanimDuzenle` kaydı listeye göre sıralar (karşılığı olmayan `disarida`, talep sayfasında
-  gösterilmez); konsolda donanım tik kutularıyla seçilir. `donanimBirlestir` sitedeki listeye eksikleri ekler. Konsolda
-  düzenleyicide "Bu aracı yeniden araştır" (`POST staff/catalog/teknik/model/:id/arastir { paket, vites, yilBas, yilSon }`,
-  `TeknikAjanService.arastir`): kontrol yoksa açar, bekliyorsa yeni iş açmaz, bittiyse yeniden kuyruğa alır; işlem kaydı
-  `teknik_arastirma_istendi`, ajan durduysa 409. Yeni donanım öğesi eklerken `donanim.test.ts`'e eşleşme testi yaz.
+  gösterilmez); konsolda donanım tik kutularıyla seçilir. Yeni donanım öğesi eklerken `donanim.test.ts`'e eşleşme testi yaz.
+- **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
+  çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
+  `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),
+  kasa tek tipteyse kasa tipi sorulmaz ve `kasadanKasaTipi` ile talebe yazılır (yıl gibi kasadan gelir). Gövdesi
+  bilinmeyen kasada eski davranış (tahmin yok).
 - **Talep metninin moderasyonu (7 Aralık 2026, sahip isteği; Karar 41, 42):** `talep.yayinlandi` ve `talep.guncellendi`
   olaylarında işçi `ModerationService.ajanTalepIcerik` çalıştırır: başlık ve açıklama yapay zekâyla (görev `moderasyon`,
   istem `talep-icerik-v1`) ve küfür kuralıyla (`kufurVar`, ortak `moderation.ts`; yapay zekâ kuralın yakaladığını temiz
@@ -610,7 +605,8 @@ pnpm format        # Biome ile biçimlendir
   API'de 285 test.
 - **İlan yönetimi (7 Aralık 2026, sahip kararı; Karar 13, 41):** konsol Talepler ve portföy üç sekme (Talepler, Galeri
   araçları, Garaj araçları; ortak `packages/shared/src/listings.ts` `LISTING_TABS`), "Taslaklar" süzgeci, satıra
-  tıklayınca ayrıntı (fotoğraflar, fotoğraf kaldırma, başlık/açıklama düzeltme). API `apps/api/src/moderation/listings.service.ts`
+  tıklayınca ayrıntı (fotoğraflar, fotoğraf kaldırma, başlık/açıklama düzeltme; üstte tek ilan için işlem düğmeleri:
+  yalnızca o satırı seçip işlem çubuğunu açar, sahip bildirimi 7 Aralık 2026). API `apps/api/src/moderation/listings.service.ts`
   ve `listings.module.ts` (ayrı modül: `GarageModule` → `MessagesModule` → `moderation.module.ts` döngüsel içe aktarma
   yaptığı için; `GarageModule`'ü içe aktaran bir şeyi `moderation.module.ts`'e koyma). "Yayından kaldır" moderasyon
   cezası değildir (şikâyet ve itiraz açılmaz, bildirim isteğe bağlı `bildir`): talepte `PASSIVE`, `passive_reason = yonetim`

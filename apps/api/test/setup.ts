@@ -28,7 +28,6 @@ Object.assign(process.env, {
   EMAIL_PROVIDER: 'memory',
   PUSH_PROVIDER: 'fake',
   AI_PROVIDER: 'fake',
-  AI_ARASTIRMA_PROVIDER: 'fake',
   META_PROVIDER: 'fake',
   GOOGLE_ADS_PROVIDER: 'fake',
 });

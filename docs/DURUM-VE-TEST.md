@@ -215,25 +215,18 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - Özellik anahtarı `garaj`; canlıda EİDS erişimi gelene kadar kapalı. Test sunucusunda sahte EİDS ile açık
   (plakası 0 ile biten araç reddedilir, 9 ile biten bekler).
 
-### Ajanın teknik özellik kontrolü (7 Aralık 2026, Karar 41 ve 57)
-- Bir talep yayına girince ajan talepteki aracın (model, paket, vites, yıllar) teknik özelliklerini internetten bir kez
-  araştırır. Aynı araç ikinci kez kontrol edilmez; "Touch Otomatik", "Touch Manuel" ve "Joy Otomatik" ayrı araçtır.
-- Kaynakta açıkça yazan ve sitedekinden farklı değerleri düzeltir, araçta olmayan satırları (ör. benzinli araçta
-  batarya) gizler. Kaynak bulamazsa ya da emin değilse hiçbir şey değiştirmez.
-- Yapılanlar konsolda Katalog › Teknik özellikler › "Ajanın kontrolleri"nde: önce/sonra değerler, kaynak bağlantıları,
-  "Geri al", "Yeniden dene", "Elle düzenle". Ajan akışında da görünür.
-- Araştırma AWS Bedrock Nova 2 Lite (web araştırması yalnızca ABD bölgesinde); istekte kişisel veri yok, yalnızca araç adı.
-  Günde en çok 100 kontrol, yapay zekâ bütçesinden harcar. Ayar `AI_ARASTIRMA_PROVIDER` (`none` iken kapalı);
-  durdurma düğmesi `ajan` anahtarı.
-- Araştırma Türkiye'de satılan sürüme göre yapılır (Türkiye sitesi, fiyat listesi, broşür; yurt dışı kaynağı yalnızca
-  motor, güç ve vites aynıysa ve yalnızca teknik değerde). Yalnızca sahibin belirlediği alanlar istenir (motor, performans,
-  ölçüler, tüketim vb.; eski ek alanlar artık gösterilmez); bulunamayan alan boş kalır. Metin değerleri Türkçe
-  ("Turbo Direkt enjeksiyon"), emisyon "6d-TEMP" biçiminde (istem sürümü `teknik-kontrol-v3`).
-- Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor; `packages/shared/src/donanim.ts`).
-  Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) talepte seçilemediği için listede yok. Konsolda donanım
-  tik kutularıyla işaretlenir; ajan yalnızca listedeki öğeleri Türkiye kaynağından ekler, sitedeki liste silinmez.
-- Konsolda teknik özellik düzenleyicisinde "Bu aracı yeniden araştır": ajan o aracı (model, paket, vites, yıllar) bir kez
-  daha araştırır; araştırma sürüyorsa yeni iş açılmaz, ajan durdurulmuşsa çalışmaz.
+### Teknik özellik ve donanım elle girilir (7 Aralık 2026, sahip kararı)
+- Ajanın teknik özellikleri internetten araştırması kaldırıldı ("yapay zekâ bunu iyi yapamıyor"). Teknik özellik ve
+  donanım konsolda Katalog › Teknik özellikler'den elle girilir: "Bilgisi eksik araçlar", "Araç ara ve bilgi gir",
+  "Metinden doldur" (kural tabanlı okuma, yapay zekâ değil).
+- Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
+- Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
+  `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.
+
+### Kasa seçimi kasa tipini belirler (7 Aralık 2026, sahip bildirimi)
+- Talep sihirbazında kasa seçilince (ör. Megane 2016–2020 Sedan) kasa tipi kasadan gelir ve ayrıca sorulmaz; yakıt,
+  vites ve çekiş seçenekleri de yalnızca o kasanın tiplerinden çıkar. Birden çok gövdeli kasada (ör. hatchback ve sedan
+  birlikte) kasa tipi yalnızca o gövdeler arasından sorulur.
 
 ### Talep metninin moderasyonu (7 Aralık 2026, Karar 41 ve 42, sahip isteği)
 - Talep yayına girince ya da düzenlenince ajan başlık ve açıklamayı okur: küfür, hakaret, alay (ciddiyetsiz talep),
@@ -247,6 +240,8 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 ### İlan yönetimi (7 Aralık 2026, Karar 13, sahip kararı)
 - Konsol › Talepler ve portföy üç sekmeli: Talepler, Galeri araçları, Garaj araçları. "Taslaklar" kutusu taslakları da
   listeler. Satırın adına tıklayınca ayrıntı açılır: fotoğraflar (tek tek kaldırılabilir), başlık ve açıklamayı düzeltme.
+  Ayrıntının üstünde o ilan için işlem düğmeleri var ("Yayından kaldır", "Yayına al", "Süreyi değiştir"): basınca yalnızca
+  o ilan seçilir ve gerekçe çubuğu açılır. Birden çok ilan için satırların solundaki kutular işaretlenir.
 - "Yayından kaldır" ve "Yayına al": talep, galeri aracı ve garaj aracı için. Bu bir moderasyon cezası değildir (şikâyet ve
   itiraz açılmaz); gerekçe yazılır, kullanıcıya bildirim isteğe bağlıdır. Kaldırılan ilanı kullanıcı kendisi yeniden
   yayına alamaz; ekranında "Rengarenksite ekibi kaldırdı" ve "Destek ekibine yaz" görünür. "Yayına al" moderasyonla

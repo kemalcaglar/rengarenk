@@ -87,7 +87,7 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
   `PAYMENT_PROVIDER=fake`. Canlı ayarlarda yalnızca `KAPALI_TEST=1` iken izinli (env.ts); para hareketi ve fatura yok.
   Herkese açılırken üçü `none` yapılır. Davranışları `docs/GALERI-TEST-REHBERI.md`'de.
 - Yapay zekâ (7 Aralık 2026): `AI_PROVIDER=bedrock` (Amazon Nova 2 Lite, AB profili; Claude Haiku 5.5 AWS kotası
-  açılınca), teknik özellik araştırması `AI_ARASTIRMA_PROVIDER=bedrock` (yalnızca ABD bölgesi, istekte yalnızca araç adı).
+  açılınca). Teknik özellikler elle girilir; eski `AI_ARASTIRMA_*` ayarları artık okunmaz.
   İstekler maskelenir; kapalı testte gerçek kullanıcı verisi yok. Garajım anahtarı (`garaj`) test sunucusunda açık.
 - Bekleyenler: yedek, izleme, SOPS.
 - SMS (22 Kasım 2026, sahip kararı: SMS'in yerine WhatsApp): sunucuda `SMS_PROVIDER=none`, kapalı yedek. İleti Merkezi

@@ -134,13 +134,6 @@ const schema = z.object({
   BEDROCK_REGION: z.string().default('eu-central-1'),
   BEDROCK_ACCESS_KEY_ID: z.string().optional(),
   BEDROCK_SECRET_ACCESS_KEY: z.string().optional(),
-  /**
-   * Web araştırması (sahip kararı, 7 Aralık 2026; teknik özellik kontrolü): Bedrock Nova Web Grounding yalnızca ABD
-   * bölgelerinde çalışır. Yalnızca kişisel veri taşımayan katalog sorguları gider (araç adı, yıl, paket). Anahtar
-   * Bedrock'unkiyle aynı; `AI_PROVIDER`'dan bağımsız açılır.
-   */
-  AI_ARASTIRMA_PROVIDER: z.enum(['none', 'fake', 'bedrock']).default('none'),
-  AI_ARASTIRMA_REGION: z.string().default('us-east-1'),
   /** Vertex hizmet hesabı JSON'u (base64) */
   VERTEX_SERVICE_ACCOUNT: z.string().optional(),
   VERTEX_LOCATION: z.string().default('europe-west4'),
@@ -314,7 +307,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     if (e.REFUND_PROVIDER === 'fake') throw new Error('Canlıda sahte iade kullanılamaz');
     if (e.PUSH_PROVIDER === 'fake') throw new Error('Canlıda sahte push kullanılamaz');
     if (e.AI_PROVIDER === 'fake') throw new Error('Canlıda sahte yapay zekâ kullanılamaz');
-    if (e.AI_ARASTIRMA_PROVIDER === 'fake') throw new Error('Canlıda sahte web araştırması kullanılamaz');
     if (e.EMAIL_PROVIDER === 'memory') throw new Error('Canlıda bellek içi e-posta kullanılamaz');
     if (e.STAFF_AUTH_PROVIDER !== 'google') throw new Error('Canlıda yönetim girişi Google Workspace olmalı');
     if (e.USER_AUTH_PROVIDER === 'fake') throw new Error('Canlıda sahte Google girişi kullanılamaz');
@@ -342,8 +334,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error('Meta Conversions API için META_PIXEL_ID ve META_CAPI_TOKEN gerekli');
   if (e.AI_PROVIDER === 'bedrock' && !(e.BEDROCK_ACCESS_KEY_ID && e.BEDROCK_SECRET_ACCESS_KEY))
     throw new Error('Bedrock için BEDROCK_ACCESS_KEY_ID ve BEDROCK_SECRET_ACCESS_KEY gerekli');
-  if (e.AI_ARASTIRMA_PROVIDER === 'bedrock' && !(e.BEDROCK_ACCESS_KEY_ID && e.BEDROCK_SECRET_ACCESS_KEY))
-    throw new Error('Web araştırması için BEDROCK_ACCESS_KEY_ID ve BEDROCK_SECRET_ACCESS_KEY gerekli');
   if (e.AI_PROVIDER === 'vertex' && !e.VERTEX_SERVICE_ACCOUNT)
     throw new Error('Vertex AI için VERTEX_SERVICE_ACCOUNT gerekli');
   if (e.PUSH_PROVIDER === 'fcm' && !e.FCM_SERVICE_ACCOUNT)

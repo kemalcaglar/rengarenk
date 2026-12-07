@@ -8,6 +8,7 @@ import {
   DOTS,
   elleYaz,
   gecilenEkle,
+  kasadanKasaTipi,
   kesinSecenekler,
   kriterSirasi,
   MAX_ALTERNATIVES,
@@ -1257,7 +1258,7 @@ function Kriterler({
   const paketKimlikleri = ((a.paket as string[] | undefined) ?? [])
     .map((key) => k.paketler.find((p) => p.key === key)?.id)
     .filter((x): x is string => Boolean(x));
-  const secim = { yillar: secimYillari, paketler: paketKimlikleri };
+  const secim = { yillar: secimYillari, paketler: paketKimlikleri, govdeler: seciliKusak?.govdeler };
   /** Kasa tipi ve çekiş: yalnızca kesin biliniyor ve en az iki seçenek varsa (yoksa soru yok) */
   const kesin = (f: CategoryField) => kesinSecenekler(f, k.tipler, secim);
   const secenekler = (f: CategoryField) =>
@@ -1312,8 +1313,11 @@ function Kriterler({
         yaz(f)(
           secimiDaralt(
             a[key],
-            kesinSecenekler(f, k.tipler, { yillar: { min: x.min, max: x.max }, paketler: paketKimlikleri }) ??
-              [],
+            kesinSecenekler(f, k.tipler, {
+              yillar: { min: x.min, max: x.max },
+              paketler: paketKimlikleri,
+              govdeler: x.govdeler,
+            }) ?? [],
           ),
         );
     }
@@ -1337,14 +1341,23 @@ function Kriterler({
   };
 
   // Kasa tipi ya da çekiş artık sorulmuyorsa (seçim değişti) eski değeri kalmaz
+  // Kasa tek tipteyse (ör. yalnızca sedan) kasa tipi kasadan gelir (sahip bildirimi, 7 Aralık 2026)
+  const kasaTipiAlani = alanOf('kasaTipi');
+  const kasadanTip = seciliKusak ? kasadanKasaTipi(kasaTipiAlani, seciliKusak.govdeler) : undefined;
   const temizlenecek = ['kasaTipi', 'cekis']
     .map(alanOf)
     .filter(
       (f): f is CategoryField =>
-        f !== undefined && a[f.key] !== undefined && k.detail !== null && kesin(f) === null,
+        f !== undefined &&
+        a[f.key] !== undefined &&
+        k.detail !== null &&
+        kesin(f) === null &&
+        !(f.key === 'kasaTipi' && kasadanTip),
     );
   useEffect(() => {
     for (const f of temizlenecek) yaz(f)(undefined);
+    if (kasaTipiAlani && kasadanTip && JSON.stringify(a.kasaTipi) !== JSON.stringify(kasadanTip))
+      yaz(kasaTipiAlani)(kasadanTip);
   });
 
   const gosterilen = k.kusaklar.filter((x) => eskiler || x.yeni || x === seciliKusak);

@@ -99,21 +99,56 @@ export interface KatalogTipi {
   trimId?: string | null;
 }
 
-/** Kriterlerdeki seçim: kasanın ya da elle girilen yılın aralığı ve seçilen paketler (kimlik) */
+/**
+ * Kriterlerdeki seçim: kasanın ya da elle girilen yılın aralığı, seçilen paketler (kimlik) ve seçilen kasanın
+ * gövdeleri (katalogdaki kasa kuşağının adı: "Sedan", "Hatchback 5 kapı")
+ */
 export interface KriterSecimi {
   yillar: { min: number; max: number } | null;
   paketler?: readonly string[];
+  govdeler?: readonly (string | null)[];
 }
 
-/** Seçime uyan tipler: yılları aralıkta, paket seçildiyse o paketlerde */
+/**
+ * Seçilen kasanın kasa tipleri (sahip bildirimi, 7 Aralık 2026: sedan kasa seçildikten sonra kasa tipinde hatchback
+ * de çıkıyordu). Kasanın bütün gövdeleri biliniyorsa onların kasa tipleri; bilinmeyen gövde varsa null (tahmin edilmez).
+ */
+export function kasaninTipleri(govdeler: readonly (string | null)[] | undefined): Set<string> | null {
+  if (!govdeler?.length) return null;
+  const tipler = govdeler.map(kasaTipiOf);
+  if (tipler.some((t) => t === null)) return null;
+  return new Set(tipler as string[]);
+}
+
+/**
+ * Kasa tek bir kasa tipindeyse (ör. yalnızca sedan) talebin kasa tipi kasadan gelir ve soru sorulmaz; kategorinin
+ * seçeneklerinde yoksa ya da kasa birden çok tipteyse undefined.
+ */
+export function kasadanKasaTipi(
+  f: CategoryField | undefined,
+  govdeler: readonly (string | null)[] | undefined,
+): string[] | undefined {
+  const k = kasaninTipleri(govdeler);
+  if (!f || !k || k.size !== 1) return undefined;
+  const [tip] = k;
+  return f.options?.some((o) => o.value === tip) ? [tip as string] : undefined;
+}
+
+/**
+ * Seçime uyan tipler: yılları aralıkta, paket seçildiyse o paketlerde; kasa seçildiyse gövdesi bilinen tiplerden
+ * yalnızca kasanın kasa tipinde olanlar (gövdesi bilinmeyen tip elenmez)
+ */
 export function secimTipleri(tipler: readonly KatalogTipi[], secim: KriterSecimi): KatalogTipi[] {
   const y = secim.yillar;
   if (!y) return [];
   const paket = secim.paketler?.length ? new Set(secim.paketler) : null;
-  return tipler.filter(
-    (t) =>
-      t.years.some((x) => x >= y.min && x <= y.max) && (!paket || (t.trimId != null && paket.has(t.trimId))),
-  );
+  const kasa = kasaninTipleri(secim.govdeler);
+  return tipler.filter((t) => {
+    if (!t.years.some((x) => x >= y.min && x <= y.max)) return false;
+    if (paket && !(t.trimId != null && paket.has(t.trimId))) return false;
+    const govde = kasa ? kasaTipiOf(t.body) : null;
+    return !govde || (kasa as Set<string>).has(govde);
+  });
 }
 
 /** Çekiş değerinin kategorideki seçeneği: otomobilde 4x4 "dort"; SUV'deki ayrıntılı 4x4 türleri bilinemez */
@@ -130,6 +165,8 @@ export function kesinSecenekler(
   secim: KriterSecimi,
 ): FieldOption[] | null {
   if (f.key !== 'kasaTipi' && f.key !== 'cekis') return f.options ?? [];
+  // Kasa tek tipteyse kasa tipi kasadan gelir, sorulmaz
+  if (f.key === 'kasaTipi' && kasaninTipleri(secim.govdeler)?.size === 1) return null;
   const uyan = secimTipleri(tipler, secim);
   if (!uyan.length) return null;
   const degerler = uyan.map((t) => (f.key === 'kasaTipi' ? t.body : t.drive) ?? null);
@@ -215,7 +252,7 @@ export function uygunSecenekler(
 ): FieldOption[] {
   const hepsi = f.options ?? [];
   if (!yillar || !['yakit', 'vites', 'kasaTipi'].includes(f.key)) return hepsi;
-  const icinde = secimTipleri(tipler, { yillar, paketler });
+  const icinde = secimTipleri(tipler, { yillar, paketler, govdeler: kasaGovdeleri });
   const daralt = (degerler: (string[] | null)[]) => {
     const bilinen = degerler.filter((d): d is string[] => d !== null);
     if (!bilinen.length || bilinen.length < degerler.length * YETER) return hepsi;

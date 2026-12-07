@@ -11,7 +11,6 @@ import { createAppleTokens } from './auth/apple-tokens.js';
 import { CampaignService } from './campaigns/campaign.service.js';
 import { CatalogPipelineService } from './catalog/catalog-pipeline.service.js';
 import { gorselsizTalep } from './catalog/talep-foto.js';
-import { TeknikAjanService } from './catalog/teknik-ajan.service.js';
 import { ENV, type Env } from './config/env.js';
 import { ScheduledReportService } from './dashboard/scheduled-report.service.js';
 import { type Db, PRISMA } from './database/prisma.js';
@@ -234,21 +233,10 @@ for (const event of ['talep.yayinlandi', 'talep.guncellendi']) {
     },
   );
 }
-// Ajan (sahip kararı, 7 Aralık 2026): yayına giren talebin araçlarının teknik özellikleri bir kez web araştırmasıyla
-// kontrol edilir; yanlış ve eksik değerler elle düzeltme kaydı olur
-const teknikAjan = app.get(TeknikAjanService);
-await queue.consume<{ demandId: string }>('talep.yayinlandi', 'teknik-ajan-talep', async ({ demandId }) => {
-  const n = await teknikAjan.talepYayinlandi(demandId);
-  if (n) log.log(`teknik kontrol sırada: ${n} araç`);
-});
-await queue.consume<{ checkId: string }>(
-  'katalog.teknik_kontrol',
-  'teknik-ajan-kontrol',
-  async ({ checkId }) => {
-    const r = await teknikAjan.kontrolEt(checkId);
-    if (r !== 'islem_yok') log.log(`teknik kontrol: ${r}`);
-  },
-);
+// Teknik özellikleri ajanın web araştırması kaldırıldı (sahip kararı, 7 Aralık 2026: bilgiler elle girilir);
+// eski abonelikler ve kuyruklar silinir
+await queue.retire('talep.yayinlandi', 'teknik-ajan-talep');
+await queue.retire('katalog.teknik_kontrol', 'teknik-ajan-kontrol');
 // Ajan (Karar 41, 54): yeni destek talebini sınıflandırır; basit olanları yanıtlar, diğerlerinde taslak ya da insana
 await queue.consume<{ ticketId: string }>('destek.acildi', 'ajan-destek', async ({ ticketId }) => {
   const r = await destekAjani.isle(ticketId);

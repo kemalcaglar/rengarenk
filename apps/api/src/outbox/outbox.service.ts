@@ -74,7 +74,6 @@ export type EventType =
   | 'katalog.fotograf_degisti'
   | 'katalog.teknik_bildirildi'
   /** Ajanın teknik özellik kontrolü sırada (sahip kararı, 7 Aralık 2026) */
-  | 'katalog.teknik_kontrol'
   // Kategori şeması (Karar 45): yeni sürüm yayına girdi; arama eşlemesi ve önbellekler yenilenir
   | 'kategori.yayinlandi'
   | 'kategori.degisti'

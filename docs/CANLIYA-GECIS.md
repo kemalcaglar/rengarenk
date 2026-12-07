@@ -330,7 +330,7 @@ Bir sorun çıkarsa geri alma: her kurulumdan önce sunucuda `.env.prod.yedek-<s
 
 ## 8. Açılıştan sonra (beklemeden yapılabilir)
 
-- [ ] **AWS Bedrock (yapay zekâ):** test sunucusunda açık (`AI_PROVIDER=bedrock`, `AI_ARASTIRMA_PROVIDER=bedrock`;
+- [ ] **AWS Bedrock (yapay zekâ):** test sunucusunda açık (`AI_PROVIDER=bedrock`;
   Amazon Nova 2 Lite, 7 Aralık 2026). Gerçek kullanıcı verisiyle KVKK sözleşmesinden sonra açık kalır. Kalan: AWS Claude
   Haiku 5.5 kotasını açınca modele geçiş (sahip kararı) ve ajanın reklam yorumu ile sınıflandırmasının yapay zekâya
   taşınması.

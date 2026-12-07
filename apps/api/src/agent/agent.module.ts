@@ -22,7 +22,6 @@ import {
 import { z } from 'zod';
 import { AI_PROVIDER, createAiProvider } from '../ai/ai.provider.js';
 import { AiGateway } from '../ai/ai-gateway.service.js';
-import { ARASTIRMA_PROVIDER, createArastirmaProvider } from '../ai/arastirma.provider.js';
 import { AuditService } from '../audit/audit.service.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { ZodPipe } from '../common/zod.pipe.js';
@@ -129,14 +128,13 @@ export class AiStaffController {
 @Module({
   providers: [
     { provide: AI_PROVIDER, inject: [ENV], useFactory: (env: Env) => createAiProvider(env) },
-    { provide: ARASTIRMA_PROVIDER, inject: [ENV], useFactory: (env: Env) => createArastirmaProvider(env) },
     AiGateway,
     AgentService,
     AgentAsk,
     AuditService,
     OutboxService,
   ],
-  exports: [AI_PROVIDER, ARASTIRMA_PROVIDER, AiGateway, AgentService, AgentAsk],
+  exports: [AI_PROVIDER, AiGateway, AgentService, AgentAsk],
 })
 export class AgentCoreModule {}
 

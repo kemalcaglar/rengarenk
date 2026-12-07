@@ -230,7 +230,8 @@ export class AgentService {
             data: { liftedAt: now },
           });
       } else if (a.kind === 'teknik_duzeltme') {
-        // Ajanın teknik özellik düzeltmesi kaldırılır (silinmez); kontrol satırı "geri alındı" olur
+        // Ajanın eski teknik özellik düzeltmesi kaldırılır (silinmez); kontrol satırı "geri alındı" olur. Ajanın web
+        // araştırması 7 Aralık 2026'da kaldırıldı (sahip kararı: bilgiler elle girilir); bu yol eski kayıtlar için durur.
         if (u.overrideId) {
           await tx.catalogSpecOverride.updateMany({
             where: { id: u.overrideId, status: 'aktif' },

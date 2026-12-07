@@ -276,3 +276,11 @@
   border-radius: 8px;
   border: 1px solid #e3e6ef;
 }
+
+/* Ayrıntıda tek ilan için işlem düğmeleri (Yayından kaldır, Yayına al, Süreyi değiştir) */
+.kutu16 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}

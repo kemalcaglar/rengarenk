@@ -5,6 +5,7 @@ import {
   acikSoruSayisi,
   elleYaz,
   gecilenEkle,
+  kasadanKasaTipi,
   kasaTipiOf,
   kesinSecenekler,
   kriterSirasi,
@@ -108,6 +109,46 @@ describe('sihirbaz 3. adım (sahip isteği, 17 Kasım 2026)', () => {
     // Kasanın yıllarında tip yok ya da yıl seçilmedi: sorulmaz
     expect(kesinSecenekler(alan('cekis'), [t('sedan', 'onden', 'p1', [2010])], secim)).toBeNull();
     expect(kesinSecenekler(alan('cekis'), [t('sedan', 'onden')], { yillar: null })).toBeNull();
+  });
+
+  it('seçilen kasa kasa tipini belirler (sahip bildirimi, 7 Aralık 2026: sedan kasada hatchback çıkıyordu)', () => {
+    const t = (body: string | null, drive: string | null, fuel = 'benzin') => ({
+      years: [2018],
+      fuel,
+      gearbox: 'otomatik',
+      body,
+      drive,
+      trimId: 'p1',
+    });
+    // Megane 1.3 TCe: aynı yıllarda hatchback ve sedan tipi var
+    const tipler = [t('hatchback', 'onden'), t('sedan', 'onden'), t('hatchback', '4x4', 'dizel')];
+    const yillar = { min: 2016, max: 2020 };
+    // Kasa seçilmeden (yıl elle): iki kasa tipi sorulur
+    expect(kesinSecenekler(alan('kasaTipi'), tipler, { yillar })?.map((o) => o.value)).toEqual([
+      'sedan',
+      'hatchback',
+    ]);
+    // Sedan kasa: kasa tipi sorulmaz, kasadan gelir
+    const sedan = { yillar, govdeler: ['Sedan'] };
+    expect(kesinSecenekler(alan('kasaTipi'), tipler, sedan)).toBeNull();
+    expect(kasadanKasaTipi(alan('kasaTipi'), sedan.govdeler)).toEqual(['sedan']);
+    // Çekiş ve yakıt da yalnızca sedan tiplerinden: 4x4 dizel hatchback düşer
+    expect(kesinSecenekler(alan('cekis'), tipler, sedan)).toBeNull();
+    expect(uygunSecenekler(alan('yakit'), tipler, yillar, sedan.govdeler).map((o) => o.value)).toEqual([
+      'benzin',
+      'lpg_benzin',
+    ]);
+    // Birden çok gövdeli kasa: yalnızca kasanın gövdeleri arasından sorulur
+    expect(
+      kesinSecenekler(alan('kasaTipi'), [...tipler, t('station_wagon', 'onden')], {
+        yillar,
+        govdeler: ['Hatchback 5 kapı', 'Sedan'],
+      })?.map((o) => o.value),
+    ).toEqual(['sedan', 'hatchback']);
+    expect(kasadanKasaTipi(alan('kasaTipi'), ['Hatchback 5 kapı', 'Sedan'])).toBeUndefined();
+    // Gövdesi bilinmeyen kasa: eski davranış (tahmin yok)
+    expect(kasadanKasaTipi(alan('kasaTipi'), [null])).toBeUndefined();
+    expect(kesinSecenekler(alan('kasaTipi'), tipler, { yillar, govdeler: [null] })?.length).toBe(2);
   });
 
   it('yardımcılar: kasa tipi adı, seçimden düşen, tek rakam bütçe', () => {

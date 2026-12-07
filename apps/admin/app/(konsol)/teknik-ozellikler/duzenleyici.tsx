@@ -138,7 +138,6 @@ export function Duzenleyici({
   const [hata, setHata] = useState<string | null>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
-  const [arastiriliyor, setArastiriliyor] = useState(false);
 
   const yukle = useCallback(() => {
     const q = new URLSearchParams();
@@ -301,33 +300,6 @@ export function Duzenleyici({
     setAdaylar((l) => l.filter((x) => !a.includes(x)));
   };
 
-  /** Seçili araç (sürüm, paket, vites, yıllar) için ajan web'de yeniden araştırır (sahip isteği, 7 Aralık 2026) */
-  async function arastir() {
-    setHata(null);
-    setMesaj(null);
-    setArastiriliyor(true);
-    try {
-      const r = await yonetim<{ id: string; yeniden: boolean }>(`catalog/teknik/model/${modelId}/arastir`, {
-        method: 'POST',
-        body: {
-          paket: paket || null,
-          vites: vites || null,
-          yilBas: /^\d{4}$/.test(yilBas) ? Number(yilBas) : null,
-          yilSon: /^\d{4}$/.test(yilSon) ? Number(yilSon) : null,
-        },
-      });
-      setMesaj(
-        r.yeniden
-          ? 'Ajan bu aracı yeniden araştıracak. Sonuç birkaç dakika içinde "Ajanın kontrolleri" sekmesinde ve burada görünür.'
-          : 'Araştırma sıraya alındı. Sonuç birkaç dakika içinde "Ajanın kontrolleri" sekmesinde ve burada görünür.',
-      );
-    } catch (err) {
-      setHata((err as Error).message);
-    } finally {
-      setArastiriliyor(false);
-    }
-  }
-
   const donanimDegistir = (k: string) =>
     setDonanim((d) => {
       const yeni = new Set(d ?? []);
@@ -448,18 +420,6 @@ export function Duzenleyici({
           Talep açan kişi bu yılları, paketi ve vitesi seçtiğinde teknik sekmesinde bu kaydı görür; başka
           paket ya da vites seçene başka kayıt girebilirsin. Vitesi TSB adında yazmayan tipler yalnızca "Bütün
           vitesler" kaydını alır.
-        </p>
-        <p className={stil.metin7}>
-          <button
-            type="button"
-            className={`k-btn-line ${stil.dugme1}`}
-            disabled={arastiriliyor}
-            onClick={arastir}
-          >
-            {arastiriliyor ? 'Sıraya alınıyor…' : 'Bu aracı yeniden araştır'}
-          </button>{' '}
-          Ajan yukarıda seçilen yıl, paket ve vitesle bu aracı internette yeniden araştırır; bulduğu değerleri
-          ve standart donanımı yazar, bulamadığını boş bırakır.
         </p>
       </div>
 

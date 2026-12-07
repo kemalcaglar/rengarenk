@@ -1,7 +1,6 @@
-import { ForbiddenException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, Logger } from '@nestjs/common';
 import { type Prisma, uuidv7 } from '@rengarenk/db';
 import {
-  AI_ARASTIRMA_MODEL,
   AI_BUDGET,
   AI_MODELS,
   AI_TASK_KEYS,
@@ -9,7 +8,6 @@ import {
   type AiModelSize,
   type AiTask,
   aiCostMicroUsd,
-  arastirmaMaliyeti,
   MASK_RULES,
   maskPii,
   microToUsd,
@@ -20,7 +18,6 @@ import { AuditService } from '../audit/audit.service.js';
 import { type Db, PRISMA } from '../database/prisma.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { AI_PROVIDER, type AiProvider } from './ai.provider.js';
-import { ARASTIRMA_PROVIDER, type ArastirmaKaynagi, type ArastirmaProvider } from './arastirma.provider.js';
 
 /** Türkiye saati (UTC+3, yaz saati yok) */
 const TR = 3 * 3_600_000;
@@ -79,21 +76,6 @@ export interface AiResult {
   durum: 'tamam' | 'yok' | 'kapali' | 'butce' | 'hata';
 }
 
-/** Web araştırması isteği: kişisel veri taşımayan katalog sorgusu (yine de maskelenir) */
-export interface ArastirmaIstek {
-  task: AiTask;
-  promptVersion: string;
-  system: string;
-  prompt: string;
-  maxOutputTokens?: number;
-}
-
-export interface ArastirmaYaniti {
-  text: string;
-  kaynaklar: ArastirmaKaynagi[];
-  durum: 'tamam' | 'yok' | 'kapali' | 'butce' | 'hata';
-}
-
 /**
  * Yapay zekâ ağ geçidi (Teknik tasarım §10, Karar 41, 57). Her istek önce maskelenir; görev kapalıysa ya da aylık
  * sınır dolduysa (kritik görevler hariç) sağlayıcı çağrılmaz. Her çağrı görev, istem sürümü, token ve maliyetle
@@ -108,64 +90,7 @@ export class AiGateway {
     @Inject(AI_PROVIDER) private readonly provider: AiProvider | null,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
-    @Optional() @Inject(ARASTIRMA_PROVIDER) private readonly arastirma: ArastirmaProvider | null = null,
   ) {}
-
-  /** Web araştırması yapılabiliyor mu (sağlayıcı ayarlı) */
-  get arastirmaVar() {
-    return Boolean(this.arastirma);
-  }
-
-  /**
-   * Web araştırması (sahip kararı, 7 Aralık 2026): görev anahtarı, aylık sınır ve kayıt `run` ile aynı; istek yine
-   * maskelenir. Kaynak bağlantıları yanıttaki atıflardan gelir.
-   */
-  async arastir(q: ArastirmaIstek): Promise<ArastirmaYaniti> {
-    const bos = (durum: ArastirmaYaniti['durum']): ArastirmaYaniti => ({ text: '', kaynaklar: [], durum });
-    if (!this.arastirma) return bos('yok');
-    if (!(await this.gorevAcik(q.task))) return bos('kapali');
-    const ayar = await this.ayar();
-    const once = await this.harcama();
-    if (!AI_TASKS[q.task].kritik && once >= ayar.limitUsd * 1_000_000) return bos('butce');
-    const AYRAC = '\n␞\n';
-    const m = maskPii(`${q.system}${AYRAC}${q.prompt}`);
-    const [system, prompt] = m.text.split(AYRAC) as [string, string];
-    const temel = {
-      id: uuidv7(),
-      task: q.task,
-      promptVersion: q.promptVersion,
-      provider: `${this.arastirma.ad}-arastirma`,
-      model: AI_ARASTIRMA_MODEL.id,
-      inputMasked: prompt.slice(0, KIRP),
-      masked: m.sayim as Prisma.InputJsonValue,
-    };
-    try {
-      const r = await this.arastirma.arastir({
-        model: AI_ARASTIRMA_MODEL.id,
-        system,
-        prompt,
-        maxOutputTokens: q.maxOutputTokens ?? 2048,
-      });
-      const cost = arastirmaMaliyeti(r.inputTokens, r.outputTokens);
-      await this.db.aiCall.create({
-        data: {
-          ...temel,
-          status: 'tamam',
-          inputTokens: r.inputTokens,
-          outputTokens: r.outputTokens,
-          costMicroUsd: cost,
-          outputMasked: r.text.slice(0, KIRP),
-        },
-      });
-      await this.esik(once + cost, ayar.limitUsd);
-      return { text: unmaskPii(r.text, m.map), kaynaklar: r.kaynaklar, durum: 'tamam' };
-    } catch (e) {
-      const error = (e as Error).message.slice(0, 300);
-      this.log.warn(`web araştırması başarısız (${q.task}): ${error}`);
-      await this.db.aiCall.create({ data: { ...temel, status: 'hata', error } });
-      return bos('hata');
-    }
-  }
 
   private async ayar() {
     return this.db.aiSetting.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });

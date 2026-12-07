@@ -192,10 +192,9 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
   `packages/shared/src/garage.ts`; tablolar `garage_vehicles`, `garage_photos`, `garage_forwards`, `garage_notices`,
   `garage_reminders`. Web `/garajim`, `/garaj-araci/[id]`; mobil `app/garaj/`, `app/garaj-araci/[id].tsx`. Rehber
   `docs/GARAJ-TEST-REHBERI.md`.
-- Ajanın teknik özellik kontrolü (Karar 41, 57): `apps/api/src/catalog/teknik-ajan.service.ts` (istem
-  `teknik-kontrol-v3`, tablo `catalog_spec_checks`, iş `katalog.teknik_kontrol`), web araştırması
-  `ai/arastirma.provider.ts` (`AI_ARASTIRMA_PROVIDER`). Alanlar ortak `TEKNIK_GUNCEL_ALANLAR`, donanım listesi
-  `packages/shared/src/donanim.ts`. Konsol uçları `/staff/catalog/teknik/*` (`.../model/:id/arastir`, ajan kontrolleri).
+- Teknik özellik ve donanım konsoldan elle girilir (Katalog › Teknik özellikler; ajanın web araştırması 7 Aralık 2026'da
+  sahip kararıyla kaldırıldı). Alanlar ortak `TEKNIK_GUNCEL_ALANLAR`, donanım listesi `packages/shared/src/donanim.ts`,
+  konsol uçları `/staff/catalog/teknik/*`.
 - Talep metninin moderasyonu (Karar 41, 42): `ModerationService.ajanTalepIcerik` (istem `talep-icerik-v1`, `kufurVar`).
 - İlan yönetimi (Karar 13): `apps/api/src/moderation/listings.service.ts`, `listings.module.ts` (uçlar
   `/staff/listings/*`: liste, ayrıntı, fotoğraf, işlem, `talep/sure`, düzenle, fotoğraf kaldır,

@@ -171,9 +171,10 @@ Sahip kararları (7 Kasım 2026): Sahip kendi açtığı isteği onaylayabilir, 
 - [x] Garajım (7 Aralık 2026, Karar 60–64): garaj, e-Devlet doğrulaması (EİDS), garajdan iletme, takaslı talep, aracına
   talip olanlar, hatırlatmalar, ek garaj yeri; API `apps/api/src/garage/`, web `/garajim`, mobil `app/garaj/`, rehber
   `docs/GARAJ-TEST-REHBERI.md`. Anahtar `garaj`, canlıda EİDS gelene kadar kapalı
-- [x] Ajanın teknik özellik kontrolü (7 Aralık 2026, Karar 41, 57): yayına giren talebin aracı bir kez araştırılır
-  (istem `teknik-kontrol-v3`: yalnızca sahibin alan listesi ve sabit donanım listesi), konsolda "Ajanın kontrolleri" ve
-  düzenleyicide "Bu aracı yeniden araştır"; donanım konsolda tik kutularıyla
+- [x] Teknik özellik ve donanım elle girilir (7 Aralık 2026, sahip kararı): ajanın web araştırması denendi ve kaldırıldı;
+  sahibin alan listesi ve sabit donanım listesi, donanım konsolda tik kutularıyla
+- [x] Sihirbazda seçilen kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi)
+- [x] Konsolda tek ilan için işlem düğmeleri (ayrıntıda "Yayından kaldır", "Yayına al", "Süreyi değiştir")
 - [x] Talep metninin moderasyonu (7 Aralık 2026, Karar 41, 42): küfür kuralı ve yapay zekâ, sorun varsa moderasyon kuyruğu
 - [x] İlan yönetimi (7 Aralık 2026, Karar 13): Sprint 29 › Talepler ve portföy maddesinin altında
 - [x] Yapay zekâ Amazon Nova 2 Lite (7 Aralık 2026; Claude Haiku 5.5 AWS kotası açılınca)

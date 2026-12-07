@@ -36,6 +36,16 @@ export class QueueService implements OnModuleDestroy {
     });
   }
 
+  /**
+   * Kaldırılan bir dinleyicinin aboneliğini ve kuyruğunu siler; yoksa olaylar kimsenin işlemediği kuyrukta birikir.
+   * İşçi açılışta çağırır, ikinci çağrıda bir şey yapmaz.
+   */
+  async retire(event: string, queue: string): Promise<void> {
+    const boss = await this.start();
+    await boss.unsubscribe(event, queue);
+    if (await boss.getQueue(queue)) await boss.deleteQueue(queue);
+  }
+
   async onModuleDestroy() {
     await this.boss?.stop({ graceful: true });
   }

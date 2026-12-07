@@ -880,7 +880,8 @@ model CatalogSpecOverride {
 
 /// Ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026): yayına giren talebin aracı (motor sürümü, paket, vites,
 /// yıllar) bir kez web araştırmasıyla kontrol edilir; yanlış ya da eksik değer elle düzeltme kaydı olarak yazılır
-/// (`override_id`). Aynı araç ikinci kez kontrol edilmez (`key`). Kişisel veri yoktur.
+/// (`override_id`). Aynı araç ikinci kez kontrol edilmez (`key`). Kişisel veri yoktur. Araştırma 7 Aralık 2026'da
+/// kaldırıldı (sahip kararı: teknik özellik ve donanım elle girilir); tablo eski kayıtlar ve geri alma için durur.
 model CatalogSpecCheck {
   id         String    @id @db.Uuid
   /// model|paket|vites|yılBaş-yılSon
