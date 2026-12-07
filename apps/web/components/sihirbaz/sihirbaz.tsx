@@ -6,12 +6,16 @@ import {
   type CategoryField,
   type CategoryRules,
   DOTS,
+  elleYaz,
+  gecilenEkle,
   kesinSecenekler,
   kriterSirasi,
   MAX_ALTERNATIVES,
   ONE_CIKARMA,
   type PublicCategory,
+  type SihirbazDurumu,
   secimiDaralt,
+  sihirbazAltSil,
   TEKNIK_KAYNAK,
   takasButcesi,
   teknikSatirlari,
@@ -78,6 +82,8 @@ type Values = Record<string, unknown>;
 interface Veri {
   alanlar: Values;
   alternatifler: Values[];
+  /** "Fark etmez" denen sorular ve elle yıl seçimi: taslakla kaydedilir, dönünce aynen gelir */
+  sihirbaz?: SihirbazDurumu;
 }
 interface Iletisim {
   phoneVisible: boolean;
@@ -171,6 +177,7 @@ export function Sihirbaz() {
     setVeri({
       alanlar: t.data?.alanlar ?? {},
       alternatifler: t.data?.alternatifler?.length ? t.data.alternatifler : [{}],
+      ...(t.data?.sihirbaz ? { sihirbaz: t.data.sihirbaz } : {}),
     });
     setIletisim(t.contact);
     setTakasSecim({
@@ -765,6 +772,7 @@ export function Sihirbaz() {
                             degistir((d) => ({
                               ...d,
                               alternatifler: d.alternatifler.filter((_, n) => n !== i),
+                              sihirbaz: sihirbazAltSil(d.sihirbaz, i),
                             }));
                             setAlt(i - 1);
                           }}
@@ -788,6 +796,7 @@ export function Sihirbaz() {
                   alanlar={adimAlanlari('kriterler')}
                   veri={veri}
                   alt={alt}
+                  durumYaz={(fn) => degistir((d) => ({ ...d, sihirbaz: fn(d.sihirbaz) }))}
                   kategori={katalogKategorisi(taslak.category.slug, katUst, veri.alanlar.aracTuru)}
                   deger={deger}
                   yaz={yaz}
@@ -1204,9 +1213,11 @@ function Kriterler({
   gorunur,
   hataOf,
   alternatifEkle,
+  durumYaz,
 }: AdimProps & {
   alt: number;
   alternatifEkle?: () => void;
+  durumYaz: (fn: (d: SihirbazDurumu | undefined) => SihirbazDurumu | undefined) => void;
 }) {
   const katalogAlani = Object.entries(veri.alanlar).find(
     ([, x]) => x && typeof x === 'object' && 'make' in (x as object),
@@ -1216,10 +1227,12 @@ function Kriterler({
   const alanOf = (key: string) => alanlar.find((f) => f.key === key);
   const kasaAlani = alanlar.find((f) => f.source === 'katalog' && f.key === 'kasa');
   const yilAlani = alanOf('yil');
-  // "Fark etmez" denen ve "yılı kendim gireceğim" seçilen sorular (alternatif başına; değer yazılmaz)
-  const [gecilen, setGecilen] = useState<Record<number, string[]>>({});
-  const [elleSecildi, setElleSecildi] = useState<Record<number, boolean>>({});
-  const gec = (key: string) => setGecilen((g) => ({ ...g, [alt]: [...new Set([...(g[alt] ?? []), key])] }));
+  // "Fark etmez" denen ve "yılı kendim gireceğim" seçilen sorular (alternatif başına; değer yazılmaz, taslakla
+  // kaydedilir: sahip bildirimi, 7 Aralık 2026)
+  const gecilen = veri.sihirbaz?.gecilen ?? [];
+  const elleSecildi = veri.sihirbaz?.elle ?? [];
+  const gec = (key: string) => durumYaz((d) => gecilenEkle(d, alt, key));
+  const setElle = (v: boolean) => durumYaz((d) => elleYaz(d, alt, v));
   const [eskiler, setEskiler] = useState(false);
 
   const kasaDegeri = (a.kasa as string[] | undefined)?.[0];
@@ -1285,7 +1298,7 @@ function Kriterler({
     }
     const x = k.kusaklar.find((y) => y.value === value);
     if (!x) return;
-    setElleSecildi((e) => ({ ...e, [alt]: false }));
+    setElle(false);
     yaz(kasaAlani)([value]);
     if (yilAlani) yaz(yilAlani)({ min: x.min, max: x.max });
     for (const key of ['yakit', 'vites']) {
@@ -1320,7 +1333,7 @@ function Kriterler({
       // Kasadan gelen yıl silinir; yıl elle yazılır
       if (yilAlani) yaz(yilAlani)(undefined);
     }
-    setElleSecildi((e) => ({ ...e, [alt]: true }));
+    setElle(true);
   };
 
   // Kasa tipi ya da çekiş artık sorulmuyorsa (seçim değişti) eski değeri kalmaz

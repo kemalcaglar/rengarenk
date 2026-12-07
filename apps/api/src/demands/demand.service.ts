@@ -1136,7 +1136,9 @@ export class DemandService {
 
   /** Şema doğrulaması ve katalog seçiminin katalogda var olduğu denetimi. */
   private async validate(def: CategoryDefinition, raw: DemandData): Promise<DemandData> {
-    const r = demandSchema(def).safeParse(raw);
+    // Sihirbaz durumu ("Fark etmez", elle yıl) yalnızca taslakta durur; talebin değeri değildir
+    const { sihirbaz: _sihirbaz, ...deger } = raw as DemandData & { sihirbaz?: unknown };
+    const r = demandSchema(def).safeParse(deger);
     if (!r.success) invalid(r.error.issues);
     const data = r.data as DemandData;
     for (const f of effectiveFields(def).filter((x) => x.type === 'catalog')) {

@@ -4,17 +4,24 @@
   gap: 2px;
   flex: none;
 }
+/* Simge üstte, ad altında küçük (sahip isteği, 7 Aralık 2026: üst çubuk tek satırda kalsın) */
 .bag {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 9px 10px;
+  gap: 3px;
+  padding: 5px 8px;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   color: var(--rr-ust-yazi, #1e2333);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
   text-decoration: none;
+}
+.bag svg {
+  width: 20px;
+  height: 20px;
 }
 .bag:hover {
   background: rgba(30, 35, 51, 0.06);
@@ -23,7 +30,10 @@
   background: rgba(91, 140, 255, 0.14);
 }
 /* Dar masaüstünde yalnızca simge (ad `title` ve ekran okuyucuda kalır) */
-@media (max-width: 1240px) {
+@media (max-width: 1280px) {
+  .bag {
+    padding: 9px;
+  }
   .ad {
     position: absolute;
     width: 1px;
@@ -31,5 +41,10 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+@media (max-width: 860px) {
+  .bag {
+    padding: 9px 6px;
   }
 }

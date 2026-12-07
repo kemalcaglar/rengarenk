@@ -16,7 +16,7 @@ Sürüm 0.2 · 7 Kasım 2026 (son güncelleme 22 Kasım 2026). Bu sekme, ürün 
 | T08 | Dosyalar | SeaweedFS (S3 uyumlu, Apache-2.0) uygulama sunucusunda; ileride Lightsail depolama alanına ya da S3'e geçilebilir; görseller imgproxy ile boyutlanır. MinIO topluluk sürümü Ekim 2025'te Docker imajı yayınlamayı bıraktı ve Nisan 2026'da arşivlendi; 7 Kasım 2026'da değiştirildi | Kesin |
 | T09 | Kullanıcı girişi | Google, Apple ya da e-posta ve şifre; telefon üyelikte bir kez WhatsApp koduyla; uzun oturum (12 Kasım 2026'da değişti, Karar 18) | Kesin |
 | T10 | Yönetim girişi | Şirket e-postasıyla Google Workspace tek oturum ve zorunlu 2FA | Kesin |
-| T11 | Yapay zekâ | Tüm görevlerde AWS Bedrock (Claude Haiku 5.5, AB çıkarım profili; 7 Aralık 2026'da Amazon Nova'dan, 12 Kasım 2026'da Vertex AI'dan değişti); ağ geçidi sağlayıcıdan bağımsız, Vertex bağdaştırıcısı da durur | Kesin |
+| T11 | Yapay zekâ | Tüm görevlerde AWS Bedrock (Amazon Nova 2 Lite (Haiku 5.5 seçildi, AWS kotası açılınca ona dönülecek), AB çıkarım profili; 7 Aralık 2026'da Amazon Nova'dan, 12 Kasım 2026'da Vertex AI'dan değişti); ağ geçidi sağlayıcıdan bağımsız, Vertex bağdaştırıcısı da durur | Kesin |
 | T12 | Hata izleme | GlitchTip (Sentry uyumlu) kendi sunucumuzda (AWS Frankfurt, Karar 37); kayıtlar başka bir hizmete gitmez | Kesin |
 | T13 | Özellik anahtarları | Kendi tablomuz ve Redis önbelleği; ayrı ürün yok | Kesin |
 | T14 | Mobil yayın | Expo EAS Build; küçük düzeltmeler mağaza beklemeden EAS Update ile | Kesin |
@@ -207,7 +207,7 @@ Bu değerler başlangıç içindir ve ayardadır; gerçek taleplerle ayarlanacak
 - **Ağ geçidi uygulama sunucusunda çalışır.** Her istek önce maskelenir: telefon, e-posta, IBAN, T.C. kimlik no, plaka ve ad soyad yer tutucuyla değiştirilir; yanıt dönünce yer tutucular gerektiğinde geri konur. Kişisel veri sağlayıcıya maskelenmeden gitmez (Karar 41, 57).
 - **Bütçe:** görev başına maliyet sayacı; %80'de uyarı, sınırda yalnızca kritik görevler (Karar 57).
 - **İstemler sürümlüdür;** her çağrı görev, istem sürümü, token ve maliyetle kaydedilir. İçerik kaydı da maskelidir.
-- **Sağlayıcı (T11):** tüm görevlerde AWS Bedrock Converse API ile Claude Haiku 5.5 kullanılır (7 Aralık 2026 sahip kararı, önce Nova Lite/Pro; iki boyda da Haiku 5.5, düşünme kapalı; `eu.` çıkarım profili, istek AB bölgelerinde kalır). AWS kredileri maliyeti karşılar ve AWS ile yapılacak standart sözleşme bu kullanımı da kapsar (Karar 37). Uygulama yalnızca model çağırma yetkili ayrı bir IAM kullanıcısının anahtarını kullanır. Yayından önce her görev 200 gerçekçi, maskeli örnekle sınanır; Türkçe kalitesi yetmeyen görevde başka bir Bedrock modeli denenir. Ağ geçidi sağlayıcıdan bağımsızdır; Vertex bağdaştırıcısı da kodda durur.
+- **Sağlayıcı (T11):** tüm görevlerde AWS Bedrock Converse API ile Claude Haiku 5.5 kullanılır (7 Aralık 2026 sahip kararı, önce Nova Lite/Pro; iki boyda da Haiku 5.5, düşünme kapalı; AWS kotayı açana kadar iki boyda Amazon Nova 2 Lite, aynı gün sahip kararı; `eu.` çıkarım profili, istek AB bölgelerinde kalır). AWS kredileri maliyeti karşılar ve AWS ile yapılacak standart sözleşme bu kullanımı da kapsar (Karar 37). Uygulama yalnızca model çağırma yetkili ayrı bir IAM kullanıcısının anahtarını kullanır. Yayından önce her görev 200 gerçekçi, maskeli örnekle sınanır; Türkçe kalitesi yetmeyen görevde başka bir Bedrock modeli denenir. Ağ geçidi sağlayıcıdan bağımsızdır; Vertex bağdaştırıcısı da kodda durur.
 - **Ajan bir görev çalıştırıcıdır.** Her görev bir tetikleyici, kurallar, izin verilen eylemler ve günlük limitten oluşur (Karar 41). Ajan, yönetim konsolunun kullandığı API'yi "Ajan" rolündeki bir servis hesabıyla çağırır; bu yüzden rolünün izin vermediği hiçbir şeyi teknik olarak yapamaz. Her eylem geri alma bilgisiyle işlem kaydına yazılır. Durdurma düğmesi bir özellik anahtarıdır; her görev ilk adımda onu kontrol eder.
 
 ## 11. Kimlik, yetki ve işlem kaydı
@@ -242,7 +242,7 @@ Bu değerler başlangıç içindir ve ayardadır; gerçek taleplerle ayarlanacak
 | Yedek alanı ve anlık görüntüler | 6–8 USD | Lightsail depolama (100 GB 3 USD) ve haftalık görüntü |
 | E-posta (Amazon SES) | ~1 USD | 1.000 e-posta 0,10 USD (Karar 50) |
 | Telefon doğrulama kodu | Kullanıma göre | Yalnızca üyelikte bir kez (Karar 18); WhatsApp kimlik doğrulama mesajı Türkiye'de kod başına yaklaşık 0,001 USD |
-| Yapay zekâ (Bedrock, Claude Haiku 5.5) | ~15 USD (krediler sürdükçe 0) | Sınır konsoldan (Karar 57) |
+| Yapay zekâ (Bedrock, Nova 2 Lite; sonra Claude Haiku 5.5) | ~15 USD (krediler sürdükçe 0) | Sınır konsoldan (Karar 57) |
 | Apple ve Google geliştirici hesabı | 99 USD/yıl ve 25 USD bir kez |  |
 | RevenueCat | Başlangıçta ücretsiz | Gelir eşiği aşılınca ücretli |
 
@@ -261,7 +261,7 @@ Her aşama özellik anahtarının arkasında canlıya çıkar; önce çalışanl
 
 ## 16. Açık teknik konular
 
-- [x] Yapay zekâ sağlayıcısı: tüm görevlerde AWS Bedrock, Claude Haiku 5.5 (7 Aralık 2026'da Nova'dan; 12 Kasım 2026'da Vertex AI'dan değişti)
+- [x] Yapay zekâ sağlayıcısı: tüm görevlerde AWS Bedrock, Claude Haiku 5.5 (kota açılana kadar Nova 2 Lite; 7 Aralık 2026'da Nova'dan; 12 Kasım 2026'da Vertex AI'dan değişti)
 - [x] Yönetim girişi için Google Workspace (onaylandı)
 - [x] AWS kurulumu: Lightsail sunucusu, statik IP, güvenlik duvarı (12–13 Kasım 2026, kapalı test)
 - [ ] AWS: yedek alanı, izleme, SOPS, Bedrock'un açılması, KVKK standart sözleşmesi ve bildirimi (Karar 37)

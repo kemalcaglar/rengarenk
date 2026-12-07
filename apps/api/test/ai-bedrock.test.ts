@@ -21,7 +21,7 @@ describe('Bedrock sağlayıcısı', () => {
     });
     const p = new BedrockAiProvider(istemci);
     const r = await p.generate({
-      model: AI_MODELS.bedrock.kucuk.id,
+      model: 'eu.anthropic.claude-haiku-5-5',
       system: 'Kısa yaz.',
       prompt: 'Talep: [TELEFON_1]',
       taslak: 'kural metni',
@@ -40,16 +40,17 @@ describe('Bedrock sağlayıcısı', () => {
     expect(metin).toContain('kural metni');
   });
 
-  it('Nova modelinde sıcaklık gider, düşünme alanı gitmez', async () => {
+  it('Nova 2 Lite (şimdiki model): sıcaklık gider, düşünme alanı gitmez', async () => {
     const istemci = new SahteIstemci({ output: { message: { content: [{ text: 'tamam' }] } } });
     await new BedrockAiProvider(istemci).generate({
-      model: 'eu.amazon.nova-lite-v1:0',
+      model: AI_MODELS.bedrock.kucuk.id,
       system: 's',
       prompt: 'p',
       taslak: 't',
       maxOutputTokens: 64,
     });
     const girdi = istemci.komutlar[0]?.input;
+    expect(girdi?.modelId).toBe('eu.amazon.nova-2-lite-v1:0');
     expect(girdi?.inferenceConfig).toEqual({ temperature: 0.2, maxTokens: 64 });
     expect(girdi?.additionalModelRequestFields).toBeUndefined();
   });

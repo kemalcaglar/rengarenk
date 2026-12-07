@@ -214,6 +214,20 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - Araştırma AWS Bedrock Nova (web araştırması yalnızca ABD bölgesinde); istekte kişisel veri yok, yalnızca araç adı.
   Günde en çok 100 kontrol, yapay zekâ bütçesinden harcar. Ayar `AI_ARASTIRMA_PROVIDER` (`none` iken kapalı);
   durdurma düğmesi `ajan` anahtarı.
+- Araştırma Türkiye'de satılan sürüme göre yapılır (Türkiye sitesi, fiyat listesi, broşür; yurt dışı kaynağı yalnızca
+  motor, güç ve vites aynıysa ve yalnızca teknik değerde). Sitede boş olan alanlar isteğe tek tek yazılır ve
+  doldurulması istenir; metin değerleri Türkçe ("Turbo Direkt enjeksiyon"), emisyon "6d-TEMP" biçiminde. Donanım
+  bizim gruplarımızla (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor) yalnızca Türkiye kaynağından eklenir;
+  sitedeki liste silinmez, yalnızca eksik öğeler eklenir (istem sürümü `teknik-kontrol-v2`).
+
+### Talep metninin moderasyonu (7 Aralık 2026, Karar 41 ve 42, sahip isteği)
+- Talep yayına girince ya da düzenlenince ajan başlık ve açıklamayı okur: küfür, hakaret, alay (ciddiyetsiz talep),
+  nefret söylemi, cinsel içerik ya da araç talebiyle ilgisiz metin varsa Moderasyon kuyruğunda "Uygunsuz ya da
+  ciddiyetsiz içerik" şikâyeti açar (öncelik yüksek, 4 saat). Talep yayında kalır; kararı moderatör verir.
+- Yapay zekâ (görev "Moderasyon ve dolandırıcılık", maskeli istek) ve küfür kuralı birlikte çalışır: yapay zekâ kapalıyken
+  de kural yakalar, yapay zekâ kuralın yakaladığını temiz sayamaz. Aynı metin bir kez kontrol edilir.
+- Nasıl denenir: test sunucusunda `ajan` anahtarı açıkken açıklamasında küfür olan bir talep yayınla; birkaç saniye içinde
+  konsol › Moderasyon'da görünür. Ajan akışında "Talep metni moderasyona gönderildi" satırı çıkar.
 
 ---
 

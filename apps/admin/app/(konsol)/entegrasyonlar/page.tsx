@@ -194,7 +194,7 @@ export default function Entegrasyonlar() {
           ],
         },
         bekleyen(
-          'AWS Bedrock (Claude Haiku 5.5)',
+          'AWS Bedrock (Amazon Nova 2 Lite)',
           'Ajan ve kullanıcı tarafı yapay zekâ özellikleri',
           'AWS erişimi bekleniyor',
         ),

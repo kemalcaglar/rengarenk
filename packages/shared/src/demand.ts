@@ -47,6 +47,17 @@ export const demandDataSchema = z
   .object({
     alanlar: record.default({}),
     alternatifler: z.array(record).max(MAX_ALTERNATIVES).default([{}]),
+    /** Sihirbaz durumu ("Fark etmez" denen sorular, elle yıl); yalnızca taslakta, yayında atılır (`SihirbazDurumu`) */
+    sihirbaz: z
+      .object({
+        gecilen: z
+          .array(z.array(z.string().max(60)).max(60))
+          .max(MAX_ALTERNATIVES)
+          .optional(),
+        elle: z.array(z.boolean()).max(MAX_ALTERNATIVES).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine((v) => JSON.stringify(v).length <= 20_000, { message: 'Talep çok uzun' });

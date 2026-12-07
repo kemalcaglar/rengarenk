@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -25,6 +26,7 @@ import {
   flagShort,
   HIDE_NAMES,
   ibansIn,
+  kufurVar,
   type MessageFlag,
   type ModerationDecision,
   type ModerationTarget,
@@ -42,9 +44,12 @@ import {
   SUSPEND_HOURS,
   scanDemandText,
   shortName,
+  TALEP_ICERIK_SORUNLARI,
+  type TalepIcerikSorunu,
   WARN_WINDOW_DAYS,
 } from '@rengarenk/shared';
 import { AgentService } from '../agent/agent.service.js';
+import { AiGateway } from '../ai/ai-gateway.service.js';
 import { ApprovalService } from '../approvals/approval.service.js';
 import { ApprovalExecutor } from '../approvals/approval-executor.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -109,6 +114,7 @@ export class ModerationService {
     private readonly rules: ContentRulesService,
     private readonly sanctions: SanctionService,
     private readonly agent: AgentService,
+    private readonly ai: AiGateway,
   ) {
     this.box = SecretBox.forMessages(env);
     this.web = env.WEB_ORIGIN;
@@ -417,6 +423,113 @@ export class ModerationService {
       await this.outbox.add(tx, 'talep.duzeltme_istendi', { demandId: d.id, isaretler: isaret });
     });
     return 'duzeltme_istendi';
+  }
+
+  /**
+   * Ajan (Karar 41, 42; sahip isteği, 7 Aralık 2026): yayındaki talebin başlığı ve açıklaması küfür, hakaret, alay,
+   * nefret, cinsel ya da araç talebiyle ilgisiz içerik taşıyorsa şikâyet açar; karar moderasyonda insana kalır, talep
+   * yayında durur. Yapay zekâ (görev `moderasyon`, maskeli istek) ve küfür kuralı birlikte çalışır: yapay zekâ kapalı ya
+   * da bütçe dolu olsa da kural yakalar, yapay zekâ kuralın yakaladığını temiz sayamaz. Aynı metin bir kez kontrol
+   * edilir (`demands.content_check_hash`); açık şikâyet varken yenisi açılmaz. Ajan durduysa yapılmaz.
+   */
+  async ajanTalepIcerik(demandId: string): Promise<'islem_yok' | 'temiz' | 'sikayet'> {
+    const d = await this.db.demand.findUnique({
+      where: { id: demandId },
+      select: {
+        id: true,
+        no: true,
+        status: true,
+        headline: true,
+        data: true,
+        userId: true,
+        accountId: true,
+        contentCheckHash: true,
+      },
+    });
+    if (!d || (d.status !== 'PUBLISHED' && d.status !== 'PASSIVE')) return 'islem_yok';
+    const aciklama = aciklamaDuz(
+      String((d.data as { alanlar?: { aciklama?: unknown } }).alanlar?.aciklama ?? ''),
+    ).trim();
+    const baslik = (d.headline ?? '').trim();
+    if (!baslik && !aciklama) return 'islem_yok';
+    const ozet = createHash('sha256').update(`${baslik}\n${aciklama}`).digest('hex').slice(0, 16);
+    if (d.contentCheckHash === ozet) return 'islem_yok';
+    if (!(await this.agent.calisiyor())) return 'islem_yok';
+
+    const kural: TalepIcerikSorunu[] = kufurVar(`${baslik}\n${aciklama}`) ? ['kufur'] : [];
+    const r = await this.ai.run({
+      task: 'moderasyon',
+      promptVersion: 'talep-icerik-v1',
+      size: 'kucuk',
+      system: TALEP_ICERIK_SISTEM,
+      prompt: `Başlık: ${baslik.slice(0, 200) || '(yok)'}\nAçıklama: ${aciklama.slice(0, 2000) || '(yok)'}`,
+      taslak: JSON.stringify({ sorunlar: kural, neden: kural.length ? 'Küfür kuralı' : '' }),
+      maxOutputTokens: 160,
+    });
+    const sorunlar = new Set<TalepIcerikSorunu>(kural);
+    let neden = kural.length ? 'Küfür kuralı' : '';
+    if (r.kaynak === 'yz') {
+      const y = talepIcerikOku(r.text);
+      for (const x of y?.sorunlar ?? []) sorunlar.add(x);
+      if (y?.sorunlar.length && y.neden) neden = y.neden;
+    }
+    if (!sorunlar.size) {
+      await this.db.demand.update({ where: { id: d.id }, data: { contentCheckHash: ozet } });
+      return 'temiz';
+    }
+    const isaretler = TALEP_ICERIK_SORUNLARI.filter((x) => sorunlar.has(x));
+    const acik = await this.db.report.findFirst({
+      where: { targetType: 'talep', targetId: d.id, reason: 'uygunsuz_icerik', status: 'acik' },
+      select: { id: true },
+    });
+    if (acik) {
+      await this.db.demand.update({ where: { id: d.id }, data: { contentCheckHash: ozet } });
+      return 'islem_yok';
+    }
+    const id = uuidv7();
+    const kaynak = r.kaynak === 'yz' ? 'Yapay zekâ' : 'Kural';
+    await this.db.$transaction(async (tx) => {
+      await tx.demand.update({ where: { id: d.id }, data: { contentCheckHash: ozet } });
+      await tx.report.create({
+        data: {
+          id,
+          source: 'ajan',
+          targetType: 'talep',
+          targetId: d.id,
+          targetUserId: d.userId,
+          targetAccountId: d.accountId,
+          reason: 'uygunsuz_icerik',
+          priority: 'yuksek',
+          signals: isaretler,
+          agentAction:
+            `${kaynak}: ${neden || isaretler.map(flagShort).join(', ')} · talep yayında, karar moderasyonda`.slice(
+              0,
+              300,
+            ),
+          dueAt: new Date(Date.now() + PRIORITY_HOURS.yuksek * HOUR),
+        },
+      });
+      await this.audit.record(
+        {
+          actorType: 'AGENT',
+          action: 'ajan_talep_icerik_sikayeti',
+          entityType: 'report',
+          entityId: id,
+          after: { talep: d.id, isaretler, kaynak: r.kaynak },
+        },
+        tx,
+      );
+      await this.agent.kaydet(tx, {
+        kind: 'talep_icerik',
+        title: `Talep metni moderasyona gönderildi: No ${d.no}`,
+        reason: `${isaretler.map(flagShort).join(', ')}${neden ? ` · ${neden}` : ''}`,
+        confidence: r.kaynak === 'yz' ? 'Yapay zekâ' : 'Kural',
+        entityType: 'report',
+        entityId: id,
+      });
+      await this.outbox.add(tx, 'sikayet.acildi', { reportId: id });
+    });
+    return 'sikayet';
   }
 
   /**
@@ -1348,4 +1461,29 @@ interface BanPayload {
   userId: string;
   accountId: string | null;
   reportId: string;
+}
+
+const TALEP_ICERIK_SISTEM = [
+  'İkinci el araç talep sitesinde alıcının yazdığı talep başlığını ve açıklamasını denetle. Alıcı aradığı aracı anlatır.',
+  'Şu sorunları ara: kufur (küfür, argo hakaret), hakaret (bir kişiyi, galeriyi ya da grubu aşağılama), alay (dalga',
+  'geçme, şaka ya da ciddiyetsiz talep, gerçekte araç aramadığı belli), nefret (ırk, din, cinsiyet ya da kökene karşı',
+  'söylem), cinsel (cinsel içerik), alakasiz (araç talebiyle ilgisiz reklam, ilan ya da metin). Sıradan pazarlık, kısa',
+  'ya da yazım hatalı açıklama, sert ama küfürsüz istek sorun değildir. Emin değilsen sorun yazma.',
+  'Yalnızca JSON döndür: {"sorunlar": ["kufur"|"hakaret"|"alay"|"nefret"|"cinsel"|"alakasiz"], "neden": "kısa Türkçe gerekçe"}.',
+].join(' ');
+
+/** Yapay zekânın talep metni yanıtı; bilinmeyen sorun düşer */
+export function talepIcerikOku(text: string): { sorunlar: TalepIcerikSorunu[]; neden: string } | null {
+  const bas = text.indexOf('{');
+  const son = text.lastIndexOf('}');
+  if (bas < 0 || son <= bas) return null;
+  try {
+    const j = JSON.parse(text.slice(bas, son + 1)) as { sorunlar?: unknown; neden?: unknown };
+    const sorunlar = Array.isArray(j.sorunlar)
+      ? TALEP_ICERIK_SORUNLARI.filter((x) => (j.sorunlar as unknown[]).includes(x))
+      : [];
+    return { sorunlar, neden: typeof j.neden === 'string' ? j.neden.slice(0, 200) : '' };
+  } catch {
+    return null;
+  }
 }

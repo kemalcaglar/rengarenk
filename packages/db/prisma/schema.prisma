@@ -1350,6 +1350,8 @@ model Demand {
   correctionAt        DateTime?    @map("correction_at") @db.Timestamptz(3)
   /// Çalışanın düzeltme isteğinin gerekçesi (Konsol › Talepler ve portföy); sahibi düzenleyince kalkar
   correctionNote      String?      @map("correction_note")
+  /// Ajanın yapay zekâyla kontrol ettiği başlık ve açıklamanın özeti (SHA-256, ilk 16 hane); metin değişmedikçe yeniden kontrol edilmez
+  contentCheckHash    String?      @map("content_check_hash")
   /// Çalışanın önerdiği kategori ("Kategori öneriliyor"); sahibine bildirilir, talep kendi kategorisinde kalır
   suggestedCategoryId String?      @map("suggested_category_id") @db.Uuid
   closedAt            DateTime?    @map("closed_at") @db.Timestamptz(3)

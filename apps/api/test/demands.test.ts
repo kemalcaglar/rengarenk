@@ -84,9 +84,17 @@ describe('talepler (Karar 04, 05, 09, 10, 12, 21)', () => {
       app,
       'PATCH',
       `/demands/${d.body.id}`,
-      { data: otomobil(), contact: { phoneVisible: true, whatsappVisible: true, nameMode: 'kisa' } },
+      {
+        data: { ...otomobil(), sihirbaz: { gecilen: [['km', 'renk'], []], elle: [false, true] } },
+        contact: { phoneVisible: true, whatsappVisible: true, nameMode: 'kisa' },
+      },
       t,
     );
+    // "Fark etmez" yanıtları ve elle yıl seçimi taslakla saklanır (sahip bildirimi, 7 Aralık 2026)
+    expect((await call(app, 'GET', `/demands/${d.body.id}`, undefined, t)).body.data.sihirbaz).toEqual({
+      gecilen: [['km', 'renk'], []],
+      elle: [false, true],
+    });
     const before = await call(app, 'GET', '/demands/rights', undefined, t);
     expect(before.body).toEqual({
       ucretsizTalep: true,
@@ -125,6 +133,8 @@ describe('talepler (Karar 04, 05, 09, 10, 12, 21)', () => {
     expect((new Date(pub.body.expiresAt).getTime() - Date.now()) / DAY).toBeGreaterThan(29.9);
     const row = await db.demand.findUniqueOrThrow({ where: { id: d.body.id } });
     expect(row).toMatchObject({ entitlement: 'ucretsiz', schemaVersion: 1 });
+    // Sihirbaz durumu talebin değeri değildir: yayında atılır
+    expect((row.data as { sihirbaz?: unknown }).sihirbaz).toBeUndefined();
 
     // İkinci talep: ücretsiz hak bitti, ek talep ödeme modülüyle satın alınır
     const second = await yayinda(t);

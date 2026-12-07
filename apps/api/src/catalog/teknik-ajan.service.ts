@@ -1,11 +1,14 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type Prisma, uuidv7 } from '@rengarenk/db';
 import {
+  DONANIM_GRUPLARI,
+  type DonanimGrubu,
   TEKNIK_ALANLARI,
   TEKNIK_SATIR_ANAHTARLARI,
   TEKNIK_SATIRLAR,
   type TeknikDuzeltme,
   type TeknikOzet,
+  teknikCevir,
   tipSecimeUyar,
 } from '@rengarenk/shared';
 import { AgentService } from '../agent/agent.service.js';
@@ -15,10 +18,10 @@ import { ajanAktor } from '../approvals/agent-actor.js';
 import { type Db, PRISMA } from '../database/prisma.js';
 import { alternatifAraligi } from '../demands/teknik-aralik.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { dogrula, TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
+import { dogrula, donanimDogrula, TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
 
 /** İstem sürümü: istem ya da kurallar değişince artır */
-export const TEKNIK_KONTROL_ISTEM = 'teknik-kontrol-v1';
+export const TEKNIK_KONTROL_ISTEM = 'teknik-kontrol-v2';
 /** Bir talepten en çok bu kadar araç kontrole girer */
 const TALEP_BASINA = 8;
 /** Günde en çok bu kadar yeni kontrol (bütçe koruması) */
@@ -192,10 +195,12 @@ export class TeknikAjanService {
       });
     let mevcut: TeknikOzet | null;
     let tipler: string[];
+    let mevcutDonanim: DonanimGrubu[];
     try {
       const m = await this.duzeltme.model(c.modelId, aralik, c.trimId, c.gearbox);
       mevcut = m.sonuc;
       tipler = m.tipler.map((t) => t.ad).slice(0, 12);
+      mevcutDonanim = m.donanim ?? [];
     } catch (e) {
       await bitir('yapilamadi', `Araç katalogda bulunamadı: ${(e as Error).message}`);
       return 'yapilamadi';
@@ -204,8 +209,8 @@ export class TeknikAjanService {
       task: 'teknik_kontrol',
       promptVersion: TEKNIK_KONTROL_ISTEM,
       system: SISTEM,
-      prompt: istem(c.title, tipler, mevcut),
-      maxOutputTokens: 2048,
+      prompt: istem(c.title, tipler, mevcut, mevcutDonanim, Boolean(c.trimId)),
+      maxOutputTokens: 4096,
     });
     if (r.durum !== 'tamam') {
       const neden: Record<string, string> = {
@@ -244,6 +249,16 @@ export class TeknikAjanService {
         once: TEKNIK_SATIRLAR.find((t) => t.key === k)?.deger(mevcut as TeknikOzet) ?? null,
         sonra: 'gizlendi',
       });
+    const don = donanimBirlestir(mevcutDonanim, y.donanim);
+    if (don)
+      degisiklikler.push({
+        alan: 'donanim',
+        ad: 'Donanım',
+        once: mevcutDonanim.length
+          ? mevcutDonanim.map((g) => `${g.ad}: ${g.ogeler.length}`).join(', ')
+          : null,
+        sonra: don.eklenen.map((g) => `${g.ad}: ${g.ogeler.join(', ')}`).join(' · '),
+      });
     const not = y.aciklama ? y.aciklama.slice(0, 400) : 'Kaynaklarla aynı';
     if (!degisiklikler.length) {
       await bitir('dogru', not, { sources: kaynaklar as unknown as Prisma.InputJsonValue });
@@ -260,6 +275,7 @@ export class TeknikAjanService {
           vites: c.gearbox,
           degerler,
           gizli,
+          donanim: don?.liste ?? null,
           not: `Ajan · web araştırması: ${kaynaklar
             .map((k) => k.alan ?? k.url)
             .slice(0, 4)
@@ -357,10 +373,13 @@ export class TeknikAjanService {
 }
 
 const SISTEM = [
-  "Sen Rengarenksite'nin araç kataloğu editörüsün. Türkiye'de satılan bir aracın teknik özelliklerini internette araştır.",
-  'Önce üreticinin ya da distribütörün Türkiye sitesine, fiyat listesine ve teknik broşürüne bak; sonra güvenilir',
-  'Türk otomobil sitelerine. Türkiye verisi yoksa üreticinin Avrupa verisini kullanabilirsin.',
-  'Yalnızca kaynakta bu motor, paket ve vites için açıkça yazan değerleri yaz; tahmin etme, benzer motordan aktarma.',
+  "Sen Rengarenksite'nin araç kataloğu editörüsün. Türkiye'de satılan bir aracın teknik özelliklerini ve donanımını",
+  "internette araştırırsın. Aynı marka ve model Türkiye'de başka ülkelerdekinden farklı motor gücü, vites, lastik ve",
+  "donanımla satılabilir; bu yüzden Türkiye'de satılan sürümü araştır. Kaynak sırası: üreticinin ya da distribütörün",
+  'Türkiye sitesi, Türkiye fiyat listesi ve teknik broşürü (PDF), Türkçe basın bülteni; sonra güvenilir Türk otomobil',
+  'siteleri ve dergileri. Yurt dışı kaynağı yalnızca motor, güç ve vites Türkiye tipiyle birebir aynıysa ve yalnızca',
+  'teknik değerler için kullan; donanımı yalnızca Türkiye kaynağından yaz. Kaynakta bu motor, paket ve vites için',
+  'açıkça yazan değerleri yaz; tahmin etme, benzer motordan aktarma. Bütün metin değerleri Türkçe olsun.',
   'Yanıtın yalnızca tek bir JSON nesnesi olsun; açıklama metni ekleme.',
 ].join(' ');
 
@@ -373,41 +392,64 @@ const ALAN_LISTESI = TEKNIK_ALANLARI.map((a) => {
         ? `liste, değerler: ${(a.secenekler ?? []).map(([k]) => k).join(', ')}`
         : a.key === 'vitesler'
           ? 'liste, "otomatik:7" gibi (tür:vites sayısı)'
-          : 'metin listesi';
+          : a.key === 'euro'
+            ? 'liste, yalnızca norm: "6", "6d", "6d-TEMP" ("Euro" yazma)'
+            : `Türkçe metin listesi${a.ipucu ? ` (ör. ${a.ipucu})` : ''}`;
   return `- ${a.key}: ${a.ad}${a.birim ? ` (${a.birim})` : ''} · ${bicim}`;
 }).join('\n');
 
-function istem(arac: string, tipler: string[], mevcut: TeknikOzet | null) {
+function istem(
+  arac: string,
+  tipler: string[],
+  mevcut: TeknikOzet | null,
+  donanim: DonanimGrubu[],
+  paketli: boolean,
+) {
   const simdiki: Record<string, unknown> = {};
-  if (mevcut)
-    for (const a of TEKNIK_ALANLARI) {
-      const v = (mevcut as unknown as Record<string, unknown>)[a.key];
-      if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) simdiki[a.key] = v;
-    }
+  const eksik: string[] = [];
+  for (const a of TEKNIK_ALANLARI) {
+    const v = (mevcut as unknown as Record<string, unknown> | null)?.[a.key];
+    if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) simdiki[a.key] = v;
+    else eksik.push(a.key);
+  }
   return [
     `Araç: ${arac}`,
-    tipler.length ? `Türkiye sigorta listesindeki tip adları: ${tipler.join(' | ')}` : '',
+    tipler.length ? `Türkiye sigorta listesindeki (TSB) tip adları: ${tipler.join(' | ')}` : '',
     '',
     `Sitemizde şu an gösterilen değerler (JSON): ${JSON.stringify(simdiki)}`,
+    `Sitemizde boş olan alanlar: ${eksik.join(', ') || 'yok'}`,
+    `Sitemizdeki donanım listesi: ${
+      donanim.length ? donanim.map((g) => `${g.ad}: ${g.ogeler.join(', ')}`).join(' · ') : 'boş'
+    }`,
     '',
     'Alanlar:',
     ALAN_LISTESI,
     '',
-    'Görev: Gösterilen değerlerden yanlış olanları ve eksik olanları kaynaklarla bul.',
+    'Görev:',
+    '1. Gösterilen değerlerden yanlış olanları kaynakla düzelt.',
+    '2. Boş alanların her birini ara ve kaynakta bulduklarını doldur; bulamadığını yazma.',
+    `3. Donanımı Türkiye'deki ${
+      paketli ? 'bu paketin' : 'bütün paketlerde standart olan'
+    } donanım listesinden doldur; sitemizdeki listede olmayanları yaz.`,
     'Yanıt biçimi:',
-    '{"degerler": {"<alan>": <değer>}, "gizle": ["<alan>"], "aciklama": "<kısa Türkçe not>", "guven": <0 ile 1 arası>}',
-    '- degerler: yalnızca yanlış ya da eksik olup kaynakta açıkça yazan alanlar; doğru olanları yazma.',
+    '{"degerler": {"<alan>": <değer>}, "donanim": {"<grup>": ["<öğe>"]}, "gizle": ["<alan>"], "aciklama": "<kısa Türkçe not>", "guven": <0 ile 1 arası>}',
+    '- degerler: yanlış ya da boş olup kaynakta açıkça yazan alanlar; doğru olanları yazma.',
+    `- donanim: gruplar yalnızca ${DONANIM_GRUPLARI.join(', ')}; öğeler Türkçe ve kısa ("ABS", "Şerit takip sistemi", "Apple CarPlay").`,
     '- gizle: bu araçta hiç olmayan ama sitede gösterilen alanlar (ör. benzinli araçta batarya ya da menzil).',
-    '- guven: kaynakların bu araçla (motor, paket, vites, yıllar) birebir örtüşme düzeyi.',
+    '- guven: kaynakların bu araçla (Türkiye sürümü, motor, paket, vites, yıllar) birebir örtüşme düzeyi.',
   ]
     .filter((x, i, l) => x !== '' || l[i - 1] !== '')
     .join('\n');
 }
 
 /** Yanıttaki JSON nesnesini okur; okunamazsa null */
-export function yanitOku(
-  text: string,
-): { degerler: Record<string, unknown>; gizle: string[]; aciklama: string; guven: number } | null {
+export function yanitOku(text: string): {
+  degerler: Record<string, unknown>;
+  donanim: DonanimGrubu[];
+  gizle: string[];
+  aciklama: string;
+  guven: number;
+} | null {
   const bas = text.indexOf('{');
   const son = text.lastIndexOf('}');
   if (bas < 0 || son <= bas) return null;
@@ -419,6 +461,7 @@ export function yanitOku(
         j.degerler && typeof j.degerler === 'object' && !Array.isArray(j.degerler)
           ? (j.degerler as Record<string, unknown>)
           : {},
+      donanim: donanimOku(j.donanim),
       gizle: Array.isArray(j.gizle) ? j.gizle.filter((x): x is string => typeof x === 'string') : [],
       aciklama: typeof j.aciklama === 'string' ? j.aciklama : '',
       guven: Number.isFinite(guven) ? Math.min(1, Math.max(0, guven)) : 0,
@@ -426,6 +469,63 @@ export function yanitOku(
   } catch {
     return null;
   }
+}
+
+/** Yanıttaki donanım: yalnızca bizim grup adlarımız (büyük/küçük harf farkı yok sayılır), Türkçe kısa öğeler */
+function donanimOku(v: unknown): DonanimGrubu[] {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return [];
+  const out: DonanimGrubu[] = [];
+  for (const [ad, ogeler] of Object.entries(v as Record<string, unknown>)) {
+    const grup = DONANIM_GRUPLARI.find(
+      (g) => g.toLocaleLowerCase('tr-TR') === ad.trim().toLocaleLowerCase('tr-TR'),
+    );
+    if (!grup || !Array.isArray(ogeler)) continue;
+    const l = ogeler
+      .filter((x): x is string => typeof x === 'string')
+      .map((x) => x.replace(/\s+/g, ' ').trim())
+      .filter((x) => x.length > 0 && x.length <= 120)
+      .slice(0, 80);
+    if (l.length) out.push({ ad: grup, ogeler: l });
+  }
+  return out;
+}
+
+/**
+ * Sitedeki donanıma yeni öğeleri ekler (paket başına en yeni liste geçerli olduğu için birleşik liste yazılır; ajanın
+ * kaydı geri alınınca önceki liste döner). Yeni öğe yoksa null.
+ */
+export function donanimBirlestir(
+  mevcut: readonly DonanimGrubu[],
+  gelen: readonly DonanimGrubu[],
+): { liste: DonanimGrubu[]; eklenen: DonanimGrubu[] } | null {
+  const k = (x: string) => x.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, '');
+  const liste = mevcut.map((g) => ({ ad: g.ad, ogeler: [...g.ogeler] }));
+  const eklenen: DonanimGrubu[] = [];
+  for (const g of gelen) {
+    let hedef = liste.find((x) => x.ad.toLocaleLowerCase('tr-TR') === g.ad.toLocaleLowerCase('tr-TR'));
+    if (!hedef) {
+      hedef = { ad: g.ad, ogeler: [] };
+      liste.push(hedef);
+    }
+    const var_ = new Set(liste.flatMap((x) => x.ogeler.map(k)));
+    const yeni = g.ogeler.filter((o) => !var_.has(k(o)));
+    if (!yeni.length) continue;
+    hedef.ogeler.push(...yeni);
+    eklenen.push({ ad: hedef.ad, ogeler: yeni });
+  }
+  if (!eklenen.length) return null;
+  try {
+    return { liste: donanimDogrula(liste.filter((g) => g.ogeler.length)), eklenen };
+  } catch {
+    return null;
+  }
+}
+
+/** "Euro 6d-TEMP", "EU 6d" → "6d-TEMP", "6d"; norm biçiminde değilse ("EU6.2") null */
+export function euroTemiz(s: string): string | null {
+  const m = /^(?:euro|eu)?\s*([1-7])\s*([a-e])?(-temp|-isc-fcm)?$/i.exec(s.trim());
+  if (!m) return null;
+  return `${m[1]}${(m[2] ?? '').toLowerCase()}${(m[3] ?? '').toUpperCase()}`;
 }
 
 /** Geçerli ve şimdikinden farklı değerler; tek sayı [n, n] olur, geçersiz alan düşer */
@@ -438,12 +538,20 @@ export function farklar(
   for (const [k, ham] of Object.entries(gelen)) {
     const a = TEKNIK_ALANLARI.find((x) => x.key === k);
     if (!a) continue;
-    const v =
+    let v =
       a.tur === 'aralik' && typeof ham === 'number'
         ? [ham, ham]
         : a.tur !== 'aralik' && typeof ham === 'string'
           ? [ham]
           : ham;
+    // Metin listeleri Türkçe ve sitedeki yazımla (seçim ve vites anahtarları değişmez)
+    if (a.tur === 'liste' && k !== 'vitesler' && Array.isArray(v))
+      v = (v as unknown[]).flatMap((x) => {
+        if (typeof x !== 'string') return [x];
+        if (k !== 'euro') return [teknikCevir(x)];
+        const e = euroTemiz(x);
+        return e ? [e] : [];
+      });
     let temiz: [number, number] | string[] | undefined;
     try {
       temiz = dogrula({ [k]: v })[k as keyof TeknikDuzeltme];

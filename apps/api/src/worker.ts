@@ -228,6 +228,9 @@ for (const event of ['talep.yayinlandi', 'talep.guncellendi']) {
     async ({ demandId }) => {
       const r = await moderasyon.ajanTalepKontrolu(demandId);
       if (r !== 'islem_yok') log.log(`ajan talep kontrolü: ${r}`);
+      // Başlık ve açıklamada küfür, hakaret, alay: yapay zekâ ve küfür kuralı şikâyet açar (sahip isteği, 7 Aralık 2026)
+      const ic = await moderasyon.ajanTalepIcerik(demandId);
+      if (ic === 'sikayet') log.log('ajan talep metnini moderasyona gönderdi');
     },
   );
 }

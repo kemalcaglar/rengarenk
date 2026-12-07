@@ -31,14 +31,15 @@ export const AI_BUDGET = {
 /**
  * Model boyları (Teknik tasarım §10): sınıflandırma gibi basit işlerde küçük, taslak ve neden analizinde büyük model.
  * Sağlayıcı başına tablo; canlıda AWS Bedrock (Karar 37, 57; 12 Kasım 2026). Bedrock kimlikleri AB bölgeler arası
- * çıkarım profilidir (`eu.` öneki: istek AB bölgelerinde kalır). İki boyda da Claude Haiku 5.5 (sahip kararı,
- * 7 Aralık 2026: Türkçe metinde Nova'dan iyi, Nova Pro'dan ucuz); fiyatlar Bedrock Frankfurt konsolundaki AB fiyatı,
- * 1 milyon token başına USD. Sahte sağlayıcı Bedrock tablosuyla sayar.
+ * çıkarım profilidir (`eu.` öneki: istek AB bölgelerinde kalır). İki boyda da Amazon Nova 2 Lite (sahip kararı,
+ * 7 Aralık 2026: Claude Haiku 5.5 seçildi ama AWS hesabın kotasını açmadı; kota gelince Haiku'ya dönülecek, kimlik
+ * `eu.anthropic.claude-haiku-5-5`, AB fiyatı 0,11 / 0,55). Fiyatlar 1 milyon token başına USD, Bedrock fiyat
+ * listesiyle doğrulanır. Sahte sağlayıcı Bedrock tablosuyla sayar.
  */
 export const AI_MODELS = {
   bedrock: {
-    kucuk: { id: 'eu.anthropic.claude-haiku-5-5', girdiUsd: 0.11, ciktiUsd: 0.55 },
-    buyuk: { id: 'eu.anthropic.claude-haiku-5-5', girdiUsd: 0.11, ciktiUsd: 0.55 },
+    kucuk: { id: 'eu.amazon.nova-2-lite-v1:0', girdiUsd: 0.33, ciktiUsd: 2.75 },
+    buyuk: { id: 'eu.amazon.nova-2-lite-v1:0', girdiUsd: 0.33, ciktiUsd: 2.75 },
   },
   vertex: {
     kucuk: { id: 'gemini-2.5-flash', girdiUsd: 0.3, ciktiUsd: 2.5 },
@@ -205,6 +206,7 @@ export const AGENT_ACTION_KINDS = {
   imha_sayimi: { ad: 'İmha listesi sayımı', geriAlinir: false, izin: null },
   ozet: { ad: 'Günlük özet', geriAlinir: false, izin: null },
   teknik_duzeltme: { ad: 'Teknik özellik düzeltmesi', geriAlinir: true, izin: 'kategori.ayarla' },
+  talep_icerik: { ad: 'Talep metnini moderasyona gönderme', geriAlinir: false, izin: null },
   insana: { ad: 'İnsana bırakıldı', geriAlinir: false, izin: null },
 } as const;
 export type AgentActionKind = keyof typeof AGENT_ACTION_KINDS;

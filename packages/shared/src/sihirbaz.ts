@@ -31,6 +31,45 @@ export function kriterSirasi(fields: readonly CategoryField[]): CategoryField[] 
 }
 
 /**
+ * Taslakta saklanan sihirbaz durumu (sahip bildirimi, 7 Aralık 2026: taslağa dönünce "Fark etmez" denen sorular boş
+ * görünüyordu). Alternatif sırasıyla: "Fark etmez" denen sorular ve "Yılı kendim gireceğim" seçimi. Talep verisinde
+ * `data.sihirbaz` olarak durur; yayında ve düzenlemede atılır (talebin değeri değildir).
+ */
+export interface SihirbazDurumu {
+  gecilen?: string[][];
+  elle?: boolean[];
+}
+
+/** Alternatifte bir soruyu "Fark etmez" olarak işaretler */
+export function gecilenEkle(d: SihirbazDurumu | undefined, alt: number, key: string): SihirbazDurumu {
+  const gecilen = Array.from(
+    { length: Math.max(alt + 1, d?.gecilen?.length ?? 0) },
+    (_, i) => d?.gecilen?.[i] ?? [],
+  );
+  gecilen[alt] = [...new Set([...(gecilen[alt] ?? []), key])];
+  return { ...d, gecilen };
+}
+
+/** Alternatifte "Yılı kendim gireceğim" seçimini yazar */
+export function elleYaz(d: SihirbazDurumu | undefined, alt: number, v: boolean): SihirbazDurumu {
+  const elle = Array.from(
+    { length: Math.max(alt + 1, d?.elle?.length ?? 0) },
+    (_, i) => d?.elle?.[i] ?? false,
+  );
+  elle[alt] = v;
+  return { ...d, elle };
+}
+
+/** Alternatif kaldırılınca durumu da kayar */
+export function sihirbazAltSil(d: SihirbazDurumu | undefined, alt: number): SihirbazDurumu | undefined {
+  if (!d) return d;
+  return {
+    ...(d.gecilen ? { gecilen: d.gecilen.filter((_, i) => i !== alt) } : {}),
+    ...(d.elle ? { elle: d.elle.filter((_, i) => i !== alt) } : {}),
+  };
+}
+
+/**
  * Adım adım açılış: son yanıtlanan sorunun bir sonrasına kadar açıktır. `gecilen`: bu oturumda "Fark etmez" denen
  * sorular (değer yazılmaz). Sayfa yeniden açıldığında yanıtlanmış en son sorunun öncesi zaten açık kalır.
  */

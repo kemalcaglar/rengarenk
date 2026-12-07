@@ -260,7 +260,7 @@ Kaynaklar:
 | AWS Activate kredisi | +1.000 USD (21 Kasım 2026) | Bugünkü kullanımla yaklaşık 20 ay yeter. Kredinin son kullanma tarihine AWS konsolunda Billing › Credits'ten bak. |
 | Lightsail günlük anlık görüntü (yedek, henüz açılmadı) | Disk boyutuna göre küçük bir aylık ücret | Canlıya geçiş listesinde |
 | Amazon SES (e-posta) | 1.000 e-posta 0,10 USD | Günde 50.000 e-posta sınırı var |
-| Bedrock (yapay zekâ, Claude Haiku 5.5; teknik araştırma Nova 2 Lite) | Kullanım kadar | Bütçe konsolda sınırlı (Karar 57). AWS bütçe uyarısı şu an aylık 10 USD; gerçek tutara göre güncellenmeli. |
+| Bedrock (yapay zekâ, Nova 2 Lite; Haiku 5.5 kotası bekleniyor; teknik araştırma Nova 2 Lite) | Kullanım kadar | Bütçe konsolda sınırlı (Karar 57). AWS bütçe uyarısı şu an aylık 10 USD; gerçek tutara göre güncellenmeli. |
 | Google Workspace (`@rengarenksite.com` e-postaları, konsol girişi) | Kullanıcı başına aylık | Tutarı Google Workspace faturandan oku. Her yeni çalışan hesabı ek ücret demek. |
 | Alan adı `rengarenksite.com` | Yıllık yenileme. `.com` toptan fiyatı 1 Kasım 2026'dan beri 10,97 USD + ICANN ücreti 0,20 USD; kayıt firmasının fiyatı bunun üstünde. | Otomatik yenilemenin açık olduğunu kontrol et. Alan adı düşerse site, e-posta ve giriş durur. |
 | Tanıtım sayfası barındırma (Güzel Hosting, cPanel) | Tutarı kendi faturana bak | Tanıtım sayfası ana sunucuya taşınırsa bu ücret kalkar |

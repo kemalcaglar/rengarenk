@@ -89,6 +89,9 @@ export interface DonanimGrubu {
   ogeler: string[];
 }
 
+/** Donanım gruplarının adları (konsoldaki kayıtlar ve ajanın araştırması bu adları kullanır) */
+export const DONANIM_GRUPLARI = ['Güvenlik', 'İç Donanım', 'Dış Donanım', 'Multimedya', 'Konfor'] as const;
+
 const VITES: Record<string, string> = {
   manuel: 'manuel',
   otomatik: 'otomatik',
@@ -134,8 +137,10 @@ const CEVIRI: [RegExp, string][] = [
   [/turbocharged/gi, 'Turbo'],
   [/supercharged/gi, 'Kompresör'],
   [/naturally aspirated/gi, 'Atmosferik'],
-  [/direct injection/gi, 'Direkt enjeksiyon'],
-  [/multipoint injection/gi, 'Çok noktalı enjeksiyon'],
+  [/(indirect|port) (fuel )?injection/gi, 'Dolaylı enjeksiyon'],
+  [/\bdirect (fuel )?injection/gi, 'Direkt enjeksiyon'],
+  [/multi-?point (fuel )?injection/gi, 'Çok noktalı enjeksiyon'],
+  [/fuel injection/gi, 'Enjeksiyon'],
   [/single-?point injection/gi, 'Tek noktalı enjeksiyon'],
   [/common rail/gi, 'Common rail'],
   [/carburetor|carburettor/gi, 'Karbüratör'],

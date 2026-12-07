@@ -337,8 +337,9 @@ pnpm format        # Biome ile biçimlendir
   ortamı); imajlar sunucuda derlenir, `.env.prod` yalnızca sunucuda, 443/22 yalnızca sahibin IP adresine. İade yürütücü
   modülüne `PricingCoreModule` eklendi (sahip onayıyla; `test/refund-executor-module.test.ts` modülü canlıdaki gibi kurar).
   Yapay zekâ
-  AWS Bedrock (`AI_PROVIDER=bedrock`, `BedrockAiProvider` Converse API, model tablosu `AI_MODELS.bedrock`, 7 Aralık 2026'dan beri iki boyda Claude Haiku 5.5
-  `eu.` profili; Vertex de duruyor, `aiCostMicroUsd(sağlayıcı, boy, …)`). AWS Activate Founders kabul edildi: 1.000 USD kredi
+  AWS Bedrock (`AI_PROVIDER=bedrock`, `BedrockAiProvider` Converse API, model tablosu `AI_MODELS.bedrock`, iki boyda Amazon Nova 2 Lite
+  `eu.amazon.nova-2-lite-v1:0` (7 Aralık 2026 sahip kararı: Claude Haiku 5.5 seçildi ama AWS kotası 0; kota açılınca
+  `eu.anthropic.claude-haiku-5-5`'e dönülür, Claude isteğinde sıcaklık yok ve düşünme kapalı); Vertex de duruyor, `aiCostMicroUsd(sağlayıcı, boy, …)`). AWS Activate Founders kabul edildi: 1.000 USD kredi
   (21 Kasım 2026; Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden). Tanıtım sayfası `deploy/tanitim` (Güzel Hosting, cPanel).
   API'de 216 test.
 - **Üyelik ve giriş (12 Kasım 2026, Sprint 30, Karar 18 ve 50):** SMS sağlayıcısı şirket ve marka tescili istediği için
@@ -589,7 +590,18 @@ pnpm format        # Biome ile biçimlendir
   `TeknikDuzeltmeService.ekle` ile ajan kimliğinden ve aynı işlemde `agent.kaydet` (`teknik_duzeltme`, geri alınır).
   Konsol Katalog › Teknik özellikler › "Ajanın kontrolleri" (`ajan-kontrolleri.tsx`; önce/sonra, kaynaklar, Geri al,
   Yeniden dene, Elle düzenle). Talep sayfasının yıl aralığı kuralı `demands/teknik-aralik.ts` (ajan da onu kullanır).
-  Durdurma `ajan` anahtarı. Test `test/teknik-ajan.test.ts`. API'de 281 test.
+  Durdurma `ajan` anahtarı. Test `test/teknik-ajan.test.ts`. İstem `teknik-kontrol-v2` (sahip isteği, 7 Aralık 2026):
+  Türkiye'de satılan sürüm araştırılır, sitede boş alanlar istekte listelenir ve doldurulur, metin değerleri `teknikCevir`
+  ile Türkçe, emisyon `euroTemiz` ("6d-TEMP"); donanım `DONANIM_GRUPLARI` adlarıyla yalnızca Türkiye kaynağından,
+  `donanimBirlestir` sitedeki listeye eksikleri ekler (paket başına en yeni liste geçerli olduğu için birleşik liste yazılır).
+- **Talep metninin moderasyonu (7 Aralık 2026, sahip isteği; Karar 41, 42):** `talep.yayinlandi` ve `talep.guncellendi`
+  olaylarında işçi `ModerationService.ajanTalepIcerik` çalıştırır: başlık ve açıklama yapay zekâyla (görev `moderasyon`,
+  istem `talep-icerik-v1`) ve küfür kuralıyla (`kufurVar`, ortak `moderation.ts`; yapay zekâ kuralın yakaladığını temiz
+  sayamaz) denetlenir; sorun (`TALEP_ICERIK_SORUNLARI`: kufur, hakaret, alay, nefret, cinsel, alakasiz) varsa ajan kaynaklı
+  `uygunsuz_icerik` şikâyeti (yüksek öncelik) ve `agent.kaydet` (`talep_icerik`, geri alınmaz) aynı işlemde; talep yayında
+  kalır, karar moderatörde. Aynı metin bir kez (`demands.content_check_hash`), açık şikâyet varken yenisi açılmaz, ajan
+  durduysa yapılmaz. Kural listesine yeni kök eklerken yanlış eşleşme testine ("sıkıştırma", "Golf MK7") bak.
+  API'de 285 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

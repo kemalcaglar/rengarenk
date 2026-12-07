@@ -59,7 +59,7 @@ export interface BedrockConverseClient {
 }
 
 /**
- * AWS Bedrock (Claude Haiku 5.5; Nova da çalışır), Converse API (docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).
+ * AWS Bedrock (şimdi Amazon Nova 2 Lite; Claude Haiku 5.5 da çalışır), Converse API (docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).
  * Bölge Frankfurt; model kimlikleri AB çıkarım profili (`eu.`), istek AB bölgelerinde kalır (Karar 37, 57). Anahtar
  * yalnızca bedrock:InvokeModel yetkili ayrı bir IAM kullanıcısına aittir.
  */

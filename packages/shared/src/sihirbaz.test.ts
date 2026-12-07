@@ -4,10 +4,13 @@ import { effectiveFields } from './category-schema.js';
 import {
   acikSoruSayisi,
   butceDegeri,
+  elleYaz,
+  gecilenEkle,
   kasaTipiOf,
   kesinSecenekler,
   kriterSirasi,
   secimiDaralt,
+  sihirbazAltSil,
   tipSecimeUyar,
   uygunSecenekler,
 } from './sihirbaz.js';
@@ -137,5 +140,19 @@ describe('tipSecimeUyar', () => {
     expect(tipSecimeUyar(tip('benzin', 'manuel'), {})).toBe(true);
     expect(tipSecimeUyar(tip('benzin', 'manuel'), { kasaTipi: ['sedan'] })).toBe(false);
     expect(tipSecimeUyar(tip('benzin', 'manuel'), { cekis: ['dort'] })).toBe(false);
+  });
+});
+
+describe('taslakta sihirbaz durumu (sahip bildirimi, 7 Aralık 2026)', () => {
+  it('"Fark etmez" ve elle yıl alternatif başına yazılır; alternatif silinince kayar', () => {
+    let d = gecilenEkle(undefined, 1, 'km');
+    expect(d).toEqual({ gecilen: [[], ['km']] });
+    d = gecilenEkle(d, 1, 'km');
+    d = gecilenEkle(d, 0, 'renk');
+    expect(d.gecilen).toEqual([['renk'], ['km']]);
+    d = elleYaz(d, 1, true);
+    expect(d.elle).toEqual([false, true]);
+    expect(sihirbazAltSil(d, 0)).toEqual({ gecilen: [['km']], elle: [true] });
+    expect(sihirbazAltSil(undefined, 0)).toBeUndefined();
   });
 });

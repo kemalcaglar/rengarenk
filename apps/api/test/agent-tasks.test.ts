@@ -1,7 +1,9 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { uuidv7 } from '@rengarenk/db';
+import { kufurVar } from '@rengarenk/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AgentService } from '../src/agent/agent.service.js';
+import { AI_PROVIDER, type FakeAiProvider } from '../src/ai/ai.provider.js';
 import { ENV, type Env } from '../src/config/env.js';
 import type { Db } from '../src/database/prisma.js';
 import { ModerationService } from '../src/moderation/moderation.service.js';
@@ -128,6 +130,66 @@ describe('ajanın sormadan yaptığı işler (Karar 41)', () => {
       (await staffCall(app, 'POST', `/staff/agent/actions/${ikinci.id}/undo`, {}, moderator)).status,
     ).toBe(204);
     expect((await db.demand.findUniqueOrThrow({ where: { id: t.id } })).correctionFlags).toEqual([]);
+  });
+
+  it('talep metni: küfür, alay ve hakaret moderasyona düşer; temiz metin bir kez kontrol edilir', async () => {
+    const a = await login('+905339981003', ['Can', 'Er']);
+    const ms = app.get(ModerationService);
+    const yz = app.get<FakeAiProvider>(AI_PROVIDER);
+
+    // Temiz metin: şikâyet yok, aynı metin ikinci kez kontrol edilmez
+    const temiz = await talep(a.token, 'Temiz bir 320i arıyorum', 'Bakımlı, boyasız olsun; takas yok.');
+    const once = yz.calls.length;
+    expect(await ms.ajanTalepIcerik(temiz.id)).toBe('temiz');
+    expect(yz.calls.length).toBe(once + 1);
+    expect(yz.calls.at(-1)?.prompt).toContain('Başlık: Temiz bir 320i arıyorum');
+    expect(await ms.ajanTalepIcerik(temiz.id)).toBe('islem_yok');
+    expect(yz.calls.length).toBe(once + 1);
+
+    // Yapay zekâ alay buldu: şikâyet insan kuyruğunda, talep yayında
+    const b = await login('+905339981004', ['Ece', 'Su']);
+    const alay = await talep(
+      b.token,
+      'Uçan araba arıyorum',
+      'Kanatlı olsun, benzin yerine kola yaksın hahaha',
+    );
+    yz.yanit = JSON.stringify({
+      sorunlar: ['alay', 'uydurma'],
+      neden: 'Gerçekte araç aramıyor, dalga geçiyor',
+    });
+    try {
+      expect(await ms.ajanTalepIcerik(alay.id)).toBe('sikayet');
+    } finally {
+      yz.yanit = null;
+    }
+    const r = await db.report.findFirstOrThrow({ where: { targetId: alay.id, reason: 'uygunsuz_icerik' } });
+    expect(r).toMatchObject({ source: 'ajan', targetType: 'talep', priority: 'yuksek', status: 'acik' });
+    expect(r.signals).toEqual(['alay']);
+    expect(r.agentAction).toContain('Yapay zekâ: Gerçekte araç aramıyor');
+    expect((await db.demand.findUniqueOrThrow({ where: { id: alay.id } })).status).toBe('PUBLISHED');
+    expect(await db.agentAction.count({ where: { kind: 'talep_icerik', entityId: r.id } })).toBe(1);
+    const kuyruk = (await staffCall(app, 'GET', '/staff/moderation/reports', undefined, moderator)).body;
+    expect(JSON.stringify(kuyruk)).toContain('Uygunsuz ya da ciddiyetsiz içerik');
+
+    // Küfür kuralı: yapay zekâ temiz dese de şikâyet açılır; açık şikâyet varken yenisi açılmaz
+    const c = await login('+905339981005', ['Ali', 'Kaya']);
+    const kufur = await talep(c.token, '320i arıyorum', 'Şerefsiz galericiler aramasın');
+    yz.yanit = JSON.stringify({ sorunlar: [], neden: '' });
+    try {
+      expect(await ms.ajanTalepIcerik(kufur.id)).toBe('sikayet');
+      await call(app, 'PATCH', `/demands/${kufur.id}`, { headline: '320i arıyorum, acil' }, c.token);
+      expect(await ms.ajanTalepIcerik(kufur.id)).toBe('islem_yok');
+    } finally {
+      yz.yanit = null;
+    }
+    const k = await db.report.findMany({ where: { targetId: kufur.id, reason: 'uygunsuz_icerik' } });
+    expect(k.map((x) => x.signals)).toEqual([['kufur']]);
+  });
+
+  it('küfür kuralı yanlış eşleşmez', () => {
+    for (const m of ['AMK ne fiyat', 'İBNE', 'siktir git', 'yavşak satıcı']) expect(kufurVar(m)).toBe(true);
+    for (const m of ['Golf MK7 arıyorum', 'sıkıştırma testi', 'sikke', 'aquaplaning', 'Göteborg', 'Amasya'])
+      expect(kufurVar(m)).toBe(false);
   });
 
   it('destek: hak sorusunu kayıttan yanıtlayıp çözer; iade insana kalır; düşük güvende taslak bırakır', async () => {

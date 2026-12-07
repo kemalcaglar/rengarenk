@@ -3,7 +3,12 @@ import { uuidv7 } from '@rengarenk/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AgentService } from '../src/agent/agent.service.js';
 import { ARASTIRMA_PROVIDER, type FakeArastirmaProvider } from '../src/ai/arastirma.provider.js';
-import { TeknikAjanService } from '../src/catalog/teknik-ajan.service.js';
+import {
+  donanimBirlestir,
+  euroTemiz,
+  farklar,
+  TeknikAjanService,
+} from '../src/catalog/teknik-ajan.service.js';
 import type { Db } from '../src/database/prisma.js';
 import { call, createTestApp, uyeOl } from './helpers.js';
 import { createStaff, loginAs, staffCall } from './staff-helpers.js';
@@ -140,6 +145,7 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
     arama.kaynaklar = [{ url: 'https://www.renault.com.tr/fiyat-listesi.html', alan: 'renault.com.tr' }];
     arama.yanit = `İşte sonuç:\n${JSON.stringify({
       degerler: { tuketim: 5.6, tork: [240, 240], hp: [140, 140], uydurma: [1, 1], azamiHiz: [-5, 3] },
+      donanim: { güvenlik: ['ABS', 'Isofix'], Uydurma: ['Uçan halı'] },
       gizle: ['batarya'],
       aciklama: 'Renault Türkiye fiyat listesi ve teknik broşür',
       guven: 0.9,
@@ -149,11 +155,16 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
     const istek = arama.calls.at(-1);
     expect(istek?.prompt).toContain('Renault Megane 1.3 TCe · Touch · Otomatik · 2019–2020');
     expect(istek?.prompt).toContain('MEGANE SEDAN TOUCH 1.3 TCE EDC 140');
+    // Boş alanlar açıkça istenir; donanım Türkiye'deki paket listesinden
+    expect(istek?.prompt).toMatch(/Sitemizde boş olan alanlar: .*hizlanma/);
+    expect(istek?.prompt).toContain("Türkiye'deki bu paketin donanım listesinden");
+    expect(istek?.system).toContain("Türkiye'de satılan sürümü araştır");
     const c = await db.catalogSpecCheck.findUniqueOrThrow({ where: { id: touchOto?.id } });
     expect(c.status).toBe('duzeltildi');
     // Aynı değer (hp) ve geçersiz alanlar yazılmaz
     expect((c.changes as { alan: string }[]).map((x) => x.alan).sort()).toEqual([
       'batarya',
+      'donanim',
       'tork',
       'tuketim',
     ]);
@@ -165,6 +176,7 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
       yearTo: 2020,
       hiddenRows: ['batarya'],
       values: { tuketim: [5.6, 5.6], tork: [240, 240] },
+      equipment: [{ ad: 'Güvenlik', ogeler: ['ABS', 'Isofix'] }],
     });
     expect(await db.agentAction.count({ where: { kind: 'teknik_duzeltme', entityId: o.id } })).toBe(1);
     expect(await db.aiCall.count({ where: { task: 'teknik_kontrol', status: 'tamam' } })).toBe(1);
@@ -209,6 +221,44 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
     expect(
       (await staffCall(app, 'POST', `/staff/catalog/teknik/ajan/${touchOto?.id}/geri-al`, {}, owner)).status,
     ).toBe(409);
+  });
+
+  it('değerler Türkçe ve sitedeki yazımla, donanım eksikleri eklenir', () => {
+    const { degerler } = farklar(
+      {
+        yakitSistemleri: ['Turbocharged Direct Injection'],
+        euro: ['Euro 6d-temp', 'EU6.2'],
+        frenOn: 'Ventilated discs',
+        govdeler: ['sedan'],
+      },
+      null,
+    );
+    expect(degerler).toEqual({
+      yakitSistemleri: ['Turbo Direkt enjeksiyon'],
+      euro: ['6d-TEMP'],
+      frenOn: ['Havalandırmalı disk'],
+      govdeler: ['sedan'],
+    });
+    expect(euroTemiz('EU 6')).toBe('6');
+    expect(euroTemiz('Euro 6.2')).toBeNull();
+    const b = donanimBirlestir(
+      [{ ad: 'Güvenlik', ogeler: ['ABS', 'Isofix'] }],
+      [
+        { ad: 'Güvenlik', ogeler: ['abs', 'ESP'] },
+        { ad: 'Konfor', ogeler: ['Otomatik klima'] },
+      ],
+    );
+    expect(b?.liste).toEqual([
+      { ad: 'Güvenlik', ogeler: ['ABS', 'Isofix', 'ESP'] },
+      { ad: 'Konfor', ogeler: ['Otomatik klima'] },
+    ]);
+    expect(b?.eklenen).toEqual([
+      { ad: 'Güvenlik', ogeler: ['ESP'] },
+      { ad: 'Konfor', ogeler: ['Otomatik klima'] },
+    ]);
+    expect(
+      donanimBirlestir([{ ad: 'Güvenlik', ogeler: ['ABS'] }], [{ ad: 'Güvenlik', ogeler: ['ABS'] }]),
+    ).toBeNull();
   });
 
   it('ajan durunca kontrol açılmaz', async () => {

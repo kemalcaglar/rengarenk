@@ -228,8 +228,8 @@ export default function YapayZeka() {
             ))}
             <h3 className={stil.baslik5}>Maskeleme kuralları</h3>
             <p className={stil.metin28}>
-              Kişisel veri yapay zekâ sağlayıcısına maskelenmeden gitmez. Sağlayıcı: AWS Bedrock (Claude Haiku
-              5.5, AB bölgesi), tüm görevlerde.
+              Kişisel veri yapay zekâ sağlayıcısına maskelenmeden gitmez. Sağlayıcı: AWS Bedrock (Amazon Nova
+              2 Lite, AB bölgesi), tüm görevlerde.
               {o.saglayici === 'yok' || o.saglayici === 'fake'
                 ? ' Sağlayıcı henüz bağlı değil; ajan kurallarla hazırlanan metinleri kullanıyor.'
                 : ''}

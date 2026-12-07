@@ -8,9 +8,34 @@
   margin: 0 auto;
   padding: 16px 24px;
   display: flex;
-  flex-wrap: wrap;
+  /* Masaüstünde tek satır (sahip uyarısı, 7 Aralık 2026: kısayollar eklenince hesap alt satıra kaymıştı) */
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 16px 24px;
+  gap: 16px 20px;
+}
+@media (min-width: 721px) {
+  .kutu2 > *:not(.kutu3):not(.bosluk) {
+    flex-shrink: 0;
+  }
+}
+/* Tablet: arama ikinci satırda tam genişlikte, birinci satırda logo, kısayollar ve hesap */
+@media (max-width: 1099px) {
+  .kutu2 {
+    flex-wrap: wrap;
+  }
+  .kutu2 > .kutu3 {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 860px) {
+  .kutu2 {
+    gap: 12px;
+  }
+  .kutu2 :global(.rr-hesap-ad) {
+    display: none;
+  }
 }
 .metin1 {
   display: flex;
@@ -26,9 +51,9 @@
 }
 .kutu3 {
   /* Kısayollar sığsın diye arama daha kısa (sahip isteği, 7 Aralık 2026) */
-  flex: 1 1 240px;
+  flex: 4 1 240px;
   max-width: 440px;
-  min-width: 0;
+  min-width: 160px;
   display: flex;
   align-items: center;
   gap: 8px;

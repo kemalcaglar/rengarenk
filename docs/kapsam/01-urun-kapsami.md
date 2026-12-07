@@ -774,7 +774,7 @@ Lansman yapılmaz; büyüme online reklamlarla (ağırlıkla Meta, ayrıca Googl
 - **Hukuki dayanak:** KVKK bu tür bir platform için verinin Türkiye'de tutulmasını zorunlu kılmıyor. Yurt dışına aktarım 7499 sayılı Kanunla değişen m.9 kapsamında standart sözleşmeyle yapılır; sözleşme imzadan sonra 5 iş günü içinde Kurum'a bildirilir (Standart Sözleşme Bildirim Modülü ya da KEP). Bildirim yapılmazsa idari para cezası var. Aktarım aydınlatma metninde yazılır. **Bunlar tamamlanmadan canlıya gerçek kullanıcı verisi girmez;** sunucu o zamana kadar kapalı test ortamıdır.
 - **Yer:** AWS `eu-central-1` (Frankfurt, Almanya). Avukat görüşüyle kesinleşti (21 Kasım 2026): AWS İstanbul Local Zone'a geçilmez. Yedekler başka bir AB bölgesindeki depolama alanında (ör. `eu-west-1`, İrlanda).
 - **Başlangıç yapısı:** Amazon Lightsail'de tek sunucu üzerinde Docker Compose (API, web, konsol, işçi, PostgreSQL, Redis, OpenSearch, SeaweedFS, Caddy). Kurulum 8 GB'lık pakette başladı (22 Kasım 2026'da hâlâ 8 GB); gerektiğinde 16 GB'lık pakete (4 çekirdek, 320 GB, 6 TB trafik, ayda 84 USD) büyütülür. Büyüyünce EC2 ya da yönetilen servislere geçilir; uygulama konteyner olduğu için kod değişmez.
-- **Yapay zekâ:** AWS Bedrock (Claude Haiku 5.5, AB çıkarım profili; 7 Aralık 2026 sahip kararıyla Amazon Nova yerine; Karar 57, T11). Maskeleme aynen sürer; yapay zekâ isteklerine kişisel veri girmez. Uygulamanın anahtarı yalnızca model çağırma yetkili ayrı bir IAM kullanıcısına aittir.
+- **Yapay zekâ:** AWS Bedrock (Claude Haiku 5.5, AB çıkarım profili; 7 Aralık 2026 sahip kararıyla Amazon Nova yerine; AWS kotayı açana kadar Amazon Nova 2 Lite, AB profili; Karar 57, T11). Maskeleme aynen sürer; yapay zekâ isteklerine kişisel veri girmez. Uygulamanın anahtarı yalnızca model çağırma yetkili ayrı bir IAM kullanıcısına aittir.
 - **Erişim:** Kurulum `rengarenk-kurulum` IAM kullanıcısıyla (yalnızca Lightsail, Bedrock çağırma, harcama okuma) bu bilgisayardaki `rengarenk` AWS CLI profilinden yapılır; aylık 10 USD bütçe uyarısı kurulu.
 - **Şifreleme:** disk şifrelemenin yanında telefon numarası, mesajlar ve işlem kaydındaki IP uygulama düzeyinde şifrelenir (mevcut kod); anahtarlar SOPS ile şifreli sırlarda.
 - **Kayıtlar:** 5651 trafik kayıtları 2 yıl boyunca bütünlük özetiyle saklanır. Saklama yerinin yurt dışı olmasının sorun olup olmadığı avukata sorulur.
@@ -843,7 +843,7 @@ Rengarenk Ajanı, yönetim konsolunda çalışan bir yapay zekâ operasyon ajan�
 - **Önerir, onay bekler:** fiyat ve paket değişiklikleri, toplu kampanya gönderimi, kalıcı engelleme, iadeler (yalnızca sahip onaylar), reklam bütçesi değişikliği, yeni segment ve kampanya fikirleri.
 - **Hiç yapamaz:** iade yapmak, kişisel veriyi dışa aktarmak, çalışan yetkisi değiştirmek, kayıt silmek, kullanıcıya hukuki taahhütte bulunmak, ödeme bilgisine erişmek.
 - **Güvenlik kuralları:** günlük işlem limitleri (ör. en fazla 50 askıya alma), emin olmadığında insana bırakma, tek tuşla tamamen durdurma ve haftalık karne (kaç işlem yaptı, insanlar kaçını geri aldı).
-- **Veri:** Yapay zekâ sağlayıcısına gönderilen veri yurt dışı aktarımı sayılır. Telefon, isim ve benzeri bilgiler gönderilmeden önce maskelenir; standart sözleşme imzalanır ve aylık maliyet tavanı konur. Sağlayıcı: tüm görevlerde AWS Bedrock (Claude Haiku 5.5, AB bölgesi; teknik özellik araştırması Nova 2 Lite, ABD, yalnızca araç adı) (teknik tasarım T11).
+- **Veri:** Yapay zekâ sağlayıcısına gönderilen veri yurt dışı aktarımı sayılır. Telefon, isim ve benzeri bilgiler gönderilmeden önce maskelenir; standart sözleşme imzalanır ve aylık maliyet tavanı konur. Sağlayıcı: tüm görevlerde AWS Bedrock (Claude Haiku 5.5, kota açılana kadar Nova 2 Lite, AB bölgesi; teknik özellik araştırması Nova 2 Lite, ABD, yalnızca araç adı) (teknik tasarım T11).
 
 ## Karar 42: Kullanıcı tarafında yapay zekâ
 
@@ -1093,7 +1093,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 * [ ] Avukata (Karar 60–63, 7 Aralık 2026): bireyselin garaj aracını bir talebe iletmesi ya da takasa koyması yönetmelik anlamında ilan sayılır mı, EİDS onayı yeter mi; bireyselin yılda kaç araç satınca ticari faaliyet sayıldığı ve bizim denetim yükümlülüğümüz; TCKN ve plaka için aydınlatma metni; "alıcı çıkarsa haber ver" bildiriminin ticari ileti sayılıp sayılmadığı
 * [ ] EİDS erişimi gelince Karar 60–62'nin özellik anahtarı açılır (Bakanlık başvurusu 5 Aralık 2026)
 * [ ] Veri ve hizmetlere e-posta atmadan erişmenin yollarını araştır (kullanım koşulları, self-servis paketler, deneme anahtarları, konsoldaki sözleşmeler); gerekirse taslakları güncelleyip gönder: Yazışma taslakları
-* [x] Yapay zekâ sağlayıcısı: AWS Bedrock (Claude Haiku 5.5, AB bölgesi; 7 Aralık 2026'da Amazon Nova'dan, 12 Kasım 2026'da Google Vertex AI'dan değişti); maskeleme kuralları Karar 57'de; standart sözleşme AWS ile birlikte (teknik tasarım T11)
+* [x] Yapay zekâ sağlayıcısı: AWS Bedrock (Claude Haiku 5.5, kota açılana kadar Nova 2 Lite, AB bölgesi; 7 Aralık 2026'da Amazon Nova'dan, 12 Kasım 2026'da Google Vertex AI'dan değişti); maskeleme kuralları Karar 57'de; standart sözleşme AWS ile birlikte (teknik tasarım T11)
 * [x] Satıcı puanının kuralları (kim puanlar, ne zaman görünür): Karar 55
 
 ## Değişiklik kaydı

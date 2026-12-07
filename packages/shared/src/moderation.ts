@@ -47,6 +47,8 @@ export const REPORT_REASONS = {
   yasakli_kelime: { ad: 'Yasaklı kelime', oncelik: 'normal', hedefler: [] },
   /** İlan kopyalama (sazan sarmalı): başka bir galerinin ilanındaki fotoğrafın kopyası; kural açar */
   kopya_foto: { ad: 'Kopya fotoğraf', oncelik: 'yuksek', hedefler: [] },
+  /** Talep başlığı ya da açıklamasında küfür, hakaret, alay; ajan (yapay zekâ ya da küfür kuralı) açar */
+  uygunsuz_icerik: { ad: 'Uygunsuz ya da ciddiyetsiz içerik', oncelik: 'yuksek', hedefler: [] },
 } as const satisfies Record<string, ReportReason>;
 export type ReportReasonKey = keyof typeof REPORT_REASONS;
 export const REPORT_REASON_KEYS = Object.keys(REPORT_REASONS) as ReportReasonKey[];
@@ -101,7 +103,26 @@ export const FLAG_SHORT: Record<string, string> = {
   telefon: 'telefon numarası',
   baglanti: 'bağlantı',
   supheli: 'şüpheli ödeme ya da teslim yöntemi',
+  kufur: 'küfür',
+  hakaret: 'hakaret',
+  alay: 'alay ya da ciddiyetsiz talep',
+  nefret: 'nefret söylemi',
+  cinsel: 'cinsel içerik',
+  alakasiz: 'araç talebiyle ilgisiz',
 };
+
+/** Talep metninde yapay zekânın aradığı sorunlar (sahip isteği, 7 Aralık 2026) */
+export const TALEP_ICERIK_SORUNLARI = ['kufur', 'hakaret', 'alay', 'nefret', 'cinsel', 'alakasiz'] as const;
+export type TalepIcerikSorunu = (typeof TALEP_ICERIK_SORUNLARI)[number];
+
+// Yaygın küfür kökleri: kelime başında aranır (Türkçe harfler kelime sınırı sayılmaz). Yapay zekâ kapalıyken de
+// çalışır; yapay zekâ bu kuralın yakaladığını temiz sayamaz. Yanlış eşleşme yapacak kısa kökler ("got", "sik") yok.
+const KUFUR =
+  /(?<![\p{L}\p{N}])(?:(?:amk|amq|aq|oç)(?![\p{L}\p{N}])|am[ıi]na|sik(?:tir|erim|eyim|ik)|orospu|piç|yav[sş]ak|[sş]erefsiz|ibne|pezevenk|kahpe|gerizekal[ıi]|dangalak|göt(?:ün|veren|lek))/iu;
+/** Talep metninde küfür kökü var mı (kural; yapay zekâ olmadan) */
+export function kufurVar(metin: string): boolean {
+  return KUFUR.test(metin.normalize('NFC').toLocaleLowerCase('tr-TR'));
+}
 export const flagShort = (f: string) => FLAG_SHORT[f] ?? f;
 
 export const SUSPEND_HOURS = 24;
