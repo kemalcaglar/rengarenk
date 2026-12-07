@@ -626,7 +626,7 @@ pnpm format        # Biome ile biçimlendir
   `pnpm db:migrate --create-only` Prisma'nın tetikleyici ve yabancı anahtarları silen bir "x" göçü üretebilir; göç
   klasörüne bak, böyle bir göçü tutma ve uygulama. Öne çıkarmayı kaldırma ve kalıcı silme yapılmadı (sahip kararı; talepler
   silinmez, Karar 09). Kod temizliği (7 Aralık 2026): kullanılmayan dışa aktarımlar ve yalnızca testte yaşayan işlevler
-  silindi (eski OTP şemaları, `matchScore`, `weightsOf`, `donanimOku/Yaz`, `butceDegeri`, `kartOranCss` vb.); dışa
+  silindi (eski OTP şemaları, `matchScore`, `weightsOf`, `donanimOku/Yaz`, `butceDegeri`, `kartOranCss`, `DbErrorCode` vb.; RR kodlarının anlamı Teknik tasarım §7); dışa
   aktarılıp yalnızca kendi dosyasında kullanılan adlar kaldı. API'de 287, ortak pakette 155, katalogda 73 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu

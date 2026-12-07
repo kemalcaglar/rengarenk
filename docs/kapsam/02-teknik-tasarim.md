@@ -182,6 +182,11 @@ Bu değerler başlangıç içindir ve ayardadır; gerçek taleplerle ayarlanacak
 
   Apple ve Google'ın kendi iade kararları bizim kontrolümüzde değildir; yalnızca kayda geçer.
 
+  Tetikleyicilerin hata kodları (`packages/db/prisma/migrations/20261109000000_init/migration.sql`): RR001 yalnızca
+  ekleme yapılan tabloda güncelleme ya da silme; RR010 iade kaydının tutarı, ödemesi veya onayı değiştirilemez; RR011
+  onay yok; RR012 onaylanmamış; RR013 onaylayan Sahip değil; RR014 onay 72 saatten eski; RR015 tutar veya ödeme onayla
+  eşleşmiyor; RR020 karara bağlanmış onay değiştirilemez. Bu kilitler hiçbir gerekçeyle gevşetilmez.
+
 - **Hesap kapatmada iade (Karar 31, 39; sahip onayı 9 Kasım 2026):** kapatma iade yapmaz. Web'den alınıp kullanılmamış
   haklar (kalan hak en yeni satın almadan geriye dağıtılır, satın alınan adetle sınırlı) için ajan servis hesabı her
   sipariş adına Onay kuyruğunda bir iade isteği açar; istek yukarıdaki dört kilitten geçer, yalnızca Sahip onaylar.
