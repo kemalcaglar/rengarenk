@@ -15,6 +15,7 @@ import {
   TEKNIK_SATIRLAR,
   type TeknikAlan,
   type TeknikDuzeltme,
+  type TeknikMetinYzSonucu,
   type TeknikOzet,
   teknikMetniOku,
 } from '@rengarenk/shared';
@@ -151,10 +152,31 @@ export function Duzenleyici({
   }, [modelId, yilBas, yilSon, paket, vites]);
   useEffect(yukle, [yukle]);
 
-  function metniOku() {
+  /** Yapay zekânın önerip metinde ya da listede karşılığı olmadığı için alınmayanlar */
+  const [reddedilen, setReddedilen] = useState<string[]>([]);
+  const [okunuyor, setOkunuyor] = useState(false);
+
+  /** Metni API'de kurallar ve yapay zekâ okur; API'ye ulaşılamazsa yalnızca kurallar (tarayıcıda) */
+  async function metniOku() {
     setHata(null);
     setMesaj(null);
-    const r = teknikMetniOku(metin);
+    setOkunuyor(true);
+    let r: TeknikMetinYzSonucu & { durum?: string };
+    try {
+      r = await yonetim<TeknikMetinYzSonucu & { durum: string }>('catalog/teknik/metin-oku', {
+        method: 'POST',
+        body: { metin },
+      });
+    } catch {
+      r = { ...teknikMetniOku(metin), kaynak: 'kural', reddedilen: [], durum: 'hata' };
+    } finally {
+      setOkunuyor(false);
+    }
+    setReddedilen(r.reddedilen);
+    const okuyan =
+      r.kaynak === 'yz'
+        ? 'Yapay zekâ okudu'
+        : `Kurallarla okundu (yapay zekâ ${r.durum === 'kapali' ? 'görevi kapalı' : r.durum === 'butce' ? 'bütçesi doldu' : r.durum === 'yok' ? 'bağlı değil' : 'yanıt vermedi'})`;
     const alan = Object.keys(r.degerler).filter((k) => TEKNIK_GUNCEL_ALANLAR.some((a) => a.key === k)).length;
     const d = donanimDuzenle(r.donanim);
     const oge = ogeSayisi(d.liste);
@@ -166,7 +188,7 @@ export function Duzenleyici({
           `Tanınan alan yok; ${r.ekAdaylari.length} satırı aşağıdan teknik tabloya ek satır olarak ekleyebilirsin.`,
         );
       return setHata(
-        'Metinden hiçbir değer okunamadı. Satırlar "Etiket<TAB>Değer" ya da "Etiket: Değer" olmalı.',
+        'Metinden hiçbir değer okunamadı. Her satıra bir özellik yaz (ör. "Motor Gücü: 140 hp").',
       );
     }
     setForm((f) => ({ ...f, ...formaYaz(r.degerler) }));
@@ -183,7 +205,7 @@ export function Duzenleyici({
     setOkunamayan(r.okunamayan);
     setAdaylar(r.ekAdaylari);
     setMesaj(
-      `${alan} alan${r.yillar ? ', yıl aralığı' : ''} ve ${oge} donanım öğesi dolduruldu${d.disarida.length ? ` (${d.disarida.length} öğenin listede karşılığı yok)` : ''}${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
+      `${okuyan}: ${alan} alan${r.yillar ? ', yıl aralığı' : ''} ve ${oge} donanım öğesi dolduruldu${d.disarida.length ? ` (${d.disarida.length} öğenin listede karşılığı yok)` : ''}${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
     );
   }
 
@@ -241,6 +263,7 @@ export function Duzenleyici({
       setDisarida([]);
       setOkunamayan([]);
       setAdaylar([]);
+      setReddedilen([]);
       setGizli([]);
       setEkSatirlar([]);
       const m = yerine
@@ -428,22 +451,42 @@ export function Duzenleyici({
           2. Metinden doldur (isteğe bağlı)
           <textarea
             value={metin}
-            rows={7}
+            rows={10}
             placeholder={
-              '--Motor--\nMotor Gücü\t90 hp\nŞanzıman Tipi\tX-Tronic\n…\n--Donanım--\n-Güvenlik-\nABS'
+              'Genel Bakış\nMotor Gücü\t140 hp\nŞanzıman / Çekiş\tEDC / 7 Vites / Önden Çekiş\n…\nGüvenlik\nABS\nİç Donanım\nKlima'
             }
             onChange={(e) => setMetin(e.target.value)}
             className={stil.girdi1}
           />
         </label>
         <p className={stil.metin8}>
-          Teknik özellik ve donanım metnini olduğu gibi yapıştır. Tanınan satırlar aşağıdaki alanlara, üretim
-          yılı yıl aralığına, "--Donanım--" bölümündeki öğeler donanım listesinde işaretlenir. Hiçbir şey
-          kaydedilmez; kontrol edip kaydet.
+          Aracın teknik özelliklerini ve donanımını istediğin düzende yaz ya da yapıştır; satırlar araçtan
+          araca değişebilir. Yapay zekâ metni anlamlandırır: değerler aşağıdaki alanlara, üretim yılı yıl
+          aralığına, donanım satırları donanım listesindeki karşılığına yerleşir. Yalnızca metinde yazanı
+          alır: metinde geçmeyen sayı ya da listede olmayan öğe alınmaz. Hiçbir şey kaydedilmez; kontrol edip
+          kaydet.
         </p>
-        <button type="button" className="k-btn-ok" disabled={!metin.trim()} onClick={metniOku}>
-          Metni oku ve doldur
+        <button
+          type="button"
+          className="k-btn-ok"
+          disabled={!metin.trim() || okunuyor}
+          onClick={() => void metniOku()}
+        >
+          {okunuyor ? 'Okunuyor…' : 'Metni oku ve doldur'}
         </button>
+        {reddedilen.length ? (
+          <div className={stil.kutu7}>
+            <p className={stil.metin9}>
+              Metinde ya da listede karşılığı olmadığı için alınmayanlar ({reddedilen.length}): gerekirse elle
+              gir
+            </p>
+            <ul className={stil.liste2}>
+              {reddedilen.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {okunamayan.length ? (
           <div className={stil.kutu7}>
             <p className={stil.metin9}>Okunamayan satırlar ({okunamayan.length}): gerekirse elle gir</p>

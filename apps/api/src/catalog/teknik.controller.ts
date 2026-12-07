@@ -15,9 +15,11 @@ import { ZodPipe } from '../common/zod.pipe.js';
 import { RequirePermission } from '../staff/permissions.js';
 import { StaffGuard, type StaffRequest } from '../staff/staff.guard.js';
 import { TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
+import { TeknikMetinService } from './teknik-metin.service.js';
 
 const yil = z.coerce.number().int().min(1900).max(2100);
 const durumSchema = z.enum(['acik', 'kapali']).optional();
+const metinSchema = z.object({ metin: z.string().trim().min(1).max(20_000) }).strict();
 const kararSchema = z.object({ durum: z.enum(['duzeltildi', 'reddedildi']) }).strict();
 const yilSorgu = z
   .object({
@@ -70,7 +72,18 @@ const ekleSchema = z
 @Controller('staff/catalog/teknik')
 @UseGuards(StaffGuard)
 export class StaffTeknikController {
-  constructor(private readonly teknik: TeknikDuzeltmeService) {}
+  constructor(
+    private readonly teknik: TeknikDuzeltmeService,
+    private readonly metin: TeknikMetinService,
+  ) {}
+
+  /** Yazılan teknik özellik ve donanım metnini okur (kaydetmez); kurallar ve yapay zekâ, çıktı doğrulanır */
+  @Post('metin-oku')
+  @HttpCode(200)
+  @RequirePermission('kategori.ayarla')
+  metinOku(@Body(new ZodPipe(metinSchema)) b: z.output<typeof metinSchema>) {
+    return this.metin.oku(b.metin);
+  }
 
   @Get('bildirimler')
   @RequirePermission('kategori.ayarla')

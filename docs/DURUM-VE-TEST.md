@@ -218,7 +218,14 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 ### Teknik özellik ve donanım elle girilir (7 Aralık 2026, sahip kararı)
 - Ajanın teknik özellikleri internetten araştırması kaldırıldı ("yapay zekâ bunu iyi yapamıyor"). Teknik özellik ve
   donanım konsolda Katalog › Teknik özellikler'den elle girilir: "Bilgisi eksik araçlar", "Araç ara ve bilgi gir",
-  "Metinden doldur" (kural tabanlı okuma, yapay zekâ değil).
+  "Metinden doldur".
+- "Metinden doldur" (8 Aralık 2026, sahip isteği): kutuya aracın teknik özellikleri ve donanımı istenen düzende yazılır
+  ya da yapıştırılır; yapay zekâ anlamlandırır, değerler alanlara, üretim yılı yıl aralığına, donanım satırları listedeki
+  karşılığına yerleşir. Yapay zekâ yalnızca metinde yazanı alabilir: metinde geçmeyen sayı, listede olmayan donanım ya da
+  satırda yazmayan nitelik ("Klima" → "Otomatik Klima") alınmaz ve "alınmayanlar" kutusunda gösterilir. Hiçbir şey
+  kendiliğinden kaydedilmez. Yapay zekâ kapalıysa (Sistem › Yapay zekâ › "Teknik özellik metnini okuma") kurallar okur.
+  Test: Katalog › Teknik özellikler › bir motor sürümü › "Metinden doldur"a örnek metni yapıştır › "Metni oku ve doldur";
+  mesajda "Yapay zekâ okudu" yazmalı.
 - Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.

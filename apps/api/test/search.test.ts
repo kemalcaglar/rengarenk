@@ -3,6 +3,7 @@ import { uuidv7 } from '@rengarenk/db';
 import { teknikMetniOku } from '@rengarenk/shared';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AI_PROVIDER, type FakeAiProvider } from '../src/ai/ai.provider.js';
 import type { Db } from '../src/database/prisma.js';
 import { DemandSearchService } from '../src/search/demand-search.service.js';
 import { call, createTestApp, uyeOl } from './helpers.js';
@@ -695,5 +696,46 @@ describe('teknik tabloda satır gizleme ve ekleme (sahip isteği, 18 Kasım 2026
       gizli: ['segmentler', 'tork'],
       ekSatirlar: [{ bolum: 'Genel', etiket: 'Garanti', deger: '2 yıl' }],
     });
+  });
+});
+
+describe('teknik metni yapay zekâyla okuma (sahip isteği, 8 Aralık 2026)', () => {
+  it('kurallar ve yapay zekâ okur, uydurulan değer alınmaz, hiçbir şey kaydedilmez; görev kapanınca kurallar', async () => {
+    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
+    const yz = app.get<FakeAiProvider>(AI_PROVIDER);
+    const metin =
+      'Genel Bakış\nMotor Gücü\t140 hp\nŞanzıman / Çekiş\tEDC / 7 Vites\nGüvenlik\nABS\t\nFren Yardım Sistemi\t';
+    const once = await db.catalogSpecOverride.count();
+    yz.yanit = JSON.stringify({
+      degerler: { hp: 150, motorTipleri: ['Benzinli'] },
+      donanim: [{ metin: 'Fren Yardım Sistemi', oge: 'BAS (Acil Fren Desteği)' }],
+    });
+    try {
+      const r = await staffCall(app, 'POST', '/staff/catalog/teknik/metin-oku', { metin }, owner);
+      expect(r.status).toBe(200);
+      expect(r.body.kaynak).toBe('yz');
+      expect(r.body.degerler.hp).toEqual([140, 140]);
+      expect(r.body.degerler.vitesler).toEqual(['otomatik:7']);
+      expect(r.body.reddedilen).toHaveLength(2);
+      expect(r.body.donanim).toEqual([
+        { ad: 'Güvenlik', ogeler: ['ABS', 'Fren Yardım Sistemi', 'BAS (Acil Fren Desteği)'] },
+      ]);
+      expect(yz.calls.at(-1)?.system).toContain('BAS (Acil Fren Desteği)');
+      expect(yz.calls.at(-1)?.prompt).toContain('Motor Gücü\t140 hp');
+    } finally {
+      yz.yanit = null;
+    }
+    expect(await db.catalogSpecOverride.count()).toBe(once);
+    expect(await db.aiCall.count({ where: { task: 'teknik_metin' } })).toBeGreaterThan(0);
+
+    const ac = await staffCall(app, 'POST', '/staff/ai/tasks/teknik_metin', { enabled: false }, owner);
+    expect(ac.status, JSON.stringify(ac.body)).toBe(204);
+    const k = await staffCall(app, 'POST', '/staff/catalog/teknik/metin-oku', { metin }, owner);
+    expect(k.body).toMatchObject({ kaynak: 'kural', durum: 'kapali' });
+    expect(k.body.degerler.hp).toEqual([140, 140]);
+    await staffCall(app, 'POST', '/staff/ai/tasks/teknik_metin', { enabled: true }, owner);
+    expect(
+      (await staffCall(app, 'POST', '/staff/catalog/teknik/metin-oku', { metin: ' ' }, owner)).status,
+    ).toBe(400);
   });
 });

@@ -14,6 +14,7 @@ import { CatalogSpecService } from './catalog-spec.service.js';
 import { COMMONS_CLIENT, HttpCommonsClient } from './commons-client.js';
 import { StaffTeknikController } from './teknik.controller.js';
 import { TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
+import { TeknikMetinService } from './teknik-metin.service.js';
 import { createTsbClient, TSB_CLIENT } from './tsb-client.js';
 import { HttpVehiclesDbClient, VEHICLESDB_CLIENT } from './vehiclesdb-client.js';
 import { HttpVmmClient, VMM_CLIENT } from './vmm-client.js';
@@ -41,7 +42,7 @@ const providers = [
 @Module({
   imports: [StaffModule],
   controllers: [CatalogController, StaffCatalogController, StaffTeknikController],
-  providers,
+  providers: [...providers, TeknikMetinService],
   exports: [CatalogPipelineService],
 })
 export class CatalogModule {}

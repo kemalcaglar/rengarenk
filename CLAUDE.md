@@ -582,7 +582,7 @@ pnpm format        # Biome ile biçimlendir
 - **Teknik özellik ve donanım elle girilir (7 Aralık 2026, sahip kararı: "yapay zekâ bunu iyi yapamıyor"):** ajanın
   web araştırması (eski `TeknikAjanService`, `AI_ARASTIRMA_PROVIDER`, görev `teknik_kontrol`, konsolda "Ajanın
   kontrolleri" ve "Bu aracı yeniden araştır") kaldırıldı; teknik özellik ve donanım yalnızca konsoldan elle girilir
-  (Katalog › Teknik özellikler). Teknik özelliklere yapay zekâ ekleme. `catalog_spec_checks` tablosu eski kayıtlar için
+  (Katalog › Teknik özellikler). Yapay zekâ teknik özellik araştırmaz, bilgi eklemez. `catalog_spec_checks` tablosu eski kayıtlar için
   durur; ajanın eski düzeltmeleri `teknik_duzeltme` ajan işlemi olarak Ajan sayfasından geri alınabilir. İşçi açılışta
   eski kuyrukları `QueueService.retire` ile siler (bir dinleyiciyi kaldırırken bunu kullan). Talep sayfasının yıl aralığı
   kuralı `demands/teknik-aralik.ts`. Alanlar sahibin listesi `TEKNIK_GUNCEL_ALANLAR` (`eski: true` alanlar talep
@@ -590,6 +590,17 @@ pnpm format        # Biome ile biçimlendir
   `DONANIM_LISTESI`; araca özel seçenekler, ör. metalik boya, spor jant, listede yok): serbest metin `donanimEsle` ile
   listedeki öğeye çevrilir, `donanimDuzenle` kaydı listeye göre sıralar (karşılığı olmayan `disarida`, talep sayfasında
   gösterilmez); konsolda donanım tik kutularıyla seçilir. Yeni donanım öğesi eklerken `donanim.test.ts`'e eşleşme testi yaz.
+- **Teknik metni yapay zekâ okur (8 Aralık 2026, sahip isteği):** düzenleyicideki "Metinden doldur" kutusuna sahip
+  aracın teknik özelliklerini ve donanımını istediği düzende yazar; `POST staff/catalog/teknik/metin-oku`
+  (`catalog/teknik-metin.service.ts`) önce kurallarla (`teknikMetniOku`; "--Bölüm--" işaretsiz başlıklar da tanınır:
+  `TEKNIK_BASLIK`, `DONANIM_GRUBU`), sonra yapay zekâyla (görev `teknik_metin`, istem `TEKNIK_METIN_ISTEMI`) okur.
+  Yapay zekânın çıktısı ortak `teknik-metin-yz.ts` `teknikYzBirlestir` ile doğrulanır: sayı metinde geçmeli (yalnızca
+  litre → cc dönüşümü), seçim alanı listeden, metin değerinin sözcükleri metinde, vites sayısı metinde vitesle yazılı,
+  donanım satırı metinde ve öğe `DONANIM_LISTESI`'nde; öğe adındaki nitelik (otomatik, ısıtmalı, çift…, `NITELIKLER`)
+  satırda yazmalı (Nova düz "Klima"yı "Otomatik Klima" yapmıştı). Doğrulanmayan `reddedilen`'de konsolda gösterilir.
+  Hiçbir şey kaydedilmez; sahip kontrol edip kaydeder. Yapay zekâ kapalıysa ya da hata verirse kural sonucu. İstemi
+  değiştirirsen `TEKNIK_METIN_ISTEMI`'yi artır. Görev listesi veritabanında kısıtlı (`ai_task_switches_task_check`):
+  yeni yapay zekâ görevi eklerken göçle kısıta da ekle. API'de 283, ortak pakette 163 test.
 - **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
   çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
   `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),

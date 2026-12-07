@@ -272,6 +272,9 @@ const KURALLAR: [RegExp, Yaz][] = [
         if (!/^(vites|sanziman|otomatik|manuel|duz)( vites| sanziman)?$/.test(pn)) adlar.push(p);
       }
       if (!vites && adlar.length) vites = vitesOku(etiketNorm(adlar.join(' ')));
+      // "EDC / 7 Vites": ileri sayısı şanzımanın adından ayrı yazılmış olabilir
+      const adet = /(\d{1,2}) ?(?:ileri|vites|kademe|speed|hiz)/.exec(etiketNorm(v))?.[1];
+      if (vites?.endsWith(':') && adet) vites += adet;
       if (vites) d.vitesler = [vites];
       if (adlar.length) d.sanzimanlar = [adlar.join(' / ')];
       return !!(vites || d.cekisler || adlar.length);
@@ -337,6 +340,16 @@ const KURALLAR: [RegExp, Yaz][] = [
   [/surtunme|^cd$/, ar('cd')],
 ];
 
+/**
+ * Çizgisiz bölüm başlıkları (sahip isteği, 8 Aralık 2026: metin "--Bölüm--" işareti olmadan da yapıştırılır). Değersiz
+ * satır bunlardan biriyse başlıktır: teknik bölüm ya da donanım grubu. Genel donanım başlığı ("Donanım") grubu açmaz.
+ */
+const TEKNIK_BASLIK =
+  /^(genel( bakis| bilgiler| ozellikler)?|teknik (ozellikler|bilgiler)|motor( ve performans)?|performans|boyutlar|olculer|boyut(lar)? ve agirlik|agirlik( ve kapasite)?|kapasite|yakit( tuketimi)?|tuketim|sanziman( ve cekis)?|aktarma organlari|fren( ve suspansiyon)?|suspansiyon|lastikler|emisyon|batarya( ve sarj)?)$/;
+const DONANIM_GENEL = /^(donanim(lar)?|donanim (ozellikleri|listesi)|standart donanim(lar)?|ekipman(lar)?)$/;
+const DONANIM_GRUBU =
+  /^(guvenlik( donanimi| ozellikleri)?|ic donanim|dis donanim|konfor( donanimi)?|multimedya( ve teknoloji)?|teknoloji|eglence( ve iletisim)?|bilgi eglence|aydinlatma|surus (destek|yardim)( sistemleri)?|surus asistanlari|koltuklar)$/;
+
 /** Değeri olmayan bilgi satırları (katalogdan gelir, okunmaz ama "okunamadı" da sayılmaz) */
 const BILGI = /^(yakit|yakit tipi|yakit turu|marka|model|seri|paket|donanim paketi|versiyon)$/;
 
@@ -379,6 +392,25 @@ export function teknikMetniOku(metin: string): TeknikMetinSonucu {
       continue;
     }
     const [etiket, deger] = bol(satir.replace(/^\s*[-•*·]\s+/, ''));
+    if (!deger) {
+      const n = etiketNorm(etiket);
+      if (DONANIM_GENEL.test(n)) {
+        donanimda = true;
+        grup = null;
+        continue;
+      }
+      if (DONANIM_GRUBU.test(n)) {
+        donanimda = true;
+        grupAc(etiket);
+        continue;
+      }
+      // Donanımdan sonra teknik bir başlık gelirse teknik bölüme dönülür
+      if (TEKNIK_BASLIK.test(n)) {
+        donanimda = false;
+        bolum = bolumEsle(etiket);
+        continue;
+      }
+    }
     if (donanimda) {
       const oge = donanimOgesi(etiket, deger);
       if (!oge) continue;

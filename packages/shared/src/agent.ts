@@ -14,6 +14,8 @@ export const AI_TASKS = {
   rapor: { ad: 'Raporlar ve neden analizi', kritik: false },
   kampanya: { ad: 'Kampanya ve şablon metinleri', kritik: false },
   toplu_yukleme: { ad: 'Toplu portföy yükleme', kritik: false },
+  /** Konsolda sahibin yazdığı teknik özellik ve donanım metnini okuma (araştırma yapmaz; 8 Aralık 2026) */
+  teknik_metin: { ad: 'Teknik özellik metnini okuma', kritik: false },
 } as const;
 export type AiTask = keyof typeof AI_TASKS;
 export const AI_TASK_KEYS = Object.keys(AI_TASKS) as AiTask[];
