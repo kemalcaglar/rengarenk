@@ -327,8 +327,8 @@ export default function TalepDetay() {
             .filter(Boolean)
             .join(' · ')}
         </T>
-        <ButceSatiri butce={tumButce} takas={t.takas ?? null} />
         <SahipSeridi owner={t.owner} />
+        <ButceSatiri butce={tumButce} takas={t.takas ?? null} />
         {foto ? (
           <Modal visible={buyuk} animationType="fade" onRequestClose={() => setBuyuk(false)} transparent>
             <View style={{ flex: 1, backgroundColor: 'rgba(14,17,26,0.96)' }}>
@@ -831,7 +831,7 @@ function ButceSatiri({ butce, takas }: { butce: string; takas: TakasKartVeri | n
   const yazi = takas ? takasButcesi(takas.nakit) : butce;
   if (!yazi) return null;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
       <T style={{ fontSize: 13, color: colors.muted }}>Bütçe</T>
       <T style={{ fontSize: 18, fontWeight: '800', color: colors.link }}>{yazi}</T>
       {takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
@@ -841,7 +841,7 @@ function ButceSatiri({ butce, takas }: { butce: string; takas: TakasKartVeri | n
 
 /**
  * İlan sahibi şeridi (sahip isteği, 7 Aralık 2026: "ilan açanın bilgileri çok altta kalıyor"): fotoğrafın üstünde,
- * başlığın hemen altında; galeri adına talepte dokununca galeri profili açılır. Mesaj ve arama alttaki sabit çubukta.
+ * başlığın hemen altında, bütçe satırı onun altında (sahip isteği); galeri adına talepte dokununca galeri profili açılır. Mesaj ve arama alttaki sabit çubukta.
  */
 function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
   const galeri = owner.galeri ?? null;

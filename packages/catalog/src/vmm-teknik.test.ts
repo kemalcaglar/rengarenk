@@ -2,6 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   birimli,
+  elektrikliDegilse,
   readVmmTeknik,
   teknikBirlestir,
   teknikOku,
@@ -230,5 +231,15 @@ describe('tipin vitesi TSB adından (sahip bildirimi, 18 Kasım 2026)', () => {
     expect(tipTeknik([vmm], acik, tip, ['otomatik'])?.vitesler).toEqual(['otomatik:7']);
     expect(tipTeknik([yalnizManuel], acik, tip, ['otomatik'])).toBeNull();
     expect(tipTeknik([yalnizManuel], acik, tip)?.vitesler).toEqual(['manuel:5']);
+  });
+});
+
+describe('batarya ve menzil yalnızca elektrikli ve hibritte (sahip bildirimi, 7 Aralık 2026)', () => {
+  it('benzinli kayıttaki batarya düşer, hibritte kalır', () => {
+    const d = { batarya: 9.8, menzil: 50, tuketim: 5.6 };
+    expect(elektrikliDegilse(d, 'benzin')).toEqual({ tuketim: 5.6 });
+    expect(elektrikliDegilse(d, null)).toEqual({ tuketim: 5.6 });
+    expect(elektrikliDegilse(d, 'hibrit')).toEqual(d);
+    expect(elektrikliDegilse(d, 'elektrik')).toEqual(d);
   });
 });

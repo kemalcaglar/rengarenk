@@ -5,9 +5,11 @@ import { HesapMenusu } from './hesap-menusu';
 import { Logo } from './logo';
 import { MenuCekmecesi } from './menu-cekmecesi';
 import stil from './site-header.module.css';
+import { UstKisayollar } from './ust-kisayollar';
 
 /**
- * Üst çubuk (tasarım: Anasayfa.dc.html, Taleplerim.dc.html): logo, talep arama, hesap (girişliyse avatar ve ad,
+ * Üst çubuk (tasarım: Anasayfa.dc.html, Taleplerim.dc.html): logo, talep arama, girişliyken kısayollar (Taleplerim,
+ * Garajım, Mesajlarım, Favoriler ve aramalar; sahip isteği, 7 Aralık 2026), hesap (girişliyse avatar ve ad,
  * değilse "Giriş yap") ve "Talep oluştur". Telefonda logonun solunda ☰ (AnasayfaMobil.dc.html: menü ve kategoriler).
  */
 export async function SiteHeader() {
@@ -54,6 +56,8 @@ export async function SiteHeader() {
             Ara
           </button>
         </form>
+        <span aria-hidden="true" className={`rr-yalniz-genis ${stil.bosluk}`} />
+        <UstKisayollar />
         <HesapMenusu />
       </div>
     </header>

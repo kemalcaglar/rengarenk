@@ -162,6 +162,7 @@ export function MenuCekmecesi({ kategoriler }: { kategoriler: MenuKategori[] }) 
             {giris ? (
               // Hesabım bağlantıları (geniş ekranda sayfanın kenarındaki Hesabım menüsü)
               <nav aria-label="Hesabım" className={stil.kutu5}>
+                <p className={stil.metin11}>Hesabım</p>
                 {ogeler
                   .filter((o) => o.href && o.href !== '/yardim')
                   .map((o) => (

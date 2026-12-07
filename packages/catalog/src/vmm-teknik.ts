@@ -13,7 +13,7 @@ import { bodyOf, driveOf, gearboxOf, vmmSeries } from './vmm.js';
  * yalnızca Türkiye'de satılan tiple (TSB) eşleşen motorun değerleri kullanılır: aynı marka ve seri, yakıt, yıl, güç
  * ±2 hp (yoksa hacim ±0,05 L) ve vites türü. Veri ODbL 1.0 (atıf Veri kaynakları sayfasında).
  */
-export const VMM_TEKNIK_PARSER = '2026-11-17-2';
+export const VMM_TEKNIK_PARSER = '2026-12-07-1';
 export const VMM_JSON_ASSET = 'vehicle-data-json.zip';
 
 /** Bir motor kaydı (katalog adlarıyla) */
@@ -190,6 +190,16 @@ interface JsonMarka {
   }[];
 }
 
+/**
+ * Batarya ve menzil yalnızca elektrikli ve hibritte (sahip bildirimi, 7 Aralık 2026: benzinli Megane 1.3 TCe'de
+ * "Batarya 9,8 kWh" yazıyordu; kaynaktaki Megane Estate 1.3 TCe kaydına plug-in hibritin değeri yazılmış).
+ */
+export function elektrikliDegilse(d: VmmDetay, yakit: Fuel | null): VmmDetay {
+  if (yakit === 'elektrik' || yakit === 'hibrit') return d;
+  const { batarya: _b, menzil: _m, ...kalan } = d;
+  return kalan;
+}
+
 /** Sürüm dosyasından (zip içinde json/<marka>.json) motor kayıtları */
 export function readVmmTeknik(zip: Uint8Array): VmmMotor[] {
   const entries = unzipSync(zip, {
@@ -250,7 +260,7 @@ export function readVmmTeknik(zip: Uint8Array): VmmMotor[] {
               vitesSayisi: Number(/(\d{1,2})-speed/i.exec(vitesMetni)?.[1]) || null,
               cekis: driveOf(String(e.drivetrain ?? ''), etiket),
               etiket,
-              d: vmmDetay(e),
+              d: elektrikliDegilse(vmmDetay(e), vmmYakit(e.fuelType as string)),
             });
           }
         }

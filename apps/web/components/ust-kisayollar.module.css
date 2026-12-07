@@ -1,0 +1,35 @@
+.kutu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.bag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: calc(var(--rr-buton-kose) * 10 / 14);
+  color: var(--rr-ust-yazi, #1e2333);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.bag:hover {
+  background: rgba(30, 35, 51, 0.06);
+}
+.bag[aria-current="page"] {
+  background: rgba(91, 140, 255, 0.14);
+}
+/* Dar masaüstünde yalnızca simge (ad `title` ve ekran okuyucuda kalır) */
+@media (max-width: 1240px) {
+  .ad {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

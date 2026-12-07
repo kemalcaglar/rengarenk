@@ -573,7 +573,11 @@ pnpm format        # Biome ile biçimlendir
   `boya-semasi.ts` (web `components/arac-semasi.tsx`, mobil `components/talep/ortak.tsx`), sahibin şemasıyla: renkler
   `PAINT_STATES` (orijinal #999999, şemada açığı `BOYA_ORIJINAL_SEMA`; lokal #FE9546; boya #4083C9; değişen #FF5E39),
   parçada B / LB / D (`BOYA_HARF`, orijinalde yazı yok), lejant üstte; "belirtilmemiş" durumu yok, değeri olmayan
-  parça her yerde orijinal (sahip kararı). Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
+  parça her yerde orijinal (sahip kararı).
+  Talep sayfasında ilan sahibi bütçenin ve takas kartının üstünde (web sağ sütun, mobil başlık altı). Web üst çubuğunda
+  girişliyken kısayollar (`components/ust-kisayollar.tsx`: Taleplerim, Garajım, Mesajlarım, Favoriler ve aramalar; dar
+  masaüstünde yalnızca simge, telefonda ☰ çekmecesinde "Hesabım" başlığı altında). Motor kayıtlarında batarya ve menzil
+  yalnızca elektrikli ve hibritte (`elektrikliDegilse`, `VMM_TEKNIK_PARSER = '2026-12-07-1'`; benzinli Megane'de 9,8 kWh). Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

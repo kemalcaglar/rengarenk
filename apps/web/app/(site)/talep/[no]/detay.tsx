@@ -725,10 +725,6 @@ export function TalepDetay({
         </div>
 
         <aside aria-label="Talep sahibi" className={stil.kutu33}>
-          {t.takas ? <TakasKarti k={t.takas} sahibi={sahip.isYou} /> : null}
-          {garaj && giris && yayinda && !sahip.isYou ? (
-            <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
-          ) : null}
           <section className={stil.kutu15}>
             <div className={stil.kutu34}>
               <span aria-hidden="true" className={stil.metin25}>
@@ -877,6 +873,11 @@ export function TalepDetay({
               />
             ) : null}
           </section>
+          {/* Takas kartı ve garajdan iletme talep sahibinin kartının altında (sahip isteği, 7 Aralık 2026) */}
+          {t.takas ? <TakasKarti k={t.takas} sahibi={sahip.isYou} /> : null}
+          {garaj && giris && yayinda && !sahip.isYou ? (
+            <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
+          ) : null}
 
           <section aria-labelledby="guvenlik" className={stil.kutu38}>
             <h2 id="guvenlik" className={stil.baslik6}>
