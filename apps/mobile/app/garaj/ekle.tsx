@@ -20,6 +20,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FotoGoruntuleyici } from '../../components/foto';
 import { Ikon } from '../../components/ikon';
 import { T, TInput } from '../../components/t';
 import { girdiStil, kartStil, ParcaSecimi, Secici } from '../../components/talep/ortak';
@@ -129,6 +130,7 @@ export default function GarajaEkle() {
   const [tckn, setTckn] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [buyuk, setBuyuk] = useState<number | null>(null);
 
   useEffect(() => {
     if (p.id) {
@@ -510,7 +512,8 @@ export default function GarajaEkle() {
               {(d?.fotolar ?? []).map((f, i) => (
                 <Pressable
                   key={f.id}
-                  accessibilityLabel={`Fotoğraf ${i + 1}, seçenekler için basılı tut`}
+                  accessibilityLabel={`Fotoğraf ${i + 1}, büyütmek için dokun, seçenekler için basılı tut`}
+                  onPress={() => setBuyuk(i)}
                   onLongPress={() =>
                     Alert.alert('Fotoğraf', undefined, [
                       { text: 'Vazgeç', style: 'cancel' },
@@ -540,15 +543,38 @@ export default function GarajaEkle() {
                     ])
                   }
                   style={{
-                    width: '23.5%',
-                    aspectRatio: 1,
+                    width: '31.8%',
+                    aspectRatio: 4 / 3,
                     borderRadius: butonOran(10),
                     overflow: 'hidden',
                     borderWidth: i === 0 ? 2 : 1,
                     borderColor: i === 0 ? colors.blue : colors.line,
                   }}
                 >
-                  <Image source={{ uri: `${API}${f.url}` }} style={{ width: '100%', height: '100%' }} />
+                  <Image
+                    source={{ uri: `${API}${f.url}` }}
+                    style={{ width: '100%', height: '100%' }}
+                    resizeMode="cover"
+                  />
+                  {i === 0 ? (
+                    <T
+                      style={{
+                        position: 'absolute',
+                        left: 4,
+                        bottom: 4,
+                        fontSize: 10,
+                        fontWeight: '800',
+                        color: colors.onBlue,
+                        backgroundColor: colors.blue,
+                        borderRadius: radii.etiket,
+                        overflow: 'hidden',
+                        paddingHorizontal: 6,
+                        paddingVertical: 1,
+                      }}
+                    >
+                      Kapak
+                    </T>
+                  ) : null}
                 </Pressable>
               ))}
               {(d?.fotolar.length ?? 0) < GARAGE_PHOTO_MAX ? (
@@ -557,8 +583,8 @@ export default function GarajaEkle() {
                   onPress={fotoEkle}
                   disabled={busy === 'foto'}
                   style={{
-                    width: '23.5%',
-                    aspectRatio: 1,
+                    width: '31.8%',
+                    aspectRatio: 4 / 3,
                     borderRadius: butonOran(10),
                     borderWidth: 1.5,
                     borderStyle: 'dashed',
@@ -573,9 +599,14 @@ export default function GarajaEkle() {
                 </Pressable>
               ) : null}
             </View>
+            <FotoGoruntuleyici
+              fotolar={(d?.fotolar ?? []).map((f) => f.url)}
+              sira={buyuk}
+              kapat={() => setBuyuk(null)}
+            />
             <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
-              {d?.fotolar.length ?? 0} / en az {GARAGE_PHOTO_MIN} · ilk fotoğraf kapak olur · basılı tutunca
-              kapak yap ya da sil
+              {d?.fotolar.length ?? 0} / en az {GARAGE_PHOTO_MIN} · ilk fotoğraf kapak olur · dokununca büyür,
+              basılı tutunca kapak yap ya da sil
             </T>
             <T
               style={{

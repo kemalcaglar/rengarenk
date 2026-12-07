@@ -457,6 +457,26 @@ export default function TalepOlustur() {
   );
   const acik = new Set(kategoriler.flatMap((c) => [c.slug, ...c.children.map((x) => x.slug)]));
 
+  // Garaj açıkken takas bütçe sorusunun altında sorulur; bütçe başka yerde sorulmaz (sahip kuralı, 7 Aralık 2026).
+  // Anahtar kapalıyken ya da kategoride bütçe yoksa takas eski yerinde (Konum ve iletişim) kalır.
+  const takasAlani = alanlar.find((f) => f.key === 'takas');
+  const takasButcede = Boolean(
+    garajAcik &&
+      takasAlani &&
+      gorunur(takasAlani) &&
+      adimAlanlari('kriterler').some((f) => f.key === 'butce'),
+  );
+  const takasSecimi = (f: CategoryField) => (
+    <TakasSecimi
+      deger={deger(f) as boolean | undefined}
+      arac={takasArac}
+      onDeger={(v) => yaz(f)(v)}
+      onArac={(v) => {
+        kirli.current = true;
+        setTakasArac(v);
+      }}
+    />
+  );
   const kart = (children: ReactNode, key?: string) => (
     <View key={key} style={{ ...kartStil, marginBottom: 10 }}>
       {children}
@@ -913,6 +933,7 @@ export default function TalepOlustur() {
                 veri.alternatifler.length < MAX_ALTERNATIVES ? () => alternatifEkle(true) : undefined
               }
               kaydir={gorunurYap}
+              butceAlti={takasButcede && takasAlani ? takasSecimi(takasAlani) : undefined}
             />
           </>
         ) : null}
@@ -1061,20 +1082,10 @@ export default function TalepOlustur() {
               .filter(
                 (f) => f.step === 'konum_iletisim' && !['konum', 'aciklama'].includes(f.key) && gorunur(f),
               )
+              .filter((f) => !(f.key === 'takas' && takasButcede))
               .map((f) =>
                 f.key === 'takas' && garajAcik
-                  ? kart(
-                      <TakasSecimi
-                        deger={deger(f) as boolean | undefined}
-                        arac={takasArac}
-                        onDeger={(v) => yaz(f)(v)}
-                        onArac={(v) => {
-                          kirli.current = true;
-                          setTakasArac(v);
-                        }}
-                      />,
-                      f.key,
-                    )
+                  ? kart(takasSecimi(f), f.key)
                   : kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key),
               )}
             <T style={{ fontSize: 16, fontWeight: '800', marginTop: 10, marginBottom: 8 }}>
@@ -1261,7 +1272,10 @@ function Kriterler({
   hataOf,
   alternatifEkle,
   kaydir,
+  butceAlti,
 }: {
+  /** Bütçe sorusunun altında gösterilen (takas seçimi; bütçe yalnızca orada sorulur, sahip kuralı 7 Aralık 2026) */
+  butceAlti?: ReactNode;
   /** Yeni açılan soruyu görünür yapar (y, h: kartın sayfa içeriğindeki konumu ve yüksekliği) */
   kaydir: (y: number, h: number) => void;
   alanlar: CategoryField[];
@@ -1559,6 +1573,11 @@ function Kriterler({
                   {gecildi ? '✓ Fark etmez' : 'Fark etmez'}
                 </T>
               </Pressable>
+            ) : null}
+            {f.key === 'butce' && butceAlti ? (
+              <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#EEF0F5' }}>
+                {butceAlti}
+              </View>
             ) : null}
           </>,
           f.key,

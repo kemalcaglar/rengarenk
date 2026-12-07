@@ -1,0 +1,194 @@
+/* Garaj fotoğrafları: kırpılmadan sığar, kenarlarda bulanık kopya (talep sayfasıyla aynı yöntem) */
+.cerceve {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: #eef3ff;
+}
+.bulanik {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) saturate(1.1);
+  transform: scale(1.15);
+  opacity: 0.6;
+}
+.tam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.buyutDugme {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.kucuk {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Galeri: büyük çerçeve ve küçük resim şeridi */
+.galeri {
+  background: var(--rr-kart, #ffffff);
+  border: 1px solid var(--rr-cizgi, #e3e6ef);
+  border-radius: var(--rr-kart-kose);
+  overflow: hidden;
+}
+.galeri > .cerceve {
+  max-height: 560px;
+}
+.bos {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 560px;
+  width: 100%;
+  background: #eef3ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.solUst {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ok {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  margin-top: -21px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--rr-murekkep, #1e2333);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(30, 35, 51, 0.18);
+}
+.okSol {
+  left: 12px;
+}
+.okSag {
+  right: 12px;
+}
+.sayac {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffffff;
+  background: rgba(30, 35, 51, 0.62);
+  padding: 5px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.buyutEtiket {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(30, 35, 51, 0.62);
+  padding: 5px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.serit {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.seritDugme {
+  flex: 0 0 96px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: calc(var(--rr-kart-kose) * 8 / 18);
+  overflow: hidden;
+  background: #eef3ff;
+  cursor: pointer;
+  opacity: 0.72;
+}
+.seritSecili {
+  border-color: var(--rr-mavi, #5b8cff);
+  opacity: 1;
+}
+
+/* Ekspertiz penceresi */
+.perde {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(14, 17, 26, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px;
+}
+.perdeArka {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.rapor {
+  position: relative;
+  z-index: 1;
+  width: min(960px, 100%);
+  height: min(88vh, 1200px);
+  background: var(--rr-kart, #ffffff);
+  border-radius: var(--rr-kart-kose);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.raporUst {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rr-cizgi, #e3e6ef);
+  font-size: 15px;
+}
+.kapat {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #f3f5fa;
+  color: var(--rr-murekkep, #1e2333);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.raporCerceve {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #f3f5fa;
+}

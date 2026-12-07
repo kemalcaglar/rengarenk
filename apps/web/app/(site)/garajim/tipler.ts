@@ -54,6 +54,10 @@ export interface Talipler {
     butce: string;
     takas: boolean;
     skor: number;
+    /** Bütçe içinde "tam", pazarlık payı içinde "yakin" */
+    uyum?: 'tam' | 'yakin';
+    /** TL; artı = beklenen fiyat bütçenin üstünde, eksi = altında */
+    fark?: number;
     iletildi: boolean;
   }[];
 }

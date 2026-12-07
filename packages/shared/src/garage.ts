@@ -18,6 +18,11 @@ export const GARAGE_SLOT_PRODUCT = 'garaj_yeri';
 export const GARAGE_BUYER_WEEKLY = 3;
 /** Hatırlatma günleri: bitişten 30 ve 7 gün önce (Karar 64; ek garaj yerinin bitişi de) */
 export const GARAGE_REMINDER_DAYS = [30, 7] as const;
+/**
+ * Pazarlık payı (sahip isteği, 7 Aralık 2026): beklenen fiyat talebin bütçesinden bu kadar yukarıda ya da aşağıda olan
+ * talepler de "bütçesine yakın" olarak gösterilir, iletilebilir ve alıcı bildirimi gider.
+ */
+export const GARAGE_PRICE_TOLERANCE = 200_000;
 export const GARAGE_PHOTO_MIN = 4;
 export const GARAGE_PHOTO_MAX = 20;
 

@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { type GarageVehicle, type Prisma, uuidv7 } from '@rengarenk/db';
 import {
+  butceFarki,
   type CategoryDefinition,
   COLORS,
   compactBudget,
@@ -21,6 +22,7 @@ import {
   GARAGE_FREE_SLOTS,
   GARAGE_PHOTO_MAX,
   GARAGE_PHOTO_MIN,
+  GARAGE_PRICE_TOLERANCE,
   GARAGE_REMINDER_KINDS,
   GARAGE_SLOT_MONTHS,
   GARAGE_SLOT_PRODUCT,
@@ -96,6 +98,8 @@ const DEMAND_SELECT = {
 export interface Talip {
   demand: DemandRow;
   skor: number;
+  /** Beklenen fiyatın bütçeye uzaklığı (TL): 0 bütçe içinde, artı üstünde, eksi altında (pazarlık payı içinde) */
+  fark: number;
 }
 
 /**
@@ -441,6 +445,94 @@ export class GarageService {
       butceMin: butceler.length ? Math.min(...butceler) : null,
       butceMax: butceler.length ? Math.max(...butceler) : null,
     };
+  }
+
+  // ── Araç sayfası ──────────────────────────────────────────────
+
+  /**
+   * Garaj aracının sayfası (sahip isteği, 7 Aralık 2026): fotoğraflar, araç bilgisi, boya ve hasar, açıklama, ekspertiz.
+   * Görebilenler: sahibi; aracın iletildiği alıcı (fiyat iletirken gösterildiyse); araç yayındaki bir talepte takasa
+   * konduysa giriş yapmış herkes. Plaka, kimlik ve ilçe yalnızca sahibine (plaka hiç gösterilmez).
+   */
+  async sayfa(viewerId: string, id: string) {
+    const [v] = await this.satirlar({ id });
+    if (!v) throw new NotFoundException('Araç bulunamadı');
+    const sahibi = v.userId === viewerId;
+    const iletim = sahibi ? null : await this.iletimOf(id, viewerId);
+    const takas =
+      !sahibi && !iletim && v.status === 'AKTIF' && v.verify === 'DOGRULANDI'
+        ? await this.db.demand.findFirst({
+            where: { tradeVehicleId: id, status: 'PUBLISHED' },
+            select: { no: true },
+          })
+        : null;
+    if (!sahibi && !iletim && !takas) throw new NotFoundException('Araç bulunamadı');
+    if (sahibi && v.status === 'CIKARILDI') throw new NotFoundException('Araç garajında yok');
+    const [a] = await this.goster([v]);
+    if (!a) throw new NotFoundException('Araç bulunamadı');
+    const n = (await vehicleNames(this.db, [v]))(v);
+    const satista = v.status === 'AKTIF' && v.verify === 'DOGRULANDI';
+    const fiyat =
+      v.expectedPriceTl === null ? null : sahibi || iletim?.showPrice ? Number(v.expectedPriceTl) : null;
+    return {
+      id: v.id,
+      rol: sahibi ? ('sahip' as const) : iletim ? ('alici' as const) : ('takas' as const),
+      ad: a.ad,
+      kisaAd: a.kisaAd,
+      katalog: {
+        marka: n.marka || null,
+        seri: n.seri ?? null,
+        model: n.model ?? null,
+        paket: n.paket ?? null,
+      },
+      kategori: a.kategori,
+      yil: v.year,
+      km: v.km,
+      yakit: ad(FUELS, v.fuel),
+      vites: ad(GEARBOXES, v.gearbox),
+      renk: ad(COLORS, v.color),
+      il: v.il || null,
+      ilce: sahibi ? v.ilce : null,
+      ozet: a.ozet,
+      dogrulandi: v.verify === 'DOGRULANDI',
+      satista,
+      durum: sahibi ? a.durum : null,
+      dogrulama: sahibi ? a.dogrulama : null,
+      dogrulamaAd: sahibi ? a.dogrulamaAd : null,
+      fotolar: v.status === 'CIKARILDI' ? [] : a.fotolar.map((f) => f.url),
+      ekspertiz: v.status === 'CIKARILDI' ? null : a.ekspertiz,
+      hasar: a.veri.hasar,
+      aciklama: v.description,
+      fiyat,
+      talepNo: iletim ? iletim.talepNo : takas ? Number(takas.no) : null,
+      hatirlatmalar: sahibi ? a.hatirlatmalar : [],
+      teknikAnahtar: {
+        seriesKey: v.seriesKey,
+        modelKey: v.modelKey,
+        trimKey: v.trimKey,
+        year: v.year,
+        fuel: v.fuel,
+        gearbox: v.gearbox,
+      },
+    };
+  }
+
+  /** Bu kişiye iletilmiş mi (alıcısı olduğu sohbette); en son iletim */
+  private async iletimOf(vehicleId: string, viewerId: string) {
+    const fs = await this.db.garageForward.findMany({
+      where: { vehicleId },
+      orderBy: { createdAt: 'desc' },
+      select: { showPrice: true, demandId: true, conversationId: true },
+    });
+    if (!fs.length) return null;
+    const c = await this.db.conversation.findMany({
+      where: { id: { in: fs.map((f) => f.conversationId) }, buyerUserId: viewerId },
+      select: { id: true },
+    });
+    const f = fs.find((x) => c.some((y) => y.id === x.conversationId));
+    if (!f) return null;
+    const d = await this.db.demand.findUnique({ where: { id: f.demandId }, select: { no: true } });
+    return { showPrice: f.showPrice, talepNo: d ? Number(d.no) : null };
   }
 
   // ── Fotoğraf ve ekspertiz ─────────────────────────────────────
@@ -844,16 +936,29 @@ export class GarageService {
     };
   }
 
-  /** Bir talebin garaj aracına skoru (eşik altıysa null) */
-  async skor(v: GarageVehicle, d: DemandRow): Promise<number | null> {
+  /**
+   * Bir talebin garaj aracına uyumu (eşik altıysa null). Bütçe pazarlık payı kadar genişletilir (sahip isteği,
+   * 7 Aralık 2026: ±200.000 TL); `fark` fiyatın asıl bütçeye uzaklığıdır (0 = bütçe içinde, "tam uyuyor").
+   */
+  async uyum(v: GarageVehicle, d: DemandRow): Promise<{ skor: number; fark: number } | null> {
     if (d.categoryId !== v.categoryId || !d.schemaVersion || d.userId === v.userId) return null;
     const def = await this.def(d.categoryId, d.schemaVersion);
     if (!def) return null;
-    const r = evaluateMatch(def, d.data as unknown as MatchDemand, this.aracOf(v), {
+    const talep = d.data as unknown as MatchDemand;
+    const fiyat = v.expectedPriceTl === null ? null : Number(v.expectedPriceTl);
+    const r = evaluateMatch(def, talep, this.aracOf(v), {
       kimden: 'sahibinden',
-      fiyatYok: v.expectedPriceTl === null,
+      fiyatYok: fiyat === null,
+      fiyatPayi: GARAGE_PRICE_TOLERANCE,
     });
-    return r.ok && r.score >= MATCH_MIN_SCORE ? r.score : null;
+    if (!r.ok || r.score < MATCH_MIN_SCORE) return null;
+    const fark = butceFarki(talep.alternatifler?.[r.alternative]?.butce, fiyat);
+    if (Math.abs(fark) > GARAGE_PRICE_TOLERANCE) return null;
+    return { skor: r.score, fark };
+  }
+
+  async skor(v: GarageVehicle, d: DemandRow): Promise<number | null> {
+    return (await this.uyum(v, d))?.skor ?? null;
   }
 
   /** Araca uyan yayındaki talepler, en yüksek skor önce */
@@ -866,10 +971,11 @@ export class GarageService {
     });
     const out: Talip[] = [];
     for (const d of ds) {
-      const s = await this.skor(v, d);
-      if (s !== null) out.push({ demand: d, skor: s });
+      const u = await this.uyum(v, d);
+      if (u) out.push({ demand: d, ...u });
     }
-    return out.sort((a, b) => b.skor - a.skor);
+    // Önce bütçesine tam uyanlar, sonra pazarlık payındakiler; her grupta skor
+    return out.sort((a, b) => Number(a.fark !== 0) - Number(b.fark !== 0) || b.skor - a.skor);
   }
 
   /** Garaj kartındaki "Aracına talip olanlar" listesi */
@@ -899,6 +1005,8 @@ export class GarageService {
         ),
         takas: (t.demand.data as { alanlar?: { takas?: unknown } }).alanlar?.takas === true,
         skor: t.skor,
+        uyum: t.fark === 0 ? ('tam' as const) : ('yakin' as const),
+        fark: t.fark,
         iletildi: iletilen.has(t.demand.id),
       })),
     };
@@ -930,26 +1038,34 @@ export class GarageService {
       ozet: string;
       foto: string | null;
       skor: number;
+      uyum: 'tam' | 'yakin';
+      fark: number;
       dogrulandi: boolean;
       beklenenFiyat: number | null;
       iletildi: boolean;
     }[] = [];
     for (const [i, r] of rows.entries()) {
-      const s = await this.skor(r, d);
+      const u = await this.uyum(r, d);
       const a = g[i];
-      if (s === null || !a) continue;
+      if (!u || !a) continue;
       uyan.push({
         id: r.id,
         ad: a.ad,
         ozet: a.ozet,
         foto: a.fotolar[0]?.url ?? null,
-        skor: s,
+        skor: u.skor,
+        uyum: u.fark === 0 ? 'tam' : 'yakin',
+        fark: u.fark,
         dogrulandi: r.verify === 'DOGRULANDI',
         beklenenFiyat: a.veri.beklenenFiyat,
         iletildi: iletilen.has(r.id),
       });
     }
-    return { kendi: false, garajVar, uyan: uyan.sort((a, b) => b.skor - a.skor) };
+    return {
+      kendi: false,
+      garajVar,
+      uyan: uyan.sort((a, b) => Number(a.fark !== 0) - Number(b.fark !== 0) || b.skor - a.skor),
+    };
   }
 
   /** İletmeden önce: aracın bu talebe uyduğu doğrulanır (Karar 61: uyan taleplere) */

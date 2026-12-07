@@ -1,9 +1,9 @@
 import { butonOran, colors, kartOran, radii } from '@rengarenk/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Image, Linking, Pressable, Switch, TextInput, View } from 'react-native';
-import { API } from '../lib/api';
+import { Pressable, Switch, TextInput, View } from 'react-native';
 import { useOturum } from '../lib/oturum';
+import { FotoGalerisi, KucukFoto, useEkspertiz } from './foto';
 import { T } from './t';
 
 const binlik = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
@@ -34,7 +34,7 @@ const kutu = () => ({
 });
 
 /** Basit araç çizimi (fotoğraf yoksa) */
-function AracCizim({ g = 46 }: { g?: number }) {
+export function AracCizim({ g = 46 }: { g?: number }) {
   return (
     <View
       style={{
@@ -57,6 +57,40 @@ interface Uyan {
   dogrulandi: boolean;
   beklenenFiyat: number | null;
   iletildi: boolean;
+  uyum: GarajUyum;
+  /** TL; artı: beklenen fiyat bütçenin üstünde, eksi: altında */
+  fark: number;
+}
+
+export type GarajUyum = 'tam' | 'yakin';
+
+/**
+ * Pazarlık payı (sahip isteği, 7 Aralık 2026): beklenen fiyat bütçenin içindeyse "Tam uyuyor", ±200.000 TL içindeyse
+ * "Bütçesine yakın". Yakın olan da iletilebilir. Garajım talip olanlar ve "Garajımdan ilet" kutusunda.
+ */
+export function UyumEtiketi({ uyum, fark }: { uyum: GarajUyum; fark: number }) {
+  const tam = uyum === 'tam' || fark === 0;
+  return (
+    <T
+      style={{
+        alignSelf: 'flex-start',
+        marginTop: 4,
+        fontSize: 12,
+        fontWeight: '700',
+        lineHeight: 17,
+        paddingVertical: 3,
+        paddingHorizontal: 8,
+        borderRadius: Math.min(radii.etiket, 10),
+        overflow: 'hidden',
+        backgroundColor: tam ? '#E7FAF0' : '#FFF6DF',
+        color: tam ? '#11683F' : '#8A5A00',
+      }}
+    >
+      {tam
+        ? 'Tam uyuyor'
+        : `Bütçesine yakın · ${binlik(Math.abs(fark))} TL ${fark > 0 ? 'üstünde' : 'altında'} — pazarlıkla konuşabilirsin`}
+    </T>
+  );
 }
 
 /**
@@ -132,27 +166,39 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
       <View style={kutu()}>
         <Etiket bg="#E7FAF0" renk="#11683F" yazi="Garajındaki aracın bu talebe uyuyor" />
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12, alignItems: 'center' }}>
-          <View
-            style={{
-              width: 84,
-              height: 62,
-              borderRadius: butonOran(12),
-              backgroundColor: '#EEF3FF',
-              overflow: 'hidden',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {arac.foto ? (
-              <Image source={{ uri: `${API}${arac.foto}` }} style={{ width: '100%', height: '100%' }} />
-            ) : (
+          {arac.foto ? (
+            <KucukFoto
+              uri={arac.foto}
+              etiket={arac.ad}
+              onPress={() => router.push(`/garaj-araci/${arac.id}`)}
+              style={{ width: 104, borderRadius: butonOran(12) }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 104,
+                aspectRatio: 4 / 3,
+                borderRadius: butonOran(12),
+                backgroundColor: '#EEF3FF',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <AracCizim />
-            )}
-          </View>
+            </View>
+          )}
           <View style={{ flex: 1 }}>
             <T style={{ fontSize: 15, fontWeight: '800' }}>{arac.ad}</T>
             <T style={{ fontSize: 12.5, color: colors.muted }}>
               {arac.ozet} · %{arac.skor} uyum
+            </T>
+            <UyumEtiketi uyum={arac.uyum} fark={arac.fark} />
+            <T
+              accessibilityRole="link"
+              onPress={() => router.push(`/garaj-araci/${arac.id}`)}
+              style={{ marginTop: 4, fontSize: 13, fontWeight: '700', color: colors.link }}
+            >
+              Aracın sayfası
             </T>
           </View>
         </View>
@@ -265,7 +311,7 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
   );
 }
 
-function Etiket({ bg, renk, yazi }: { bg: string; renk: string; yazi: string }) {
+export function Etiket({ bg, renk, yazi }: { bg: string; renk: string; yazi: string }) {
   return (
     <T
       style={{
@@ -299,8 +345,10 @@ export interface TakasKartVeri {
 
 /** Talep sayfasındaki takas kartı (Takas.dc.html; Karar 62): plaka yok, fotoğraf ve ekspertiz imzalı bağlantıyla */
 export function TakasKarti({ k }: { k: TakasKartVeri }) {
-  const [sira, setSira] = useState(0);
-  const foto = k.fotolar[sira];
+  const { durum } = useOturum();
+  const ekspertiz = useEkspertiz();
+  // Aracın sayfası giriş yapmış kişiye açılır
+  const sayfa = () => router.push(durum === 'uye' ? `/garaj-araci/${k.aracId}` : '/giris');
   return (
     <View style={kutu()}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -319,55 +367,24 @@ export function TakasKarti({ k }: { k: TakasKartVeri }) {
           overflow: 'hidden',
         }}
       >
-        <Pressable
-          accessibilityRole="imagebutton"
-          accessibilityLabel="Sonraki fotoğraf"
-          disabled={k.fotolar.length < 2}
-          onPress={() => setSira((i) => (i + 1) % k.fotolar.length)}
-          style={{ height: 150, backgroundColor: '#EEF3FF', alignItems: 'center', justifyContent: 'center' }}
-        >
-          {foto ? (
-            <Image source={{ uri: `${API}${foto}` }} style={{ width: '100%', height: '100%' }} />
-          ) : (
-            <AracCizim g={100} />
-          )}
-          <T
+        {k.fotolar.length ? (
+          <FotoGalerisi
+            fotolar={k.fotolar}
+            etiket={k.ad}
+            ust={<Etiket bg="#E7FAF0" renk="#11683F" yazi="✓ e-Devlet ile doğrulandı" />}
+          />
+        ) : (
+          <View
             style={{
-              position: 'absolute',
-              left: 10,
-              top: 10,
-              fontSize: 11.5,
-              fontWeight: '800',
-              paddingVertical: 3,
-              paddingHorizontal: 9,
-              borderRadius: radii.etiket,
-              overflow: 'hidden',
-              backgroundColor: '#E7FAF0',
-              color: '#11683F',
+              aspectRatio: 4 / 3,
+              backgroundColor: '#EEF3FF',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            ✓ e-Devlet ile doğrulandı
-          </T>
-          {k.fotolar.length > 1 ? (
-            <T
-              style={{
-                position: 'absolute',
-                right: 8,
-                bottom: 8,
-                fontSize: 11,
-                fontWeight: '700',
-                color: '#FFFFFF',
-                backgroundColor: 'rgba(30,35,51,0.7)',
-                borderRadius: radii.etiket,
-                overflow: 'hidden',
-                paddingVertical: 2,
-                paddingHorizontal: 7,
-              }}
-            >
-              {sira + 1} / {k.fotolar.length}
-            </T>
-          ) : null}
-        </Pressable>
+            <AracCizim g={100} />
+          </View>
+        )}
         <View style={{ padding: 12 }}>
           <T style={{ fontSize: 11.5, fontWeight: '800', color: '#A3236A' }}>Takasa verilecek araç</T>
           <T style={{ fontSize: 15, fontWeight: '800' }}>{k.ad}</T>
@@ -379,17 +396,27 @@ export function TakasKarti({ k }: { k: TakasKartVeri }) {
               Beklediğin (yalnızca sen görürsün): {binlik(k.beklenenFiyat)} TL
             </T>
           ) : null}
-          {k.ekspertiz ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 }}>
             <T
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`${API}${k.ekspertiz}`)}
-              style={{ marginTop: 10, fontSize: 13.5, fontWeight: '700', color: colors.link }}
+              onPress={sayfa}
+              style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}
             >
-              {k.fotolar.length} fotoğraf ve ekspertiz raporu
+              Aracın tüm bilgileri
             </T>
-          ) : null}
+            {k.ekspertiz ? (
+              <T
+                accessibilityRole="link"
+                onPress={() => ekspertiz.ac(k.ekspertiz as string)}
+                style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}
+              >
+                Ekspertiz raporu
+              </T>
+            ) : null}
+          </View>
         </View>
       </View>
+      {ekspertiz.goruntuleyici}
     </View>
   );
 }
@@ -406,9 +433,10 @@ interface TakasAday {
 export type TakasSecim = { aracId: string; nakit: number | null } | null;
 
 /**
- * Talep sihirbazında takas (Takas.dc.html; Karar 62): Takas yok / Garajımdan araç vereceğim / Takas olabilir. Yalnızca
- * e-Devlet ile doğrulanmış garaj aracı seçilir; üstüne nakit. Seçilen araç yayından önce `PUT /garaj/takas/:talepId`
- * ile talebe konur (sihirbaz kaydeder).
+ * Talep sihirbazında takas (Takas.dc.html; Karar 62): Takas yok / Garajımdan araç vereceğim / Takas olabilir. Bütçe
+ * sorusunun altında durur; bütçe yalnızca orada sorulur (sahip kuralı, 7 Aralık 2026), burada ayrı toplam bütçe yok.
+ * Yalnızca e-Devlet ile doğrulanmış garaj aracı seçilir; üstüne nakit. Seçilen araç yayından önce
+ * `PUT /garaj/takas/:talepId` ile talebe konur (sihirbaz kaydeder).
  */
 export function TakasSecimi({
   deger,
@@ -435,7 +463,6 @@ export function TakasSecimi({
     ['evet', 'Takas olabilir', 'Aracım garajımda değil; satıcıyla konuşurum'],
   ] as const;
   const [garajAcik, setGarajAcik] = useState(secim === 'garaj');
-  const secilen = adaylar?.find((a) => a.id === arac?.aracId);
 
   return (
     <View>
@@ -526,26 +553,26 @@ export function TakasSecimi({
                       opacity: a.dogrulandi ? 1 : 0.55,
                     }}
                   >
-                    <View
-                      style={{
-                        width: 64,
-                        height: 46,
-                        borderRadius: butonOran(10),
-                        backgroundColor: '#EEF3FF',
-                        overflow: 'hidden',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      {a.foto ? (
-                        <Image
-                          source={{ uri: `${API}${a.foto}` }}
-                          style={{ width: '100%', height: '100%' }}
-                        />
-                      ) : (
+                    {a.foto ? (
+                      <KucukFoto
+                        uri={a.foto}
+                        etiket={a.ad}
+                        style={{ width: 80, borderRadius: butonOran(10) }}
+                      />
+                    ) : (
+                      <View
+                        style={{
+                          width: 80,
+                          aspectRatio: 4 / 3,
+                          borderRadius: butonOran(10),
+                          backgroundColor: '#EEF3FF',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
                         <AracCizim />
-                      )}
-                    </View>
+                      </View>
+                    )}
                     <View style={{ flex: 1 }}>
                       <T style={{ fontSize: 14.5, fontWeight: '800' }}>{a.ad}</T>
                       <T style={{ fontSize: 12.5, color: a.dogrulandi ? colors.muted : '#A3271F' }}>
@@ -579,22 +606,6 @@ export function TakasSecimi({
             />
             <T style={{ fontWeight: '700', color: colors.muted }}>TL</T>
           </View>
-          {secilen ? (
-            <View
-              style={{ marginTop: 10, backgroundColor: '#F6F8FD', borderRadius: butonOran(12), padding: 12 }}
-            >
-              <T style={{ fontSize: 12, color: colors.muted }}>Toplam bütçe</T>
-              <T style={{ fontSize: 16, fontWeight: '800' }}>
-                {secilen.kisaAd}
-                {arac?.nakit ? ` + ${binlik(arac.nakit)} TL` : ''}
-              </T>
-              {secilen.beklenenFiyat ? (
-                <T style={{ fontSize: 11.5, color: colors.muted }}>
-                  {secilen.kisaAd} için beklediğin: {binlik(secilen.beklenenFiyat)} TL
-                </T>
-              ) : null}
-            </View>
-          ) : null}
           <T style={{ marginTop: 10, fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
             Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plakan görünmez. Pazarlık ve
             anlaşma senin ile satıcı arasındadır.

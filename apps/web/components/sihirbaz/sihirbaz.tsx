@@ -298,6 +298,31 @@ export function Sihirbaz() {
     if (typeof v === 'boolean') return f.when.in.includes(v ? 'evet' : 'hayir');
     return v !== undefined && f.when.in.includes(String(v));
   };
+  /**
+   * Takas seçimi bütçenin altında (sahip kuralı, 7 Aralık 2026: bütçe yalnızca bütçe sorusunda sorulur; Takas.dc.html
+   * › bütçe adımı). Garaj anahtarı açık ve talep kişinin kendi adınaysa şemadaki `takas` alanı Konum ve iletişim
+   * adımında çizilmez; anahtar kapalıyken ya da galeri adına talepte eski yerinde kalır.
+   */
+  const takasAlani = alanlar.find((f) => f.key === 'takas');
+  const takasButcede = Boolean(
+    garajAcik &&
+      taslak &&
+      !taslak.hesap &&
+      takasAlani &&
+      alanlar.some((f) => f.key === 'butce' && f.step === 'kriterler'),
+  );
+  const takasSecimi =
+    takasButcede && takasAlani && gorunur(takasAlani) ? (
+      <TakasSecimi
+        deger={deger(takasAlani) as boolean | undefined}
+        secim={takasSecim}
+        degis={(v, sc) => {
+          yaz(takasAlani)(v);
+          takasKirli.current = true;
+          setTakasSecim(sc);
+        }}
+      />
+    ) : null;
   const hataOf = (f: CategoryField) =>
     hatalar.find(
       (h) =>
@@ -706,6 +731,7 @@ export function Sihirbaz() {
                   yaz={yaz}
                   gorunur={gorunur}
                   hataOf={hataOf}
+                  butceAlti={takasSecimi}
                 />
               </>
             ) : null}
@@ -756,7 +782,13 @@ export function Sihirbaz() {
                     />
                   </div>
                   {alanlar
-                    .filter((f) => f.step === 'konum_iletisim' && f.key !== 'konum' && gorunur(f))
+                    .filter(
+                      (f) =>
+                        f.step === 'konum_iletisim' &&
+                        f.key !== 'konum' &&
+                        !(f.key === 'takas' && takasButcede) &&
+                        gorunur(f),
+                    )
                     .map((f) => (
                       <div key={f.key} className={cx(f.type === 'text' ? stil.kutu15 : undefined)}>
                         {f.key === 'aciklama' ? (
@@ -765,16 +797,6 @@ export function Sihirbaz() {
                             value={deger(f) as string | undefined}
                             onChange={yaz(f)}
                             hata={hataOf(f)}
-                          />
-                        ) : f.key === 'takas' && garajAcik && !taslak.hesap ? (
-                          <TakasSecimi
-                            deger={deger(f) as boolean | undefined}
-                            secim={takasSecim}
-                            degis={(v, sc) => {
-                              yaz(f)(v);
-                              takasKirli.current = true;
-                              setTakasSecim(sc);
-                            }}
                           />
                         ) : (
                           <Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />
@@ -1109,7 +1131,13 @@ function Kriterler({
   gorunur,
   hataOf,
   alternatifEkle,
-}: AdimProps & { alt: number; alternatifEkle?: () => void }) {
+  butceAlti,
+}: AdimProps & {
+  alt: number;
+  alternatifEkle?: () => void;
+  /** Bütçe sorusunun altında (garajdan takas seçimi; Karar 62) */
+  butceAlti?: ReactNode;
+}) {
   const katalogAlani = Object.entries(veri.alanlar).find(
     ([, x]) => x && typeof x === 'object' && 'make' in (x as object),
   );
@@ -1347,6 +1375,7 @@ function Kriterler({
               gecildi={gecilenler.has(f.key)}
             />
             {daraldi ? <span className={stil.metin33}>Seçtiğin kasada satılanlar gösteriliyor.</span> : null}
+            {f.key === 'butce' && butceAlti ? <div className={stil.butceAlti}>{butceAlti}</div> : null}
             {!f.required &&
             (f.type === 'number' || f.type === 'range' || f.type === 'select') &&
             deger(f) === undefined ? (

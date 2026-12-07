@@ -14,19 +14,37 @@ export function GorselBuyut({
   alt,
   altyazi,
   kapat,
+  onceki,
+  sonraki,
+  sayac,
 }: {
   src: string;
   alt: string;
   altyazi?: string | null;
   kapat: () => void;
+  /** Birden çok fotoğrafta gezinme (garaj aracı); verilmezse oklar görünmez */
+  onceki?: () => void;
+  sonraki?: () => void;
+  /** "3 / 8" */
+  sayac?: string;
 }) {
   const [yakin, setYakin] = useState(false);
   const [odak, setOdak] = useState('50% 50%');
   const dugme = useRef<HTMLButtonElement>(null);
+  const gez = useRef({ onceki, sonraki });
+  gez.current = { onceki, sonraki };
+
+  // Başka fotoğrafa geçince yakınlaştırma sıfırlanır
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yalnızca fotoğraf değişince
+  useEffect(() => {
+    setYakin(false);
+  }, [src]);
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') kapat();
+      if (e.key === 'ArrowLeft') gez.current.onceki?.();
+      if (e.key === 'ArrowRight') gez.current.sonraki?.();
     };
     document.addEventListener('keydown', esc);
     const tasma = document.body.style.overflow;
@@ -70,6 +88,27 @@ export function GorselBuyut({
           style={{ transform: yakin ? 'scale(2)' : 'none', transformOrigin: odak }}
         />
       </button>
+      {onceki ? (
+        <button
+          type="button"
+          aria-label="Önceki fotoğraf"
+          onClick={onceki}
+          className={cx(stil.ok, stil.okSol)}
+        >
+          ‹
+        </button>
+      ) : null}
+      {sonraki ? (
+        <button
+          type="button"
+          aria-label="Sonraki fotoğraf"
+          onClick={sonraki}
+          className={cx(stil.ok, stil.okSag)}
+        >
+          ›
+        </button>
+      ) : null}
+      {sayac ? <span className={stil.sayac}>{sayac}</span> : null}
       {altyazi ? <p className={stil.metin1}>{altyazi}</p> : null}
     </div>
   );

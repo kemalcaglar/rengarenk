@@ -229,17 +229,19 @@
 }
 .foto {
   position: relative;
-  height: 100px;
+  aspect-ratio: 4 / 3;
   border-radius: calc(var(--rr-kart-kose) * 12 / 18);
   overflow: hidden;
   background: #eef3ff;
   border: 1px solid var(--rr-cizgi, #e3e6ef);
 }
-.kapla {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.fotoBuyut {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
 }
 .kapak {
   position: absolute;
@@ -273,7 +275,7 @@
   font-family: inherit;
 }
 .fotoEkle {
-  height: 100px;
+  aspect-ratio: 4 / 3;
   border: 1.5px dashed #c9cfdb;
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-kart-kose) * 12 / 18);
@@ -509,7 +511,7 @@
   color: var(--rr-soluk, #5a6073);
 }
 .yanGorsel {
-  height: 120px;
+  aspect-ratio: 16 / 10;
   margin: 10px 0;
   border-radius: calc(var(--rr-kart-kose) * 12 / 18);
   background: #eef3ff;

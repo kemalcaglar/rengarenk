@@ -559,6 +559,12 @@ pnpm format        # Biome ile biçimlendir
   bildirimleri WhatsApp'tan gitmez (Meta şablonu yok). Testte ek yerin bitişi `garaj.gunluk(ilerideBirTarih)` ile denenir
   (hak defteri güncellenemez). API'de garaj testleri `test/garage.test.ts`. Sahibin test rehberi `docs/GARAJ-TEST-REHBERI.md`;
   test sunucusunda `garaj` açık (7 Aralık 2026, sürüm `test-1870437`).
+  Sahip kararları (7 Aralık 2026): pazarlık payı `GARAGE_PRICE_TOLERANCE` (±200.000 TL): garaj aracı bütçeden bu kadar
+  uzak talebe de "bütçesine yakın" (`uyum`, `fark`) olarak çıkar, iletilir ve alıcı bildirimi alır (`evaluateMatch`
+  `fiyatPayi`, `butceFarki`; galeri eşleşmesi değişmedi). Araç sayfası `GET /garaj/:id/sayfa` (sahip, iletilen alıcı,
+  yayındaki takas talebini gören), teknik özellikler `DemandService.aracTeknigi`; web `/garaj-araci/[id]`, mobil
+  `app/garaj-araci/[id].tsx`. Görseller çerçevede kırpılmadan (bulanık kenar) ve tıklanınca aynı sayfada büyür (yeni
+  sekme yok). Talep sihirbazında bütçe yalnızca bütçe adımında; takas seçimi orada (garajdan araçta üstüne nakit).
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

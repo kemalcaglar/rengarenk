@@ -1,21 +1,12 @@
 import { butonOran, colors, fiyatYaz, GARAGE_REMOVE_REASONS, kartOran, radii } from '@rengarenk/shared';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Switch,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CerceveFoto } from '../../components/foto';
+import { type GarajUyum, UyumEtiketi } from '../../components/garaj';
 import { Ikon } from '../../components/ikon';
 import { T } from '../../components/t';
-import { API } from '../../lib/api';
 import { type Niyet, satinAl } from '../../lib/magaza';
 import { useOturum } from '../../lib/oturum';
 
@@ -56,6 +47,9 @@ interface Talip {
   takas: boolean;
   skor: number;
   iletildi: boolean;
+  uyum: GarajUyum;
+  /** TL; artı: beklenen fiyat bütçenin üstünde, eksi: altında */
+  fark: number;
 }
 
 const binlik = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
@@ -313,16 +307,19 @@ export default function Garajim() {
               const beklemede = a.durum === 'BEKLEMEDE';
               return (
                 <View key={a.id} style={{ ...kart, overflow: 'hidden', opacity: beklemede ? 0.85 : 1 }}>
+                  {/* Fotoğraf kırpılmadan çerçeveye oturur; dokununca aracın sayfası (sahip isteği, 7 Aralık 2026) */}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${a.ad}, düzenle`}
-                    onPress={() => router.push({ pathname: '/garaj/ekle', params: { id: a.id } })}
-                    style={{ height: 150, backgroundColor: '#EEF3FF' }}
+                    accessibilityLabel={`${a.ad}, aracın sayfası`}
+                    onPress={() => router.push(`/garaj-araci/${a.id}`)}
+                    style={{ aspectRatio: 16 / 10, backgroundColor: '#EEF3FF' }}
                   >
                     {a.fotolar[0] ? (
-                      <Image
-                        source={{ uri: `${API}${a.fotolar[0].url}` }}
-                        style={{ width: '100%', height: '100%' }}
+                      <CerceveFoto
+                        uri={a.fotolar[0].url}
+                        oran={16 / 10}
+                        etiket={a.ad}
+                        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
                       />
                     ) : null}
                     <T
@@ -364,7 +361,13 @@ export default function Garajim() {
                     ) : null}
                   </Pressable>
                   <View style={{ padding: 14 }}>
-                    <T style={{ fontSize: 16, fontWeight: '800' }}>{a.ad}</T>
+                    <T
+                      accessibilityRole="link"
+                      onPress={() => router.push(`/garaj-araci/${a.id}`)}
+                      style={{ fontSize: 16, fontWeight: '800' }}
+                    >
+                      {a.ad}
+                    </T>
                     <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
                       {[a.ozet, a.ekspertiz ? 'Ekspertizli' : null].filter(Boolean).join(' · ')}
                     </T>
@@ -672,6 +675,7 @@ export default function Garajim() {
                       {[t.il, once(t.yayin), `%${t.skor} uyum`].filter(Boolean).join(' · ')}
                       {t.takas ? ' · Takaslı' : ''}
                     </T>
+                    <UyumEtiketi uyum={t.uyum} fark={t.fark} />
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
                     <T style={{ fontSize: 13.5, fontWeight: '800' }}>{t.butce || '—'}</T>

@@ -217,9 +217,48 @@ describe('Garajım (Karar 60–64)', () => {
     const kart = JSON.stringify(s.body);
     expect(kart).toContain('"fiyat":2300000');
     expect(kart).toContain('"satista":true');
+    // Araç sayfası: sahibi ve iletilen alıcı görür, başkası görmez; plaka yok
+    const sayfaAlici = await call(app, 'GET', `/garaj/${id}/sayfa`, undefined, alici.token);
+    expect(sayfaAlici.status).toBe(200);
+    expect(sayfaAlici.body).toMatchObject({
+      rol: 'alici',
+      fiyat: 2_300_000,
+      talepNo: t.no,
+      ilce: null,
+      satista: true,
+    });
+    expect(sayfaAlici.body.fotolar).toEqual([]);
+    expect(Array.isArray(sayfaAlici.body.teknik)).toBe(true);
+    expect(JSON.stringify(sayfaAlici.body)).not.toContain('DEF');
+    expect((await call(app, 'GET', `/garaj/${id}/sayfa`, undefined, satici.token)).body.rol).toBe('sahip');
+    const baska = await login('+905339990007');
+    expect((await call(app, 'GET', `/garaj/${id}/sayfa`, undefined, baska.token)).status).toBe(404);
+
     await call(app, 'POST', `/garaj/${id}/cikar`, { neden: 'sattim' }, satici.token);
     const s2 = await call(app, 'GET', `/conversations/${c.id}`, undefined, alici.token);
     expect(JSON.stringify(s2.body)).toContain('"satista":false');
+  });
+
+  it('pazarlık payı: bütçeden en çok 200.000 TL uzak araç "yakın" çıkar, daha uzağı çıkmaz', async () => {
+    const alici = await login('+905339990008');
+    const t = await talep(alici.token);
+    const yakin = await login('+905339990009');
+    const y = await call(app, 'POST', '/garaj', { ...BMW, beklenenFiyat: 2_600_000 }, yakin.token);
+    const uzak = await login('+905339990010');
+    await call(app, 'POST', '/garaj', { ...BMW, beklenenFiyat: 2_700_000 }, uzak.token);
+    const ly = await call(app, 'GET', `/garaj/talep/${t.no}`, undefined, yakin.token);
+    expect(ly.body.uyan[0]).toMatchObject({ id: y.body.id, uyum: 'yakin', fark: 150_000 });
+    const ty = await call(app, 'GET', `/garaj/${y.body.id}/talipler`, undefined, yakin.token);
+    expect(ty.body.liste.find((x: { no: number }) => x.no === t.no)).toMatchObject({
+      uyum: 'yakin',
+      fark: 150_000,
+    });
+    expect((await call(app, 'GET', `/garaj/talep/${t.no}`, undefined, uzak.token)).body.uyan).toEqual([]);
+    // Bütçe içindeki araç "tam"
+    const tam = await login('+905339990011');
+    const v = await call(app, 'POST', '/garaj', BMW, tam.token);
+    const lt = await call(app, 'GET', `/garaj/talep/${t.no}`, undefined, tam.token);
+    expect(lt.body.uyan[0]).toMatchObject({ id: v.body.id, uyum: 'tam', fark: 0 });
   });
 
   it('takaslı talep: yalnızca doğrulanmış araç; araç çıkınca talep takassız sürer', async () => {

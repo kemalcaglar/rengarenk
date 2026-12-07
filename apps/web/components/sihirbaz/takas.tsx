@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cx } from '../../lib/cx';
 import { binlik, istek, sayiOku } from '../../lib/istemci';
-import { AracCizimi, garajGorsel } from '../garaj';
+import { AracCizimi } from '../garaj';
+import { KucukFoto } from '../garaj-foto';
 import stil from './takas.module.css';
 
 /** Talebe garajdan konan takas aracı (Karar 62); `aracId` boşsa garajdan araç yok */
@@ -32,7 +33,8 @@ const SECENEKLER: { k: Mod; ad: string; alt: string }[] = [
 ];
 
 /**
- * Sihirbazdaki "Takas" bölümü (Takas.dc.html). Şemadaki `takas` (evet/hayır) alanını yazar; "Garajımdan" seçilirse
+ * Sihirbazdaki "Takas" bölümü (Takas.dc.html), bütçe sorusunun altında; ayrı bir toplam bütçe sorulmaz (sahip kuralı,
+ * 7 Aralık 2026: bütçe yalnızca bütçe sorusunda). Şemadaki `takas` (evet/hayır) alanını yazar; "Garajımdan" seçilirse
  * yalnızca e-Devlet ile doğrulanmış etkin garaj aracı seçilebilir, üstüne nakit yazılır. Garaj seçimi yayında ya da
  * kayıtta `PUT /garaj/takas/:talepId` ile kaydedilir.
  */
@@ -120,8 +122,7 @@ export function TakasSecimi({
                   >
                     <span className={cx(stil.aracGorsel, a.dogrulandi ? undefined : stil.aracGorselSari)}>
                       {a.foto ? (
-                        // biome-ignore lint/performance/noImgElement: imzalı API adresi
-                        <img src={garajGorsel(a.foto)} alt="" className={stil.kapla} />
+                        <KucukFoto src={a.foto} alt="" />
                       ) : (
                         <AracCizimi genislik={46} renk={a.dogrulandi ? '#5B8CFF' : '#FFC84A'} />
                       )}
@@ -148,42 +149,30 @@ export function TakasSecimi({
               {"'dan doğrulayabilirsin."}
             </p>
           ) : null}
-          <div className={stil.izgara}>
-            <div>
-              <label htmlFor="takas-nakit" className={stil.etiketKucuk}>
-                Üstüne nakit
-              </label>
-              <div className={stil.nakit}>
-                <input
-                  id="takas-nakit"
-                  inputMode="numeric"
-                  value={nakitYazi}
-                  placeholder="0"
-                  onChange={(e) => {
-                    const n = sayiOku(e.target.value);
-                    setNakitYazi(n === undefined ? '' : binlik(n));
-                    degis(true, { aracId: secim.aracId, nakit: n ?? null });
-                  }}
-                  className={stil.nakitGirdi}
-                />
-                <span className={stil.tl}>TL</span>
-              </div>
+          <div className={stil.nakitSatir}>
+            <label htmlFor="takas-nakit" className={stil.etiketKucuk}>
+              Üstüne nakit
+            </label>
+            <div className={stil.nakit}>
+              <input
+                id="takas-nakit"
+                inputMode="numeric"
+                value={nakitYazi}
+                placeholder="0"
+                onChange={(e) => {
+                  const n = sayiOku(e.target.value);
+                  setNakitYazi(n === undefined ? '' : binlik(n));
+                  degis(true, { aracId: secim.aracId, nakit: n ?? null });
+                }}
+                className={stil.nakitGirdi}
+              />
+              <span className={stil.tl}>TL</span>
             </div>
-            <div className={stil.toplam}>
-              <span className={stil.toplamEtiket}>Toplam bütçe</span>
-              <strong className={stil.toplamDeger}>
-                {secili
-                  ? `${secili.kisaAd}${secim.nakit ? ` + ${binlik(secim.nakit)} TL` : ''}`
-                  : secim.nakit
-                    ? `Takas aracı + ${binlik(secim.nakit)} TL`
-                    : 'Takas aracı seç'}
-              </strong>
-              {secili?.beklenenFiyat ? (
-                <span className={stil.toplamAlt}>
-                  {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL
-                </span>
-              ) : null}
-            </div>
+            {secili?.beklenenFiyat ? (
+              <span className={stil.toplamAlt}>
+                {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL · yalnızca sana görünür
+              </span>
+            ) : null}
           </div>
           <p className={stil.not}>
             Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plaka numaran paylaşılmaz.

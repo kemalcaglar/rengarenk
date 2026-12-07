@@ -1109,6 +1109,8 @@ export class MessagesService {
             foto: satista && v.photos[0] ? garajLinki(gbox, 'foto', v.photos[0].id) : null,
             satista,
             garaj: {
+              /** Araç sayfası (`GET /garaj/:id/sayfa`, web `/garaj-araci/:id`) */
+              id: v.id,
               dogrulandi: v.verify === 'DOGRULANDI',
               fotolar: satista ? v.photos.map((p) => garajLinki(gbox, 'foto', p.id)) : [],
               ekspertiz: satista && v.reportKey ? garajLinki(gbox, 'ekspertiz', v.id) : null,

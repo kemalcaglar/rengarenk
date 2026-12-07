@@ -305,6 +305,11 @@ export function evaluateMatch(
     kimden?: 'galeri' | 'sahibinden';
     /** Beklenen fiyatı yazılmamış garaj aracında bütçe sınırı uygulanmaz */
     fiyatYok?: boolean;
+    /**
+     * Pazarlık payı (TL; sahip isteği, 7 Aralık 2026, garaj aracı): bütçe bu kadar genişletilmiş sayılır. Payın içindeki
+     * araç tam uyar gibi puanlanır; "bütçesine yakın" ayrımını çağıran yapar (`butceFarki`).
+     */
+    fiyatPayi?: number;
   } = {},
 ): MatchResult {
   const fields = effectiveFields(def);
@@ -332,7 +337,9 @@ export function evaluateMatch(
   alts.forEach((alt, i) => {
     const values = { ...alanlar, ...alt };
     const butce = asRange(alt.butce);
-    if (!opts.fiyatYok && butce?.max !== undefined && v.price > butce.max * 1.05) return;
+    const pay = opts.fiyatPayi ?? 0;
+    if (!opts.fiyatYok && butce?.max !== undefined && v.price > (pay ? butce.max + pay : butce.max * 1.05))
+      return;
     const criteria: MatchCriterion[] = [];
     for (const f of fields) {
       if (f.key === 'konum') {
@@ -347,7 +354,8 @@ export function evaluateMatch(
       }
       if (f.type === 'text' || f.key === 'islemKabul' || f.key === 'kimden') continue;
       if (!fieldVisible(f, values)) continue;
-      const r = fieldFit(f, f.scope === 'talep' ? alanlar[f.key] : alt[f.key], v, opts.trimOrder ?? []);
+      const deger = f.scope === 'talep' ? alanlar[f.key] : alt[f.key];
+      const r = fieldFit(f, f.key === 'butce' && pay ? genislet(deger, pay) : deger, v, opts.trimOrder ?? []);
       if (!r) continue;
       if (f.hard === 'yes' && r.secim && r.fit < 1 && f.key !== 'butce') {
         reason = f.key;
@@ -369,6 +377,28 @@ export function evaluateMatch(
   const sonuc = best as { score: number; alternative: number; criteria: MatchCriterion[] } | null;
   if (!sonuc) return { ok: false, reason };
   return { ok: true, ...sonuc };
+}
+
+/** Bütçe aralığını iki yönde pazarlık payı kadar genişletir */
+function genislet(value: unknown, pay: number): unknown {
+  const r = asRange(value);
+  if (!r) return value;
+  return {
+    ...(r.min !== undefined ? { min: Math.max(0, r.min - pay) } : {}),
+    ...(r.max !== undefined ? { max: r.max + pay } : {}),
+  };
+}
+
+/**
+ * Fiyatın bütçeye uzaklığı (TL): bütçe içindeyse 0, üst sınırın üstündeyse artı, alt sınırın altındaysa eksi. Bütçe ya
+ * da fiyat yoksa 0.
+ */
+export function butceFarki(butce: unknown, fiyat: number | null): number {
+  const r = asRange(butce);
+  if (!r || fiyat === null) return 0;
+  if (r.max !== undefined && fiyat > r.max) return fiyat - r.max;
+  if (r.min !== undefined && fiyat < r.min) return fiyat - r.min;
+  return 0;
 }
 
 /** "a, b ve c" */

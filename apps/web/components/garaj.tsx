@@ -7,11 +7,36 @@ import { useEffect, useState } from 'react';
 import { cx } from '../lib/cx';
 import { API, binlik, istek } from '../lib/istemci';
 import stil from './garaj.module.css';
+import { EkspertizPenceresi, FotoBuyutucu, FotoCerceve, KucukFoto } from './garaj-foto';
 
 /** Garajım (Karar 60–64) web parçaları: ilet penceresi, garaj dolu penceresi, takas kartı, anahtar */
 
 export const tl = (n: number | null | undefined) => (n ? `${binlik(n)} TL` : '');
 export const garajGorsel = (url: string) => `${API}${url}`;
+
+/** Garaj aracının talebe uyumu: bütçe içinde "tam", pazarlık payı içinde "yakın" (GARAGE_PRICE_TOLERANCE) */
+export type GarajUyum = 'tam' | 'yakin';
+
+/**
+ * Pazarlık payı yazısı (sahip isteği, 7 Aralık 2026). `fark` TL: artı = beklenen fiyat bütçenin üstünde, eksi = altında.
+ */
+export function uyumYazisi(uyum: GarajUyum | undefined, fark: number | undefined) {
+  if (uyum !== 'yakin' || !fark) return null;
+  return `${binlik(Math.abs(fark))} TL ${fark > 0 ? 'üstünde' : 'altında'} · pazarlıkla konuşabilirsin`;
+}
+
+/** "Tam uyuyor" ya da "Bütçesine yakın" etiketi ve fark yazısı */
+export function UyumEtiketi({ uyum, fark }: { uyum?: GarajUyum; fark?: number }) {
+  const yazi = uyumYazisi(uyum, fark);
+  return (
+    <span className={stil.uyum}>
+      <span className={cx(stil.rozet, yazi ? stil.rozetSari : stil.rozetYesil)}>
+        {yazi ? 'Bütçesine yakın' : 'Tam uyuyor'}
+      </span>
+      {yazi ? <span className={stil.uyumYazi}>{yazi}</span> : null}
+    </span>
+  );
+}
 
 /** Fotoğrafı olmayan araç için tasarımdaki araç çizimi */
 export function AracCizimi({ renk = '#5B8CFF', genislik = 132 }: { renk?: string; genislik?: number }) {
@@ -217,12 +242,7 @@ export function IletPenceresi({
       </p>
       <div className={stil.ozetKart}>
         <div className={stil.ozetGorsel}>
-          {arac.foto ? (
-            // biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar
-            <img src={garajGorsel(arac.foto)} alt="" className={stil.kapla} />
-          ) : (
-            <AracCizimi genislik={70} />
-          )}
+          {arac.foto ? <KucukFoto src={arac.foto} alt="" /> : <AracCizimi genislik={70} />}
         </div>
         <div className={stil.minSifir}>
           <DogrulandiRozeti kucuk />
@@ -308,6 +328,8 @@ export interface TakasKartVeri {
 /** Takaslı talebin bütçe ve araç kartı (Takas.dc.html › talep sayfası; Karar 62) */
 export function TakasKarti({ k, sahibi }: { k: TakasKartVeri; sahibi?: boolean }) {
   const [sira, setSira] = useState(0);
+  const [buyuk, setBuyuk] = useState(false);
+  const [rapor, setRapor] = useState(false);
   const foto = k.fotolar[sira];
   return (
     <section className={stil.takas} aria-label="Takaslı talep">
@@ -319,8 +341,12 @@ export function TakasKarti({ k, sahibi }: { k: TakasKartVeri; sahibi?: boolean }
       <div className={stil.takasKart}>
         <div className={stil.takasGorsel}>
           {foto ? (
-            // biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar
-            <img src={garajGorsel(foto)} alt={`${k.ad} fotoğraf ${sira + 1}`} className={stil.kapla} />
+            <FotoCerceve
+              src={foto}
+              alt={`${k.ad} fotoğraf ${sira + 1}`}
+              oran="16 / 10"
+              onClick={() => setBuyuk(true)}
+            />
           ) : (
             <AracCizimi />
           )}
@@ -358,17 +384,33 @@ export function TakasKarti({ k, sahibi }: { k: TakasKartVeri; sahibi?: boolean }
             {[k.ozet, ...k.boya, k.ekspertiz ? 'Ekspertizli' : null].filter(Boolean).join(' · ')}
           </span>
           {k.ekspertiz ? (
-            <a href={garajGorsel(k.ekspertiz)} target="_blank" rel="noreferrer" className={stil.takasBag}>
-              {k.fotolar.length ? `${k.fotolar.length} fotoğraf ve ` : ''}ekspertiz raporu
-            </a>
+            <button type="button" onClick={() => setRapor(true)} className={stil.takasBag}>
+              Ekspertiz raporu
+            </button>
           ) : null}
           {sahibi && k.beklenenFiyat ? (
             <span className={stil.not}>
               Bu araç için beklediğin: {tl(k.beklenenFiyat)} · yalnızca sana görünür
             </span>
           ) : null}
+          <Link
+            href={`/garaj-araci/${k.aracId}`}
+            className={cx(stil.cerceveBag, stil.tamGenis, stil.sayfaBag)}
+          >
+            Aracın tüm bilgileri
+          </Link>
         </div>
       </div>
+      {buyuk ? (
+        <FotoBuyutucu fotolar={k.fotolar} baslangic={sira} ad={k.ad} kapat={() => setBuyuk(false)} />
+      ) : null}
+      {rapor && k.ekspertiz ? (
+        <EkspertizPenceresi
+          url={k.ekspertiz}
+          baslik={`${k.kisaAd} · ekspertiz raporu`}
+          kapat={() => setRapor(false)}
+        />
+      ) : null}
     </section>
   );
 }
@@ -379,6 +421,9 @@ export interface TalepGarajAraci {
   ozet: string;
   foto: string | null;
   skor: number;
+  uyum?: GarajUyum;
+  /** TL; artı = beklenen fiyat bütçenin üstünde */
+  fark?: number;
   dogrulandi: boolean;
   beklenenFiyat: number | null;
   iletildi: boolean;
@@ -468,7 +513,11 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
   const yazildi = !gitti && d?.yazildi;
   return (
     <section className={stil.kutuDuz} aria-label={`${talepBaslik} için garajından ilet`}>
-      <span className={cx(stil.rozet, stil.rozetYesil)}>Garajındaki aracın bu talebe uyuyor</span>
+      <span className={cx(stil.rozet, arac.uyum === 'yakin' ? stil.rozetSari : stil.rozetYesil)}>
+        {arac.uyum === 'yakin'
+          ? 'Garajındaki aracın bu talebin bütçesine yakın'
+          : 'Garajındaki aracın bu talebe uyuyor'}
+      </span>
       {dogru.length > 1 ? (
         <select
           aria-label="İletilecek araç"
@@ -479,25 +528,28 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
           {dogru.map((a) => (
             <option key={a.id} value={a.id}>
               {a.ad}
+              {a.uyum === 'yakin' ? ' (bütçesine yakın)' : ''}
               {a.iletildi ? ' (iletildi)' : ''}
             </option>
           ))}
         </select>
       ) : null}
       <div className={stil.aracSatir}>
-        <div className={stil.aracGorsel}>
-          {arac.foto ? (
-            // biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar
-            <img src={garajGorsel(arac.foto)} alt="" className={stil.kapla} />
-          ) : (
-            <AracCizimi genislik={62} />
-          )}
-        </div>
+        <Link
+          href={`/garaj-araci/${arac.id}`}
+          aria-label={`${arac.ad} · aracın sayfası`}
+          className={stil.aracGorsel}
+        >
+          {arac.foto ? <KucukFoto src={arac.foto} alt="" /> : <AracCizimi genislik={62} />}
+        </Link>
         <div className={stil.minSifir}>
-          <strong className={stil.aracAd}>{arac.ad}</strong>
+          <Link href={`/garaj-araci/${arac.id}`} className={cx(stil.aracAd, stil.adBag)}>
+            {arac.ad}
+          </Link>
           <span className={stil.aracAlt}>
             {arac.ozet} · %{arac.skor} uyum
           </span>
+          <UyumEtiketi uyum={arac.uyum} fark={arac.fark} />
         </div>
       </div>
       {gitti ? (
@@ -579,24 +631,30 @@ export interface GarajSohbetKartVeri {
   fiyat: number | null;
   foto: string | null;
   satista: boolean;
-  garaj: { dogrulandi: boolean; fotolar: string[]; ekspertiz: string | null; boya: string[] };
+  garaj: { id: string; dogrulandi: boolean; fotolar: string[]; ekspertiz: string | null; boya: string[] };
 }
 
 /**
  * Alıcının sohbetinde bireysel satıcının garaj aracı (GarajIlet.dc.html › garaj aracı kartı; Karar 61). Araç satıldı ya
- * da garajdan çıktıysa fotoğraf ve ekspertiz gösterilmez, "Bu araç artık satışta değil" yazar.
+ * da garajdan çıktıysa fotoğraf ve ekspertiz gösterilmez, "Bu araç artık satışta değil" yazar. Fotoğraf ve ekspertiz
+ * aynı sayfada açılır (yeni sekme yok); bütün bilgiler aracın sayfasında (`/garaj-araci/:id`).
  */
 export function GarajSohbetKarti({ k, className }: { k: GarajSohbetKartVeri; className?: string }) {
   const [sira, setSira] = useState(0);
-  const [acik, setAcik] = useState(false);
+  const [buyuk, setBuyuk] = useState(false);
+  const [rapor, setRapor] = useState(false);
   const fotolar = k.garaj.fotolar;
   const foto = fotolar[sira] ?? k.foto;
   return (
     <div className={cx(stil.sohbetKart, className)}>
       <div className={stil.sohbetGorsel}>
         {foto ? (
-          // biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar
-          <img src={garajGorsel(foto)} alt={`${k.ad} fotoğraf ${sira + 1}`} className={stil.kapla} />
+          <FotoCerceve
+            src={foto}
+            alt={`${k.ad} fotoğraf ${sira + 1}`}
+            oran="16 / 10"
+            onClick={fotolar.length ? () => setBuyuk(true) : undefined}
+          />
         ) : (
           <AracCizimi genislik={120} />
         )}
@@ -641,14 +699,9 @@ export function GarajSohbetKarti({ k, className }: { k: GarajSohbetKartVeri; cla
         {k.garaj.ekspertiz || k.garaj.boya.length ? (
           <div className={stil.cipler}>
             {k.garaj.ekspertiz ? (
-              <a
-                href={garajGorsel(k.garaj.ekspertiz)}
-                target="_blank"
-                rel="noreferrer"
-                className={stil.cipGri}
-              >
+              <button type="button" onClick={() => setRapor(true)} className={cx(stil.cipGri, stil.cipDugme)}>
                 Ekspertiz raporu
-              </a>
+              </button>
             ) : null}
             {k.garaj.boya.map((b) => (
               <span key={b} className={b.includes('lokal') ? stil.cipSari : stil.cipMavi}>
@@ -663,42 +716,24 @@ export function GarajSohbetKarti({ k, className }: { k: GarajSohbetKartVeri; cla
             <strong className={stil.fiyat}>{tl(k.fiyat)}</strong>
           </div>
         ) : null}
-        {k.satista && (fotolar.length || k.garaj.ekspertiz) ? (
-          <button type="button" onClick={() => setAcik(true)} className={cx(stil.cerceveBag, stil.tamGenis)}>
-            Fotoğrafları ve ekspertizi aç
-          </button>
+        {k.garaj.id ? (
+          <Link
+            href={`/garaj-araci/${k.garaj.id}`}
+            className={cx(stil.cerceveBag, stil.tamGenis, stil.sayfaBag)}
+          >
+            Aracın sayfası
+          </Link>
         ) : null}
       </div>
-      {acik ? (
-        <Pencere id="garaj-foto-baslik" kapat={() => setAcik(false)}>
-          <h2 id="garaj-foto-baslik" className={stil.pencereBaslik}>
-            {k.ad}
-          </h2>
-          <p className={stil.pencereAlt}>{k.ozet}</p>
-          <div className={stil.fotoIzgara}>
-            {fotolar.map((f, i) => (
-              <a key={f} href={garajGorsel(f)} target="_blank" rel="noreferrer" className={stil.fotoKutu}>
-                {/* biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar */}
-                <img src={garajGorsel(f)} alt={`${k.ad} fotoğraf ${i + 1}`} className={stil.kapla} />
-              </a>
-            ))}
-          </div>
-          {k.garaj.ekspertiz ? (
-            <a
-              href={garajGorsel(k.garaj.ekspertiz)}
-              target="_blank"
-              rel="noreferrer"
-              className={stil.takasBag}
-            >
-              Ekspertiz raporunu aç
-            </a>
-          ) : null}
-          <div className={stil.dugmeler}>
-            <button type="button" onClick={() => setAcik(false)} className={stil.ikincil}>
-              Kapat
-            </button>
-          </div>
-        </Pencere>
+      {buyuk ? (
+        <FotoBuyutucu fotolar={fotolar} baslangic={sira} ad={k.ad} kapat={() => setBuyuk(false)} />
+      ) : null}
+      {rapor && k.garaj.ekspertiz ? (
+        <EkspertizPenceresi
+          url={k.garaj.ekspertiz}
+          baslik={`${k.ad} · ekspertiz raporu`}
+          kapat={() => setRapor(false)}
+        />
       ) : null}
     </div>
   );

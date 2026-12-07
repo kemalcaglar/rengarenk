@@ -32,6 +32,7 @@ import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/auth.service.js';
 import { ZodPipe } from '../common/zod.pipe.js';
+import { DemandService } from '../demands/demand.service.js';
 import { FeatureFlagService } from '../flags/feature-flag.service.js';
 import { MessagesService } from '../messages/messages.service.js';
 import { GarageService } from './garage.service.js';
@@ -64,6 +65,7 @@ export class GarageController {
   constructor(
     private readonly garage: GarageService,
     private readonly messages: MessagesService,
+    private readonly demands: DemandService,
   ) {}
 
   @Get()
@@ -99,6 +101,13 @@ export class GarageController {
     @Body(new ZodPipe(demandTradeSchema)) b: z.output<typeof demandTradeSchema>,
   ) {
     return this.garage.takasKoy(req.user.sub, talepId, b);
+  }
+
+  /** Araç sayfası: sahibi, aracın iletildiği alıcı ya da takastaki aracı gören kişi; teknik özelliklerle */
+  @Get(':id/sayfa')
+  async page(@Req() req: AuthedRequest, @Param('id', new ParseUUIDPipe()) id: string) {
+    const { teknikAnahtar, ...s } = await this.garage.sayfa(req.user.sub, id);
+    return { ...s, teknik: await this.demands.aracTeknigi(teknikAnahtar) };
   }
 
   @Get(':id')

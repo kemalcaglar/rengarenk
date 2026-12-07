@@ -8,12 +8,13 @@ import {
   Anahtar,
   AracCizimi,
   DogrulandiRozeti,
-  garajGorsel,
   type IletArac,
   IletPenceresi,
   tl,
+  UyumEtiketi,
   YerPenceresi,
 } from '../../../components/garaj';
+import { FotoCerceve } from '../../../components/garaj-foto';
 import { HesabimMenu } from '../../../components/hesabim-menu';
 import { cx } from '../../../lib/cx';
 import { istek, useGiris } from '../../../lib/istemci';
@@ -32,6 +33,28 @@ const TINT = [
 
 const tarihYaz = (iso: string) =>
   new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+
+/** Talip sayısı: tam uyanlar ve bütçesine yakın olanlar ayrı (liste önce tam, sonra yakın sıralı gelir) */
+function TalipSayaci({ t }: { t: Talipler }) {
+  const tam = t.liste.filter((x) => x.uyum !== 'yakin').length;
+  const yakin = Math.max(0, t.sayi - tam);
+  if (!yakin)
+    return (
+      <>
+        <strong className={stil.koyu}>{t.sayi} talep</strong> uyuyor
+      </>
+    );
+  return (
+    <>
+      {tam ? (
+        <>
+          <strong className={stil.koyu}>{tam} talep</strong> tam uyuyor,{' '}
+        </>
+      ) : null}
+      <strong className={stil.koyu}>{yakin} talep</strong> bütçesine yakın
+    </>
+  );
+}
 
 function butceYazi(min: number | null, max: number | null) {
   if (!min && !max) return '';
@@ -194,17 +217,21 @@ export default function Garajim() {
             return (
               <article key={a.id} className={cx(stil.kart, beklemede ? stil.soluk : undefined)}>
                 <div className={stil.kartUst}>
-                  <div className={stil.gorsel} style={{ background: tint }}>
+                  <Link
+                    href={`/garaj-araci/${a.id}`}
+                    aria-label={`${a.ad} · aracın sayfası`}
+                    className={stil.gorsel}
+                    style={{ background: tint }}
+                  >
                     {a.fotolar[0] ? (
-                      // biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar
-                      <img src={garajGorsel(a.fotolar[0].url)} alt="" className={stil.kapla} />
+                      <FotoCerceve src={a.fotolar[0].url} alt={a.ad} oran="190 / 128" />
                     ) : (
                       <AracCizimi renk={ink} />
                     )}
                     <span className={stil.fotoSay}>
                       {a.fotolar.length ? `${a.fotolar.length} fotoğraf` : 'Fotoğraf yok'}
                     </span>
-                  </div>
+                  </Link>
                   <div className={stil.orta}>
                     <div className={stil.rozetler}>
                       {dogru ? <DogrulandiRozeti /> : null}
@@ -223,7 +250,11 @@ export default function Garajim() {
                       ) : null}
                       <span className={stil.kategori}>{a.kategori.ad}</span>
                     </div>
-                    <h2 className={stil.baslik2}>{a.ad}</h2>
+                    <h2 className={stil.baslik2}>
+                      <Link href={`/garaj-araci/${a.id}`} className={stil.adBag}>
+                        {a.ad}
+                      </Link>
+                    </h2>
                     <p className={stil.ozet}>{a.ozet}</p>
                     {a.dogrulama === 'REDDEDILDI' && a.eidsNot ? (
                       <p className={stil.eidsNot}>{a.eidsNot}</p>
@@ -291,7 +322,7 @@ export default function Garajim() {
                       <h3 className={stil.baslik3}>Aracına talip olanlar</h3>
                       {t?.sayi ? (
                         <span className={stil.talipOzet}>
-                          <strong className={stil.koyu}>{t.sayi} talep</strong> uyuyor
+                          <TalipSayaci t={t} />
                           {t.butceMax ? (
                             <>
                               {' '}
@@ -320,6 +351,7 @@ export default function Garajim() {
                                   .filter(Boolean)
                                   .join(' · ')}
                               </span>
+                              <UyumEtiketi uyum={x.uyum} fark={x.fark} />
                             </div>
                             <span className={stil.talipButce}>{x.butce}</span>
                             {x.iletildi ? (

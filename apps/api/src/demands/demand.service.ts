@@ -450,6 +450,36 @@ export class DemandService {
   }
 
   /**
+   * Tek bir aracın teknik özellikleri (Garajım araç sayfası): seri, model (motor), yıl, paket, yakıt ve vitese uyan
+   * Türkiye tipleri; talep sayfasının teknik tablosuyla aynı kaynak ve düzeltmeler.
+   */
+  async aracTeknigi(v: {
+    seriesKey: string | null;
+    modelKey: string | null;
+    trimKey: string | null;
+    year: number;
+    fuel: string | null;
+    gearbox: string | null;
+  }) {
+    if (!v.seriesKey) return [];
+    const [series, model, sources] = await Promise.all([
+      this.db.catalogSeries.findUnique({ where: { key: v.seriesKey }, select: { id: true } }),
+      v.modelKey
+        ? this.db.catalogModel.findUnique({ where: { key: v.modelKey }, select: { id: true } })
+        : null,
+      this.db.catalogSource.findMany({ where: { active: true }, select: { key: true } }),
+    ]);
+    if (!series) return [];
+    const acik = new Set(sources.map((x) => x.key).filter((k) => k === 'ademe' || k === 'vmm'));
+    const secim = { ...(v.fuel ? { yakit: [v.fuel] } : {}), ...(v.gearbox ? { vites: [v.gearbox] } : {}) };
+    const dene = (paket: string[]) =>
+      this.motorlar(series.id, model?.id ?? null, [v.year, v.year], paket, acik, secim);
+    // Paketle bulunamazsa paketsiz (pakete özel kayıt yoksa değerler aynıdır)
+    const m = v.trimKey ? await dene([v.trimKey]) : [];
+    return m.length ? m : dene([]);
+  }
+
+  /**
    * Talebin aracının motor sürümleri ve teknik özetleri: serinin Türkiye'de satılan tipleri (TSB, yerli liste),
    * motor seçildiyse yalnızca o, yıl aralığında ve paket seçildiyse o paketlerde. Talepte yakıt, vites, kasa tipi ya da
    * çekiş seçildiyse yalnızca uyan tipler (sahip bildirimi, 18 Kasım 2026); vites türü tipin TSB adından (`tipTeknik`).

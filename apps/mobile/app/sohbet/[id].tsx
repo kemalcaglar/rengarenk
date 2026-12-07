@@ -5,7 +5,6 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { FotoGalerisi, useEkspertiz } from '../../components/foto';
 import { PuanVer } from '../../components/puan-ver';
 import { Sikayet } from '../../components/sikayet';
 import { T } from '../../components/t';
@@ -37,7 +37,7 @@ interface Mesaj {
     fiyat: number | null;
     foto: string | null;
     satista: boolean;
-    garaj?: { dogrulandi: boolean; fotolar: string[]; ekspertiz: string | null; boya: string[] };
+    garaj?: { id: string; dogrulandi: boolean; fotolar: string[]; ekspertiz: string | null; boya: string[] };
   } | null;
   uyari: { baslik: string; metin: string } | null;
   /** Moderasyon gizledi (Karar 53) */
@@ -698,13 +698,13 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
  */
 function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolean }) {
   const g = k.garaj as NonNullable<NonNullable<Mesaj['kart']>['garaj']>;
-  const [sira, setSira] = useState(0);
-  const foto = g.fotolar[sira] ?? k.foto;
+  const ekspertiz = useEkspertiz();
+  const fotolar = g.fotolar.length ? g.fotolar : k.foto ? [k.foto] : [];
   return (
     <View
       style={{
         alignSelf: giden ? 'flex-end' : 'flex-start',
-        width: 270,
+        width: 280,
         borderWidth: 1,
         borderColor: colors.line,
         borderRadius: radii.buton,
@@ -712,33 +712,13 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
         backgroundColor: colors.surface,
       }}
     >
-      <Pressable
-        accessibilityRole="imagebutton"
-        accessibilityLabel={g.fotolar.length > 1 ? 'Sonraki fotoğraf' : 'Araç fotoğrafı'}
-        disabled={g.fotolar.length < 2}
-        onPress={() => setSira((i) => (i + 1) % g.fotolar.length)}
-        style={{ backgroundColor: '#FFF6DF', height: 140 }}
-      >
-        {foto ? <Image source={{ uri: `${API}${foto}` }} style={{ width: '100%', height: '100%' }} /> : null}
-        {g.fotolar.length > 1 ? (
-          <T
-            style={{
-              position: 'absolute',
-              right: 8,
-              bottom: 8,
-              fontSize: 11,
-              fontWeight: '700',
-              color: '#FFFFFF',
-              backgroundColor: 'rgba(30,35,51,0.7)',
-              borderRadius: radii.etiket,
-              overflow: 'hidden',
-              paddingVertical: 2,
-              paddingHorizontal: 7,
-            }}
-          >
-            {sira + 1} / {g.fotolar.length}
-          </T>
-        ) : null}
+      {/* Fotoğraflar çerçeveye kırpılmadan oturur, dokununca uygulama içinde büyür (sahip isteği, 7 Aralık 2026) */}
+      <View>
+        {fotolar.length ? (
+          <FotoGalerisi fotolar={fotolar} etiket={k.ad} />
+        ) : (
+          <View style={{ aspectRatio: 4 / 3, backgroundColor: '#FFF6DF' }} />
+        )}
         {!k.satista ? (
           <View
             style={{
@@ -768,7 +748,7 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
             </T>
           </View>
         ) : null}
-      </Pressable>
+      </View>
       <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
           <T style={{ fontSize: 11.5, fontWeight: '800', color: '#A3236A' }}>Bireysel satıcının aracı</T>
@@ -794,21 +774,28 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
         {g.boya.length ? (
           <T style={{ fontSize: 12, color: '#3A4052', marginTop: 4 }}>{g.boya.join(' · ')}</T>
         ) : null}
-        <View
+        <T
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            fontSize: 15,
+            fontWeight: '800',
             marginTop: 8,
+            color: k.fiyat ? colors.link : colors.muted,
           }}
         >
-          <T style={{ fontSize: 15, fontWeight: '800', color: k.fiyat ? colors.link : colors.muted }}>
-            {k.fiyat ? `${binlik(k.fiyat)} TL` : 'Fiyat sohbette'}
+          {k.fiyat ? `${binlik(k.fiyat)} TL` : 'Fiyat sohbette'}
+        </T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4 }}>
+          <T
+            accessibilityRole="link"
+            onPress={() => router.push(`/garaj-araci/${g.id}`)}
+            style={{ fontSize: 13, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
+          >
+            Aracın sayfası
           </T>
           {k.satista && g.ekspertiz ? (
             <T
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`${API}${g.ekspertiz}`)}
+              onPress={() => ekspertiz.ac(g.ekspertiz as string)}
               style={{ fontSize: 13, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
             >
               Ekspertiz raporu
@@ -816,6 +803,7 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
           ) : null}
         </View>
       </View>
+      {ekspertiz.goruntuleyici}
     </View>
   );
 }

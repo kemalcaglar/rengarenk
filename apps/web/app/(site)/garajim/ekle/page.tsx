@@ -13,7 +13,8 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Anahtar, garajGorsel, tl, YerPenceresi } from '../../../../components/garaj';
+import { Anahtar, tl, YerPenceresi } from '../../../../components/garaj';
+import { FotoBuyutucu, FotoCerceve, KucukFoto } from '../../../../components/garaj-foto';
 import { BoyaSemasi } from '../../../../components/sihirbaz/boya';
 import { katalogKategorisi, useKatalog } from '../../../../components/sihirbaz/katalog';
 import { cx } from '../../../../lib/cx';
@@ -139,6 +140,8 @@ export default function AracEkle() {
   const [tckn, setTckn] = useState('');
   const [sonra, setSonra] = useState(false);
   const [raporTarihi, setRaporTarihi] = useState('');
+  /** Büyütülen fotoğrafın sırası (aynı sayfada tam ekran, yeni sekme yok) */
+  const [buyuk, setBuyuk] = useState<number | null>(null);
   const fotoRef = useRef<HTMLInputElement>(null);
   const raporRef = useRef<HTMLInputElement>(null);
 
@@ -646,8 +649,14 @@ export default function AracEkle() {
               <div className={stil.fotolar}>
                 {fotolar.map((f, i) => (
                   <div key={f.id} className={stil.foto}>
-                    {/* biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar */}
-                    <img src={garajGorsel(f.url)} alt={`Fotoğraf ${i + 1}`} className={stil.kapla} />
+                    <button
+                      type="button"
+                      aria-label={`Fotoğraf ${i + 1} · büyüt`}
+                      onClick={() => setBuyuk(i)}
+                      className={stil.fotoBuyut}
+                    >
+                      <KucukFoto src={f.url} alt={`Fotoğraf ${i + 1}`} />
+                    </button>
                     {i === 0 ? <span className={stil.kapak}>Kapak</span> : null}
                     <span className={stil.fotoDugmeler}>
                       {i > 0 ? (
@@ -987,13 +996,25 @@ export default function AracEkle() {
           ) : null}
         </div>
 
+        {buyuk !== null && fotolar.length ? (
+          <FotoBuyutucu
+            fotolar={fotolar.map((f) => f.url)}
+            baslangic={Math.min(buyuk, fotolar.length - 1)}
+            ad={ad || 'Araç'}
+            kapat={() => setBuyuk(null)}
+          />
+        ) : null}
         <aside className={stil.yan}>
           <div className={stil.yanKart}>
             <span className={stil.yanEtiket}>{id ? 'Garajındaki araç' : 'Garajına eklenecek'}</span>
             <div className={stil.yanGorsel}>
               {fotolar[0] ? (
-                // biome-ignore lint/performance/noImgElement: imzalı garaj fotoğrafı API'den akar
-                <img src={garajGorsel(fotolar[0].url)} alt="" className={stil.kapla} />
+                <FotoCerceve
+                  src={fotolar[0].url}
+                  alt={ad || 'Araç'}
+                  oran="16 / 10"
+                  onClick={() => setBuyuk(0)}
+                />
               ) : null}
             </div>
             <strong className={stil.yanAd}>{ad || 'Araç seçilmedi'}</strong>
