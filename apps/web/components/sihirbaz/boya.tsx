@@ -23,8 +23,6 @@ export function BoyaSemasi({
   beyan?: boolean;
 }) {
   const v: BoyaDegeri = value ?? { limit: 0, parts: {} };
-  // Beyanda değeri girilmemiş parça "belirtilmemiş" (gri); alıcı tercihinde orijinal sayılır
-  const bos = beyan ? 'belirtilmemis' : 'orijinal';
   const hepsi = (k: Durum) =>
     onChange({ ...v, parts: Object.fromEntries(PAINT_PARTS.map((p) => [p.key, k])) });
   return (
@@ -48,7 +46,6 @@ export function BoyaSemasi({
         <div className={stil.kutu3}>
           <AracSemasiGorunum
             parts={v.parts}
-            bos={bos}
             genislik={300}
             lejant
             etiket={
@@ -56,7 +53,7 @@ export function BoyaSemasi({
                 ? 'Üstten araç şeması: parçaya dokununca durumu değişir'
                 : 'Seçimlerine göre renklenen üstten araç şeması: parçaya dokununca kabul ettiğin durum değişir'
             }
-            onParca={(k) => onChange({ ...v, parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k], bos) } })}
+            onParca={(k) => onChange({ ...v, parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
           />
           <span className={stil.ipucu}>Parçaya tıklayarak da değiştirebilirsin.</span>
         </div>
@@ -67,7 +64,7 @@ export function BoyaSemasi({
                 <span className={stil.metin3}>{p.ad}</span>
                 <fieldset className={stil.kutu8} aria-label={p.ad}>
                   {PAINT_STATES.map((s) => {
-                    const on = (v.parts[p.key] ?? bos) === s.key;
+                    const on = (v.parts[p.key] ?? 'orijinal') === s.key;
                     return (
                       <button
                         key={s.key}

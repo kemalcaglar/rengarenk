@@ -570,8 +570,10 @@ pnpm format        # Biome ile biçimlendir
   takasta bütçe sorulmaz: iç bütçe = aracın beklenen fiyatı + nakit (`takasKoy`, fiyat garajda yoksa sihirbazda yazılır
   ve araca kaydedilir; fiyat değişince `takasDizini` yeniler). Başkasına iç bütçe gösterilmez: `takasButcesi` ("Takas
   aracı + 350.000 TL"), kartlarda `butceMetni`; arama, favori ve talep sayfası bütçeyi null döner. Ekspertiz şeması ortak
-  `boya-semasi.ts` (web `components/arac-semasi.tsx`, mobil `components/talep/ortak.tsx`): değeri olmayan parça beyanda
-  "Belirtilmemiş" gri, talepte orijinal. Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
+  `boya-semasi.ts` (web `components/arac-semasi.tsx`, mobil `components/talep/ortak.tsx`), sahibin şemasıyla: renkler
+  `PAINT_STATES` (orijinal #999999, şemada açığı `BOYA_ORIJINAL_SEMA`; lokal #FE9546; boya #4083C9; değişen #FF5E39),
+  parçada B / LB / D (`BOYA_HARF`, orijinalde yazı yok), lejant üstte; "belirtilmemiş" durumu yok, değeri olmayan
+  parça her yerde orijinal (sahip kararı). Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

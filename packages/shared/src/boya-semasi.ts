@@ -1,13 +1,14 @@
 import { PAINT_STATES } from './category-schema.js';
 
 /**
- * Boya ve değişen şeması (sahip isteği, 7 Aralık 2026: "parçalar belli olmuyor"): üstten açılmış araç. Ortada motor
- * kaputu, tavan ve bagaj kapağı (camlar arada süs), üstte ön tampon, altta arka tampon; iki yanda çamurluk ve kapılar
- * yana açılmış ayrı parçalar. Web (`components/boya-semasi.tsx`) ve mobil (`components/talep/ortak.tsx`) aynı yolları
- * çizer. Sağ yan, sol yanın aynası olarak çizilir (`BOYA_AYNA`).
+ * Boya ve değişen şeması (sahibin gönderdiği şema, 7 Aralık 2026): üstten açılmış araç. Ortada ön tampon, motor kaputu,
+ * ön cam, tavan, arka cam, bagaj kapağı ve arka tampon; iki yanda çamurluk ve kapılar yandan görünüşle açılmış, tekerler
+ * gövdenin dış kenarında. Boyalı, lokal boyalı ve değişen parçanın üstünde B, LB, D yazar; orijinalde (değeri olmayan parça da orijinaldir) yazı yoktur.
+ * Web (`components/arac-semasi.tsx`) ve mobil (`components/talep/ortak.tsx`) aynı yolları çizer. Sağ yan, sol yanın
+ * aynası olarak çizilir (`BOYA_AYNA`); yazılar aynalanmaz (`boyaEtiketYeri`).
  */
-export const BOYA_SEMA_GENISLIK = 360;
-export const BOYA_SEMA_YUKSEKLIK = 400;
+export const BOYA_SEMA_GENISLIK = 352;
+export const BOYA_SEMA_YUKSEKLIK = 380;
 /** Sağ yan parçaları bu dönüşümle sol yolların aynası olarak çizilir */
 export const BOYA_AYNA = `translate(${BOYA_SEMA_GENISLIK} 0) scale(-1 1)`;
 
@@ -16,100 +17,146 @@ export interface BoyaSemaParcasi {
   d: string;
   /** Sağ yan: yol sol yanınkidir, `BOYA_AYNA` ile çizilir */
   ayna?: boolean;
+  /** Harfin (B, LB, D) yeri, aynalanmamış koordinatla */
+  etiket: [number, number];
+  /** Dar parçada daha küçük harf */
+  kucuk?: boolean;
 }
 
-const SOL_ON_CAMURLUK = 'M42 52H92C97 52 100 56 100 62V126H22V118A22 22 0 0 0 22 74V70C22 59 30 52 42 52Z';
-const SOL_ON_KAPI = 'M22 130H100V212H22Z';
-const SOL_ARKA_KAPI = 'M22 216H100V290H22Z';
-const SOL_ARKA_CAMURLUK =
-  'M22 294H100V340C100 347 96 352 88 352H38C29 352 22 346 22 340V338A20 20 0 0 0 22 298Z';
+const SOL_ON_CAMURLUK = 'M40 44H66L91 122H36V48C36 46 38 44 40 44Z';
+const SOL_ON_KAPI = 'M36 126H92L118 204H36Z';
+const SOL_ARKA_KAPI = 'M36 208H118V286H36Z';
+const SOL_ARKA_CAMURLUK = 'M36 290H118L98 342H40C38 342 36 340 36 338Z';
+
+const SOL_YAN: Omit<BoyaSemaParcasi, 'key'>[] = [
+  { d: SOL_ON_CAMURLUK, etiket: [54, 62] },
+  { d: SOL_ON_KAPI, etiket: [54, 170] },
+  { d: SOL_ARKA_KAPI, etiket: [54, 240] },
+  { d: SOL_ARKA_CAMURLUK, etiket: [72, 326] },
+];
 
 export const BOYA_SEMA_PARCALARI: BoyaSemaParcasi[] = [
   {
     key: 'onTampon',
-    d: 'M116 34C116 18 132 8 152 8H208C228 8 244 18 244 34V40H116Z',
+    d: 'M126 6H226C229 6 230 8 230 10V30C230 33 229 34 226 34H126C123 34 122 33 122 30V10C122 8 123 6 126 6Z',
+    etiket: [176, 20],
+    kucuk: true,
   },
   {
     key: 'motorKaputu',
-    d: 'M126 70C126 58 150 52 180 52C210 52 234 58 234 70L230 126C214 120 198 118 180 118C162 118 146 120 130 126Z',
+    d: 'M124 64C124 50 142 44 176 44C210 44 228 50 228 64L230 120C212 112 194 108 176 108C158 108 140 112 122 120Z',
+    etiket: [176, 80],
   },
   {
     key: 'tavan',
-    d: 'M140 172C152 169 166 168 180 168C194 168 208 169 220 172V256C208 259 194 260 180 260C166 260 152 259 140 256Z',
+    d: 'M144 200H208C211 200 212 201 212 204V258C212 261 211 262 208 262H144C141 262 140 261 140 258V204C140 201 141 200 144 200Z',
+    etiket: [176, 231],
   },
   {
     key: 'arkaKaput',
-    d: 'M130 302C146 306 162 308 180 308C198 308 214 306 230 302L234 340C234 348 212 352 180 352C148 352 126 348 126 340Z',
+    d: 'M122 312C140 305 158 302 176 302C194 302 212 305 230 312V328C230 336 212 340 176 340C140 340 122 336 122 328Z',
+    etiket: [176, 324],
+    kucuk: true,
   },
   {
     key: 'arkaTampon',
-    d: 'M116 360H244V366C244 382 228 392 208 392H152C132 392 116 382 116 366Z',
+    d: 'M126 346H226C229 346 230 347 230 350V370C230 372 229 374 226 374H126C123 374 122 372 122 370V350C122 347 123 346 126 346Z',
+    etiket: [176, 360],
+    kucuk: true,
   },
-  { key: 'solOnCamurluk', d: SOL_ON_CAMURLUK },
-  { key: 'solOnKapi', d: SOL_ON_KAPI },
-  { key: 'solArkaKapi', d: SOL_ARKA_KAPI },
-  { key: 'solArkaCamurluk', d: SOL_ARKA_CAMURLUK },
-  { key: 'sagOnCamurluk', d: SOL_ON_CAMURLUK, ayna: true },
-  { key: 'sagOnKapi', d: SOL_ON_KAPI, ayna: true },
-  { key: 'sagArkaKapi', d: SOL_ARKA_KAPI, ayna: true },
-  { key: 'sagArkaCamurluk', d: SOL_ARKA_CAMURLUK, ayna: true },
+  ...(['solOnCamurluk', 'solOnKapi', 'solArkaKapi', 'solArkaCamurluk'] as const).map((key, i) => ({
+    key,
+    ...(SOL_YAN[i] as Omit<BoyaSemaParcasi, 'key'>),
+  })),
+  ...(['sagOnCamurluk', 'sagOnKapi', 'sagArkaKapi', 'sagArkaCamurluk'] as const).map((key, i) => ({
+    key,
+    ...(SOL_YAN[i] as Omit<BoyaSemaParcasi, 'key'>),
+    ayna: true,
+  })),
 ];
 
-/** Tıklanmayan süsler: camlar, farlar, stoplar ve kapı camları (beyaz) */
-export const BOYA_SEMA_SUSLER: { d: string; ayna?: boolean }[] = [
-  // Ön ve arka cam
+/** Parçaların altındaki açık gri gövde (tıklanmaz) */
+export const BOYA_SEMA_GOVDE: { d: string; ayna?: boolean }[] = [
   {
-    d: 'M132 132C148 126 164 124 180 124C196 124 212 126 228 132L218 164C206 162 194 161 180 161C166 161 154 162 142 164Z',
+    d: 'M138 40H214C226 40 234 48 234 60V124C228 150 224 175 224 200V266C224 290 234 300 234 316V332C234 342 222 344 210 344H142C130 344 118 342 118 332V316C118 300 128 290 128 266V200C128 175 124 150 118 124V60C118 48 126 40 138 40Z',
   },
-  {
-    d: 'M142 264C154 266 166 267 180 267C194 267 206 266 218 264L226 296C212 299 196 300 180 300C164 300 148 299 134 296Z',
-  },
-  // Ön tamponda farlar, arka tamponda stoplar
-  { d: 'M128 26C128 21 132 18 138 18H156C160 18 162 21 160 25L157 31H131C129 31 128 29 128 26Z' },
-  { d: 'M232 26C232 21 228 18 222 18H204C200 18 198 21 200 25L203 31H229C231 31 232 29 232 26Z' },
-  { d: 'M128 370H158L156 378H134C131 378 128 375 128 372Z' },
-  { d: 'M232 370H202L204 378H226C229 378 232 375 232 372Z' },
-  // Kapı camları (iç kenarda); sağda aynası
-  ...(['M66 138H94V204H66Z', 'M66 222H94V266C94 274 89 280 82 280H66Z'] as const).flatMap((d) => [
+  ...['M40 40H68L94 120L122 204V292L100 346H40C36 346 32 342 32 338V48C32 44 36 40 40 40Z'].flatMap((d) => [
     { d },
     { d, ayna: true },
   ]),
 ];
 
-/** Değer girilmemiş parça (garaj ve portföy beyanında) */
-export const BOYA_BELIRTILMEMIS = {
-  key: 'belirtilmemis',
-  ad: 'Belirtilmemiş',
-  renk: '#E3E6EC',
-  yazi: '#1E2333',
-};
+/** Parçaların üstündeki camlar, farlar ve stoplar (beyaz, tıklanmaz) */
+export const BOYA_SEMA_SUSLER: { d: string; ayna?: boolean }[] = [
+  // Ön ve arka cam
+  { d: 'M128 128C143 121 159 118 176 118C193 118 209 121 224 128L216 194H136Z' },
+  { d: 'M136 268H216L224 300C209 296 193 295 176 295C159 295 143 296 128 300Z' },
+  // Farlar ve stoplar
+  {
+    d: 'M132 16H150C152 16 153 17 153 19V21C153 23 152 24 150 24H132C130 24 129 23 129 21V19C129 17 130 16 132 16Z',
+  },
+  {
+    d: 'M202 16H220C222 16 223 17 223 19V21C223 23 222 24 220 24H202C200 24 199 23 199 21V19C199 17 200 16 202 16Z',
+  },
+  {
+    d: 'M132 356H150C152 356 153 357 153 359V361C153 363 152 364 150 364H132C130 364 129 363 129 361V359C129 357 130 356 132 356Z',
+  },
+  {
+    d: 'M202 356H220C222 356 223 357 223 359V361C223 363 222 364 220 364H202C200 364 199 363 199 361V359C199 357 200 356 202 356Z',
+  },
+  // Kapı camları (iç kenarda); sağda aynası
+  ...['M72 138H92L110 194H72Z', 'M72 216H112V258L98 278H72Z'].flatMap((d) => [{ d }, { d, ayna: true }]),
+];
 
-/** Parçanın şemadaki rengi; `bos` değeri olmayan parçanın nasıl gösterileceği (alıcı tercihinde orijinal) */
-export function boyaRengi(durum: string | undefined, bos: 'orijinal' | 'belirtilmemis' = 'orijinal'): string {
-  const k = durum ?? bos;
-  return PAINT_STATES.find((s) => s.key === k)?.renk ?? BOYA_BELIRTILMEMIS.renk;
+/** Tekerler: dış kenarda, parçaların üstünde (sağdakiler aynalanır) */
+export const BOYA_SEMA_TEKERLER: { cx: number; cy: number; r: number; ayna?: boolean }[] = [
+  { cx: 36, cy: 100, r: 22 },
+  { cx: 36, cy: 288, r: 22 },
+].flatMap((t) => [t, { ...t, ayna: true }]);
+
+/** Şemadaki gövde, cam ve teker renkleri */
+export const BOYA_SEMA_RENK = { govde: '#E9E9E9', cam: '#FFFFFF', teker: '#DCDCDC' } as const;
+
+/** Orijinal parçanın şemadaki dolgusu: lejanttaki #999999'un açığı (sahibin şemasında orijinal parça açık gri) */
+export const BOYA_ORIJINAL_SEMA = '#D1D1D1';
+
+/** Parçanın üstündeki kısaltma; orijinalde yazı yok */
+export const BOYA_HARF: Record<string, string> = { lokal: 'LB', boya: 'B', degisen: 'D' };
+
+/**
+ * Parçanın şemadaki görünüşü. Değeri olmayan parça her yerde orijinaldir (sahip kararı, 7 Aralık 2026: parçalar
+ * orijinal gelir, "belirtilmemiş" durumu yoktur).
+ */
+export function boyaGorunum(durum: string | undefined): { dolgu: string; harf: string | null } {
+  const k = durum ?? 'orijinal';
+  return { dolgu: k === 'orijinal' ? BOYA_ORIJINAL_SEMA : boyaRengi(k), harf: BOYA_HARF[k] ?? null };
 }
 
-/** Şemanın altındaki lejant (39.png sırası: belirtilmemiş, değişen, orijinal, boyalı, lokal boyalı) */
-export function boyaLejanti(bos: 'orijinal' | 'belirtilmemis' = 'orijinal') {
-  const sira = ['degisen', 'orijinal', 'boya', 'lokal'];
-  const durumlar = sira.map((k) => PAINT_STATES.find((s) => s.key === k)).filter((s) => s !== undefined);
-  return [...(bos === 'belirtilmemis' ? [BOYA_BELIRTILMEMIS] : []), ...durumlar].map((s) => ({
-    key: s.key,
-    ad: s.key === 'boya' ? 'Boyalı' : s.key === 'lokal' ? 'Lokal boyalı' : s.ad,
-    renk: s.renk,
-    /** Lokal boya şemada kesikli çizgiyle de ayrılır */
-    kesikli: s.key === 'lokal',
-  }));
+/** Harfin çizileceği yer (sağ yanda aynalanmış x) */
+export function boyaEtiketYeri(p: BoyaSemaParcasi): [number, number] {
+  return p.ayna ? [BOYA_SEMA_GENISLIK - p.etiket[0], p.etiket[1]] : p.etiket;
+}
+
+/** Durumun rengi (lejant ve düğmeler); değer yoksa orijinal */
+export function boyaRengi(durum: string | undefined): string {
+  const k = durum ?? 'orijinal';
+  return (PAINT_STATES.find((s) => s.key === k) ?? PAINT_STATES[0]).renk;
+}
+
+/** Şemanın üstündeki lejant (sahibin şeması): Orijinal, Lokal Boyalı, Boyalı, Değişen; ad durumun renginde yazılır */
+export function boyaLejanti() {
+  const adlar: Record<string, string> = {
+    orijinal: 'Orijinal',
+    lokal: 'Lokal Boyalı',
+    boya: 'Boyalı',
+    degisen: 'Değişen',
+  };
+  return PAINT_STATES.map((s) => ({ key: s.key as string, ad: adlar[s.key] ?? s.ad, renk: s.renk }));
 }
 
 /** Parçaya dokununca sıradaki durum (orijinal → lokal → boya → değişen → orijinal) */
-export function sonrakiBoya(
-  durum: string | undefined,
-  bos: 'orijinal' | 'belirtilmemis' = 'orijinal',
-): string {
+export function sonrakiBoya(durum: string | undefined): string {
   const keys = PAINT_STATES.map((s) => s.key) as string[];
-  if (durum === undefined && bos === 'belirtilmemis') return 'orijinal';
   const i = keys.indexOf(durum ?? 'orijinal');
   return keys[(i + 1) % keys.length] as string;
 }

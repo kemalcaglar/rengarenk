@@ -221,12 +221,7 @@ export default function GarajAraci() {
               Boya, değişen ve hasar
             </h2>
             <div className={stil.hasarDuzen}>
-              <AracSemasiGorunum
-                parts={parcalar}
-                bos="belirtilmemis"
-                lejant
-                etiket="Parça bazında boya ve değişen"
-              />
+              <AracSemasiGorunum parts={parcalar} lejant etiket="Parça bazında boya ve değişen" />
               <div className={stil.hasarListe}>
                 <div className={stil.lejant}>
                   {durumlar.map((d) => (

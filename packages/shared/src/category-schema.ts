@@ -89,13 +89,13 @@ export const PAINT_PARTS = [
   { key: 'sagArkaCamurluk', ad: 'Sağ arka çamurluk' },
 ] as const;
 /** Parça başına kabul edilen en kötü durum: orijinal < lokal boya < boya < değişen */
-/** Renkler ekspertiz şemasındaki alışılmış anlamla (sahip isteği, 7 Aralık 2026): orijinal yeşil, lokal boya açık sarı,
- * boya sarı, değişen kırmızı; `yazi` renkli zeminde okunur yazı rengi. */
+/** Renkler sahibin ekspertiz şemasından (7 Aralık 2026): orijinal gri, lokal boya turuncu, boya mavi, değişen kırmızı;
+ * `yazi` renkli zeminde okunur yazı rengi. */
 export const PAINT_STATES = [
-  { key: 'orijinal', ad: 'Orijinal', renk: '#7ED957', yazi: '#1E2333' },
-  { key: 'lokal', ad: 'Lokal boya', renk: '#FFF1A6', yazi: '#1E2333' },
-  { key: 'boya', ad: 'Boya', renk: '#FFD43B', yazi: '#1E2333' },
-  { key: 'degisen', ad: 'Değişen', renk: '#E5243B', yazi: '#FFFFFF' },
+  { key: 'orijinal', ad: 'Orijinal', renk: '#999999', yazi: '#FFFFFF' },
+  { key: 'lokal', ad: 'Lokal boya', renk: '#FE9546', yazi: '#FFFFFF' },
+  { key: 'boya', ad: 'Boya', renk: '#4083C9', yazi: '#FFFFFF' },
+  { key: 'degisen', ad: 'Değişen', renk: '#FF5E39', yazi: '#FFFFFF' },
 ] as const;
 
 // ── Tanım şeması ──────────────────────────────────────────────

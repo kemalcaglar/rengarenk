@@ -1,11 +1,15 @@
 import {
   BOYA_AYNA,
   BOYA_SEMA_GENISLIK,
+  BOYA_SEMA_GOVDE,
   BOYA_SEMA_PARCALARI,
+  BOYA_SEMA_RENK,
   BOYA_SEMA_SUSLER,
+  BOYA_SEMA_TEKERLER,
   BOYA_SEMA_YUKSEKLIK,
+  boyaEtiketYeri,
+  boyaGorunum,
   boyaLejanti,
-  boyaRengi,
   butonOran,
   type CategoryField,
   colors,
@@ -19,7 +23,7 @@ import {
 import { type ReactNode, useState } from 'react';
 import { FlatList, Modal, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { Ikon } from '../ikon';
 import { T, TInput } from '../t';
 
@@ -561,83 +565,111 @@ export function Alan({
   );
 }
 
-type Bos = 'orijinal' | 'belirtilmemis';
-
 /**
- * Üstten açılmış araç şeması (ortak çizim `boya-semasi.ts`, web ile aynı; sahip isteği, 7 Aralık 2026). `onParca`
- * verilirse parçaya dokununca durumu değişir. `bos`: değeri olmayan parça alıcı tercihinde orijinal, garaj ve portföy
- * beyanında "belirtilmemiş" (gri). Lokal boya kesikli çizgiyle de ayrılır.
+ * Üstten açılmış araç şeması (ortak çizim `boya-semasi.ts`, web ile aynı; sahibin şeması, 7 Aralık 2026): boyalıda B,
+ * lokal boyalıda LB, değişende D yazar. `onParca` verilirse parçaya dokununca durumu değişir. Değeri olmayan parça
+ * orijinaldir. Lejant şemanın üstünde.
  */
 export function AracSemasi({
   parts,
   width = 260,
-  bos = 'orijinal',
   lejant = false,
   onParca,
 }: {
   parts: Record<string, string | undefined>;
   width?: number;
-  bos?: Bos;
   lejant?: boolean;
   onParca?: (key: string) => void;
 }) {
   const parca = (p: (typeof BOYA_SEMA_PARCALARI)[number]) => {
-    const lokal = (parts[p.key] ?? bos) === 'lokal';
+    const g = boyaGorunum(parts[p.key]);
     const ad = PAINT_PARTS.find((x) => x.key === p.key)?.ad ?? p.key;
     return (
       <Path
         key={p.key}
         d={p.d}
-        fill={boyaRengi(parts[p.key], bos)}
-        stroke={lokal ? '#C9A400' : '#B9C0CD'}
-        strokeWidth={lokal ? 1.6 : 1.2}
-        strokeDasharray={lokal ? [5, 3] : undefined}
+        fill={g.dolgu}
+        stroke="#FFFFFF"
+        strokeWidth={2}
         onPress={onParca ? () => onParca(p.key) : undefined}
         accessibilityLabel={ad}
       />
     );
   };
-  const sus = (s: (typeof BOYA_SEMA_SUSLER)[number]) => (
-    <Path key={s.d} d={s.d} fill="#FFFFFF" stroke="#B9C0CD" strokeWidth={1} />
-  );
+  const sus = (s: { d: string }, renk: string) => <Path key={s.d} d={s.d} fill={renk} />;
   return (
     <View style={{ alignItems: 'center', gap: 10 }}>
+      {lejant ? <BoyaLejanti /> : null}
       <Svg
         width={width}
         height={(width * BOYA_SEMA_YUKSEKLIK) / BOYA_SEMA_GENISLIK}
         viewBox={`0 0 ${BOYA_SEMA_GENISLIK} ${BOYA_SEMA_YUKSEKLIK}`}
         accessibilityLabel="Parça bazında boya ve değişen, üstten araç şeması"
       >
+        <G pointerEvents="none">
+          {BOYA_SEMA_GOVDE.filter((s) => !s.ayna).map((s) => sus(s, BOYA_SEMA_RENK.govde))}
+          <G transform={BOYA_AYNA}>
+            {BOYA_SEMA_GOVDE.filter((s) => s.ayna).map((s) => sus(s, BOYA_SEMA_RENK.govde))}
+          </G>
+        </G>
         {BOYA_SEMA_PARCALARI.filter((p) => !p.ayna).map(parca)}
         <G transform={BOYA_AYNA}>{BOYA_SEMA_PARCALARI.filter((p) => p.ayna).map(parca)}</G>
         <G pointerEvents="none">
-          {BOYA_SEMA_SUSLER.filter((s) => !s.ayna).map(sus)}
-          <G transform={BOYA_AYNA}>{BOYA_SEMA_SUSLER.filter((s) => s.ayna).map(sus)}</G>
+          {BOYA_SEMA_SUSLER.filter((s) => !s.ayna).map((s) => sus(s, BOYA_SEMA_RENK.cam))}
+          <G transform={BOYA_AYNA}>
+            {BOYA_SEMA_SUSLER.filter((s) => s.ayna).map((s) => sus(s, BOYA_SEMA_RENK.cam))}
+          </G>
+          {BOYA_SEMA_TEKERLER.map((t) => (
+            <Circle
+              key={`${t.cx}-${t.cy}-${t.ayna ? 'sag' : 'sol'}`}
+              cx={t.ayna ? BOYA_SEMA_GENISLIK - t.cx : t.cx}
+              cy={t.cy}
+              r={t.r}
+              fill={BOYA_SEMA_RENK.teker}
+              stroke="#FFFFFF"
+              strokeWidth={3}
+            />
+          ))}
+          {BOYA_SEMA_PARCALARI.map((p) => {
+            const harf = boyaGorunum(parts[p.key]).harf;
+            if (!harf) return null;
+            const [x, y] = boyaEtiketYeri(p);
+            const boy = p.kucuk ? 12 : 15;
+            return (
+              <SvgText
+                key={p.key}
+                x={x}
+                y={y + boy * 0.36}
+                textAnchor="middle"
+                fontSize={boy}
+                fontWeight="800"
+                fill="#FFFFFF"
+              >
+                {harf}
+              </SvgText>
+            );
+          })}
         </G>
       </Svg>
-      {lejant ? <BoyaLejanti bos={bos} /> : null}
     </View>
   );
 }
 
-/** Şemanın renk açıklaması: Belirtilmemiş, Değişen, Orijinal, Boyalı, Lokal boyalı */
-export function BoyaLejanti({ bos = 'orijinal' }: { bos?: Bos }) {
+/** Şemanın renk açıklaması (sahibin şeması): Orijinal, Lokal Boyalı, Boyalı, Değişen */
+export function BoyaLejanti() {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
-      {boyaLejanti(bos).map((s) => (
+      {boyaLejanti().map((s) => (
         <View key={s.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View
             style={{
-              width: 13,
-              height: 13,
-              borderRadius: 7,
+              width: 14,
+              height: 14,
+              borderRadius: 2,
               backgroundColor: s.renk,
-              borderWidth: s.kesikli ? 1.5 : 1,
-              borderStyle: s.kesikli ? 'dashed' : 'solid',
-              borderColor: s.kesikli ? '#C9A400' : 'rgba(30,35,51,0.12)',
             }}
           />
-          <T style={{ fontSize: 12.5, color: '#3A4052' }}>{s.ad}</T>
+          <T style={{ fontSize: 13, fontWeight: '700', color: s.renk }}>{s.ad}</T>
         </View>
       ))}
     </View>
@@ -656,8 +688,6 @@ export function ParcaSecimi({
   beyan?: boolean;
 }) {
   const v = value ?? { limit: 0, parts: {} };
-  // Beyanda değeri girilmemiş parça "belirtilmemiş" (gri); alıcı tercihinde orijinal sayılır
-  const bos = beyan ? 'belirtilmemis' : 'orijinal';
   const hepsi = (k: string) =>
     onChange({ ...v, parts: Object.fromEntries(PAINT_PARTS.map((p) => [p.key, k])) });
   return (
@@ -679,9 +709,8 @@ export function ParcaSecimi({
       <View style={{ ...kartStil, marginTop: 14, alignItems: 'center', gap: 10 }}>
         <AracSemasi
           parts={v.parts}
-          bos={bos}
           lejant
-          onParca={(k) => onChange({ ...v, parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k], bos) } })}
+          onParca={(k) => onChange({ ...v, parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
         />
         <T style={{ fontSize: 12, color: colors.muted }}>Parçaya dokunarak da değiştirebilirsin.</T>
       </View>
@@ -691,7 +720,7 @@ export function ParcaSecimi({
             <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>{p.ad}</T>
             <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
               {PAINT_STATES.map((s) => {
-                const on = (v.parts[p.key] ?? bos) === s.key;
+                const on = (v.parts[p.key] ?? 'orijinal') === s.key;
                 return (
                   <Pressable
                     key={s.key}

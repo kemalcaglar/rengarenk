@@ -120,7 +120,6 @@ export default async function AracSayfasi({ params }: { params: Promise<{ no: st
             <div className={stil.kutu9}>
               <AracSemasiGorunum
                 parts={parts}
-                bos="belirtilmemis"
                 lejant
                 etiket={`Parça bazında boya ve değişen: ${a.hasar.ozet}`}
               />
