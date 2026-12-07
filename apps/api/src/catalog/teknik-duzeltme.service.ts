@@ -19,7 +19,7 @@ import {
   teknikEksikleri,
 } from '@rengarenk/shared';
 import { AuditService } from '../audit/audit.service.js';
-import { type Db, PRISMA } from '../database/prisma.js';
+import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { elleKayitlari, kayitlariSec } from './teknik-duzeltme.js';
 
@@ -499,6 +499,8 @@ export class TeknikDuzeltmeService {
     },
     staffId: string,
     ip?: string,
+    /** Aynı işlemde yazılacak ek kayıt (ajanın işlemi ve kontrol satırı) */
+    ayniIslemde?: (tx: Tx, id: string) => Promise<void>,
   ) {
     if (!(await this.db.catalogModel.findUnique({ where: { id: modelId }, select: { id: true } })))
       throw new NotFoundException('Sürüm bulunamadı');
@@ -593,11 +595,12 @@ export class TeknikDuzeltmeService {
           where: { id: b.bildirim, status: 'acik' },
           data: { status: 'duzeltildi', decidedBy: staffId, decidedAt: new Date() },
         });
+      if (ayniIslemde) await ayniIslemde(tx, d.id);
       return d;
     });
   }
 
-  async kaldir(id: string, staffId: string, ip?: string) {
+  async kaldir(id: string, staffId: string, ip?: string, ayniIslemde?: (tx: Tx) => Promise<void>) {
     const d = await this.db.catalogSpecOverride.findUnique({
       where: { id },
       select: { status: true, modelId: true },
@@ -621,6 +624,7 @@ export class TeknikDuzeltmeService {
         },
         tx,
       );
+      if (ayniIslemde) await ayniIslemde(tx);
       return u;
     });
   }

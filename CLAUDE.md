@@ -578,6 +578,18 @@ pnpm format        # Biome ile biçimlendir
   girişliyken kısayollar (`components/ust-kisayollar.tsx`: Taleplerim, Garajım, Mesajlarım, Favoriler ve aramalar; dar
   masaüstünde yalnızca simge, telefonda ☰ çekmecesinde "Hesabım" başlığı altında). Motor kayıtlarında batarya ve menzil
   yalnızca elektrikli ve hibritte (`elektrikliDegilse`, `VMM_TEKNIK_PARSER = '2026-12-07-1'`; benzinli Megane'de 9,8 kWh). Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
+- **Ajanın teknik özellik kontrolü (7 Aralık 2026, sahip kararı; Karar 41, 57):** talep yayına girince
+  (`talep.yayinlandi`) `TeknikAjanService.talepYayinlandi` (`apps/api/src/catalog/teknik-ajan.service.ts`) talepteki her
+  araç için `catalog_spec_checks`'e bir satır açar; anahtar `model|paket ya da *|vites ya da *|yıllar` tekil, aynı araç
+  bir kez kontrol edilir (paket ve vites ayrı araçtır; talep başına 8, günde 100). İşçi `katalog.teknik_kontrol` ile
+  `kontrolEt` çalıştırır: web araştırması ayrı sağlayıcıdan (`ai/arastirma.provider.ts`, `AI_ARASTIRMA_PROVIDER`
+  none/fake/bedrock; Bedrock Nova 2 Lite + `nova_grounding`, yalnızca ABD bölgesi `AI_ARASTIRMA_REGION`, istekte yalnızca
+  araç adı ve katalog değerleri, `maskPii` yine uygulanır), bütçe ve kayıt `AiGatewayService.arastir` (görev
+  `teknik_kontrol`). Kaynaksız ya da güveni 0,7'nin altındaki yanıt hiçbir şey yazmaz; düzeltme
+  `TeknikDuzeltmeService.ekle` ile ajan kimliğinden ve aynı işlemde `agent.kaydet` (`teknik_duzeltme`, geri alınır).
+  Konsol Katalog › Teknik özellikler › "Ajanın kontrolleri" (`ajan-kontrolleri.tsx`; önce/sonra, kaynaklar, Geri al,
+  Yeniden dene, Elle düzenle). Talep sayfasının yıl aralığı kuralı `demands/teknik-aralik.ts` (ajan da onu kullanır).
+  Durdurma `ajan` anahtarı. Test `test/teknik-ajan.test.ts`. API'de 281 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

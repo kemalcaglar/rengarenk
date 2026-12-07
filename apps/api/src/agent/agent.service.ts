@@ -229,6 +229,31 @@ export class AgentService {
             where: { id: u.sanctionId, liftedAt: null },
             data: { liftedAt: now },
           });
+      } else if (a.kind === 'teknik_duzeltme') {
+        // Ajanın teknik özellik düzeltmesi kaldırılır (silinmez); kontrol satırı "geri alındı" olur
+        if (u.overrideId) {
+          await tx.catalogSpecOverride.updateMany({
+            where: { id: u.overrideId, status: 'aktif' },
+            data: { status: 'kaldirildi', removedBy: actor.staff.id, removedAt: now },
+          });
+          await this.audit.record(
+            {
+              actorType: 'STAFF',
+              actorId: actor.staff.id,
+              action: 'teknik_duzeltme_kaldirildi',
+              entityType: 'catalog_spec_override',
+              entityId: u.overrideId,
+              after: { gerekce: 'Ajanın düzeltmesi geri alındı' },
+              ip,
+            },
+            tx,
+          );
+        }
+        if (u.checkId)
+          await tx.catalogSpecCheck.updateMany({
+            where: { id: u.checkId },
+            data: { status: 'geri_alindi' },
+          });
       } else if (a.kind === 'galeri_onay') {
         const app = await tx.galleryApplication.findUnique({ where: { id: u.applicationId as string } });
         if (app?.status !== 'APPROVED' || !app.accountId)

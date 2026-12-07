@@ -204,6 +204,17 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - Özellik anahtarı `garaj`; canlıda EİDS erişimi gelene kadar kapalı. Test sunucusunda sahte EİDS ile açık
   (plakası 0 ile biten araç reddedilir, 9 ile biten bekler).
 
+### Ajanın teknik özellik kontrolü (7 Aralık 2026, Karar 41 ve 57)
+- Bir talep yayına girince ajan talepteki aracın (model, paket, vites, yıllar) teknik özelliklerini internetten bir kez
+  araştırır. Aynı araç ikinci kez kontrol edilmez; "Touch Otomatik", "Touch Manuel" ve "Joy Otomatik" ayrı araçtır.
+- Kaynakta açıkça yazan ve sitedekinden farklı değerleri düzeltir, araçta olmayan satırları (ör. benzinli araçta
+  batarya) gizler. Kaynak bulamazsa ya da emin değilse hiçbir şey değiştirmez.
+- Yapılanlar konsolda Katalog › Teknik özellikler › "Ajanın kontrolleri"nde: önce/sonra değerler, kaynak bağlantıları,
+  "Geri al", "Yeniden dene", "Elle düzenle". Ajan akışında da görünür.
+- Araştırma AWS Bedrock Nova (web araştırması yalnızca ABD bölgesinde); istekte kişisel veri yok, yalnızca araç adı.
+  Günde en çok 100 kontrol, yapay zekâ bütçesinden harcar. Ayar `AI_ARASTIRMA_PROVIDER` (`none` iken kapalı);
+  durdurma düğmesi `ajan` anahtarı.
+
 ---
 
 ## 3. Alınan notlar ve sahip kararları

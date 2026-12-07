@@ -48,6 +48,7 @@ import { ModerationService } from '../moderation/moderation.service.js';
 import { type EventType, OutboxService } from '../outbox/outbox.service.js';
 import { REDIS, ready } from '../redis/redis.module.js';
 import { SecretBox } from '../staff/secret-box.js';
+import { alternatifAraligi, grupAraligi, kasaGrubu } from './teknik-aralik.js';
 
 const DAY = 86_400_000;
 
@@ -361,17 +362,13 @@ export class DemandService {
       const fs = fotoSecim?.alternatifler[ai];
       const kasa = ((a.kasa as string[] | undefined) ?? []).map((v) => {
         const m = /^([^:/]+):(\d+)$/.exec(v);
-        const grup = m
-          ? gens.filter(
-              (g) => g.source !== 'wikidata' && g.code === m[1] && (g.facelift ?? 0) === Number(m[2]),
-            )
-          : gens.filter((g) => g.key === v);
-        const bas = grup.length ? Math.min(...grup.map((g) => g.startYear)) : null;
-        const son = grup.length ? Math.max(...grup.map((g) => g.endYear ?? yil)) : null;
+        const grup = kasaGrubu(gens, v);
+        const ar = grupAraligi(grup, yil);
+        const bas = ar?.[0] ?? null;
+        const son = ar?.[1] ?? null;
         const secim = fs?.kasa.get(v);
         return {
           value: v,
-          yilAraligi: bas === null ? null : ([bas, son ?? yil] as [number, number]),
           label: m ? `${m[1]} ${m[2] === '0' ? 'makyajsız' : 'makyajlı'}` : (grup[0]?.body ?? 'Kasa'),
           yillar: bas === null ? null : son !== null && son >= yil ? `${bas} ve sonrası` : `${bas}–${son}`,
           foto: secim?.foto ? CatalogImageService.publicPhoto(secim.foto, secim.yakin) : null,
@@ -430,17 +427,12 @@ export class DemandService {
         : [];
       // Ayrıntılı teknik özellikler (sahip isteği, 17 Kasım 2026): seçilen kasanın (yoksa yılların) ve paketin
       // Türkiye'de satılan tiplerinden, motor sürümü başına; açık kaynakların değerleri (ADEME, vehicle-makes-models)
-      const kasaYil = kasa.map((x) => x.yilAraligi).filter((x): x is [number, number] => x !== null);
-      const aralik: [number, number] | null = kasaYil.length
-        ? [Math.min(...kasaYil.map((x) => x[0])), Math.max(...kasaYil.map((x) => x[1]))]
-        : y?.min || y?.max
-          ? [y.min ?? y.max ?? yil, y.max ?? y.min ?? yil]
-          : null;
+      const aralik = alternatifAraligi(gens, a, yil);
       const motorlar = series
         ? await this.motorlar(series.id, model?.id ?? null, aralik, paketKeys, teknikAcik, a)
         : [];
       alternatifler.push({
-        kasa: kasa.map(({ yilAraligi: _, ...k }) => k),
+        kasa,
         // Alternatifin görseli (kasa yoksa yıllardan ya da model genelinden); yoksa arayüz marka ve model kapağı gösterir
         foto: fs?.ilk.foto ? CatalogImageService.publicPhoto(fs.ilk.foto, fs.ilk.yakin) : null,
         paket,

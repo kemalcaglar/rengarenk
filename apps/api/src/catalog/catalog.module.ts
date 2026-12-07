@@ -13,6 +13,7 @@ import { CatalogPipelineService } from './catalog-pipeline.service.js';
 import { CatalogSpecService } from './catalog-spec.service.js';
 import { COMMONS_CLIENT, HttpCommonsClient } from './commons-client.js';
 import { StaffTeknikController } from './teknik.controller.js';
+import { TeknikAjanService } from './teknik-ajan.service.js';
 import { TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
 import { createTsbClient, TSB_CLIENT } from './tsb-client.js';
 import { HttpVehiclesDbClient, VEHICLESDB_CLIENT } from './vehiclesdb-client.js';
@@ -26,6 +27,7 @@ const providers = [
   CatalogPipelineService,
   CatalogSpecService,
   TeknikDuzeltmeService,
+  TeknikAjanService,
   AuditService,
   OutboxService,
   { provide: CATALOG_KEYS, inject: [ENV], useFactory: loadCatalogKeys },
@@ -47,5 +49,5 @@ const providers = [
 export class CatalogModule {}
 
 /** İşçi için: uçlar olmadan yalnızca hat (otomatik TSB kontrolü). */
-@Module({ providers, exports: [CatalogPipelineService] })
+@Module({ providers, exports: [CatalogPipelineService, TeknikAjanService] })
 export class CatalogPipelineModule {}

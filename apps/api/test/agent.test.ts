@@ -199,7 +199,7 @@ describe('yapay zekâ bütçesi ve ayarları (Karar 57)', () => {
     expect(o.status).toBe(200);
     expect(o.body.sinirUsd).toBe(30);
     expect(o.body.gecmis[0]).toMatchObject({ once: 150, sonra: 30 });
-    expect(o.body.gorevler).toHaveLength(7);
+    expect(o.body.gorevler).toHaveLength(8);
     expect(o.body.maskeler.map((m: { ad: string }) => m.ad)).toContain('Plaka');
 
     // %80 (24 USD) aşılınca bir kez uyarı; sınır dolunca kritik olmayan görev durur, kritik görev çalışır

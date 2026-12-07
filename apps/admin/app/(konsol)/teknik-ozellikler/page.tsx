@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { tarih, yonetim } from '../../../lib/istemci';
+import { AjanKontrolleri } from './ajan-kontrolleri';
 import { Duzenleyici } from './duzenleyici';
 import stil from './page.module.css';
 
@@ -41,7 +42,7 @@ interface Eksik {
   makeId: string | null;
 }
 
-type Tab = 'eksik' | 'acik' | 'kapali' | 'ara';
+type Tab = 'eksik' | 'acik' | 'kapali' | 'ajan' | 'ara';
 const DURUM_AD = { acik: 'Açık', duzeltildi: 'Düzeltildi', reddedildi: 'Reddedildi' } as const;
 
 /**
@@ -64,7 +65,7 @@ export default function TeknikOzellikler() {
   const [surum, setSurum] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    if (tab === 'ara') return;
+    if (tab === 'ara' || tab === 'ajan') return;
     if (tab === 'eksik') {
       setEksikler(null);
       yonetim<Eksik[]>('catalog/teknik/eksikler')
@@ -143,6 +144,7 @@ export default function TeknikOzellikler() {
             ['eksik', 'Bilgisi eksik araçlar'],
             ['acik', 'Açık bildirimler'],
             ['kapali', 'Kapanan bildirimler'],
+            ['ajan', 'Ajanın kontrolleri'],
             ['ara', 'Araç ara ve bilgi gir'],
           ] as const
         ).map(([k, ad]) => (
@@ -242,6 +244,8 @@ export default function TeknikOzellikler() {
             })}
           </>
         )
+      ) : tab === 'ajan' ? (
+        <AjanKontrolleri />
       ) : tab === 'ara' ? (
         <>
           <div className={`k-panel ${stil.kutu6}`}>

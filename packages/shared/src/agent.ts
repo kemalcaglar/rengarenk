@@ -14,6 +14,7 @@ export const AI_TASKS = {
   rapor: { ad: 'Raporlar ve neden analizi', kritik: false },
   kampanya: { ad: 'Kampanya ve şablon metinleri', kritik: false },
   toplu_yukleme: { ad: 'Toplu portföy yükleme', kritik: false },
+  teknik_kontrol: { ad: 'Teknik özellik kontrolü (web araştırması)', kritik: false },
 } as const;
 export type AiTask = keyof typeof AI_TASKS;
 export const AI_TASK_KEYS = Object.keys(AI_TASKS) as AiTask[];
@@ -43,6 +44,24 @@ export const AI_MODELS = {
     buyuk: { id: 'gemini-2.5-pro', girdiUsd: 1.25, ciktiUsd: 10 },
   },
 } as const;
+
+/**
+ * Web araştırması modeli (sahip kararı, 7 Aralık 2026; teknik özellik kontrolü): Nova Web Grounding yalnızca ABD
+ * çıkarım profilleriyle çalışır (`us.`). Yalnızca araç adı gider, kişisel veri gitmez. Arama ücreti istek başına ayrıca
+ * sayılır (`aramaUsd`); fiyatlar Bedrock fiyat listesiyle doğrulanır.
+ */
+export const AI_ARASTIRMA_MODEL = {
+  id: 'us.amazon.nova-2-lite-v1:0',
+  girdiUsd: 0.33,
+  ciktiUsd: 2.75,
+  aramaUsd: 0.03,
+} as const;
+
+/** Web araştırması çağrısının maliyeti, milyonda bir USD */
+export function arastirmaMaliyeti(inputTokens: number, outputTokens: number): number {
+  const m = AI_ARASTIRMA_MODEL;
+  return Math.ceil(inputTokens * m.girdiUsd + outputTokens * m.ciktiUsd + m.aramaUsd * 1_000_000);
+}
 export type AiModelProvider = keyof typeof AI_MODELS;
 export type AiModelSize = keyof (typeof AI_MODELS)['bedrock'];
 
@@ -184,6 +203,7 @@ export const AGENT_ACTION_KINDS = {
   iade_onerisi: { ad: 'İade önerisi', geriAlinir: false, izin: null },
   imha_sayimi: { ad: 'İmha listesi sayımı', geriAlinir: false, izin: null },
   ozet: { ad: 'Günlük özet', geriAlinir: false, izin: null },
+  teknik_duzeltme: { ad: 'Teknik özellik düzeltmesi', geriAlinir: true, izin: 'kategori.ayarla' },
   insana: { ad: 'İnsana bırakıldı', geriAlinir: false, izin: null },
 } as const;
 export type AgentActionKind = keyof typeof AGENT_ACTION_KINDS;
