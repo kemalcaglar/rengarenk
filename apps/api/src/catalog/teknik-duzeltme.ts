@@ -19,6 +19,8 @@ export interface ElleKayit {
   trimId: string | null;
   paket: string | null;
   gearbox: string | null;
+  /** Kasaya bağlı kayıtta kasa tipi (sedan, hatchback …); boşsa bütün kasa tipleri */
+  govde: string | null;
   values: TeknikDuzeltme;
   equipment: DonanimGrubu[] | null;
   /** Satır düzeni: gizlenen satırlar ve ek satırlar */
@@ -58,6 +60,7 @@ export async function elleKayitlari(
       equipment: true,
       trimId: true,
       gearbox: true,
+      body: true,
       hiddenRows: true,
       extraRows: true,
       createdAt: true,
@@ -65,8 +68,8 @@ export async function elleKayitlari(
     },
     orderBy: { createdAt: 'asc' },
   });
-  const ozgul = (r: { trimId: string | null; gearbox: string | null }) =>
-    (r.trimId ? 1 : 0) + (r.gearbox ? 1 : 0);
+  const ozgul = (r: { trimId: string | null; gearbox: string | null; body: string | null }) =>
+    (r.trimId ? 1 : 0) + (r.gearbox ? 1 : 0) + (r.body ? 1 : 0);
   return rows
     .sort((a, b) => ozgul(a) - ozgul(b) || a.createdAt.getTime() - b.createdAt.getTime())
     .map((r) => ({
@@ -74,6 +77,7 @@ export async function elleKayitlari(
       trimId: r.trimId,
       paket: r.trim?.name ?? null,
       gearbox: r.gearbox,
+      govde: r.body,
       values: r.values as TeknikDuzeltme,
       equipment: (r.equipment as DonanimGrubu[] | null) ?? null,
       duzen: { gizli: r.hiddenRows, ekSatirlar: (r.extraRows as EkSatir[] | null) ?? [] },
@@ -82,16 +86,23 @@ export async function elleKayitlari(
 
 /**
  * Bir motor sürümünün tip grubuna uyan kayıtlar: vitese özel kayıt yalnızca vitesi aynı olan tipe uygulanır
- * (`vitesler`: grubun vitesleri; boş ya da null ise yalnızca vitessiz kayıtlar). Teknik değerler sırayla
+ * (`vitesler`: grubun vitesleri; boş ya da null ise yalnızca vitessiz kayıtlar). Kasaya bağlı kayıt yalnızca grubun
+ * bilinen kasa tiplerinin hepsi o kasa tipindeyse uygulanır (`govdeler`: grubun tiplerinin kasa tipleri, `kasaTipiOf`;
+ * bilinmeyen null). Teknik değerler sırayla
  * (`duzeltmeUygula`); donanımda paket başına en özel ve en yeni liste geçerlidir.
  */
 export function kayitlariSec(
   kayitlar: readonly ElleKayit[],
   modelId: string,
   vitesler: readonly string[] | null,
+  govdeler: readonly (string | null)[] | null = null,
 ): { degerler: TeknikDuzeltme[]; donanim: MotorDonanimi[]; duzen: TeknikDuzen[] } {
+  const bilinen = (govdeler ?? []).filter((g): g is string => !!g);
   const uyan = kayitlar.filter(
-    (k) => k.modelId === modelId && (!k.gearbox || (vitesler ?? []).includes(k.gearbox)),
+    (k) =>
+      k.modelId === modelId &&
+      (!k.gearbox || (vitesler ?? []).includes(k.gearbox)) &&
+      (!k.govde || (bilinen.length > 0 && bilinen.every((g) => g === k.govde))),
   );
   const degerler = uyan.map((k) => k.values).filter((v) => Object.keys(v).length);
   const paketBasina = new Map<string, MotorDonanimi>();

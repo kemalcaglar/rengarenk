@@ -739,3 +739,97 @@ describe('teknik metni yapay zekâyla okuma (sahip isteği, 8 Aralık 2026)', ()
     ).toBe(400);
   });
 });
+
+describe('teknik kayıt kasaya bağlanır (sahip isteği, 8 Aralık 2026)', () => {
+  it('konsolda sihirbazın kasaları; sedan kasasının kaydı aynı yıllardaki station wagon talebine uygulanmaz', async () => {
+    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
+    await db.catalogSource.upsert({
+      where: { key: 'vmm' },
+      create: { key: 'vmm', name: 'vehicle-makes-models', license: 'ODbL', active: true },
+      update: { active: true },
+    });
+    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/5-serisi/520i' } });
+    for (const [ad, body] of [
+      ['Sedan', 'Sedan'],
+      ['Touring', 'Station wagon'],
+    ] as const) {
+      await db.catalogGeneration.create({
+        data: {
+          id: uuidv7(),
+          key: `bmw/5-serisi/nesil/vmm/test-${ad}`,
+          seriesId: model.seriesId as string,
+          source: 'vmm',
+          name: `5 Series ${ad} (2023)`,
+          body,
+          startYear: 2023,
+        },
+      });
+      await db.catalogVariant.create({
+        data: {
+          id: uuidv7(),
+          source: 'tsb',
+          sourceKey: `test-520i-${ad}`,
+          makeId: model.makeId,
+          seriesId: model.seriesId,
+          modelId: model.id,
+          categories: ['otomobil'],
+          years: [2025],
+          fuel: 'benzin',
+          gearbox: 'otomatik',
+          body,
+          powerHp: 208,
+          rawName: `520I ${ad.toUpperCase()} TEST`,
+          confidence: 'yuksek',
+          firstVersion: 't',
+          lastVersion: 't',
+        },
+      });
+    }
+    const yol = `/staff/catalog/teknik/model/${model.id}`;
+    const m = (await staffCall(app, 'GET', yol, undefined, owner)).body;
+    expect(m.kasalar).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ad: 'Sedan',
+          yillar: '2023 ve sonrası',
+          ilk: 2023,
+          son: null,
+          govde: 'sedan',
+        }),
+        expect.objectContaining({ ad: 'Station wagon', govde: 'station_wagon' }),
+      ]),
+    );
+    const sedan = (await staffCall(app, 'GET', `${yol}?yilBas=2023&govde=sedan`, undefined, owner)).body;
+    expect(sedan.tipler.map((t: { ad: string }) => t.ad)).toEqual(['520I SEDAN TEST']);
+
+    const ekle = (b: object) => staffCall(app, 'POST', yol, b, owner);
+    expect((await ekle({ yilBas: 2023, govde: 'pickup', degerler: { tork: [1, 1] } })).status).toBe(400);
+    const r = await ekle({ yilBas: 2023, govde: 'sedan', degerler: { tork: [450, 450] } });
+    expect(r.status).toBe(200);
+    expect(await db.catalogSpecOverride.findUniqueOrThrow({ where: { id: r.body.id } })).toMatchObject({
+      body: 'sedan',
+      yearFrom: 2023,
+      yearTo: null,
+    });
+    const kayit = (await staffCall(app, 'GET', yol, undefined, owner)).body.duzeltmeler.find(
+      (d: { id: string }) => d.id === r.body.id,
+    );
+    expect(kayit.govde).toBe('sedan');
+
+    const motor = async (kasaTipi: string) => {
+      const t = await talep(
+        '5-serisi',
+        '520i',
+        { butce: { max: 3_000_000 }, yil: { min: 2025, max: 2025 }, kasaTipi: [kasaTipi] },
+        { il: 'Bursa' },
+      );
+      const ms = (await call(app, 'GET', `/talepler/${t.no}`)).body.gorunum.alternatifler[0].motorlar as {
+        ad: string;
+        ozet: { tork?: [number, number] };
+      }[];
+      return ms.find((x) => x.ad.startsWith('520i'));
+    };
+    expect((await motor('sedan'))?.ozet.tork).toEqual([450, 450]);
+    expect((await motor('station_wagon'))?.ozet.tork).toBeUndefined();
+  });
+});

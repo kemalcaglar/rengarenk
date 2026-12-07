@@ -856,6 +856,8 @@ model CatalogSpecOverride {
   equipment  Json?
   /// Vitese özel kayıt (sahip isteği, 18 Kasım 2026): manuel | otomatik | yari_otomatik; boşsa bütün vitesler
   gearbox    String?
+  /// Kasaya bağlı kayıt (sahip isteği, 8 Aralık 2026): kasanın kasa tipi (sedan, hatchback …); boşsa bütün kasa tipleri
+  body       String?
   /// Düzenlenince yerine geçen kayıt (eski kayıt kaldırılır, silinmez)
   replacedBy String?   @map("replaced_by") @db.Uuid
   /// Satır düzeni (sahip isteği, 18 Kasım 2026): gizlenen satır anahtarları (TEKNIK_SATIRLAR) ve ek satırlar

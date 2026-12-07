@@ -28,6 +28,7 @@ import {
   galleryAccess,
   hideDemandDescription,
   hideDemandText,
+  kasaTipiOf,
   maskTrMobile,
   PROMOTE_DAYS,
   REMINDER_DAYS,
@@ -519,7 +520,14 @@ export class DemandService {
     // taşır); vitesi TSB adında yazmayan tipler ayrı grupta
     const grup = new Map<
       string,
-      { modelId: string; ad: string; key: string; gearbox: string | null; ozetler: TeknikOzet[] }
+      {
+        modelId: string;
+        ad: string;
+        key: string;
+        gearbox: string | null;
+        ozetler: TeknikOzet[];
+        govdeler: Set<string | null>;
+      }
     >();
     for (const t of tipler) {
       if (!tipSecimeUyar(t, secim)) continue;
@@ -530,7 +538,9 @@ export class DemandService {
         key: t.model.key,
         gearbox: t.gearbox,
         ozetler: [],
+        govdeler: new Set(),
       };
+      g.govdeler.add(kasaTipiOf(t.body));
       const o = tipTeknik(t.specs, acik, t, vites);
       if (o) g.ozetler.push(o);
       grup.set(k, g);
@@ -549,7 +559,7 @@ export class DemandService {
       .flatMap((g) => {
         // Vitesi bilinmeyen tipte talepte seçilen vites (tek ise) geçerli sayılır
         const gv = g.gearbox ? [g.gearbox] : vites?.length === 1 ? vites : null;
-        const elle = kayitlariSec(kayitlar, g.modelId, gv);
+        const elle = kayitlariSec(kayitlar, g.modelId, gv, [...g.govdeler]);
         const ozet =
           duzeltmeUygula(
             g.ozetler.length ? (ozetBirlestir(g.ozetler) as TeknikOzet) : null,

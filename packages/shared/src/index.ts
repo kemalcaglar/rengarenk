@@ -25,6 +25,7 @@ export * from './garage.js';
 export * from './home-layout.js';
 export * from './il-komsulari.js';
 export * from './iller.js';
+export * from './kasa.js';
 export * from './kvkk.js';
 export * from './landing.js';
 export * from './legal.js';

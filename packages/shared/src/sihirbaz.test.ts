@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORIES } from './category-defaults.js';
 import { effectiveFields } from './category-schema.js';
+import { kasaGovdesi, kasaKusaklari } from './kasa.js';
 import {
   acikSoruSayisi,
   elleYaz,
@@ -191,5 +192,28 @@ describe('taslakta sihirbaz durumu (sahip bildirimi, 7 Aralık 2026)', () => {
     expect(d.elle).toEqual([false, true]);
     expect(sihirbazAltSil(d, 0)).toEqual({ gecilen: [['km']], elle: [true] });
     expect(sihirbazAltSil(undefined, 0)).toBeUndefined();
+  });
+});
+
+describe('kasa kuşakları (sihirbaz ve konsol aynı listeyi kullanır; 8 Aralık 2026)', () => {
+  it('kodlu kuşaklar makyaja göre birleşir, kodsuz kuşak kasa tipiyle adlanır; motorun yıllarıyla örtüşenler gelir', () => {
+    const k = kasaKusaklari(
+      [
+        { key: 'a', code: null, body: 'Sedan', facelift: null, startYear: 2016, endYear: 2020 },
+        { key: 'b', code: null, body: 'Hatchback 5 kapı', facelift: null, startYear: 2008, endYear: 2014 },
+        { key: 'c', code: 'G20', body: 'Sedan', facelift: 0, startYear: 2019, endYear: 2022 },
+        { key: 'd', code: 'G20', body: 'Station wagon', facelift: 0, startYear: 2019, endYear: 2022 },
+        { key: 'e', code: null, body: 'Sedan', facelift: null, startYear: 2020, endYear: null },
+      ],
+      [2019, 2020, 2021],
+      2026,
+    );
+    expect(k.map((x) => [x.label, x.alt])).toEqual([
+      ['Sedan', '2016–2020'],
+      ['G20 · makyajsız', '2019–2022'],
+      ['Sedan', '2020 ve sonrası'],
+    ]);
+    expect(kasaGovdesi(k[0]?.govdeler)).toBe('sedan');
+    expect(kasaGovdesi(k[1]?.govdeler)).toBeNull();
   });
 });

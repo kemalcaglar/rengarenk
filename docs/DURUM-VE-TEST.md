@@ -226,6 +226,9 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   kendiliğinden kaydedilmez. Yapay zekâ kapalıysa (Sistem › Yapay zekâ › "Teknik özellik metnini okuma") kurallar okur.
   Test: Katalog › Teknik özellikler › bir motor sürümü › "Metinden doldur"a örnek metni yapıştır › "Metni oku ve doldur";
   mesajda "Yapay zekâ okudu" yazmalı.
+- Kasa seçimi (8 Aralık 2026, sahip isteği): düzenleyicide "İlk yıl / Son yıl" yerine ilan açarken sihirbazda çıkan
+  kasalar (ör. "Sedan · 2016–2020"). Kayıt yalnızca o kasanın yıllarına ve kasa tipine uygulanır: Sedan kasasına
+  girilen bilgi aynı yıllardaki Hatchback'te görünmez. Paket listesi seçilen kasadaki paketlerdir.
 - Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.

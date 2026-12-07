@@ -27,6 +27,7 @@ const yilSorgu = z
     yilSon: yil.optional(),
     paket: z.uuid().optional(),
     vites: z.enum(['manuel', 'otomatik', 'yari_otomatik']).optional(),
+    govde: z.string().max(30).optional(),
   })
   .refine((v) => !v.yilBas || !v.yilSon || v.yilBas <= v.yilSon, 'Yıl aralığı ters');
 const ekleSchema = z
@@ -37,6 +38,8 @@ const ekleSchema = z
     paket: z.uuid().nullable().optional(),
     /** Vitese özel kayıt (aynı paketin manuel ve otomatik tipi ayrı bilgi taşır); boşsa bütün vitesler */
     vites: z.enum(['manuel', 'otomatik', 'yari_otomatik']).nullable().optional(),
+    /** Kasaya bağlı kayıt (sahip isteği, 8 Aralık 2026): kasanın kasa tipi; boşsa bütün kasa tipleri */
+    govde: z.string().max(30).nullable().optional(),
     /** Düzenlenen kayıt: yeni kayıt onun yerine geçer */
     yerine: z.uuid().nullable().optional(),
     /** Alan → [en az, en çok] ya da metin listesi; servis alan tanımına göre denetler */
@@ -137,7 +140,7 @@ export class StaffTeknikController {
       q.yilBas || q.yilSon
         ? ([q.yilBas ?? 1950, q.yilSon ?? new Date().getFullYear() + 1] as [number, number])
         : null;
-    return this.teknik.model(id, a, q.paket ?? null, q.vites ?? null);
+    return this.teknik.model(id, a, q.paket ?? null, q.vites ?? null, q.govde ?? null);
   }
 
   @Post('model/:id')

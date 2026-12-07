@@ -1,6 +1,6 @@
 'use client';
 
-import type { KatalogTipi, TeknikOzet } from '@rengarenk/shared';
+import { type KasaKusagi, type KatalogTipi, kasaKusaklari, type TeknikOzet } from '@rengarenk/shared';
 import { useEffect, useState } from 'react';
 import { API } from '../../lib/istemci';
 
@@ -35,18 +35,8 @@ interface SeriDetay {
   tipler?: (KatalogTipi & { modelId: string })[];
 }
 
-/** Kasa kuşağı grubu: "G20 · makyajlı", 2022 ve sonrası */
-export interface Kusak {
-  value: string;
-  /** Son 15 yılda satışta olan kasa (varsayılan olarak gösterilir) */
-  yeni?: boolean;
-  label: string;
-  alt: string;
-  min: number;
-  max: number;
-  /** Kuşağın gövdeleri (açık kaynak; bilinmiyorsa null): kasa tipi seçeneklerini daraltır */
-  govdeler: (string | null)[];
-}
+/** Kasa kuşağı grubu: "G20 · makyajlı", 2022 ve sonrası (ortak `kasaKusaklari`) */
+export type Kusak = KasaKusagi;
 
 const al = async <T>(path: string): Promise<T> => {
   const r = await fetch(`${API}${path}`);
@@ -137,31 +127,7 @@ export function useKatalog(kategori: string | undefined, v: KatalogDegeri | unde
   const modelYillari = (model as { years?: number[] } | undefined)?.years;
 
   // Kasa kuşakları: nesil kodu ve makyaj sırasına göre gruplanır (gövde tipleri tek seçenekte)
-  const gruplar = new Map<string, Kusak>();
-  for (const g of detail?.generations ?? []) {
-    const bitis = g.endYear ?? yil;
-    if (modelYillari?.length && !modelYillari.some((y) => y >= g.startYear && y <= bitis)) continue;
-    const value = g.code ? `${g.code}:${g.facelift ?? 0}` : g.key;
-    // Kodu olmayan kuşakta kaynaktaki İngilizce ad yerine kasa tipi yazılır (yıllar ikinci satırda)
-    const label = g.code
-      ? `${g.code} · ${g.facelift ? (g.facelift > 1 ? `${g.facelift}. makyaj` : 'makyajlı') : 'makyajsız'}`
-      : (g.body ?? 'Kasa');
-    const eski = gruplar.get(value);
-    const min = Math.min(eski?.min ?? g.startYear, g.startYear);
-    const max = Math.max(eski?.max ?? bitis, bitis);
-    gruplar.set(value, {
-      value,
-      govdeler: [...(eski?.govdeler ?? []), g.body],
-      label,
-      yeni: max >= yil - 15,
-      min,
-      max,
-      alt: max >= yil ? `${min} ve sonrası` : `${min}–${max}`,
-    });
-  }
-  const kusaklar = [...gruplar.values()].sort(
-    (a, b) => a.min - b.min || a.label.localeCompare(b.label, 'tr'),
-  );
+  const kusaklar = kasaKusaklari(detail?.generations ?? [], modelYillari, yil);
 
   return {
     makes,

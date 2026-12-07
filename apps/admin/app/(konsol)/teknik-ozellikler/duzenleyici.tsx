@@ -28,6 +28,15 @@ interface ModelVerisi {
   id: string;
   ad: string;
   arac: string | null;
+  /** Sihirbazdaki kasalar; `son` null: devam ediyor; `govde`: kasanın tek kasa tipi */
+  kasalar: {
+    value: string;
+    ad: string;
+    yillar: string;
+    ilk: number;
+    son: number | null;
+    govde: string | null;
+  }[];
   paketler: { id: string; ad: string; yillar: [number, number] | null }[];
   vitesler: string[];
   tipler: { ad: string; paket: string | null; vites: string | null; yillar: [number, number] | null }[];
@@ -40,6 +49,7 @@ interface ModelVerisi {
     paket: string | null;
     paketId: string | null;
     vites: string | null;
+    govde: string | null;
     degerler: TeknikDuzeltme;
     donanim: DonanimGrubu[] | null;
     gizli: string[];
@@ -119,6 +129,8 @@ export function Duzenleyici({
   const [yilSon, setYilSon] = useState(yillar?.[1] ? String(yillar[1]) : '');
   const [paket, setPaket] = useState('');
   const [vites, setVites] = useState('');
+  /** Kasaya bağlı kayıtta kasa tipi (kasa seçilince kasadan) */
+  const [govde, setGovde] = useState('');
   /** Düzenlenen kayıt: kaydedince yenisi onun yerine geçer */
   const [yerine, setYerine] = useState<string | null>(null);
   const [tumTipler, setTumTipler] = useState(false);
@@ -146,11 +158,38 @@ export function Duzenleyici({
     if (/^\d{4}$/.test(yilSon)) q.set('yilSon', yilSon);
     if (paket) q.set('paket', paket);
     if (vites) q.set('vites', vites);
+    if (govde) q.set('govde', govde);
     yonetim<ModelVerisi>(`catalog/teknik/model/${modelId}?${q}`)
       .then(setVeri)
       .catch((e: Error) => setHata(e.message));
-  }, [modelId, yilBas, yilSon, paket, vites]);
+  }, [modelId, yilBas, yilSon, paket, vites, govde]);
   useEffect(yukle, [yukle]);
+
+  /** Seçili kasa: yıl aralığı ve kasa tipi bir kasaya uyuyorsa onun değeri; uymuyorsa (eski kayıt) "ozel" */
+  const kasaUyan = veri?.kasalar.find(
+    (k) => String(k.ilk) === yilBas && (k.son ? String(k.son) : '') === yilSon && (k.govde ?? '') === govde,
+  );
+  const kasaSecili = !!(yilBas || yilSon || govde);
+  const kasaDegeri = kasaUyan?.value ?? (kasaSecili ? 'ozel' : '');
+  function kasaSec(v: string) {
+    const k = veri?.kasalar.find((x) => x.value === v);
+    setYilBas(k ? String(k.ilk) : '');
+    setYilSon(k?.son ? String(k.son) : '');
+    setGovde(k?.govde ?? '');
+    setPaket('');
+  }
+  const GOVDE_AD = Object.fromEntries(
+    TEKNIK_ALANLARI.find((a) => a.key === 'govdeler')?.secenekler ?? [],
+  ) as Record<string, string>;
+  /** Kayıt satırında "Sedan · 2016–2020" ya da yıllar */
+  const kayitKasasi = (d: ModelVerisi['duzeltmeler'][number]) => {
+    const k = veri?.kasalar.find(
+      (x) => x.ilk === d.yillar[0] && x.son === d.yillar[1] && (x.govde ?? null) === d.govde,
+    );
+    if (k) return `${k.ad} · ${k.yillar}`;
+    const yil = d.yillar[0] || d.yillar[1] ? `${d.yillar[0] ?? '…'}–${d.yillar[1] ?? '…'}` : 'Bütün kasalar';
+    return d.govde ? `${GOVDE_AD[d.govde] ?? d.govde} · ${yil}` : yil;
+  };
 
   /** Yapay zekânın önerip metinde ya da listede karşılığı olmadığı için alınmayanlar */
   const [reddedilen, setReddedilen] = useState<string[]>([]);
@@ -192,10 +231,15 @@ export function Duzenleyici({
       );
     }
     setForm((f) => ({ ...f, ...formaYaz(r.degerler) }));
-    if (r.yillar) {
-      setYilBas(r.yillar[0] ? String(r.yillar[0]) : '');
-      setYilSon(r.yillar[1] ? String(r.yillar[1]) : '');
-    }
+    // Kasa seçilmediyse metindeki ilk üretim yılı ve kasa tipi tek bir kasaya uyuyorsa o kasa seçilir
+    const metinGovde = r.degerler.govdeler?.length === 1 ? r.degerler.govdeler[0] : null;
+    const adaylar = !kasaSecili
+      ? (veri?.kasalar ?? []).filter(
+          (k) => r.yillar?.[0] === k.ilk && (!metinGovde || !k.govde || k.govde === metinGovde),
+        )
+      : [];
+    const secilenKasa = adaylar.length === 1 ? adaylar[0] : undefined;
+    if (secilenKasa) kasaSec(secilenKasa.value);
     if (oge) setDonanim(anahtarlar(d.liste));
     setDisarida(d.disarida);
     // Metindeki vites türü bu sürümde satılıyorsa kayıt o vitese bağlanır (değiştirilebilir)
@@ -205,7 +249,7 @@ export function Duzenleyici({
     setOkunamayan(r.okunamayan);
     setAdaylar(r.ekAdaylari);
     setMesaj(
-      `${okuyan}: ${alan} alan${r.yillar ? ', yıl aralığı' : ''} ve ${oge} donanım öğesi dolduruldu${d.disarida.length ? ` (${d.disarida.length} öğenin listede karşılığı yok)` : ''}${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
+      `${okuyan}: ${alan} alan ve ${oge} donanım öğesi dolduruldu${d.disarida.length ? ` (${d.disarida.length} öğenin listede karşılığı yok)` : ''}${secilenKasa ? `; kasa "${secilenKasa.ad} · ${secilenKasa.yillar}" seçildi` : ''}${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
     );
   }
 
@@ -247,6 +291,7 @@ export function Duzenleyici({
           yilSon: /^\d{4}$/.test(yilSon) ? Number(yilSon) : null,
           paket: paket || null,
           vites: vites || null,
+          govde: govde || null,
           yerine,
           degerler,
           donanim: donanimListe.length ? donanimListe : null,
@@ -287,6 +332,7 @@ export function Duzenleyici({
     setYilSon(d.yillar[1] ? String(d.yillar[1]) : '');
     setPaket(d.paketId ?? '');
     setVites(d.vites ?? '');
+    setGovde(d.govde ?? '');
     setForm(formaYaz(d.degerler));
     const dd = donanimDuzenle(d.donanim);
     setDonanim(dd.liste.length ? anahtarlar(dd.liste) : null);
@@ -369,23 +415,22 @@ export function Duzenleyici({
           </p>
         ) : null}
         <div className={stil.kutu5}>
-          <label className={`k-field ${stil.etiket1}`}>
-            İlk yıl
-            <input
-              inputMode="numeric"
-              value={yilBas}
-              placeholder="hepsi"
-              onChange={(e) => setYilBas(e.target.value)}
-            />
-          </label>
-          <label className={`k-field ${stil.etiket1}`}>
-            Son yıl
-            <input
-              inputMode="numeric"
-              value={yilSon}
-              placeholder="devam"
-              onChange={(e) => setYilSon(e.target.value)}
-            />
+          <label className={`k-field ${stil.etiket2}`}>
+            Kasa
+            <select value={kasaDegeri} onChange={(e) => kasaSec(e.target.value)}>
+              <option value="">Bütün kasalar</option>
+              {veri.kasalar.map((k) => (
+                <option key={k.value} value={k.value}>
+                  {k.ad} · {k.yillar}
+                </option>
+              ))}
+              {kasaDegeri === 'ozel' ? (
+                <option value="ozel">
+                  {yilBas || '…'}–{yilSon || 'devam'}
+                  {govde ? ` · ${GOVDE_AD[govde] ?? govde}` : ''} (kayıttaki yıllar)
+                </option>
+              ) : null}
+            </select>
           </label>
           <label className={`k-field ${stil.etiket2}`}>
             Paket
@@ -414,7 +459,7 @@ export function Duzenleyici({
         <p className={stil.metin5}>
           {veri.tipler.length
             ? `Bu kayıt Türkiye'de satılan şu ${veri.tipler.length} tipe uygulanır:`
-            : 'Bu yıl, paket ve vitesle satılan tip yok; seçimi değiştir.'}
+            : 'Bu kasa, paket ve vitesle satılan tip yok; seçimi değiştir.'}
         </p>
         {veri.tipler.length ? (
           <ul className={stil.liste1}>
@@ -440,9 +485,9 @@ export function Duzenleyici({
           </button>
         ) : null}
         <p className={stil.metin7}>
-          Talep açan kişi bu yılları, paketi ve vitesi seçtiğinde teknik sekmesinde bu kaydı görür; başka
-          paket ya da vites seçene başka kayıt girebilirsin. Vitesi TSB adında yazmayan tipler yalnızca "Bütün
-          vitesler" kaydını alır.
+          Kasalar ilan açarken sihirbazda çıkanlarla aynıdır. Talep açan kişi bu kasayı, paketi ve vitesi
+          seçtiğinde teknik sekmesinde bu kaydı görür; başka kasa, paket ya da vites seçene başka kayıt
+          girebilirsin. Vitesi TSB adında yazmayan tipler yalnızca "Bütün vitesler" kaydını alır.
         </p>
       </div>
 
@@ -789,7 +834,7 @@ export function Duzenleyici({
           <div key={d.id} className={stil.kutu15}>
             <span className={stil.metin24}>
               <strong>
-                {d.yillar[0] || d.yillar[1] ? `${d.yillar[0] ?? '…'}–${d.yillar[1] ?? '…'}` : 'Bütün yıllar'}
+                {kayitKasasi(d)}
                 {d.paket ? ` · ${d.paket} paketi` : ' · bütün paketler'}
                 {d.vites ? ` · ${VITES_AD[d.vites] ?? d.vites}` : ' · bütün vitesler'}
               </strong>

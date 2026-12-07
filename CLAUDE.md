@@ -601,6 +601,13 @@ pnpm format        # Biome ile biçimlendir
   Hiçbir şey kaydedilmez; sahip kontrol edip kaydeder. Yapay zekâ kapalıysa ya da hata verirse kural sonucu. İstemi
   değiştirirsen `TEKNIK_METIN_ISTEMI`'yi artır. Görev listesi veritabanında kısıtlı (`ai_task_switches_task_check`):
   yeni yapay zekâ görevi eklerken göçle kısıta da ekle. API'de 283, ortak pakette 163 test.
+- **Konsolda kasa seçimi (8 Aralık 2026, sahip isteği: "ilk yıl son yıl burada gereksiz"):** Teknik özellikler
+  düzenleyicisinde yıl kutuları yerine sihirbazdaki kasalar (ortak `kasa.ts` `kasaKusaklari`; web ve mobil sihirbaz da
+  bunu kullanır, kasa listesini değiştirirken ikisi birlikte değişir). Kasa seçilince kaydın yılları kasanın yılları,
+  kasa tipi `catalog_spec_overrides.body` (`kasaGovdesi`); kasaya bağlı kayıt yalnızca tip grubunun bilinen kasa
+  tiplerinin hepsi o tipteyse uygulanır (`kayitlariSec(..., govdeler)`; talep sayfasında grup `kasaTipiOf(t.body)`).
+  Paket listesi seçilen kasadaki tiplerden. Kasaya uymayan eski kayıt "kayıttaki yıllar" olarak görünür. Metinden
+  okurken üretim yılı kasa seçer (ilk yılı ve kasa tipi tek kasaya uyarsa). API'de 284, ortak pakette 164 test.
 - **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
   çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
   `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),

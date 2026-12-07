@@ -13,6 +13,9 @@ import {
   type DonanimGrubu,
   duzeltmeUygula,
   type EkSatir,
+  kasaGovdesi,
+  kasaKusaklari,
+  kasaTipiOf,
   TEKNIK_ALANLARI,
   TEKNIK_SATIR_ANAHTARLARI,
   type TeknikDuzeltme,
@@ -223,13 +226,15 @@ export class TeknikDuzeltmeService {
    * Bir motor sürümünün değerleri: kaynaklardan gelen (düzeltmesiz), elle girilenler ve sonuç. `aralik` verilirse
    * yalnızca o yıllarda satılan tipler ve o yıllara uyan kayıtlar; `paketId` ve `vites` verilirse yalnızca o paketin ve
    * vitesin tipleri, kayıtları ve donanımı. `tipler`: kaydın uygulanacağı Türkiye'de satılan tipler (TSB adlarıyla);
-   * paket ve vites seçenekleri sürümün tiplerinden.
+   * paket ve vites seçenekleri sürümün tiplerinden. `kasalar`: sihirbazdaki kasalar (sahip isteği, 8 Aralık 2026);
+   * kasa seçilince `aralik` kasanın yılları, `govde` kasa tipidir ve yalnızca o kasa tipindeki tipler gelir.
    */
   async model(
     modelId: string,
     aralik: [number, number] | null,
     paketId?: string | null,
     vites?: string | null,
+    govde?: string | null,
   ) {
     const model = await this.db.catalogModel.findUnique({
       where: { id: modelId },
@@ -249,6 +254,7 @@ export class TeknikDuzeltmeService {
       select: {
         rawName: true,
         gearbox: true,
+        body: true,
         powerHp: true,
         years: true,
         trim: { select: { id: true, key: true, name: true } },
@@ -256,7 +262,10 @@ export class TeknikDuzeltmeService {
       },
       take: 2000,
     });
-    const yildaki = yillar ? tum.filter((t) => t.years.some((y) => yillar.includes(y))) : tum;
+    // Kasa tipi bilinen tipler kasanın kasa tipinde olmalı
+    const kasadaki = tum.filter(
+      (t) => (!yillar || t.years.some((y) => yillar.includes(y))) && (!govde || kasaTipiOf(t.body) === govde),
+    );
     const paketler = new Map<string, { id: string; key: string; ad: string; yillar: Set<number> }>();
     for (const t of tum) {
       if (!t.trim) continue;
@@ -271,7 +280,10 @@ export class TeknikDuzeltmeService {
     }
     const paket = paketId ? paketler.get(paketId) : undefined;
     if (paketId && !paket) throw new BadRequestException('Bu sürümde böyle bir paket yok');
-    const pakettekiler = yildaki.filter((t) => !paket || t.trim?.id === paket.id);
+    const pakettekiler = kasadaki.filter((t) => !paket || t.trim?.id === paket.id);
+    // Paket seçenekleri: kasadaki tiplerin paketleri (seçili paket her zaman listede)
+    const kasaPaketleri = new Set(kasadaki.flatMap((t) => (t.trim ? [t.trim.id] : [])));
+    if (paket) kasaPaketleri.add(paket.id);
     // Vites seçenekleri: seçilen yıl ve paketteki tiplerin TSB adından bilinen vitesleri
     const vitesler = [...new Set(pakettekiler.map((t) => t.gearbox).filter((g): g is string => !!g))].sort();
     const hedef = pakettekiler.filter((t) => !vites || t.gearbox === vites);
@@ -289,6 +301,7 @@ export class TeknikDuzeltmeService {
         values: true,
         equipment: true,
         gearbox: true,
+        body: true,
         hiddenRows: true,
         extraRows: true,
         note: true,
@@ -301,7 +314,9 @@ export class TeknikDuzeltmeService {
       await elleKayitlari(this.db, [modelId], aralik, paket ? [paket.key] : []),
       modelId,
       vites ? [vites] : null,
+      govde ? [govde] : null,
     );
+    const kasalar = await this.kasalar(model.series?.id ?? null, tum);
     const yil = (ys: number[]) => {
       const y = [...ys].sort((a, b) => a - b);
       return y.length ? ([y[0], y.at(-1)] as [number, number]) : null;
@@ -312,7 +327,9 @@ export class TeknikDuzeltmeService {
       arac: model.series ? `${model.series.make.name} ${model.series.name}` : null,
       seriesId: model.series?.id ?? null,
       makeId: model.series?.make.id ?? null,
+      kasalar,
       paketler: [...paketler.values()]
+        .filter((p) => kasaPaketleri.has(p.id))
         .map((p) => ({ id: p.id, ad: p.ad, yillar: yil([...p.yillar]) }))
         .sort((a, b) => a.ad.localeCompare(b.ad, 'tr')),
       vitesler,
@@ -339,6 +356,7 @@ export class TeknikDuzeltmeService {
         paket: d.trim?.name ?? null,
         paketId: d.trim?.id ?? null,
         vites: d.gearbox,
+        govde: d.body,
         degerler: d.values as TeknikDuzeltme,
         donanim: (d.equipment as DonanimGrubu[] | null) ?? null,
         gizli: d.hiddenRows,
@@ -347,6 +365,32 @@ export class TeknikDuzeltmeService {
         zaman: d.createdAt.toISOString(),
       })),
     };
+  }
+
+  /**
+   * Serinin kasaları, sihirbazdakiyle aynı (`kasaKusaklari`): açık kaynakların kasa kuşakları, motor sürümünün
+   * Türkiye'de satıldığı yıllarla örtüşenler; `govde`: kasanın tek kasa tipi (yoksa null).
+   */
+  private async kasalar(seriesId: string | null, tipler: { years: number[] }[]) {
+    if (!seriesId) return [];
+    const acik = await this.db.catalogSource.findMany({ where: { active: true }, select: { key: true } });
+    const satirlar = await this.db.catalogGeneration.findMany({
+      where: {
+        seriesId,
+        source: { in: acik.map((a) => a.key).filter((k) => k !== 'wikidata' && k !== 'ana') },
+      },
+      select: { key: true, code: true, body: true, facelift: true, startYear: true, endYear: true },
+      orderBy: [{ startYear: 'asc' }, { name: 'asc' }],
+    });
+    const yillar = [...new Set(tipler.flatMap((t) => t.years))];
+    return kasaKusaklari(satirlar, yillar, new Date().getFullYear()).map((k) => ({
+      value: k.value,
+      ad: k.label,
+      yillar: k.alt,
+      ilk: k.min,
+      son: k.max >= new Date().getFullYear() ? null : k.max,
+      govde: kasaGovdesi(k.govdeler),
+    }));
   }
 
   /** Türkiye'de satılan tipi olan markalar (konsol › araç seçimi) */
@@ -486,6 +530,8 @@ export class TeknikDuzeltmeService {
       yilSon?: number | null;
       paket?: string | null;
       vites?: string | null;
+      /** Kasaya bağlı kayıt: kasanın kasa tipi */
+      govde?: string | null;
       degerler: TeknikDuzeltme;
       donanim?: DonanimGrubu[] | null;
       /** Bu araçta gösterilmeyecek satırlar (TEKNIK_SATIRLAR anahtarı) */
@@ -525,6 +571,15 @@ export class TeknikDuzeltmeService {
       }))
     )
       throw new BadRequestException('Bu sürümde (ve pakette) bu vitesle satılan tip yok');
+    if (b.govde) {
+      const govdeler = await this.db.catalogVariant.findMany({
+        where: { modelId, source: { in: ['tsb', 'yerli'] } },
+        select: { body: true },
+        distinct: ['body'],
+      });
+      if (!govdeler.some((g) => kasaTipiOf(g.body) === b.govde))
+        throw new BadRequestException('Bu sürümde bu kasa tipiyle satılan tip yok');
+    }
     if (b.yerine) {
       const eski = await this.db.catalogSpecOverride.findUnique({
         where: { id: b.yerine },
@@ -548,6 +603,7 @@ export class TeknikDuzeltmeService {
           modelId,
           trimId: b.paket ?? null,
           gearbox: b.vites ?? null,
+          body: b.govde ?? null,
           yearFrom: b.yilBas ?? null,
           yearTo: b.yilSon ?? null,
           values: degerler as Prisma.InputJsonValue,
@@ -571,6 +627,7 @@ export class TeknikDuzeltmeService {
             ...(b.yerine ? { yerine: b.yerine } : {}),
             paket: b.paket ?? null,
             vites: b.vites ?? null,
+            ...(b.govde ? { govde: b.govde } : {}),
             yillar: [b.yilBas ?? null, b.yilSon ?? null],
             degerler,
             donanim: donanim ? donanim.reduce((n, g) => n + g.ogeler.length, 0) : 0,
