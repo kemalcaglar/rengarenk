@@ -58,10 +58,6 @@ export function reasonsFor(hedef: ReportTarget): ReportReasonKey[] {
   return REPORT_REASON_KEYS.filter((k) => (REPORT_REASONS[k].hedefler as readonly string[]).includes(hedef));
 }
 
-/** Şikâyeti kim açtı */
-export const REPORT_SOURCES = ['kullanici', 'kural', 'ajan', 'calisan'] as const;
-export type ReportSource = (typeof REPORT_SOURCES)[number];
-
 export const MODERATION_DECISIONS = ['uyari', 'gizle', 'aski', 'engel', 'red'] as const;
 export type ModerationDecision = (typeof MODERATION_DECISIONS)[number];
 export const DECISION_NAMES: Record<ModerationDecision, string> = {
@@ -155,9 +151,6 @@ export const CONTENT_FILTERS = {
 } as const;
 export type ContentFilterKey = keyof typeof CONTENT_FILTERS;
 export const CONTENT_FILTER_KEYS = Object.keys(CONTENT_FILTERS) as ContentFilterKey[];
-
-/** İlk kurulumda yasaklı kelimeler (konsoldan değişir) */
-export const DEFAULT_BANNED_WORDS = ['kapora', 'ön ödeme', 'IBAN', 'ödeme iste', 'güvenli ödeme linki'];
 
 /** Metindeki yasaklı kelimeler (Türkçe küçük harfle, kelime içinde de yakalar) */
 export function bannedWordsIn(text: string, words: readonly string[]): string[] {

@@ -25,7 +25,6 @@ export const AD_EVENTS = {
   Purchase: { ad: 'Hak veya öne çıkarma', kisa: 'satin', tarayici: true, google: false, ga: 'purchase' },
 } as const;
 export type AdEventName = keyof typeof AD_EVENTS;
-export const AD_EVENT_NAMES = Object.keys(AD_EVENTS) as AdEventName[];
 
 /**
  * Olay kimliği: olay ve kayıttan (talep, sipariş, kullanıcı) belirlenir; tarayıcı ve sunucu aynı kimliği üretir, Meta
@@ -66,8 +65,6 @@ export const touchReportSchema = z
   })
   .strict();
 export type TouchReport = z.output<typeof touchReportSchema>;
-
-export const TIKLAMA_ALANLARI = ['gclid', 'fbclid', 'fbp', 'fbc'] as const;
 
 /** İzin yoksa tıklama kimlikleri ve Meta çerezleri atılır */
 export function izinsizTemas(t: Touch): Touch {

@@ -245,7 +245,9 @@ export default function Garajim() {
                       ) : null}
                       {beklemede ? (
                         <span className={cx(stil.rozet, stil.rozetGri)}>
-                          Beklemede · garaj yeri süresi doldu
+                          {a.yonetimNotu != null
+                            ? `Rengarenksite ekibi beklemeye aldı${a.yonetimNotu ? ` · ${a.yonetimNotu}` : ''}`
+                            : 'Beklemede · garaj yeri süresi doldu'}
                         </span>
                       ) : null}
                       <span className={stil.kategori}>{a.kategori.ad}</span>
@@ -283,7 +285,15 @@ export default function Garajim() {
                       </span>
                       <span className={stil.fiyatNot}>Yalnızca sana ve ilettiğin kişiye görünür</span>
                     </div>
-                    {beklemede ? (
+                    {beklemede && a.yonetimNotu != null ? (
+                      <Link
+                        href="/destek"
+                        className={stil.mavi}
+                        title={`Rengarenksite ekibi beklemeye aldı${a.yonetimNotu ? `: ${a.yonetimNotu}` : ''}`}
+                      >
+                        Destek ekibine yaz
+                      </Link>
+                    ) : beklemede ? (
                       <button
                         type="button"
                         onClick={() =>

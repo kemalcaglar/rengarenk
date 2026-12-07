@@ -21,13 +21,15 @@ export interface TeknikMetinSonucu {
 /** Metindeki "--Bölüm--" başlığı → talep sayfasındaki bölüm (benzemiyorsa başlığın kendisi) */
 export function bolumEsle(baslik: string): string {
   const n = etiketNorm(baslik);
-  if (/sanziman|vites|cekis/.test(n)) return 'Şanzıman ve çekiş';
-  if (/tuketim|emisyon|yakit/.test(n)) return 'Yakıt tüketimi ve emisyon';
-  if (/olcu|boyut|agirlik|hacim|kapasite/.test(n)) return 'Ölçüler ve ağırlık';
-  if (/lastik|fren|jant|tekerlek/.test(n)) return 'Lastik ve fren';
+  if (/sanziman|vites|cekis/.test(n)) return 'Şanzıman ve Çekiş';
+  if (/emisyon/.test(n) && !/tuketim/.test(n)) return 'Emisyon';
+  if (/tuketim|yakit/.test(n)) return 'Yakıt Tüketimi';
+  if (/agirlik|kapasite/.test(n)) return 'Ağırlık ve Kapasite';
+  if (/olcu|boyut|hacim/.test(n)) return 'Boyutlar';
+  if (/lastik|fren|jant|tekerlek|suspansiyon|aski/.test(n)) return 'Fren ve Süspansiyon';
   if (/performans/.test(n)) return 'Performans';
   if (/motor/.test(n)) return 'Motor';
-  if (/genel/.test(n)) return 'Genel';
+  if (/genel/.test(n)) return 'Genel Bilgiler';
   return baslik.trim();
 }
 
@@ -170,7 +172,32 @@ const KURALLAR: [RegExp, Yaz][] = [
     },
   ],
   [
-    /motor tipi|silindir sayisi|^silindir$/,
+    /on suspansiyon|on aski/,
+    (v, _n, d) => {
+      d.onSuspansiyon = [v.trim()];
+      return !!v.trim();
+    },
+  ],
+  [
+    /arka suspansiyon|arka aski/,
+    (v, _n, d) => {
+      d.arkaSuspansiyon = [v.trim()];
+      return !!v.trim();
+    },
+  ],
+  [
+    /^motor (tipi|turu)$/,
+    (v, _n, d) => {
+      // "Sıralı 4 silindir turbo benzinli": metin motor tipi, silindir sayısı da okunur
+      if (!v.trim()) return false;
+      d.motorTipleri = [v.trim()];
+      const m = /(\d{1,2})\s*silindir/i.exec(v) ?? /\b([LVHW]\d{1,2})\b/i.exec(v);
+      if (m?.[1]) d.silindirler = [m[1].toUpperCase()];
+      return true;
+    },
+  ],
+  [
+    /motor tipi|motor turu|silindir sayisi|^silindir$/,
     (v, _n, d) => {
       const m = /(\d{1,2})\s*silindir/i.exec(v) ?? /\b([LVHW]\d{1,2})\b/i.exec(v);
       const sade = /^\s*(\d{1,2})\s*$/.exec(v);
@@ -327,7 +354,7 @@ function bol(satir: string): [string, string] {
 /** Yapıştırılan metni okur (bkz. `TeknikMetinSonucu`) */
 export function teknikMetniOku(metin: string): TeknikMetinSonucu {
   const s: TeknikMetinSonucu = { degerler: {}, donanim: [], yillar: null, okunamayan: [], ekAdaylari: [] };
-  let bolum = 'Genel';
+  let bolum = 'Genel Bilgiler';
   const d = s.degerler as Record<string, [number, number] | string[]>;
   let donanimda = false;
   let grup: DonanimGrubu | null = null;
@@ -372,15 +399,4 @@ export function teknikMetniOku(metin: string): TeknikMetinSonucu {
   }
   s.donanim = s.donanim.filter((g) => g.ogeler.length);
   return s;
-}
-
-/** Donanım metni ("-Güvenlik-" satırı ve altında öğeler) → gruplar; konsoldaki donanım kutusu bu biçimdedir */
-export function donanimOku(metin: string): DonanimGrubu[] {
-  const r = teknikMetniOku(`--Donanım--\n${metin}`);
-  return r.donanim;
-}
-
-/** Gruplar → donanım kutusunun metni */
-export function donanimYaz(gruplar: readonly DonanimGrubu[]): string {
-  return gruplar.map((g) => [`-${g.ad}-`, ...g.ogeler].join('\n')).join('\n');
 }

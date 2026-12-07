@@ -1,8 +1,8 @@
 # Rengarenk · Durum, kalan işler ve test rehberi
 
-Son güncelleme: 22 Kasım 2026. Bu dosya projenin nerede olduğunu, biten ve kalan işleri, alınan kararları, kalan işlerin
+Son güncelleme: 7 Aralık 2026. Bu dosya projenin nerede olduğunu, biten ve kalan işleri, alınan kararları, kalan işlerin
 nasıl yapılacağını, yerelde ve telefonda nasıl test edileceğini ve demo giriş bilgilerini tek yerde toplar. Ayrıntılı
-kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–59), teknik tasarım `02-teknik-tasarim.md`, sprint sprint iş listesi
+kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-teknik-tasarim.md`, sprint sprint iş listesi
 `03-gelistirme-plani.md` içindedir.
 
 > **Giriş bilgileri yalnızca yerel geliştirme ortamı içindir.** Telefon kodları yerelde ekranda görünür; konsoldaki sahte
@@ -31,16 +31,18 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–59), teknik tasarım `02-t
 | | |
 | --- | --- |
 | Aşama | Aşama 0–9'un kodu bitti (planda lansman 14 Ocak 2028; kod tarafı plandan çok önde) |
-| Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-16b685f`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
+| Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-4a28c2e`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
 | Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
-| Testler | API 255, ortak paket 151, katalog 72 test; hepsi geçiyor. Lint ve tür denetimi temiz |
+| Testler | API 287, ortak paket 155, katalog 73 test; hepsi geçiyor. Lint ve tür denetimi temiz |
 | Depo | `main` dalı GitHub'da (kemalcaglar/rengarenk). İmajlar sunucuda derlenir (`deploy.yml` kullanılmaz); her `git push` ve kurulum sahip onayıyla |
 | Plan dosyası | `docs/kapsam/03-gelistirme-plani.md`: 250'den fazla madde işaretli |
 
 Kısaca: ürünün bütün ekranları ve iş kuralları web, mobil, API ve yönetim konsolunda yazıldı ve testli. Test sunucusunda
-e-posta (Amazon SES), konsol girişi (Google Workspace) ve Google ile üye girişi gerçek. WhatsApp, ödeme, fatura, bakanlık,
-mağaza, push ve yapay zekâ kapalı (`none`); hesaplar açıldıkça gerçeğiyle açılacak. Canlıya çıkmak için asıl eksik dış
+e-posta (Amazon SES), konsol girişi (Google Workspace), Google ve Apple ile üye girişi, WhatsApp doğrulama kodu (Meta),
+push bildirimi (Firebase) ve yapay zekâ (AWS Bedrock, Amazon Nova 2 Lite) gerçek. Ödeme, galeri doğrulaması ve EİDS
+sahte sağlayıcıyla (yalnızca kapalı testte izinli); fatura, mağaza, reklam ölçümü, İYS ve SMS kapalı (`none`); hesaplar
+açıldıkça gerçeğiyle açılacak. Canlıya çıkmak için asıl eksik dış
 hesaplar, sözleşmeler (KVKK standart sözleşmesi, yasal metinler) ve yedek, izleme.
 
 ---
@@ -59,7 +61,8 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - İşlem kaydı (yalnızca ekleme), outbox ve pg-boss kuyruğu, hak defteri (yalnızca ekleme), iade kilidi.
 - Günlük maskeleri (telefon, kod, jeton, çerez yazılmaz), `/metrics`, GlitchTip bildirimi.
 - Yönetim girişi: Google Workspace + zorunlu iki adımlı doğrulama, 30 dk hareketsizlik, kurtarma kodları, yeni cihaz uyarısı.
-- İzin matrisi (tasarımdaki "Roller ve yetkiler" ile birebir), her `/staff` ucunda yetki denetimi (işaretsiz uç kapalı).
+- İzin matrisi (tasarımdaki "Roller ve yetkiler"den; 7 Aralık 2026'da ilan yönetimi için üç yetki eklendi), her `/staff`
+  ucunda yetki denetimi (işaretsiz uç kapalı).
 - Dört göz onay motoru: iade, fiyat, toplu gönderim, kupon, kalıcı engel, hesap silme, kategori şeması, yasal metin,
   tasarım değerleri.
 - Özellik anahtarları ve bakım modu (tüm site ya da alan bazında), canlı provası (`deploy/prova/`), el kitabı
@@ -192,6 +195,14 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - SMS'in yerine WhatsApp: doğrulama kodu ve kritik bildirimler (talebin son günü, paket ödemesi alınamadı) Meta'nın onaylı
   şablonlarıyla; kampanya yalnızca e-posta ve bildirimle; eski kampanya SMS onayları İYS'ye ret. Arayüzde "WhatsApp kodu".
 
+### 23 Kasım – 6 Aralık 2026
+- Galeri denemesi: test sunucusunda sahte galeri doğrulaması, EİDS ve ödeme yalnızca kapalı testte (`KAPALI_TEST=1`);
+  galeri daveti bildirimle. Rehberler: `docs/GALERI-TEST-REHBERI.md`, `docs/UCRETLER-VE-GIDERLER.md`, `docs/YAPILACAKLAR.md`.
+- Mobil: Expo hesabı ve EAS profilleri (`test` APK, `production`), Firebase (Android push), iPhone push doğrudan Apple (APNs).
+- Fatura Nilvera ile (e-Arşiv `ARR`, e-Fatura `RGR`); iade belgesi akışı (para iadesi ve kilit değişmedi).
+- Görünen marka adı "Rengarenksite" (teknik adlar değişmedi); Apple ile girişte hesap kapanınca Apple bağlantısı kesilir.
+- Künye ve dokuz yasal metin sahip onayıyla yayında (6 Aralık 2026). WhatsApp doğrulama kodu test sunucusunda açık.
+
 ### Garajım (7 Aralık 2026, Karar 60–64)
 - Kişi kendi aracını garajına ekler (yalnızca kendisi görür): araç, durum ve boya, fotoğraf ve ekspertiz, beklenen fiyat,
   muayene/trafik/kasko tarihleri. Aynı anda 1 araç ücretsiz; her ek araç için "Ek garaj yeri" (12 ay, 149 TL web,
@@ -211,14 +222,18 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   batarya) gizler. Kaynak bulamazsa ya da emin değilse hiçbir şey değiştirmez.
 - Yapılanlar konsolda Katalog › Teknik özellikler › "Ajanın kontrolleri"nde: önce/sonra değerler, kaynak bağlantıları,
   "Geri al", "Yeniden dene", "Elle düzenle". Ajan akışında da görünür.
-- Araştırma AWS Bedrock Nova (web araştırması yalnızca ABD bölgesinde); istekte kişisel veri yok, yalnızca araç adı.
+- Araştırma AWS Bedrock Nova 2 Lite (web araştırması yalnızca ABD bölgesinde); istekte kişisel veri yok, yalnızca araç adı.
   Günde en çok 100 kontrol, yapay zekâ bütçesinden harcar. Ayar `AI_ARASTIRMA_PROVIDER` (`none` iken kapalı);
   durdurma düğmesi `ajan` anahtarı.
 - Araştırma Türkiye'de satılan sürüme göre yapılır (Türkiye sitesi, fiyat listesi, broşür; yurt dışı kaynağı yalnızca
-  motor, güç ve vites aynıysa ve yalnızca teknik değerde). Sitede boş olan alanlar isteğe tek tek yazılır ve
-  doldurulması istenir; metin değerleri Türkçe ("Turbo Direkt enjeksiyon"), emisyon "6d-TEMP" biçiminde. Donanım
-  bizim gruplarımızla (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor) yalnızca Türkiye kaynağından eklenir;
-  sitedeki liste silinmez, yalnızca eksik öğeler eklenir (istem sürümü `teknik-kontrol-v2`).
+  motor, güç ve vites aynıysa ve yalnızca teknik değerde). Yalnızca sahibin belirlediği alanlar istenir (motor, performans,
+  ölçüler, tüketim vb.; eski ek alanlar artık gösterilmez); bulunamayan alan boş kalır. Metin değerleri Türkçe
+  ("Turbo Direkt enjeksiyon"), emisyon "6d-TEMP" biçiminde (istem sürümü `teknik-kontrol-v3`).
+- Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor; `packages/shared/src/donanim.ts`).
+  Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) talepte seçilemediği için listede yok. Konsolda donanım
+  tik kutularıyla işaretlenir; ajan yalnızca listedeki öğeleri Türkiye kaynağından ekler, sitedeki liste silinmez.
+- Konsolda teknik özellik düzenleyicisinde "Bu aracı yeniden araştır": ajan o aracı (model, paket, vites, yıllar) bir kez
+  daha araştırır; araştırma sürüyorsa yeni iş açılmaz, ajan durdurulmuşsa çalışmaz.
 
 ### Talep metninin moderasyonu (7 Aralık 2026, Karar 41 ve 42, sahip isteği)
 - Talep yayına girince ya da düzenlenince ajan başlık ve açıklamayı okur: küfür, hakaret, alay (ciddiyetsiz talep),
@@ -228,6 +243,21 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   de kural yakalar, yapay zekâ kuralın yakaladığını temiz sayamaz. Aynı metin bir kez kontrol edilir.
 - Nasıl denenir: test sunucusunda `ajan` anahtarı açıkken açıklamasında küfür olan bir talep yayınla; birkaç saniye içinde
   konsol › Moderasyon'da görünür. Ajan akışında "Talep metni moderasyona gönderildi" satırı çıkar.
+
+### İlan yönetimi (7 Aralık 2026, Karar 13, sahip kararı)
+- Konsol › Talepler ve portföy üç sekmeli: Talepler, Galeri araçları, Garaj araçları. "Taslaklar" kutusu taslakları da
+  listeler. Satırın adına tıklayınca ayrıntı açılır: fotoğraflar (tek tek kaldırılabilir), başlık ve açıklamayı düzeltme.
+- "Yayından kaldır" ve "Yayına al": talep, galeri aracı ve garaj aracı için. Bu bir moderasyon cezası değildir (şikâyet ve
+  itiraz açılmaz); gerekçe yazılır, kullanıcıya bildirim isteğe bağlıdır. Kaldırılan ilanı kullanıcı kendisi yeniden
+  yayına alamaz; ekranında "Rengarenksite ekibi kaldırdı" ve "Destek ekibine yaz" görünür. "Yayına al" moderasyonla
+  gizlenmiş ilanı da geri açar.
+- "Süreyi uzat": seçili taleplerin bitiş tarihi (en fazla 1 yıl ileri, kullanıcının hakkı harcanmaz). Süresi dolmuş talep de
+  böyle yeniden yayına girer.
+- Kullanıcı kartında "Bütün ilanlarını kaldır" (talepler, galeri araçları, garaj araçları; yalnızca Sahip ve Yönetici).
+- Yetkiler: `ilan.yonet` (Sahip, Yönetici, Moderatör), `ilan.sure` (bunlar ve Destek), `ilan.toplu_kaldir` (Sahip,
+  Yönetici). Öne çıkarmayı geri alma ve kalıcı silme yok (sahip kararı; talepler silinmez, Karar 09).
+- Nasıl denenir: konsolda bir talebi seçip "Yayından kaldır" de, "Kullanıcıya bildir" işaretli olsun; kullanıcının
+  Taleplerim ekranında not ve bildirim görünür; sonra "Yayına al".
 
 ---
 
@@ -244,7 +274,7 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 4. `audit_log`, `entitlement_ledger` (ve portföy araçları, katalog görselleri, rıza kayıtları) yalnızca ekleme kabul eder.
 5. İşlem kaydı ve outbox olayı değişiklikle aynı veritabanı işleminde yazılır.
 6. Gerçek sırlar depoya yazılmaz; canlı sırlar SOPS ile şifreli.
-7. Kapsam daraltılmaz (59 kararın hepsi ilk sürümde); yarım özellik anahtar arkasında.
+7. Kapsam daraltılmaz (64 kararın hepsi ilk sürümde); yarım özellik anahtar arkasında.
 8. Günlüklere telefon, SMS kodu, jeton, çerez, yetki başlığı yazılmaz.
 
 ### Sahip kararları (tarih sırasıyla)
@@ -271,6 +301,13 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   Local Zone'a geçilmez, standart sözleşme ve bildirim yine zorunlu).
 - **22 Kasım 2026:** SMS'in yerine WhatsApp (doğrulama kodu ve kritik bildirimler). SMS altyapısı kapalı yedek kalır.
   Kampanya WhatsApp'tan gitmez, yalnızca e-posta ve bildirimle.
+- **23 Kasım 2026:** Sahte galeri doğrulaması, EİDS ve ödeme yalnızca kapalı testte; herkese açılırken `none`.
+- **2–6 Aralık 2026:** Fatura Nilvera; iade belgesi akışı sahip onayıyla. Görünen marka adı "Rengarenksite". TSB'den yazılı
+  izin gerekmedi (herkese açık veri; kasko bedeli yine saklanmaz).
+- **7 Aralık 2026:** Garajım (Karar 60–64). Yapay zekâ Amazon Nova 2 Lite (Claude Haiku 5.5 seçildi, AWS kotası açılınca
+  ona dönülecek). Ajan teknik özellikleri Türkiye'ye göre ve yalnızca sahibin alan listesiyle doldurur; donanım sabit
+  listeden. Ajan talep metnini denetler. İlan yönetimi (kaldır, yayına al, süre, düzeltme, toplu kaldırma); öne çıkarmayı
+  geri alma ve kalıcı silme yok.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).
@@ -309,7 +346,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 | İYS | İYS kaydı | Entegratör yok (sahip kararı 21 Kasım 2026): izinler Konsol › Rıza ve çerez kayıtları'ndan İYS'nin resmî CSV biçiminde (dosya başına 50 izin) elle yüklenir; kod hazır | — |
 | Meta (mobil SDK) | Meta uygulama kimliği | `react-native-fbsdk-next`, KVKK izin ekranı, iOS ATT | 1–2 gün |
 | Google Ads | Ads hesabı, Data Manager erişimi | Çevrimdışı dönüşüm ve harcama çekimi | 1–2 gün |
-| AWS Bedrock (yapay zekâ) | `rengarenk-bedrock` IAM anahtarı | Bağdaştırıcı hazır; gerçek modelle deneme, ajanın sınıflandırma ve yorumları | 1 gün |
+| AWS Bedrock (yapay zekâ) | Hazır: test sunucusunda Amazon Nova 2 Lite (7 Aralık 2026). Bekleyen: AWS'nin Claude Haiku 5.5 kotası | Kota açılınca model tablosunda `eu.anthropic.claude-haiku-5-5`'e dönülür; ajanın reklam yorumu ve sınıflandırması yapay zekâya taşınacak | 1 gün |
 | EEA teknik değerleri | EEA'dan erişim biçimi | İçe aktarma hattı | 1–2 gün |
 | TSB yazılı izni | Gerekmedi (6 Aralık 2026, TSB: herkese açık veri) | — | — |
 | Avukat görüşü | Yasal metinlerin son hali | Metinler konsoldan yayınlanır (Sahip onayı); çerezsiz ölçüm ve Google Fonts notu | 1 gün |
@@ -333,7 +370,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 ### 4.4 Küçük açık maddeler
 - Kullanıcının kendisinin "İade talep et" demesi (şimdilik destek üzerinden). **İade akışına dokunduğu için önce sahip kararı.**
 - Ana sayfadaki "Sık sorulanlar" bölümü (varsayılanda kapalı) hâlâ koddaki listeden okuyor; yardım makalelerine bağlanabilir.
-- Ajanın reklam yorumu ve sınıflandırması şimdilik kural tabanlı (Bedrock bağlanınca yapay zekâyla).
+- Ajanın reklam yorumu ve sınıflandırması şimdilik kural tabanlı (Bedrock bağlı; yapay zekâya taşınması planda açık).
 - E-postada açılma ve tıklama ölçülmüyor (bilinçli karar; izleme pikseli yok).
 - Mobil uygulamada tasarım değerleri cihazda görsel olarak denenmedi (tür denetimi ve lint temiz).
 - Yerel veritabanında önceki testlerden kalan kayıtlar var ("Deneme Kullanıcı", "Marmara Oto" gibi; 0555 000 00 xx
@@ -348,8 +385,8 @@ Sıra, "canlıya çıkışı en çok hızlandıran ve en az bekleten" mantığı
 1. **KVKK standart sözleşmesi + yedek, izleme, SOPS (en kritik).** AWS'deki kapalı test sunucusu çalışıyor (12–13
    Kasım 2026). Gerçek kullanıcı verisi için AWS ile standart sözleşme ve Kurum'a bildirim şart; sunucu tarafında
    yedek, izleme ve sırların şifrelenmesi kalıyor. Açılışın adım adım sırası `docs/CANLIYA-GECIS.md` bölüm 7'de.
-2. **WhatsApp (Karar 18, 48).** Meta İşletme hesabı, numara ve üç onaylı şablon olmadan yeni üyelik açılamaz ve kritik
-   bildirimler gitmez. Google ile üye girişi ve konsol girişi zaten açık.
+2. **WhatsApp (Karar 18, 48):** numara ve üç onaylı şablon hazır, test sunucusunda açık (6 Aralık 2026); Meta'nın
+   işletme doğrulaması değerlendirmede. Google ile üye girişi ve konsol girişi zaten açık.
 3. **Amazon SES (Karar 50):** bitti (alan adı doğrulandı, üretim erişimi 19 Kasım 2026).
 4. **Apple ve Google Play hesapları → EAS derleme → TestFlight ve iç test.** Mağaza hesapları (özellikle Apple D-U-N-S)
    gecikmeye açık; kapalı beta buna bağlı.
@@ -357,7 +394,7 @@ Sıra, "canlıya çıkışı en çok hızlandıran ve en az bekleten" mantığı
    (`PAYMENT_PROVIDER=none`).
 6. **EİDS ve kurum doğrulamaları.** Gelene kadar galeri başvuruları insana düşer, araçlar EİDS olmadan yayınlanmaz
    (canlıda `none`).
-7. **Firebase, İYS kaydı, Meta reklam ölçümü, Google Ads, Bedrock:** beta sırasında sırayla.
+7. **İYS kaydı, Meta reklam ölçümü, Google Ads:** beta sırasında sırayla (Firebase push ve Bedrock hazır).
 8. **Aşama 10:** yük ve sızma testi → kapalı beta → mağaza incelemesi → lansman.
 
 Her adımın sonunda: testler, `pnpm lint; pnpm typecheck; pnpm test`, plan dosyasında kutu işaretleme ve bu dosyanın

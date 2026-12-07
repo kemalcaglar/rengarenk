@@ -1,6 +1,6 @@
 # Geliştirme planı
 
-Sürüm 0.1 · 7 Kasım 2026 (son güncelleme 22 Kasım 2026: kod Aşama 9'a kadar bitti, kapalı test sunucusu AWS'de çalışıyor; güncel durum `docs/DURUM-VE-TEST.md`, açılış listesi `docs/CANLIYA-GECIS.md`). Geliştirmeyi sahip tek başına yapacak. Kapsam değişmedi: 59 kararın tamamı ilk sürümde (Karar 15). Altyapı tek geliştiriciye göre sadeleştirildi (Teknik tasarım, bölüm 1).
+Sürüm 0.1 · 7 Kasım 2026 (son güncelleme 7 Aralık 2026: kod Aşama 9'a kadar bitti, Garajım ve ilan yönetimi eklendi, kapalı test sunucusu AWS'de çalışıyor; güncel durum `docs/DURUM-VE-TEST.md`, açılış listesi `docs/CANLIYA-GECIS.md`). Geliştirmeyi sahip tek başına yapacak. Kapsam: kararların tamamı (Karar 01–64) ilk sürümde (Karar 15). Altyapı tek geliştiriciye göre sadeleştirildi (Teknik tasarım, bölüm 1).
 
 ## Özet
 
@@ -166,6 +166,19 @@ Sahip kararları (7 Kasım 2026): Sahip kendi açtığı isteği onaylayabilir, 
   talep sayfasının teknik ve donanım bölümü yeni tasarım (web, mobil); web telefon görünümü bütün sayfalarda tarandı ve
   düzeltildi (çift menü, taşan alanlar).
 
+## Aralık 2026 ekleri (sahip kararları)
+
+- [x] Garajım (7 Aralık 2026, Karar 60–64): garaj, e-Devlet doğrulaması (EİDS), garajdan iletme, takaslı talep, aracına
+  talip olanlar, hatırlatmalar, ek garaj yeri; API `apps/api/src/garage/`, web `/garajim`, mobil `app/garaj/`, rehber
+  `docs/GARAJ-TEST-REHBERI.md`. Anahtar `garaj`, canlıda EİDS gelene kadar kapalı
+- [x] Ajanın teknik özellik kontrolü (7 Aralık 2026, Karar 41, 57): yayına giren talebin aracı bir kez araştırılır
+  (istem `teknik-kontrol-v3`: yalnızca sahibin alan listesi ve sabit donanım listesi), konsolda "Ajanın kontrolleri" ve
+  düzenleyicide "Bu aracı yeniden araştır"; donanım konsolda tik kutularıyla
+- [x] Talep metninin moderasyonu (7 Aralık 2026, Karar 41, 42): küfür kuralı ve yapay zekâ, sorun varsa moderasyon kuyruğu
+- [x] İlan yönetimi (7 Aralık 2026, Karar 13): Sprint 29 › Talepler ve portföy maddesinin altında
+- [x] Yapay zekâ Amazon Nova 2 Lite (7 Aralık 2026; Claude Haiku 5.5 AWS kotası açılınca)
+- [ ] Ajanın reklam yorumu ve sınıflandırmasının yapay zekâya taşınması (şimdilik kural tabanlı)
+
 ## Sprint 30 · üyelik ve giriş yeniden (Karar 18 ve 50, 12 Kasım 2026)
 
 SMS sağlayıcısı özel gönderici adı için şirket ve marka tescili istediği için giriş telefona bağlı olmaktan çıkıyor
@@ -243,6 +256,12 @@ sistem sağlığı, tasarım değerleri.
   "Kategori değiştir" talebi taşımaz, öneri olarak kaydedilir (`suggested_category_id`) ve sahibine o kategoride talep
   oluşturma bağlantısıyla bildirilir. Araçta "Belge iste" ve "Galeriye bildir" galeri ekibine bildirim. Hepsi işlem
   kaydında
+- [x] İlan yönetimi (7 Aralık 2026, sahip kararı; Karar 13): üçüncü sekme Garaj araçları, "Taslaklar" süzgeci, satır
+  ayrıntısı (fotoğraflar, fotoğraf kaldırma, başlık/açıklama düzeltme), "Yayından kaldır" / "Yayına al" (moderasyon cezası
+  değil, bildirim isteğe bağlı; kullanıcı kendisi yeniden açamaz), talep süresini uzatma, kullanıcı kartında "Bütün
+  ilanlarını kaldır". Yetkiler `ilan.yonet`, `ilan.sure`, `ilan.toplu_kaldir`; eski işlemler `sikayet.coz` ile. Web ve
+  mobilde Taleplerim, galeri portföyü ve Garajım'da "Rengarenksite ekibi kaldırdı" notu. Öne çıkarmayı geri alma ve
+  kalıcı silme yapılmadı (sahip kararı)
 - [x] Sistem sağlığı ve yedek (10 Kasım 2026; YonetimSistem.dc.html › saglik, Karar 56): konsol `/sistem-sagligi`
   (yetki `sistem.ayarla`), dakikada bir yenilenir. İşçi dakikada bir web, API, PostgreSQL, OpenSearch, pg-boss kuyruğu,
   Redis, SeaweedFS ve SMTP'yi yoklar (`health_samples`, 35 gün). Çalışma süresi API yoklamasından (kesinti dakikası ve son

@@ -19,9 +19,8 @@ export const KVKK_KIND_KEYS = Object.keys(KVKK_KINDS) as KvkkKind[];
 /** Yasal yanıt süresi (KVKK m.13) ve ajanın uyarı eşiği */
 export const KVKK_DAYS = 30;
 export const KVKK_WARN_DAYS = 7;
-/** İndirme bağlantısının geçerliliği ve hazırlık hedefi (Karar 58) */
+/** İndirme bağlantısının geçerliliği (Karar 58) */
 export const EXPORT_VALID_DAYS = 7;
-export const EXPORT_READY_HOURS = 24;
 
 const kod = z.object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) });
 

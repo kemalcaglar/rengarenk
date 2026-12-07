@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 /**
  * Yönetim konsolu: çalışan rolleri, izin matrisi ve dört göz kuralları (Karar 40, Teknik tasarım §11).
- * Matris, onaylı tasarımdaki "Roller ve yetkiler" ekranıyla (docs/tasarim/YonetimEkip) birebirdir.
+ * Matris, onaylı tasarımdaki "Roller ve yetkiler" ekranından (docs/tasarim/YonetimEkip) gelir; tasarıma sonradan eklenen
+ * satırlar: `ilan.yonet`, `ilan.sure`, `ilan.toplu_kaldir` (ilan yönetimi, sahip kararı 7 Aralık 2026).
  * API izin denetimi ve konsol arayüzü aynı tanımı kullanır.
  */
 
@@ -14,6 +15,9 @@ export const PERMISSIONS = [
   { key: 'rapor.gor', ad: 'Raporları görme' },
   { key: 'kisisel_veri.gor', ad: 'Kişisel veriyi açık görme' },
   { key: 'sikayet.coz', ad: 'Şikâyetleri çözme, uyarma' },
+  { key: 'ilan.yonet', ad: 'İlanı kaldırma, yeniden yayına alma, düzeltme' },
+  { key: 'ilan.sure', ad: 'Talep süresini uzatma' },
+  { key: 'ilan.toplu_kaldir', ad: 'Kullanıcının bütün ilanlarını kaldırma' },
   { key: 'hesap.askiya_al', ad: 'Askıya alma (24 saat)' },
   { key: 'hesap.kalici_engelle', ad: 'Kalıcı engelleme' },
   { key: 'galeri_basvuru.onayla', ad: 'Galeri başvurusu onaylama' },
@@ -55,7 +59,6 @@ export const BUILTIN_ROLES = [
   { key: 'AGENT', ad: 'Ajan' },
 ] as const;
 export type BuiltinRole = (typeof BUILTIN_ROLES)[number]['key'];
-export type StaffRoleKey = BuiltinRole | 'CUSTOM' | 'CATALOG';
 
 /** Davetle verilebilen hazır roller. Sahip tektir; ajan bir servis hesabıdır, davetle açılmaz. */
 export const INVITABLE_ROLES = [
@@ -81,6 +84,10 @@ const MATRIX: Record<Permission, string> = {
   'rapor.gor': '✓✓MMM✓✓✓✓',
   'kisisel_veri.gor': '✓✓MMM––––',
   'sikayet.coz': '✓✓✓–––––✓',
+  // İlan yönetimi (sahip kararı, 7 Aralık 2026): tasarımdaki matrise sonradan eklendi
+  'ilan.yonet': '✓✓✓––––––',
+  'ilan.sure': '✓✓✓–✓––––',
+  'ilan.toplu_kaldir': '✓✓–––––––',
   'hesap.askiya_al': '✓✓✓–––––✓',
   'hesap.kalici_engelle': '✓✓✓–––––Ö',
   'galeri_basvuru.onayla': '✓✓–✓––––✓',

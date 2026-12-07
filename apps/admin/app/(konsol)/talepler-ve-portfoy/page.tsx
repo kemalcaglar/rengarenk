@@ -3,18 +3,23 @@
 import {
   ACTION_REASONS,
   DEMAND_ACTIONS,
+  GARAGE_ACTIONS,
+  LISTING_ACTION_PERMISSION,
+  LISTING_TABS,
+  type ListingDetail,
   type ListingRow,
+  type ListingTab,
   type PublicCategory,
   VEHICLE_ACTIONS,
 } from '@rengarenk/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { cx } from '../../../lib/cx';
 import { yonetim } from '../../../lib/istemci';
+import { useKonsol } from '../kabuk';
 import stil from './page.module.css';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 const WEB = process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000';
-type Tur = 'talep' | 'arac';
 
 const TON: Record<ListingRow['ton'], { bg: string; fg: string }> = {
   yesil: { bg: '#E7FAF0', fg: '#11683F' },
@@ -24,31 +29,53 @@ const TON: Record<ListingRow['ton'], { bg: string; fg: string }> = {
   gri: { bg: '#F3F5FA', fg: '#5A6073' },
 };
 
+/** İşlemin altındaki açıklama */
+const ACIKLAMA: Record<string, string> = {
+  kaldir:
+    'Ceza değildir: itiraz yolu yoktur, moderasyon geçmişine yazılmaz. Sahibi kendisi yeniden yayına alamaz; buradan geri alınır.',
+  yayinla:
+    'Yönetimin kaldırdığı ya da moderasyonla gizlenen kayıt geri gelir. Süresi dolmuş talep "süresi doldu" olarak kalır.',
+  gizle: 'Moderasyon kararı olarak kaydedilir; sahibi itiraz edebilir.',
+  sure: 'Ücretsizdir, sahibinin uzatma hakkından düşmez. Süresi dolmuş talep yeni tarihle yeniden yayına girer.',
+};
+
+const yarin = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
 /**
- * Pazar › Talepler ve portföy (YonetimPazar.dc.html › talep; Karar 53). Seçip toplu işlem: talepte düzeltme iste, gizle,
- * kategori öner; araçta gizle, belge iste, galeriye bildir. Gizleme moderasyon kararıdır (itiraz yolu açık); kayıt
- * sahibine gerekçe şablonla bildirilir.
+ * Pazar › Talepler ve portföy (YonetimPazar.dc.html › talep; Karar 53). Talepler, portföy araçları ve garaj araçları;
+ * seçip toplu işlem. Moderasyon işlemleri (gizle, düzeltme iste, kategori, belge, galeriye bildir) şikâyet yetkisiyle;
+ * yayından kaldırma, yeniden yayına alma, düzeltme ve fotoğraf kaldırma ilan yönetimi yetkisiyle; süre değiştirme süre
+ * yetkisiyle (sahip kararı, 7 Aralık 2026). Satıra tıklayınca ayrıntı açılır; taslaklar salt okunur.
  */
 export default function TaleplerVePortfoy() {
-  const [tur, setTur] = useState<Tur>('talep');
+  const { me } = useKonsol();
+  const izinli = (p: string) => (me.permissions as Record<string, string | undefined>)[p] === 'tam';
+  const [tur, setTur] = useState<ListingTab>('talep');
+  const [taslak, setTaslak] = useState(false);
   const [satirlar, setSatirlar] = useState<ListingRow[] | null>(null);
   const [secim, setSecim] = useState<Record<string, boolean>>({});
   const [ara, setAra] = useState('');
   const [aranan, setAranan] = useState('');
   const [islem, setIslem] = useState<string | null>(null);
   const [gerekce, setGerekce] = useState('');
+  const [bildir, setBildir] = useState(true);
+  const [bitis, setBitis] = useState('');
   const [kategori, setKategori] = useState('');
   const [kategoriler, setKategoriler] = useState<{ slug: string; ad: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [bilgi, setBilgi] = useState<string | null>(null);
   const [hata, setHata] = useState<string | null>(null);
+  const [acik, setAcik] = useState<string | null>(null);
 
   const yukle = useCallback(() => {
     setSatirlar(null);
-    yonetim<ListingRow[]>(`listings/${tur}${aranan ? `?q=${encodeURIComponent(aranan)}` : ''}`)
+    const q = new URLSearchParams();
+    if (aranan) q.set('q', aranan);
+    if (taslak) q.set('taslak', '1');
+    yonetim<ListingRow[]>(`listings/${tur}?${q}`)
       .then(setSatirlar)
       .catch((e: Error) => setHata(e.message));
-  }, [tur, aranan]);
+  }, [tur, aranan, taslak]);
   useEffect(yukle, [yukle]);
   useEffect(() => {
     fetch(`${API}/categories`)
@@ -64,18 +91,36 @@ export default function TaleplerVePortfoy() {
       .catch(() => undefined);
   }, []);
 
-  const islemler = tur === 'talep' ? DEMAND_ACTIONS : VEHICLE_ACTIONS;
+  const islemler: Record<string, string> = Object.fromEntries([
+    ...Object.entries(
+      tur === 'talep' ? DEMAND_ACTIONS : tur === 'arac' ? VEHICLE_ACTIONS : GARAGE_ACTIONS,
+    ).filter(([k]) => izinli(LISTING_ACTION_PERMISSION[k] ?? '')),
+    ...(tur === 'talep' && izinli('ilan.sure') ? [['sure', 'Süreyi değiştir']] : []),
+  ]);
   const secili = useMemo(() => (satirlar ?? []).filter((r) => secim[r.id]), [satirlar, secim]);
   const sablonlar = islem ? ((ACTION_REASONS as Record<string, string[]>)[`${tur}.${islem}`] ?? []) : [];
   const basliklar =
     tur === 'talep'
       ? { a: 'Talep', b: 'Kategori', c: 'İlk mesaj' }
-      : { a: 'Araç', b: 'Doğrulama', c: 'Fiyat' };
+      : tur === 'arac'
+        ? { a: 'Araç', b: 'Doğrulama', c: 'Fiyat' }
+        : { a: 'Garaj aracı', b: 'e-Devlet', c: 'Beklenen fiyat' };
+
+  function sekme(k: ListingTab) {
+    setTur(k);
+    setTaslak(false);
+    setSecim({});
+    setIslem(null);
+    setBilgi(null);
+    setAcik(null);
+  }
 
   function sec(k: string) {
     setIslem(k);
     setGerekce((ACTION_REASONS as Record<string, string[]>)[`${tur}.${k}`]?.[0] ?? '');
     setKategori('');
+    setBildir(true);
+    setBitis(k === 'sure' ? yarin() : '');
     setHata(null);
   }
 
@@ -85,20 +130,27 @@ export default function TaleplerVePortfoy() {
     setHata(null);
     setBilgi(null);
     try {
-      const r = await yonetim<{ yapilan: number; atlanan: string[] }>(`listings/${tur}/islem`, {
-        method: 'POST',
-        body: {
-          ids: secili.map((s) => s.id),
-          islem,
-          gerekce,
-          ...(islem === 'kategori' ? { kategori } : {}),
+      const ids = secili.map((s) => s.id);
+      const r = await yonetim<{ yapilan: number; atlanan: string[]; notlar: string[] }>(
+        islem === 'sure' ? 'listings/talep/sure' : `listings/${tur}/islem`,
+        {
+          method: 'POST',
+          body:
+            islem === 'sure'
+              ? { ids, bitis, gerekce }
+              : {
+                  ids,
+                  islem,
+                  gerekce,
+                  ...(islem === 'kategori' ? { kategori } : {}),
+                  ...(islem === 'kaldir' || islem === 'yayinla' ? { bildir } : {}),
+                },
         },
-      });
-      const ad = (islemler as Record<string, string>)[islem];
+      );
       setBilgi(
-        `${r.yapilan} kayıt için “${ad}” uygulandı; sahiplerine gerekçe bildirildi.${
-          r.atlanan.length ? ` Uygun olmadığı için atlananlar: ${r.atlanan.join(', ')}.` : ''
-        }`,
+        `${r.yapilan} kayıt için “${islemler[islem]}” uygulandı.${
+          r.atlanan.length ? ` Uygun durumda olmadığı için atlananlar: ${r.atlanan.join(', ')}.` : ''
+        }${r.notlar.length ? ` ${r.notlar.join(' · ')}` : ''}`,
       );
       setSecim({});
       setIslem(null);
@@ -115,34 +167,24 @@ export default function TaleplerVePortfoy() {
       <div className={stil.kutu1}>
         <h1 className="k-h1">Talepler ve portföy</h1>
         <p className="k-sub">
-          Seçip toplu işlem yapabilirsin. Gizlenen talebin sahibine gerekçe şablonla bildirilir.
+          Seçip toplu işlem yapabilirsin; satıra tıklayınca ayrıntı, düzeltme ve fotoğraflar açılır.
         </p>
       </div>
       <div role="tablist" aria-label="Tür" className={stil.kutu2}>
-        {(
-          [
-            ['talep', 'Talepler'],
-            ['arac', 'Portföy araçları'],
-          ] as const
-        ).map(([k, ad]) => (
+        {(Object.entries(LISTING_TABS) as [ListingTab, string][]).map(([k, ad]) => (
           <button
             key={k}
             type="button"
             role="tab"
             aria-selected={tur === k}
-            onClick={() => {
-              setTur(k);
-              setSecim({});
-              setIslem(null);
-              setBilgi(null);
-            }}
+            onClick={() => sekme(k)}
             className={cx(stil.dugme1, tur === k ? stil.dugme2 : stil.dugme3)}
             style={{ border: 0, borderBottom: `3px solid ${tur === k ? '#5B8CFF' : 'transparent'}` }}
           >
             {ad}
           </button>
         ))}
-        {/* Tasarıma ek: numara ya da metinle arama */}
+        {/* Tasarıma ek: numara ya da metinle arama, taslaklar (salt okunur) */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -150,6 +192,21 @@ export default function TaleplerVePortfoy() {
           }}
           className={stil.kutu3}
         >
+          {tur !== 'garaj' ? (
+            <label className={stil.etiket2}>
+              <input
+                type="checkbox"
+                checked={taslak}
+                onChange={(e) => {
+                  setTaslak(e.target.checked);
+                  setSecim({});
+                  setIslem(null);
+                  setAcik(null);
+                }}
+              />{' '}
+              Taslaklar
+            </label>
+          ) : null}
           <label className="sr-only" htmlFor="ara">
             Ara
           </label>
@@ -157,7 +214,13 @@ export default function TaleplerVePortfoy() {
             id="ara"
             value={ara}
             onChange={(e) => setAra(e.target.value)}
-            placeholder={tur === 'talep' ? 'Talep no ya da başlık' : 'Araç no ya da galeri'}
+            placeholder={
+              tur === 'talep'
+                ? 'Talep no ya da başlık'
+                : tur === 'arac'
+                  ? 'Araç no ya da galeri'
+                  : 'Marka, model ya da sahibi'
+            }
             className={stil.girdi1}
           />
           <button type="submit" className={`k-btn-line ${stil.dugme4}`}>
@@ -176,8 +239,11 @@ export default function TaleplerVePortfoy() {
           {bilgi}
         </p>
       ) : null}
+      {taslak ? (
+        <p className="k-sub">Taslaklar yalnızca görüntülenir; işlem yapılmaz ve düzeltilmez.</p>
+      ) : null}
 
-      {secili.length ? (
+      {secili.length && !taslak ? (
         <div className={stil.kutu4}>
           <div className={stil.kutu5}>
             <span className={stil.metin1}>{secili.length} seçili</span>
@@ -193,6 +259,9 @@ export default function TaleplerVePortfoy() {
                 {ad}
               </button>
             ))}
+            {!Object.keys(islemler).length ? (
+              <span className={stil.metin2}>Bu sekmede işlem yetkin yok.</span>
+            ) : null}
           </div>
           {islem ? (
             <div className={stil.kutu6}>
@@ -213,6 +282,18 @@ export default function TaleplerVePortfoy() {
                   </select>
                 </label>
               ) : null}
+              {islem === 'sure' ? (
+                <label className={stil.etiket1}>
+                  Yeni bitiş tarihi
+                  <input
+                    type="date"
+                    value={bitis}
+                    min={yarin()}
+                    onChange={(e) => setBitis(e.target.value)}
+                    className={stil.girdi2}
+                  />
+                </label>
+              ) : null}
               {sablonlar.length > 1 ? (
                 <label className={stil.etiket1}>
                   Gerekçe şablonu
@@ -231,7 +312,7 @@ export default function TaleplerVePortfoy() {
                 </label>
               ) : null}
               <label className={stil.etiket1}>
-                Sahibine giden gerekçe
+                {islem === 'kaldir' || islem === 'yayinla' ? 'Gerekçe' : 'Sahibine giden gerekçe'}
                 <textarea
                   value={gerekce}
                   onChange={(e) => setGerekce(e.target.value)}
@@ -240,11 +321,22 @@ export default function TaleplerVePortfoy() {
                   className={stil.girdi4}
                 />
               </label>
+              {islem === 'kaldir' || islem === 'yayinla' ? (
+                <label className={stil.etiket2}>
+                  <input type="checkbox" checked={bildir} onChange={(e) => setBildir(e.target.checked)} />{' '}
+                  Sahibine gerekçeyle bildir
+                </label>
+              ) : null}
               <div className={stil.kutu7}>
                 <button
                   type="button"
                   className="k-btn-ok"
-                  disabled={busy || gerekce.trim().length < 10 || (islem === 'kategori' && !kategori)}
+                  disabled={
+                    busy ||
+                    gerekce.trim().length < 10 ||
+                    (islem === 'kategori' && !kategori) ||
+                    (islem === 'sure' && !bitis)
+                  }
                   onClick={() => void uygula()}
                 >
                   {busy ? 'Uygulanıyor…' : `${secili.length} kayda uygula`}
@@ -252,11 +344,7 @@ export default function TaleplerVePortfoy() {
                 <button type="button" onClick={() => setIslem(null)} className={stil.dugme8}>
                   Vazgeç
                 </button>
-                {islem === 'gizle' ? (
-                  <span className={stil.metin2}>
-                    Moderasyon kararı olarak kaydedilir; sahibi itiraz edebilir.
-                  </span>
-                ) : null}
+                {ACIKLAMA[islem] ? <span className={stil.metin2}>{ACIKLAMA[islem]}</span> : null}
               </div>
             </div>
           ) : null}
@@ -277,36 +365,257 @@ export default function TaleplerVePortfoy() {
           const on = Boolean(secim[t.id]);
           const ton = TON[t.ton];
           return (
-            <div key={t.id} className={cx(stil.kutu10, on ? stil.kutu11 : stil.kutu12)}>
-              {/* biome-ignore lint/a11y/useSemanticElements: tasarımdaki düğme biçimli seçim kutusu (YonetimPazar) */}
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={on}
-                aria-label={`Seç: ${t.ad}`}
-                onClick={() => setSecim((s) => ({ ...s, [t.id]: !s[t.id] }))}
-                className={cx(stil.dugme9, on ? stil.dugme10 : stil.kutu12)}
-                style={{ border: `2px solid ${on ? '#5B8CFF' : '#AEB5C4'}` }}
-              >
-                {on ? '✓' : ''}
-              </button>
-              <span className={stil.metin3}>
-                <a href={`${WEB}${t.url}`} target="_blank" rel="noreferrer" className={stil.bag1}>
-                  {t.ad}
-                </a>
-                <span className={stil.metin4}>{t.alt}</span>
-              </span>
-              <span className={stil.metin5}>{t.b}</span>
-              <span className={stil.metin5}>{t.c}</span>
-              <span>
-                <span className={stil.metin6} style={{ background: ton.bg, color: ton.fg }}>
-                  {t.durum}
+            <div key={t.id}>
+              <div className={cx(stil.kutu10, on ? stil.kutu11 : stil.kutu12)}>
+                {taslak ? (
+                  <span />
+                ) : (
+                  // biome-ignore lint/a11y/useSemanticElements: tasarımdaki düğme biçimli seçim kutusu (YonetimPazar)
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    aria-label={`Seç: ${t.ad}`}
+                    onClick={() => setSecim((s) => ({ ...s, [t.id]: !s[t.id] }))}
+                    className={cx(stil.dugme9, on ? stil.dugme10 : stil.kutu12)}
+                    style={{ border: `2px solid ${on ? '#5B8CFF' : '#AEB5C4'}` }}
+                  >
+                    {on ? '✓' : ''}
+                  </button>
+                )}
+                <span className={stil.metin3}>
+                  <button
+                    type="button"
+                    aria-expanded={acik === t.id}
+                    onClick={() => setAcik((a) => (a === t.id ? null : t.id))}
+                    className={cx(stil.bag1, stil.dugme12)}
+                  >
+                    {t.ad}
+                  </button>
+                  <span className={stil.metin4}>
+                    {t.alt}
+                    {t.url ? (
+                      <>
+                        {' · '}
+                        <a href={`${WEB}${t.url}`} target="_blank" rel="noreferrer">
+                          sitede aç ↗
+                        </a>
+                      </>
+                    ) : null}
+                  </span>
                 </span>
-              </span>
+                <span className={stil.metin5}>{t.b}</span>
+                <span className={stil.metin5}>{t.c}</span>
+                <span>
+                  <span className={stil.metin6} style={{ background: ton.bg, color: ton.fg }}>
+                    {t.durum}
+                  </span>
+                </span>
+              </div>
+              {acik === t.id ? (
+                <Ayrinti
+                  tur={tur}
+                  id={t.id}
+                  duzenleyebilir={izinli('ilan.yonet')}
+                  degisti={(m) => {
+                    setBilgi(m);
+                    yukle();
+                  }}
+                />
+              ) : null}
             </div>
           );
         })}
       </section>
     </>
+  );
+}
+
+/** Satırın ayrıntısı: bilgiler, açıklama, fotoğraflar; yetkiliye başlık/açıklama düzeltme ve fotoğraf kaldırma */
+function Ayrinti({
+  tur,
+  id,
+  duzenleyebilir,
+  degisti,
+}: {
+  tur: ListingTab;
+  id: string;
+  duzenleyebilir: boolean;
+  degisti: (mesaj: string) => void;
+}) {
+  const [d, setD] = useState<ListingDetail | null>(null);
+  const [hata, setHata] = useState<string | null>(null);
+  const [baslik, setBaslik] = useState('');
+  const [aciklama, setAciklama] = useState('');
+  const [gerekce, setGerekce] = useState('');
+  const [fotoGerekce, setFotoGerekce] = useState('');
+  const [fotoBildir, setFotoBildir] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const doldur = useCallback((x: ListingDetail) => {
+    setD(x);
+    setBaslik(x.baslik);
+    setAciklama(x.aciklama);
+  }, []);
+  useEffect(() => {
+    yonetim<ListingDetail>(`listings/${tur}/${id}/detay`)
+      .then(doldur)
+      .catch((e: Error) => setHata(e.message));
+  }, [tur, id, doldur]);
+
+  async function kaydet() {
+    if (!d) return;
+    setBusy(true);
+    setHata(null);
+    try {
+      const body: Record<string, string> = { gerekce };
+      if (tur === 'talep' && baslik !== d.baslik) body.baslik = baslik;
+      if (aciklama !== d.aciklama) body.aciklama = aciklama;
+      if (!('baslik' in body) && !('aciklama' in body))
+        throw new Error('Başlık ya da açıklamada değişiklik yok');
+      doldur(await yonetim<ListingDetail>(`listings/${tur}/${id}/duzenle`, { method: 'POST', body }));
+      setGerekce('');
+      degisti('Düzeltme kaydedildi; sahibine bildirildi.');
+    } catch (e) {
+      setHata((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function fotoKaldir(fotoId: string) {
+    if (!window.confirm('Bu fotoğraf kaldırılsın mı?')) return;
+    setBusy(true);
+    setHata(null);
+    try {
+      doldur(
+        await yonetim<ListingDetail>(`listings/${tur}/foto/${fotoId}/kaldir`, {
+          method: 'POST',
+          body: { gerekce: fotoGerekce, bildir: fotoBildir },
+        }),
+      );
+      degisti(fotoBildir ? 'Fotoğraf kaldırıldı; sahibine bildirildi.' : 'Fotoğraf kaldırıldı.');
+    } catch (e) {
+      setHata((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!d) return <div className={stil.kutu13}>{hata ?? 'Yükleniyor…'}</div>;
+  const taslak = d.durum === 'Taslak';
+  const duzelt = duzenleyebilir && d.duzenlenebilir;
+  return (
+    <div className={stil.kutu13}>
+      <p className={stil.metin7}>
+        <strong>{d.baslik || '(başlık yok)'}</strong> · {d.sahibi}
+        {d.no ? ` · No ${d.no}` : ''}
+        {taslak ? ' · taslak, salt okunur' : ''}
+      </p>
+      {d.kaldirmaNotu ? <p className={stil.metin8}>Kaldırma gerekçesi: {d.kaldirmaNotu}</p> : null}
+      <dl className={stil.liste1}>
+        {d.bilgiler.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {d.fotolar.length ? (
+        <>
+          <div className={stil.kutu14}>
+            {d.fotolar.map((f) => (
+              <figure key={f.id} className={stil.kutu15}>
+                {/* biome-ignore lint/performance/noImgElement: konsol köprüsünden gelen korumalı fotoğraf */}
+                <img src={`/api/yonetim/${f.url}`} alt="" className={stil.gorsel1} />
+                {duzelt ? (
+                  <button
+                    type="button"
+                    disabled={busy || fotoGerekce.trim().length < 10}
+                    title={fotoGerekce.trim().length < 10 ? 'Önce kaldırma gerekçesini yaz' : undefined}
+                    onClick={() => void fotoKaldir(f.id)}
+                    className={stil.dugme11}
+                  >
+                    Kaldır
+                  </button>
+                ) : null}
+              </figure>
+            ))}
+          </div>
+          {duzelt ? (
+            <div className={stil.kutu7}>
+              <input
+                value={fotoGerekce}
+                onChange={(e) => setFotoGerekce(e.target.value)}
+                maxLength={500}
+                placeholder="Fotoğraf kaldırma gerekçesi (ör. Fotoğrafta plaka okunuyor)"
+                aria-label="Fotoğraf kaldırma gerekçesi"
+                className={stil.girdi4}
+              />
+              <label className={stil.etiket2}>
+                <input
+                  type="checkbox"
+                  checked={fotoBildir}
+                  onChange={(e) => setFotoBildir(e.target.checked)}
+                />{' '}
+                Sahibine bildir
+              </label>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+      {duzelt ? (
+        <div className={stil.kutu6}>
+          {tur === 'talep' ? (
+            <label className={stil.etiket1}>
+              Başlık
+              <input
+                value={baslik}
+                maxLength={120}
+                onChange={(e) => setBaslik(e.target.value)}
+                className={stil.girdi4}
+              />
+            </label>
+          ) : null}
+          <label className={stil.etiket1}>
+            Açıklama
+            <textarea
+              value={aciklama}
+              rows={4}
+              maxLength={4000}
+              onChange={(e) => setAciklama(e.target.value)}
+              className={stil.girdi4}
+            />
+          </label>
+          <label className={stil.etiket1}>
+            Sahibine giden gerekçe
+            <input
+              value={gerekce}
+              maxLength={500}
+              onChange={(e) => setGerekce(e.target.value)}
+              placeholder="Ör. Açıklamadaki telefon numarasını kaldırdık"
+              className={stil.girdi4}
+            />
+          </label>
+          <div className={stil.kutu7}>
+            <button
+              type="button"
+              className="k-btn-ok"
+              disabled={busy || gerekce.trim().length < 10}
+              onClick={() => void kaydet()}
+            >
+              Düzeltmeyi kaydet ve bildir
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className={stil.metin9}>{d.aciklama || 'Açıklama yok.'}</p>
+      )}
+      {hata ? (
+        <p className="k-error" role="alert">
+          {hata}
+        </p>
+      ) : null}
+    </div>
   );
 }

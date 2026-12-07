@@ -1,6 +1,6 @@
 # Garajım'ı test etme rehberi
 
-7 Aralık 2026. Garajım (Karar 60–64) test sunucusunda (`beta.rengarenksite.com`, sürüm `test-1870437`) açık. Bu rehber
+7 Aralık 2026. Garajım (Karar 60–64) test sunucusunda (`beta.rengarenksite.com`) açık. Bu rehber
 web üzerinden baştan sona denemeyi anlatır. Her bölümün sonunda "Beklenen" satırı var; farklı bir şey görürsen ekran
 görüntüsüyle Claude'a söyle.
 
@@ -108,6 +108,10 @@ Canlıda EİDS erişimi Ticaret Bakanlığı'ndan gelene kadar `garaj` kapalı k
 ## 10. Konsolda
 
 - Kullanıcılar ve galeriler › A'nın kartı: sayılarda "Garaj: 2 araç · 1 doğrulandı". Plaka ve kimlik no konsolda görünmez.
+- Pazar › Talepler ve portföy › **Garaj araçları** sekmesi: A'nın aracını bul, adına tıklayınca ayrıntı ve fotoğraflar
+  açılır. "Yayından kaldır" (gerekçe yaz, "Kullanıcıya bildir" işaretli) → A'nın Garajım ekranında araç "Rengarenksite
+  ekibi beklemeye aldı" notuyla görünür, "Etkin yap" yerine "Destek ekibine yaz" çıkar. "Yayına al" ile geri gelir (garajda
+  yer varsa etkin olur).
 - Sistem › Özellik anahtarları ve bakım: `garaj` açık. Kapatıp web'i yenile: Hesabım'da Garajım kaybolmalı, Haklarım'da ek garaj
   yeri görünmemeli. Sonra yeniden aç.
 

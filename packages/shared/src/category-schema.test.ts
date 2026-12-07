@@ -12,16 +12,7 @@ import {
   matchLabel,
   sourceLabel,
 } from './category-schema.js';
-import {
-  budgetFit,
-  catalogFit,
-  kmFit,
-  locationFit,
-  matchScore,
-  packageFit,
-  weightsOf,
-  yearFit,
-} from './matching.js';
+import { budgetFit, catalogFit, kmFit, locationFit, packageFit, yearFit } from './matching.js';
 
 /** Testte var olduğu bilinen öğe (yoksa test düşer) */
 function must<T>(v: T | undefined): T {
@@ -54,7 +45,11 @@ describe('başlangıç kategorileri', () => {
   });
 
   it('otomobil ağırlıkları tasarımdaki eşleştirme ayarıyla aynı', () => {
-    const w = Object.fromEntries(weightsOf(byslug('otomobil')).map((x) => [x.name, x.weight]));
+    const w = Object.fromEntries(
+      effectiveFields(byslug('otomobil'))
+        .filter((f) => f.weight > 0)
+        .map((f) => [f.matchName ?? f.label, f.weight]),
+    );
     expect(w).toEqual({
       'Marka, seri, model': 30,
       'Bütçe uyumu': 20,
@@ -246,11 +241,5 @@ describe('eşleşme skoru', () => {
     expect(packageFit(['sport'], 'standart', ['standart', 'sport', 'msport'])).toBe(0.2);
     expect(locationFit({ il: 'İstanbul', ilce: 'Kadıköy' }, { il: 'İstanbul', ilce: 'Üsküdar' })).toBe(0.8);
     expect(locationFit({ il: 'İstanbul' }, { il: 'Kocaeli' }, () => ['Kocaeli'])).toBe(0.5);
-  });
-
-  it('ağırlıklı uyumun yüzdesi; bilinmeyen ölçüt 1 sayılır', () => {
-    expect(matchScore({ a: 30, b: 10 }, { a: 1, b: 0 })).toBe(75);
-    expect(matchScore({ a: 30, b: 10 }, { a: 1 })).toBe(100);
-    expect(matchScore({}, {})).toBe(0);
   });
 });

@@ -70,23 +70,46 @@ describe('ayrıntılı teknik tablo (sahip isteği, 17 Kasım 2026)', () => {
       yakitSistemleri: ['Turbocharged Direct Injection'],
       frenOn: ['Ventilated Discs'],
     });
+    // Sahibin başlıkları ve sırası (7 Aralık 2026)
     expect(b.map((x) => x.baslik)).toEqual([
       'Motor',
+      'Şanzıman ve Çekiş',
       'Performans',
-      'Şanzıman ve çekiş',
-      'Yakıt tüketimi ve emisyon',
-      'Lastik ve fren',
+      'Yakıt Tüketimi',
+      'Fren ve Süspansiyon',
+      'Emisyon',
     ]);
     const hepsi = Object.fromEntries(b.flatMap((x) => x.satirlar));
     expect(hepsi).toMatchObject({
+      'Motor gücü': '170 hp',
       '0-100 km/s': '8,1–8,3 sn',
-      'Azami hız': '225 km/s',
-      Çekiş: 'Arkadan itiş',
-      Silindir: '4 silindir, sıralı',
+      'Maksimum hız': '225 km/s',
+      'Şanzıman tipi': 'Otomatik',
+      'Vites sayısı': '8',
+      'Çekiş sistemi': 'Arkadan itiş',
+      'Silindir sayısı': '4 silindir, sıralı',
       'Yakıt sistemi': 'Turbo Direkt enjeksiyon',
       'Ön fren': 'Havalandırmalı disk',
-      Karma: '5,9–6,1 l/100 km',
+      'Ortalama tüketim': '5,9–6,1 l/100 km',
+      'Emisyon standardı': 'Euro 6',
     });
+    // Şanzıman adı biliniyorsa türün yanında; listede olmayan alanlar (lastik, Cd) gösterilmez
+    const s = teknikBolumleri({
+      ...bosOzet(),
+      vitesler: ['otomatik:7'],
+      sanzimanlar: ['EDC'],
+      lastikler: ['205/55 R16'],
+      cd: [0.3, 0.3],
+    });
+    expect(s).toEqual([
+      {
+        baslik: 'Şanzıman ve Çekiş',
+        satirlar: [
+          ['Şanzıman tipi', 'Otomatik (EDC)'],
+          ['Vites sayısı', '7'],
+        ],
+      },
+    ]);
   });
 });
 
@@ -146,13 +169,9 @@ describe('satır gizleme ve ek satırlar (sahip isteği, 18 Kasım 2026)', () =>
       ],
     ) as NonNullable<ReturnType<typeof duzeltmeUygula>>;
     const b = teknikBolumleri(r);
-    expect(b[0]).toEqual({
-      baslik: 'Genel',
-      satirlar: [
-        ['Kapı sayısı', '5'],
-        ['Garanti', '5 yıl'],
-      ],
-    });
+    // Eski bölüm adı ("Genel") bugünkü bölüme yerleşir
+    expect(b[0]).toEqual({ baslik: 'Genel Bilgiler', satirlar: [['Garanti', '5 yıl']] });
+    expect(b.find((x) => x.baslik === 'Ağırlık ve Kapasite')?.satirlar).toEqual([['Kapı sayısı', '5']]);
     expect(b.at(-1)).toEqual({ baslik: 'Elektrik', satirlar: [['Şarj soketi', 'Tip 2']] });
     expect(teknikEksikleri(r)).not.toContain('0-100 km/s');
     expect(teknikEksikleri(o)).toContain('0-100 km/s');
@@ -163,13 +182,13 @@ describe('satır gizleme ve ek satırlar (sahip isteği, 18 Kasım 2026)', () =>
       o,
       [],
       [
-        { ekSatirlar: [{ bolum: 'Motor', etiket: 'Güç', deger: '91 hp' }] },
-        { ekSatirlar: [{ bolum: 'Motor', etiket: 'güç', deger: '92 hp' }] },
+        { ekSatirlar: [{ bolum: 'Motor', etiket: 'Motor gücü', deger: '91 hp' }] },
+        { ekSatirlar: [{ bolum: 'Motor', etiket: 'motor gücü', deger: '92 hp' }] },
       ],
     ) as NonNullable<ReturnType<typeof duzeltmeUygula>>;
     const motor = teknikBolumleri(r).find((x) => x.baslik === 'Motor');
     expect(motor?.satirlar).toEqual([
-      ['güç', '92 hp'],
+      ['motor gücü', '92 hp'],
       ['Tork', '142 Nm'],
     ]);
   });

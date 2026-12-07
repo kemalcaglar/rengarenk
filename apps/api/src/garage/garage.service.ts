@@ -337,7 +337,9 @@ export class GarageService {
         kisaAd: [isim.seri ?? isim.model ?? isim.marka, v.year].filter(Boolean).join(' '),
         kategori: { slug: v.category.slug, ad: v.category.name },
         durum: v.status,
-        durumAd: GARAGE_STATUS_NAMES[v.status],
+        durumAd: v.staffRemovedAt ? 'Rengarenksite kaldırdı' : GARAGE_STATUS_NAMES[v.status],
+        /** Konsoldan kaldırıldıysa gerekçe: sahibi aracı etkin yapamaz, destekle iletişime geçer */
+        yonetimNotu: v.staffRemovedAt ? (v.staffRemovedNote ?? '') : null,
         dogrulama: v.verify,
         dogrulamaAd: GARAGE_VERIFY_NAMES[v.verify],
         eidsNot: v.eidsNote,
@@ -805,6 +807,10 @@ export class GarageService {
   async etkinYap(userId: string, id: string, yerine?: string) {
     const v = await this.own(userId, id);
     if (v.status === 'AKTIF') return this.overview(userId);
+    if (v.staffRemovedAt)
+      throw new ConflictException(
+        'Bu araç Rengarenksite ekibi tarafından beklemeye alındı; ayrıntı için Yardım › Destek’ten bize yaz',
+      );
     await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`garaj:${userId}`}))`;
       const { toplam } = await this.kapasite(userId, tx);
@@ -822,6 +828,56 @@ export class GarageService {
       await tx.garageVehicle.update({ where: { id }, data: { status: 'AKTIF' } });
     });
     return this.overview(userId);
+  }
+
+  // ── Konsoldan kaldırma (sahip kararı, 7 Aralık 2026) ──────────
+
+  /**
+   * Araç beklemeye düşer ve işaretlenir: alıcılara iletilmez, takas kartında görünmez, sahibi etkin yapamaz. Takasa
+   * konduğu talepler bozulmaz (araç geri gelince takas kartı da gelir); yayındaki talepler dizinde yenilenir.
+   */
+  async yonetimKaldir(tx: Tx, id: string, not: string): Promise<boolean> {
+    const v = await tx.garageVehicle.findUnique({
+      where: { id },
+      select: { status: true, staffRemovedAt: true },
+    });
+    if (!v || v.status === 'CIKARILDI' || v.staffRemovedAt) return false;
+    await tx.garageVehicle.update({
+      where: { id },
+      data: { status: 'BEKLEMEDE', staffRemovedAt: new Date(), staffRemovedNote: not },
+    });
+    await this.takasTalepleriniYenile(tx, id);
+    return true;
+  }
+
+  /** İşaret kalkar; garajda yer varsa araç yeniden etkin olur, yoksa beklemede kalır ve sahibi seçer */
+  async yonetimGeriAl(tx: Tx, id: string): Promise<boolean> {
+    const v = await tx.garageVehicle.findUnique({
+      where: { id },
+      select: { userId: true, status: true, staffRemovedAt: true },
+    });
+    if (!v?.staffRemovedAt || v.status === 'CIKARILDI') return false;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`garaj:${v.userId}`}))`;
+    const { toplam } = await this.kapasite(v.userId, tx);
+    const etkin = await tx.garageVehicle.count({ where: { userId: v.userId, status: 'AKTIF' } });
+    await tx.garageVehicle.update({
+      where: { id },
+      data: {
+        staffRemovedAt: null,
+        staffRemovedNote: null,
+        ...(etkin < toplam ? { status: 'AKTIF' as const } : {}),
+      },
+    });
+    await this.takasTalepleriniYenile(tx, id);
+    return true;
+  }
+
+  private async takasTalepleriniYenile(tx: Tx, vehicleId: string) {
+    const ds = await tx.demand.findMany({
+      where: { tradeVehicleId: vehicleId, status: 'PUBLISHED' },
+      select: { id: true },
+    });
+    for (const d of ds) await this.outbox.add(tx, 'talep.guncellendi', { demandId: d.id });
   }
 
   // ── Takas (Karar 62) ──────────────────────────────────────────
@@ -854,7 +910,7 @@ export class GarageService {
     let fiyat: number | null = null;
     if (b.aracId) {
       const v = await this.db.garageVehicle.findFirst({ where: { id: b.aracId, userId } });
-      if (!v || v.status !== 'AKTIF') throw new NotFoundException('Araç garajında etkin değil');
+      if (v?.status !== 'AKTIF') throw new NotFoundException('Araç garajında etkin değil');
       if (v.verify !== 'DOGRULANDI')
         throw new UnprocessableEntityException('Takasa yalnızca e-Devlet ile doğrulanmış araç konabilir');
       fiyat = v.expectedPriceTl !== null ? Number(v.expectedPriceTl) : (b.fiyat ?? null);

@@ -115,6 +115,7 @@ Yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-po
 | Destek yazışmaları ve memnuniyet puanı | Destek ve hizmet kalitesi | Sözleşmenin ifası (m.5/2-c); meşru menfaat (m.5/2-f) |
 | Reklam ölçümü verileri: çerez kimlikleri, dönüşüm olayları | Reklamların etkisinin ölçülmesi | Açık rıza (m.5/1); yalnızca onay verenler için |
 | Ticari ileti tercihleri | Kampanya ve duyurular | 6563 sayılı Kanun kapsamında onay; İYS kaydı |
+| Garaj bilgileri (Garajım'ı kullanırsan): araç bilgileri, plaka, ruhsat sahibinin T.C. kimlik numarası, fotoğraflar, ekspertiz raporu, beklenen fiyat | Aracın sana ait olduğunun e-Devlet (EİDS) üzerinden doğrulanması, aracın uygun taleplere iletilmesi ve takasa konması, muayene ve sigorta hatırlatmaları | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
 
 Telefon numaran, sen Ayarlar'dan açmadıkça karşı tarafa gösterilmez. Sohbet ettiğin satıcı adının kısaltılmış halini, ilini ve talebini görür.
 
@@ -136,6 +137,7 @@ Dolandırıcılığı önlemek, destek taleplerine hızlı yanıt vermek ve tale
 | Google ve Apple ile giriş | Bu yolu seçersen kimliğinin doğrulanması | Yurt dışı |
 | Apple ve Google mağazaları, RevenueCat | Mobil satın almaların doğrulanması | Yurt dışı, standart sözleşmeyle |
 | Meta ve Google (reklam) | Reklam ölçümü, yalnızca açık rıza verenler için | Yurt dışı |
+| T.C. Ticaret Bakanlığı (Elektronik İlan Doğrulama Sistemi, EİDS) | Galeri ilanlarının ve garaj araçlarının sahiplik doğrulaması | Türkiye |
 | Yetkili kamu kurum ve kuruluşları | Yasal talepler | Türkiye |
 
 Yurt dışına aktarımlar KVKK m.9 kapsamında standart sözleşmeyle yapılır ve sözleşmeler imzadan sonra 5 iş günü içinde Kurum'a bildirilir.
@@ -157,8 +159,15 @@ Sitedeki ve uygulamadaki formlardan, mesajlaşmadan, ödeme ve destek süreçler
 | Kimlik ve telefon doğrulama kayıtları | 5 yıl |
 | Rıza ve İYS kayıtları | Rıza geri alındıktan sonra 3 yıl |
 | KVKK başvuruları | 3 yıl |
+| Garaj aracının plakası ve T.C. kimlik numarası | Şifreli saklanır; e-Devlet doğrulaması sonuçlanınca T.C. kimlik numarası silinir, plakadan yalnızca geri çevrilemeyen bir özet kalır |
+| Garaj fotoğrafları ve ekspertiz raporu | Araç garajdan çıkarılınca ya da hesap kapatılınca silinir |
 
 Süresi dolan veriler 6 ayda bir yapılan periyodik imhayla silinir veya anonimleştirilir.
+
+Avukat notu: Garajım (Karar 60–64, 7 Aralık 2026) yeni bir işleme amacıdır: plaka ve T.C. kimlik numarası EİDS
+doğrulaması için alınır. 2.2, 2.4 ve 2.6'daki Garajım satırları taslaktır; hukuki sebep ve saklama süresi avukatla
+netleşince metin esaslı değişiklik olarak yayınlanır (Konsol › Yasal metinler, Sahip onayı). Canlıda `garaj` anahtarı
+bu metin yayınlanmadan açılmaz.
 
 ### 2.7 Hakların (KVKK m.11)
 
@@ -310,5 +319,6 @@ Rengarenksite, alıcıların aradıkları araçları talep olarak yayınladığ�
 - <span class="ck">○</span> <span class="todo">Maskeli verinin yapay zekâ sağlayıcısına aktarımının kişisel veri aktarımı sayılıp sayılmadığı</span>
 - <span class="ck">○</span> <span class="todo">Anayasa Mahkemesi'nin 2026/42 sayılı kararının ticari ileti metnine etkisi</span>
 - <span class="ck">○</span> <span class="todo">Tüketiciye karşı sorumluluk sınırı hükmünün geçerliliği</span>
+- <span class="ck">○</span> <span class="todo">Garajım: plaka ve ruhsat sahibinin T.C. kimlik numarasının EİDS doğrulaması için işlenmesinin hukuki sebebi (sözleşmenin ifası mı, açık rıza mı), aydınlatmanın esaslı değişiklik olarak duyurulması ve saklama süreleri (Karar 60)</span>
 - <span class="ck">○</span> <span class="todo">VUK 538 sıra no.lu Genel Tebliğ kapsamında bildirim gerekip gerekmediği</span>
 - <span class="ck">○</span> <span class="todo">Galeri sözleşmesindeki veri sorumluluğu, ağır ihlal ve yetki maddeleri</span>

@@ -227,10 +227,6 @@ export const radii = { kart: 18, buton: 14, etiket: 999 };
  */
 export const kartOran = (px: number) => (radii.kart * px) / DEFAULT_DESIGN_KOSE.kart;
 export const butonOran = (px: number) => (radii.buton * px) / DEFAULT_DESIGN_KOSE.buton;
-/** Web: aynı oran CSS değişkeniyle (`calc(var(--rr-kart-kose) * 16 / 18)`) */
-export const kartOranCss = (px: number) => `calc(var(--rr-kart-kose) * ${px} / ${DEFAULT_DESIGN_KOSE.kart})`;
-export const butonOranCss = (px: number) =>
-  `calc(var(--rr-buton-kose) * ${px} / ${DEFAULT_DESIGN_KOSE.buton})`;
 
 /** Varsayılan renkler (değişmeden önceki değerler; e-posta ve mobil sıfırlama için) */
 const BASLANGIC = { ...colors };

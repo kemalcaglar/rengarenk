@@ -100,29 +100,6 @@ export function konumKomsulari(fields: readonly CategoryField[]): (il: string) =
   return alan && alan.hard === 'no' ? ilKomsulari : () => [];
 }
 
-/** Kategori tanımındaki ağırlıklar: alan kodu → ağırlık (0 olanlar dahil değil) */
-export function weightsOf(def: CategoryDefinition): { key: string; name: string; weight: number }[] {
-  return effectiveFields(def)
-    .filter((f) => f.weight > 0)
-    .map((f) => ({ key: f.key, name: f.matchName ?? f.label, weight: f.weight }))
-    .sort((a, b) => b.weight - a.weight);
-}
-
-/**
- * Skor yüzdesi (0–100, tam sayı). Uyumu bilinmeyen ölçüt (alıcı belirtmemiş, alan eski sürümde yok) 1 sayılır:
- * yeni alan eski talepler için "belirtilmemiş"tir (Karar 45).
- */
-export function matchScore(weights: Record<string, number>, fit: Record<string, number | undefined>): number {
-  let total = 0;
-  let sum = 0;
-  for (const [key, w] of Object.entries(weights)) {
-    if (w <= 0) continue;
-    total += w;
-    sum += w * clamp(fit[key] ?? 1);
-  }
-  return total ? Math.round((sum / total) * 100) : 0;
-}
-
 // ── Talep ile portföy aracının karşılaştırılması ──────────────
 
 /** Eşleşme bu skorun altındaysa saklanmaz ve galeriye gösterilmez */

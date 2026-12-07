@@ -40,6 +40,12 @@ export class StaffGuard implements CanActivate {
     if (access.kind === 'permission' && !satisfies(req.staff.grants[access.permission], access.level)) {
       throw new ForbiddenException('Bu işlem için yetkin yok');
     }
+    if (
+      access.kind === 'anyPermission' &&
+      !access.permissions.some((p) => satisfies(req.staff.grants[p], 'tam'))
+    ) {
+      throw new ForbiddenException('Bu işlem için yetkin yok');
+    }
     return true;
   }
 }

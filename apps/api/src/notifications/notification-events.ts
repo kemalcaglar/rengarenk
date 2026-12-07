@@ -71,6 +71,10 @@ export const NOTIFY_EVENTS = [
   'talep.kategori_onerisi',
   'portfoy.belge_istendi',
   'portfoy.calisan_notu',
+  'ilan.kaldirildi',
+  'ilan.yeniden_yayinda',
+  'ilan.duzenlendi',
+  'talep.sure_degisti',
   'mesaj.ilk',
   'mesaj.geldi',
   'mesaj.uyari',
@@ -156,6 +160,35 @@ export class NotificationEvents {
       select: { displayName: true, slug: true },
     });
     return g ?? { displayName: 'Galerin', slug: '' };
+  }
+
+  /** Konsoldaki ilan işlemlerinin alıcısı: talep sahibi, galeri ekibi ya da garaj sahibi */
+  private async ilan(tur: string, id: string) {
+    if (tur === 'talep') {
+      const d = await this.db.demand.findUnique({
+        where: { id },
+        select: { userId: true, headline: true, title: true, category: { select: { name: true } } },
+      });
+      return d
+        ? {
+            userIds: [d.userId],
+            ad: hideDemandText(d.headline) || d.title || d.category.name,
+            url: '/taleplerim',
+          }
+        : null;
+    }
+    if (tur === 'arac') {
+      const v = await this.db.portfolioVehicle.findUnique({ where: { id } });
+      if (!v) return null;
+      return {
+        userIds: await this.ekip(v.accountId),
+        ad: (await vehicleNames(this.db, [v]))(v).ad,
+        url: '/galeri-paneli?bolum=portfoy',
+      };
+    }
+    const v = await this.db.garageVehicle.findUnique({ where: { id } });
+    if (!v) return null;
+    return { userIds: [v.userId], ad: (await vehicleNames(this.db, [v]))(v).ad, url: '/garajim' };
   }
 
   private async talep(demandId: string) {
@@ -272,6 +305,39 @@ export class NotificationEvents {
           userIds: await this.ekip(v.accountId),
           sablon: type,
           veri: { arac: ad, not: s('not'), galeri: g.displayName },
+        });
+      }
+      case 'ilan.kaldirildi':
+      case 'ilan.yeniden_yayinda':
+      case 'ilan.duzenlendi': {
+        const h = await this.ilan(s('tur'), s('id'));
+        if (!h) return 0;
+        return this.notifications.notify({
+          userIds: h.userIds,
+          sablon: type,
+          veri: { ilan: h.ad, url: h.url, gerekce: s('gerekce'), ne: s('ne') },
+        });
+      }
+      case 'talep.sure_degisti': {
+        const d = await this.db.demand.findUnique({
+          where: { id: s('demandId') },
+          select: {
+            userId: true,
+            headline: true,
+            title: true,
+            expiresAt: true,
+            category: { select: { name: true } },
+          },
+        });
+        if (!d?.expiresAt) return 0;
+        return this.notifications.notify({
+          userIds: [d.userId],
+          sablon: type,
+          veri: {
+            ilan: hideDemandText(d.headline) || d.title || d.category.name,
+            bitis: tarih(d.expiresAt),
+            gerekce: s('gerekce'),
+          },
         });
       }
       case 'mesaj.ilk': {

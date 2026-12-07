@@ -20,7 +20,6 @@ export const kutu: CSSProperties = {
   color: 'var(--rr-murekkep, #1E2333)',
   fontFamily: 'inherit',
 };
-export const secimKutusu: CSSProperties = { ...kutu, padding: '13px 12px' };
 
 /**
  * Seçim işareti: tek seçimde yuvarlak, çoklu seçimde kare; seçilince mavi dolar (sahip isteği, 25 Kasım 2026: seçilecek

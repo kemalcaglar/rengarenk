@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { teknikBolumleri, teknikEksikleri } from './teknik.js';
-import { donanimOku, donanimYaz, teknikMetniOku } from './teknik-metin.js';
+import { teknikMetniOku } from './teknik-metin.js';
 
 /** Sahibin örnek metni (18 Kasım 2026, Renault Clio 1.0 TCe X-Tronic), sekmeyle ayrılmış */
 const CLIO = `--Genel Bakış--
@@ -104,16 +104,22 @@ describe('teknik metni okuma (sahip isteği, 18 Kasım 2026)', () => {
     };
     const b = teknikBolumleri(o as never);
     expect(b[0]).toEqual({
-      baslik: 'Genel',
+      baslik: 'Genel Bilgiler',
       satirlar: [
         ['Kasa tipi', 'Hatchback'],
-        ['Segment', 'B'],
-        ['Kapı sayısı', '5'],
-        ['Koltuk sayısı', '5'],
+        ['Araç sınıfı', 'B'],
       ],
     });
-    expect(b[1]?.satirlar).toContainEqual(['Güç', '90 hp (66 kW), 4.500 d/d']);
-    expect(b[1]?.satirlar).toContainEqual(['Tork', '142 Nm, 1.750 d/d']);
+    expect(b.find((x) => x.baslik === 'Ağırlık ve Kapasite')?.satirlar).toEqual(
+      expect.arrayContaining([
+        ['Koltuk sayısı', '5'],
+        ['Kapı sayısı', '5'],
+      ]),
+    );
+    // kW ve devirler okunur ama tabloda gösterilmez (sahip isteği, 7 Aralık 2026)
+    expect(r.degerler.kw).toEqual([66, 66]);
+    expect(b[1]?.satirlar).toContainEqual(['Motor gücü', '90 hp']);
+    expect(b[1]?.satirlar).toContainEqual(['Tork', '142 Nm']);
     expect(teknikEksikleri(o as never)).toEqual([]);
   });
 
@@ -149,11 +155,6 @@ Jant\t17 inç alaşım`);
     expect(teknikMetniOku('Şanzıman\t6 İleri Manuel').degerler.vitesler).toEqual(['manuel:6']);
     expect(teknikMetniOku('Şanzıman\tEDC Yarı otomatik').degerler.vitesler).toEqual(['yari_otomatik:']);
   });
-
-  it('donanım kutusu metni gidip gelir', () => {
-    const g = teknikMetniOku(CLIO).donanim;
-    expect(donanimOku(donanimYaz(g))).toEqual(g);
-  });
 });
 
 describe('okunamayan satırdan ek satır adayı', () => {
@@ -168,7 +169,7 @@ describe('okunamayan satırdan ek satır adayı', () => {
       ].join('\n'),
     );
     expect(r.ekAdaylari).toEqual([
-      { bolum: 'Ölçüler ve ağırlık', etiket: 'Römork kapasitesi', deger: '1.200 kg' },
+      { bolum: 'Ağırlık ve Kapasite', etiket: 'Römork kapasitesi', deger: '1.200 kg' },
       { bolum: 'Elektrik', etiket: 'Şarj soketi', deger: 'Tip 2' },
     ]);
     expect(r.okunamayan).toContain('Tuhaf satır');

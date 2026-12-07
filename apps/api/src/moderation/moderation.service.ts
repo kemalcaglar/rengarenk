@@ -1187,6 +1187,21 @@ export class ModerationService {
     }
   }
 
+  /**
+   * Konsoldan "Yeniden yayına al" (sahip kararı, 7 Aralık 2026): içeriğin geri alınmamış son gizleme kararı geri
+   * alınır (`reversed_at`), içerik itiraz kabulündeki gibi geri gelir. Açık itiraz varsa moderatörde kalır.
+   */
+  async gizlemeyiGeriAl(tx: Tx, targetType: 'talep' | 'arac', targetId: string): Promise<boolean> {
+    const r = await tx.report.findFirst({
+      where: { targetType, targetId, decision: 'gizle', reversedAt: null },
+      orderBy: { decidedAt: 'desc' },
+    });
+    if (!r) return false;
+    await tx.report.update({ where: { id: r.id }, data: { reversedAt: new Date() } });
+    await this.geriAl(tx, r);
+    return true;
+  }
+
   /** Onaylanan kalıcı engelleme (işçi, onay yürütücü): hesap kapanır, oturumlar düşer, yayındaki talepler kalkar */
   private async banApproved(p: BanPayload, approvalId: string, tx: Tx): Promise<Prisma.InputJsonValue> {
     const now = new Date();

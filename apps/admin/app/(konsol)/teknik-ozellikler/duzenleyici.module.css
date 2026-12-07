@@ -277,30 +277,14 @@
   flex: 1 1 320px;
   margin: 0;
 }
-.girdi5 {
-  width: 100%;
-  border: 1px solid #d5dae5;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font: inherit;
-  font-size: 13px;
-}
 .metin18 {
   font-size: 12px;
   color: #5a6073;
   font-weight: 400;
 }
-.kutu14 {
-  flex: 1 1 260px;
-  font-size: 13px;
-}
 .metin19 {
   margin: 0 0 6px;
   font-weight: 700;
-}
-.metin20 {
-  margin: 0 0 4px;
-  color: #5a6073;
 }
 .metin21 {
   color: #1b1f2a;
@@ -338,4 +322,14 @@
   font-size: 13px;
   padding: 5px 10px;
   color: #a3271f;
+}
+
+.kutu16 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  border: 1px solid #e3e7ef;
+  border-radius: 8px;
+  padding: 8px 12px 10px;
+  margin: 8px 0 0;
 }

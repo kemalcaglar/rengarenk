@@ -7,7 +7,7 @@ hizmetleri (ek talep hakkı, ilk mesaj hakkı, vitrin, galeri aboneliği) için 
 - Sahibi ve tek geliştiricisi Kemal (GitHub: kemalcaglar). Kullanıcıyla **Türkçe** konuş; sade
   anlat, gereksiz jargon kullanma. Arayüz metinleri, commit mesajları ve README Türkçedir.
 - Ürün kararları, teknik tasarım, plan ve tasarımlar `docs/` altında (önce `docs/README.md`).
-  Bir konuda karar ararken `docs/kapsam/01-urun-kapsami.md` (Karar 01–59) ve
+  Bir konuda karar ararken `docs/kapsam/01-urun-kapsami.md` (Karar 01–64) ve
   `docs/kapsam/02-teknik-tasarim.md` dosyalarına bak; tahmin etme.
 
 ## Değişmez kurallar
@@ -30,7 +30,7 @@ hizmetleri (ek talep hakkı, ilk mesaj hakkı, vitrin, galeri aboneliği) için 
 5. İşlem kaydı ve outbox olayı, değişiklikle **aynı veritabanı işleminde** yazılır.
 6. Gerçek sırlar (API anahtarları, `.env`, `.env.prod`) depoya yazılmaz. Canlı sırlar SOPS ile
    şifreli tutulur.
-7. Kapsam: 59 kararın tamamı ilk sürümde (Karar 15). Kapsamı kendiliğinden daraltma; yarım
+7. Kapsam: kararların tamamı (Karar 01–64) ilk sürümde (Karar 15). Kapsamı kendiliğinden daraltma; yarım
    özellikler özellik anahtarının arkasında ana dala girer.
 8. Günlüklere telefon, SMS kodu, jeton, çerez ve yetki başlığı yazılmaz (pino maskeleri
    `apps/api/src/observability/logging.ts`). Yeni hassas alan eklersen maskeye de ekle.
@@ -97,7 +97,7 @@ pnpm format        # Biome ile biçimlendir
   pino günlük maskeleri, `/metrics`, GlitchTip bildirimi, `/me` profil ve oturum uçları, web'de
   httpOnly yenileme çerezi (`rr_yenileme`). API'de 25 test geçiyor.
 - **Sprint 3 bitti:** yönetim girişi (Google Workspace + zorunlu TOTP 2FA, 30 dk hareketsizlik,
-  kurtarma kodları, yeni cihaz olayı), izin matrisi (`packages/shared/src/staff.ts`, tasarımla aynı),
+  kurtarma kodları, yeni cihaz olayı), izin matrisi (`packages/shared/src/staff.ts`, tasarımdan; 7 Aralık 2026'da ilan yönetimi yetkileri eklendi),
   her `/staff` ucunda `RequirePermission`/`StaffOnly`/`StaffPublic` (işaretsiz uç kapalı, test tarar),
   dört göz onay motoru (`apps/api/src/approvals/`), konsolda Onay kuyruğu, Çalışanlar, Roller, İşlem
   kaydı. API'de 49 test. Google hesabı açılana kadar `STAFF_AUTH_PROVIDER=fake`.
@@ -590,10 +590,16 @@ pnpm format        # Biome ile biçimlendir
   `TeknikDuzeltmeService.ekle` ile ajan kimliğinden ve aynı işlemde `agent.kaydet` (`teknik_duzeltme`, geri alınır).
   Konsol Katalog › Teknik özellikler › "Ajanın kontrolleri" (`ajan-kontrolleri.tsx`; önce/sonra, kaynaklar, Geri al,
   Yeniden dene, Elle düzenle). Talep sayfasının yıl aralığı kuralı `demands/teknik-aralik.ts` (ajan da onu kullanır).
-  Durdurma `ajan` anahtarı. Test `test/teknik-ajan.test.ts`. İstem `teknik-kontrol-v2` (sahip isteği, 7 Aralık 2026):
-  Türkiye'de satılan sürüm araştırılır, sitede boş alanlar istekte listelenir ve doldurulur, metin değerleri `teknikCevir`
-  ile Türkçe, emisyon `euroTemiz` ("6d-TEMP"); donanım `DONANIM_GRUPLARI` adlarıyla yalnızca Türkiye kaynağından,
-  `donanimBirlestir` sitedeki listeye eksikleri ekler (paket başına en yeni liste geçerli olduğu için birleşik liste yazılır).
+  Durdurma `ajan` anahtarı. Test `test/teknik-ajan.test.ts`. İstem `teknik-kontrol-v3` (sahip isteği, 7 Aralık 2026):
+  Türkiye'de satılan sürüm araştırılır, yalnızca sahibin alan listesi (`TEKNIK_GUNCEL_ALANLAR`; `eski: true` alanlar
+  talep sayfasında, konsolda ve ajanda yok, veride durur) istenir, bulunamayan boş kalır; metin değerleri `teknikCevir`
+  ile Türkçe, emisyon `euroTemiz` ("6d-TEMP"). Donanım yalnızca sabit listeden (`packages/shared/src/donanim.ts`
+  `DONANIM_LISTESI`; araca özel seçenekler, ör. metalik boya, spor jant, listede yok): serbest metin `donanimEsle` ile
+  listedeki öğeye çevrilir, `donanimDuzenle` kaydı listeye göre sıralar (karşılığı olmayan `disarida`, talep sayfasında
+  gösterilmez); konsolda donanım tik kutularıyla seçilir. `donanimBirlestir` sitedeki listeye eksikleri ekler. Konsolda
+  düzenleyicide "Bu aracı yeniden araştır" (`POST staff/catalog/teknik/model/:id/arastir { paket, vites, yilBas, yilSon }`,
+  `TeknikAjanService.arastir`): kontrol yoksa açar, bekliyorsa yeni iş açmaz, bittiyse yeniden kuyruğa alır; işlem kaydı
+  `teknik_arastirma_istendi`, ajan durduysa 409. Yeni donanım öğesi eklerken `donanim.test.ts`'e eşleşme testi yaz.
 - **Talep metninin moderasyonu (7 Aralık 2026, sahip isteği; Karar 41, 42):** `talep.yayinlandi` ve `talep.guncellendi`
   olaylarında işçi `ModerationService.ajanTalepIcerik` çalıştırır: başlık ve açıklama yapay zekâyla (görev `moderasyon`,
   istem `talep-icerik-v1`) ve küfür kuralıyla (`kufurVar`, ortak `moderation.ts`; yapay zekâ kuralın yakaladığını temiz
@@ -602,6 +608,26 @@ pnpm format        # Biome ile biçimlendir
   kalır, karar moderatörde. Aynı metin bir kez (`demands.content_check_hash`), açık şikâyet varken yenisi açılmaz, ajan
   durduysa yapılmaz. Kural listesine yeni kök eklerken yanlış eşleşme testine ("sıkıştırma", "Golf MK7") bak.
   API'de 285 test.
+- **İlan yönetimi (7 Aralık 2026, sahip kararı; Karar 13, 41):** konsol Talepler ve portföy üç sekme (Talepler, Galeri
+  araçları, Garaj araçları; ortak `packages/shared/src/listings.ts` `LISTING_TABS`), "Taslaklar" süzgeci, satıra
+  tıklayınca ayrıntı (fotoğraflar, fotoğraf kaldırma, başlık/açıklama düzeltme). API `apps/api/src/moderation/listings.service.ts`
+  ve `listings.module.ts` (ayrı modül: `GarageModule` → `MessagesModule` → `moderation.module.ts` döngüsel içe aktarma
+  yaptığı için; `GarageModule`'ü içe aktaran bir şeyi `moderation.module.ts`'e koyma). "Yayından kaldır" moderasyon
+  cezası değildir (şikâyet ve itiraz açılmaz, bildirim isteğe bağlı `bildir`): talepte `PASSIVE`, `passive_reason = yonetim`
+  ve `staff_removed_note`; galeri aracında (yalnızca yayındaki) `PASSIVE` ve `staff_removed_at/note`; garaj aracında
+  `BEKLEMEDE` ve `staff_removed_at/note`. Sahibi kendisi yeniden yayına alamaz (409, ekranlarda "Rengarenksite ekibi
+  kaldırdı" ve "Destek ekibine yaz", alan `yonetimNotu`). "Yayına al" hem yönetim kaldırmasını hem moderasyon gizlemesini
+  geri alır (`ModerationService.gizlemeyiGeriAl`, şikâyette `reversed_at`); süresi dolmuş talep `sure_doldu` kalır, süre
+  ayrı uzatılır (`POST staff/listings/talep/sure`, gün sonu +03:00, en fazla 366 gün, hak harcanmaz). Kullanıcı kartında
+  "Bütün ilanlarını kaldır" (`POST staff/listings/kullanici/:userId/kaldir`). Yetkiler `ilan.yonet` (kaldır, yayına al,
+  düzelt, fotoğraf), `ilan.sure`, `ilan.toplu_kaldir`; eski işlemler (gizle, düzeltme iste, kategori, belge) `sikayet.coz`
+  ile; işlem başına yetki `LISTING_ACTION_PERMISSION`, uçlarda `RequireAnyPermission`. Bildirimler `ilan.kaldirildi`,
+  `ilan.yeniden_yayinda`, `ilan.duzenlendi`, `talep.sure_degisti`. Göç `20261207000061_ilan_yonetimi`. Not:
+  `pnpm db:migrate --create-only` Prisma'nın tetikleyici ve yabancı anahtarları silen bir "x" göçü üretebilir; göç
+  klasörüne bak, böyle bir göçü tutma ve uygulama. Öne çıkarmayı kaldırma ve kalıcı silme yapılmadı (sahip kararı; talepler
+  silinmez, Karar 09). Kod temizliği (7 Aralık 2026): kullanılmayan dışa aktarımlar ve yalnızca testte yaşayan işlevler
+  silindi (eski OTP şemaları, `matchScore`, `weightsOf`, `donanimOku/Yaz`, `butceDegeri`, `kartOranCss` vb.); dışa
+  aktarılıp yalnızca kendi dosyasında kullanılan adlar kaldı. API'de 287, ortak pakette 155, katalogda 73 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

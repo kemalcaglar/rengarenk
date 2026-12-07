@@ -157,7 +157,9 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
     expect(istek?.prompt).toContain('MEGANE SEDAN TOUCH 1.3 TCE EDC 140');
     // Boş alanlar açıkça istenir; donanım Türkiye'deki paket listesinden
     expect(istek?.prompt).toMatch(/Sitemizde boş olan alanlar: .*hizlanma/);
-    expect(istek?.prompt).toContain("Türkiye'deki bu paketin donanım listesinden");
+    expect(istek?.prompt).toContain('Donanım listesi (yalnızca bu öğeler, adı aynen yazılır):');
+    expect(istek?.prompt).toContain('- Güvenlik: ABS | ESP / ESC');
+    expect(istek?.prompt).not.toContain('Metalik Boya');
     expect(istek?.system).toContain("Türkiye'de satılan sürümü araştır");
     const c = await db.catalogSpecCheck.findUniqueOrThrow({ where: { id: touchOto?.id } });
     expect(c.status).toBe('duzeltildi');
@@ -176,7 +178,8 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
       yearTo: 2020,
       hiddenRows: ['batarya'],
       values: { tuketim: [5.6, 5.6], tork: [240, 240] },
-      equipment: [{ ad: 'Güvenlik', ogeler: ['ABS', 'Isofix'] }],
+      // Donanım sahibin listesine göre: adlar listeden, listede olmayan öğe yazılmaz
+      equipment: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }],
     });
     expect(await db.agentAction.count({ where: { kind: 'teknik_duzeltme', entityId: o.id } })).toBe(1);
     expect(await db.aiCall.count({ where: { task: 'teknik_kontrol', status: 'tamam' } })).toBe(1);
@@ -244,21 +247,79 @@ describe('ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026)', ()
     const b = donanimBirlestir(
       [{ ad: 'Güvenlik', ogeler: ['ABS', 'Isofix'] }],
       [
-        { ad: 'Güvenlik', ogeler: ['abs', 'ESP'] },
-        { ad: 'Konfor', ogeler: ['Otomatik klima'] },
+        { ad: 'Güvenlik', ogeler: ['abs', 'ESP', 'Metalik boya'] },
+        { ad: 'Konfor', ogeler: ['Dijital klima'] },
       ],
     );
     expect(b?.liste).toEqual([
-      { ad: 'Güvenlik', ogeler: ['ABS', 'Isofix', 'ESP'] },
-      { ad: 'Konfor', ogeler: ['Otomatik klima'] },
+      { ad: 'Güvenlik', ogeler: ['ABS', 'ESP / ESC', 'ISOFIX'] },
+      { ad: 'Konfor', ogeler: ['Otomatik Klima'] },
     ]);
     expect(b?.eklenen).toEqual([
-      { ad: 'Güvenlik', ogeler: ['ESP'] },
-      { ad: 'Konfor', ogeler: ['Otomatik klima'] },
+      { ad: 'Güvenlik', ogeler: ['ESP / ESC'] },
+      { ad: 'Konfor', ogeler: ['Otomatik Klima'] },
     ]);
     expect(
       donanimBirlestir([{ ad: 'Güvenlik', ogeler: ['ABS'] }], [{ ad: 'Güvenlik', ogeler: ['ABS'] }]),
     ).toBeNull();
+  });
+
+  it('konsoldan "Bu aracı yeniden araştır": her durumda kuyruğa girer, işlem kaydı yazılır', async () => {
+    const owner = await createStaff(db, 'OWNER');
+    const tok = (await loginAs(app, owner)).token;
+    const yol = `/staff/catalog/teknik/model/${ids.model}/arastir`;
+    // Talepte olmayan araç: yeni kontrol açılır
+    const a = await staffCall(
+      app,
+      'POST',
+      yol,
+      { paket: ids.joy, vites: 'manuel', yilBas: 2020, yilSon: 2020 },
+      tok,
+    );
+    expect(a.status).toBe(200);
+    expect(a.body.yeniden).toBe(false);
+    const c = await db.catalogSpecCheck.findUniqueOrThrow({ where: { id: a.body.id } });
+    expect(c).toMatchObject({ status: 'bekliyor', title: 'Renault Megane 1.3 TCe · Joy · Manuel · 2020' });
+    // Sırada beklerken yeniden istenirse ikinci iş açılmaz
+    expect(
+      (
+        await staffCall(
+          app,
+          'POST',
+          yol,
+          { paket: ids.joy, vites: 'manuel', yilBas: 2020, yilSon: 2020 },
+          tok,
+        )
+      ).body,
+    ).toEqual({ id: a.body.id, yeniden: false });
+    // Sonuçlanmış (düzeltilmiş ya da bulunamamış) kontrol yeniden kuyruğa girer
+    arama.kaynaklar = [];
+    expect(await ajan.kontrolEt(a.body.id)).toBe('bulunamadi');
+    const b = await staffCall(
+      app,
+      'POST',
+      yol,
+      { paket: ids.joy, vites: 'manuel', yilBas: 2020, yilSon: 2020 },
+      tok,
+    );
+    expect(b.body).toEqual({ id: a.body.id, yeniden: true });
+    expect((await db.catalogSpecCheck.findUniqueOrThrow({ where: { id: a.body.id } })).status).toBe(
+      'bekliyor',
+    );
+    expect(
+      await db.auditLog.count({ where: { action: 'teknik_arastirma_istendi', actorId: owner.id } }),
+    ).toBe(2);
+    // Paketsiz, vitessiz, yılsız: bütün sürüm
+    const t = await staffCall(app, 'POST', yol, {}, tok);
+    expect((await db.catalogSpecCheck.findUniqueOrThrow({ where: { id: t.body.id } })).title).toBe(
+      'Renault Megane 1.3 TCe · Bütün paketler · Vites belirtilmemiş · Bütün yıllar',
+    );
+    // Ajan kapalıyken araştırma istenemez
+    await db.featureFlag.update({ where: { key: 'ajan' }, data: { enabled: false } });
+    AgentService.unut();
+    expect((await staffCall(app, 'POST', yol, {}, tok)).status).toBe(409);
+    await db.featureFlag.update({ where: { key: 'ajan' }, data: { enabled: true } });
+    AgentService.unut();
   });
 
   it('ajan durunca kontrol açılmaz', async () => {

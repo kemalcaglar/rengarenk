@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { type Aralik, kasaTipiOf, type TeknikOzet } from '@rengarenk/shared';
 import { strFromU8, unzipSync } from 'fflate';
-import { type TeknikTip, teknikAnahtar } from './ademe.js';
+import type { TeknikTip } from './ademe.js';
 import { anaYerlestir } from './ana-liste/index.js';
 import type { Fuel, Gearbox } from './tsb/parse.js';
 import { bodyOf, driveOf, gearboxOf, vmmSeries } from './vmm.js';
@@ -14,7 +14,6 @@ import { bodyOf, driveOf, gearboxOf, vmmSeries } from './vmm.js';
  * ±2 hp (yoksa hacim ±0,05 L) ve vites türü. Veri ODbL 1.0 (atıf Veri kaynakları sayfasında).
  */
 export const VMM_TEKNIK_PARSER = '2026-12-07-1';
-export const VMM_JSON_ASSET = 'vehicle-data-json.zip';
 
 /** Bir motor kaydı (katalog adlarıyla) */
 export interface VmmMotor {
@@ -269,8 +268,6 @@ export function readVmmTeknik(zip: Uint8Array): VmmMotor[] {
   }
   return out;
 }
-
-export const vmmAnahtar = (x: Pick<VmmMotor, 'marka' | 'seri'>) => teknikAnahtar(x.marka, x.seri);
 
 /** Türkiye'de satılan tipin çekiş ve kasa bilgisi (TSB adından) ve serinin dört çeker tipi olup olmadığı */
 export interface VmmTip extends TeknikTip {

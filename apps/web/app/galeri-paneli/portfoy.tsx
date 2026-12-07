@@ -20,6 +20,8 @@ export interface PortfoyListesi {
     durum: string;
     durumAd: string;
     not: string | null;
+    /** Rengarenksite ekibi kaldırdı: galeri yeniden yayına alamaz (not gerekçeyi taşır) */
+    kaldirildi?: boolean;
     eids: 'PENDING' | 'APPROVED' | 'REJECTED' | null;
     foto: string | null;
     fotoSayisi: number;
@@ -174,7 +176,7 @@ export function Portfoy({
                     </button>
                   </>
                 ) : null}
-                {p.duzenlenebilir && p.durum === 'PASSIVE' ? (
+                {p.duzenlenebilir && p.durum === 'PASSIVE' && !p.kaldirildi ? (
                   <button
                     type="button"
                     onClick={() => islem(p.id, 'activate', 'Araç yeniden yayında.')}

@@ -92,7 +92,7 @@ Bireysel satıcı ilan yayınlamaz, araç kartı ve fotoğraf gönderemez; yaln�
 | Konsol · Pazar › Galeri başvuruları | `yonetim.` › `/galeri-basvurulari` | Başvuruyu incele, belgeleri aç; Onayla, Belge iste, Reddet |
 | Konsol · Galeri müşterileri | `/galeri-musterileri` | Bütün galeriler, ayrılma riski, yenileme tarihi, sorumlu çalışan |
 | Konsol · Kullanıcılar ve galeriler | `/kullanicilar?galeri=<kimlik>` | Galeri kartı: Uyar, 24 saat askıya al, Hak tanımla, Giriş bağlantısı gönder, Oturumları kapat, Not ekle, İade öner, Kalıcı engelleme öner |
-| Konsol · Talepler ve portföy | `/talepler-ve-portfoy` | Aracı gizleme, düzeltme notu |
+| Konsol · Talepler ve portföy | `/talepler-ve-portfoy` | Galeri araçları sekmesi: yayından kaldırma ve yeniden yayına alma (galeri kendisi yeniden açamaz), aracı gizleme (moderasyon), belge isteme, satıra tıklayınca ayrıntı, fotoğraf kaldırma ve açıklama düzeltme |
 | Konsol · Moderasyon | `/moderasyon` | Şikâyetler, kopya fotoğraf, galerinin 1 yıldıza itirazı |
 
 ### Ekip ve roller

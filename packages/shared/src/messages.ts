@@ -10,9 +10,6 @@ export const MESSAGE_MAX = 600;
 /** Alıcının portföy araçlarına günde en çok bu kadar farklı araç için ilk mesajı (Karar 27; konsoldan ayarlanacak) */
 export const VEHICLE_MESSAGE_DAILY = 10;
 
-export const CONVERSATION_STATUSES = ['WAITING', 'OPEN', 'DECLINED'] as const;
-export type ConversationStatusKey = (typeof CONVERSATION_STATUSES)[number];
-
 export const messageBodySchema = z
   .string()
   .trim()

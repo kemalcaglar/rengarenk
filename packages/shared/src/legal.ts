@@ -46,8 +46,6 @@ export const LEGAL_PATHS: Record<LegalKey, string> = {
   kunye: 'kunye',
 };
 
-export const LEGAL_STATUS = { taslak: 'Taslak', yayinda: 'Yayında', eski: 'Eski sürüm' } as const;
-
 /** Konsolda taslak kaydı */
 export const legalDraftSchema = z
   .object({

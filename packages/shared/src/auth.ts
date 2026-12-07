@@ -16,9 +16,6 @@ export const phoneSchema = z.string().transform((v, ctx) => {
  */
 export const installIdSchema = z.string().regex(/^[A-Za-z0-9-]{16,64}$/);
 
-export const otpRequestSchema = z.object({ phone: phoneSchema, kurulum: installIdSchema.optional() });
-export type OtpRequest = z.input<typeof otpRequestSchema>;
-
 /**
  * Üyelik onayları (Karar 59 rıza kayıtları, Karar 49 ticari ileti, Karar 35 reklam ölçümü). Kullanım koşulları ve
  * KVKK aydınlatma metni zorunludur; diğer ikisi isteğe bağlı ve varsayılan kapalıdır.
@@ -60,16 +57,6 @@ export function ticariOnayVar(c: Pick<SignupConsents, 'ticariIleti' | 'ticariKan
   const k = c.ticariKanallar;
   return k ? !!(k.eposta || k.bildirim) : !!c.ticariIleti;
 }
-
-export const otpVerifySchema = z.object({
-  challengeId: z.uuid(),
-  code: z.string().regex(/^\d{6}$/, '6 haneli kodu gir'),
-  platform: z.enum(['IOS', 'ANDROID', 'WEB']).default('WEB'),
-  kurulum: installIdSchema.optional(),
-  /** Yeni üyede zorunlu; kayıtlı kullanıcının girişinde verilirse yeniden kaydedilir */
-  consents: signupConsentsSchema.optional(),
-});
-export type OtpVerify = z.input<typeof otpVerifySchema>;
 
 /** Giriş bağlantısının kodu (32 bayt, base64url) */
 export const loginLinkSchema = z.object({ kod: z.string().regex(/^[A-Za-z0-9_-]{40,64}$/) }).strict();
@@ -136,7 +123,6 @@ export const phoneCodeSchema = z.string().regex(/^\d{6}$/, '6 haneli kodu gir');
 export const registerVerifySchema = z
   .object({ challengeId: z.uuid(), code: phoneCodeSchema, kurulum: installIdSchema.optional() })
   .strict();
-export type RegisterVerify = z.input<typeof registerVerifySchema>;
 
 /** Kodu yeniden gönder (aynı üyelik isteği) */
 export const registerResendSchema = z.object({ challengeId: z.uuid() }).strict();
@@ -150,7 +136,6 @@ export const loginSchema = z
     kurulum: installIdSchema.optional(),
   })
   .strict();
-export type LoginInput = z.input<typeof loginSchema>;
 
 /** Google ile giriş: yönlendirme adresi istenir */
 export const googleStartSchema = z.object({ platform: platformSchema }).strict();

@@ -253,6 +253,53 @@ export const NOTIFY_TEMPLATES = {
       dugme: { yazi: 'Portföyü aç', url: '/galeri-paneli?bolum=portfoy' },
     },
   },
+  // İlan yönetimi (sahip kararı, 7 Aralık 2026): talep, galeri aracı ve garaj aracı için ortak; adres olayda
+  'ilan.kaldirildi': {
+    ad: 'İlan yayından kaldırıldı (destek ekibi)',
+    konu: 'guvenlik',
+    grup: 'talep',
+    baslik: '{{ilan}} yayından kaldırıldı',
+    metin: '{{gerekce}} Sorun olduğunu düşünüyorsan destek ekibine yazabilirsin.',
+    url: '{{url}}',
+    eposta: {
+      konu: 'İlanın yayından kaldırıldı',
+      paragraflar: [
+        'Merhaba {{ad}},',
+        '“{{ilan}}” Rengarenksite ekibi tarafından yayından kaldırıldı: {{gerekce}}',
+        'Bir yanlışlık olduğunu düşünüyorsan Yardım › Destek’ten bize yazabilirsin.',
+      ],
+      dugme: { yazi: 'Destek ekibine yaz', url: '/destek' },
+    },
+  },
+  'ilan.yeniden_yayinda': {
+    ad: 'İlan yeniden yayında (destek ekibi)',
+    konu: 'guvenlik',
+    grup: 'talep',
+    baslik: '{{ilan}} yeniden yayında',
+    metin: '{{gerekce}}',
+    url: '{{url}}',
+  },
+  'ilan.duzenlendi': {
+    ad: 'İlan destek ekibince düzeltildi',
+    konu: 'guvenlik',
+    grup: 'talep',
+    baslik: '{{ilan}}: {{ne}}',
+    metin: '{{gerekce}}',
+    url: '{{url}}',
+    eposta: {
+      konu: 'İlanında bir düzeltme yaptık',
+      paragraflar: ['Merhaba {{ad}},', '“{{ilan}}” ilanında bir düzeltme yaptık ({{ne}}): {{gerekce}}'],
+      dugme: { yazi: 'İlanını gör', url: '{{url}}' },
+    },
+  },
+  'talep.sure_degisti': {
+    ad: 'Talep bitiş tarihi değişti (destek ekibi)',
+    konu: 'sure',
+    grup: 'talep',
+    baslik: 'Talebin {{bitis}} tarihine kadar yayında',
+    metin: '{{ilan}}: {{gerekce}}',
+    url: '/taleplerim',
+  },
   'portfoy.calisan_notu': {
     ad: 'Portföy aracı hakkında not',
     konu: 'galeri',

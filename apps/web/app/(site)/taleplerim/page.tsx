@@ -27,6 +27,8 @@ interface Talep {
   publishedAt: string | null;
   expiresAt: string | null;
   passiveReason: string | null;
+  /** Rengarenksite ekibi yayından kaldırdıysa gerekçe (passiveReason = yonetim) */
+  yonetimNotu?: string | null;
   closedAt: string | null;
   freeExtensionUsed: boolean;
   updatedAt: string;
@@ -86,6 +88,8 @@ const sureDoldu = (t: Talep) =>
   t.status === 'PASSIVE' && (t.passiveReason === 'sure_doldu' || gunKaldi(t.expiresAt) === 0);
 /** Moderasyon kararıyla yayından kaldırıldı (Karar 53): sahibi yeniden yayınlayamaz, itiraz eder */
 const moderasyon = (t: Talep) => t.status === 'PASSIVE' && t.passiveReason === 'moderasyon';
+/** Rengarenksite ekibi yayından kaldırdı (ceza değil): sahibi yeniden yayınlayamaz, destek ekibine yazar */
+const yonetimde = (t: Talep) => t.status === 'PASSIVE' && t.passiveReason === 'yonetim';
 
 function ozet(t: Talep) {
   const yil =
@@ -111,6 +115,8 @@ const birlestir = (l: string[]) =>
 function sure(t: Talep) {
   if (t.status === 'PUBLISHED') return `Yayında · ${gunKaldi(t.expiresAt)} gün kaldı`;
   if (moderasyon(t)) return 'Moderasyon kararıyla yayından kaldırıldı · bildirimlerden itiraz edebilirsin';
+  if (yonetimde(t))
+    return `Rengarenksite ekibi yayından kaldırdı${t.yonetimNotu ? `: ${t.yonetimNotu}` : ''}`;
   if (t.status === 'PASSIVE')
     return sureDoldu(t)
       ? `Süresi ${tarih(t.expiresAt)}’da doldu`
@@ -405,6 +411,10 @@ export default function Taleplerim() {
                         {moderasyon(t) ? (
                           <Link href="/bildirimler" className={stil.bag2}>
                             Kararı gör
+                          </Link>
+                        ) : yonetimde(t) ? (
+                          <Link href="/destek" className={stil.bag2}>
+                            Destek ekibine yaz
                           </Link>
                         ) : sureDoldu(t) ? (
                           <button

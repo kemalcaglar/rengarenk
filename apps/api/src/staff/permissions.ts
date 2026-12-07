@@ -20,11 +20,16 @@ export const STAFF_ACCESS = 'rr:yonetim_erisim';
 
 export type StaffAccess =
   | { kind: 'permission'; permission: Permission; level: PermissionLevel }
+  /** İzinlerden biri tam düzeyde yeterli (ör. ilan listesi: moderasyon, ilan yönetimi ya da süre uzatma) */
+  | { kind: 'anyPermission'; permissions: Permission[] }
   | { kind: 'staff' }
   | { kind: 'public' };
 
 export const RequirePermission = (permission: Permission, level: PermissionLevel = 'tam') =>
   SetMetadata(STAFF_ACCESS, { kind: 'permission', permission, level } satisfies StaffAccess);
+
+export const RequireAnyPermission = (...permissions: Permission[]) =>
+  SetMetadata(STAFF_ACCESS, { kind: 'anyPermission', permissions } satisfies StaffAccess);
 
 export const StaffOnly = () => SetMetadata(STAFF_ACCESS, { kind: 'staff' } satisfies StaffAccess);
 

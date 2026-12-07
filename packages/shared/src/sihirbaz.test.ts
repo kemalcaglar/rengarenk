@@ -3,7 +3,6 @@ import { DEFAULT_CATEGORIES } from './category-defaults.js';
 import { effectiveFields } from './category-schema.js';
 import {
   acikSoruSayisi,
-  butceDegeri,
   elleYaz,
   gecilenEkle,
   kasaTipiOf,
@@ -117,9 +116,6 @@ describe('sihirbaz 3. adım (sahip isteği, 17 Kasım 2026)', () => {
     expect(kasaTipiOf(null)).toBeNull();
     expect(secimiDaralt(['dizel', 'elektrik'], [{ value: 'dizel', label: 'Dizel' }])).toEqual(['dizel']);
     expect(secimiDaralt(['elektrik'], [{ value: 'dizel', label: 'Dizel' }])).toBeUndefined();
-    expect(butceDegeri({ min: 500_000, max: 900_000 })).toBe(900_000);
-    expect(butceDegeri({ min: 500_000 })).toBe(500_000);
-    expect(butceDegeri(undefined)).toBeUndefined();
   });
 });
 

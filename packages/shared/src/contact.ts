@@ -9,7 +9,6 @@ import { ILLER } from './iller.js';
  */
 
 export const NAME_MODES = ['tam', 'kisa'] as const;
-export type NameMode = (typeof NAME_MODES)[number];
 
 /** Varsayılan aranabilir saatler: 09.00–21.00 (Karar 29) */
 export const CALL_HOURS_DEFAULT = { bas: 9, bit: 21 } as const;
@@ -49,7 +48,6 @@ export const contactPrefsSchema = z
     message: 'Bitiş saati başlangıçtan sonra olmalı',
     path: ['callTo'],
   });
-export type ContactPrefs = z.output<typeof contactPrefsSchema>;
 
 /** Profildeki il ve ilçe: il listede, ilçe o ilin ilçelerinden (ilçe ilsiz yazılmaz) */
 export const profileLocationFields = {

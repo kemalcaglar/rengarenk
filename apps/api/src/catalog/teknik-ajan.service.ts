@@ -1,9 +1,18 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { type Prisma, uuidv7 } from '@rengarenk/db';
 import {
-  DONANIM_GRUPLARI,
+  DONANIM_LISTESI,
   type DonanimGrubu,
-  TEKNIK_ALANLARI,
+  donanimDuzenle,
+  donanimListesi,
+  TEKNIK_GUNCEL_ALANLAR,
   TEKNIK_SATIR_ANAHTARLARI,
   TEKNIK_SATIRLAR,
   type TeknikDuzeltme,
@@ -15,13 +24,14 @@ import { AgentService } from '../agent/agent.service.js';
 import { AiGateway } from '../ai/ai-gateway.service.js';
 import type { ArastirmaKaynagi } from '../ai/arastirma.provider.js';
 import { ajanAktor } from '../approvals/agent-actor.js';
+import { AuditService } from '../audit/audit.service.js';
 import { type Db, PRISMA } from '../database/prisma.js';
 import { alternatifAraligi } from '../demands/teknik-aralik.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { dogrula, donanimDogrula, TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
+import { dogrula, TeknikDuzeltmeService } from './teknik-duzeltme.service.js';
 
 /** İstem sürümü: istem ya da kurallar değişince artır */
-export const TEKNIK_KONTROL_ISTEM = 'teknik-kontrol-v2';
+export const TEKNIK_KONTROL_ISTEM = 'teknik-kontrol-v3';
 /** Bir talepten en çok bu kadar araç kontrole girer */
 const TALEP_BASINA = 8;
 /** Günde en çok bu kadar yeni kontrol (bütçe koruması) */
@@ -60,6 +70,7 @@ export class TeknikAjanService {
     private readonly agent: AgentService,
     private readonly duzeltme: TeknikDuzeltmeService,
     private readonly outbox: OutboxService,
+    private readonly audit: AuditService,
   ) {}
 
   private async acik() {
@@ -345,16 +356,104 @@ export class TeknikAjanService {
     };
   }
 
-  /** Yapılamayan ya da bulunamayan kontrolü yeniden kuyruğa alır */
-  async yeniden(id: string) {
+  /**
+   * Kontrolü yeniden kuyruğa alır (sahip isteği, 7 Aralık 2026: her durumda "Yeniden araştır"). Önceki düzeltme
+   * kalır; yeni araştırma şimdiki değerlerle karşılaştırır ve yalnızca farkı yazar. Sırada bekleyen kontrol değişmez.
+   */
+  async yeniden(id: string, staffId?: string, ip?: string) {
+    if (!(await this.acik()))
+      throw new ConflictException(
+        'Ajan ya da web araştırması kapalı (ajan anahtarı, araştırma sağlayıcısı ya da Yapay zekâ › görevler)',
+      );
     return this.db.$transaction(async (tx) => {
       const n = await tx.catalogSpecCheck.updateMany({
-        where: { id, status: { in: ['yapilamadi', 'bulunamadi'] } },
+        where: { id, status: { not: 'bekliyor' } },
         data: { status: 'bekliyor', note: null },
       });
-      if (n.count) await this.outbox.add(tx, 'katalog.teknik_kontrol', { checkId: id });
+      if (n.count) {
+        await this.outbox.add(tx, 'katalog.teknik_kontrol', { checkId: id });
+        if (staffId)
+          await this.audit.record(
+            {
+              actorType: 'STAFF',
+              actorId: staffId,
+              action: 'teknik_arastirma_istendi',
+              entityType: 'catalog_spec_check',
+              entityId: id,
+              ip,
+            },
+            tx,
+          );
+      }
       return { yeniden: n.count === 1 };
     });
+  }
+
+  /**
+   * Konsoldan "Bu aracı yeniden araştır" (sahip isteği, 7 Aralık 2026): motor sürümü, paket, vites ve yıllar için
+   * kontrol satırı yoksa açılır, varsa yeniden kuyruğa alınır. Günlük sınır yalnızca talepten açılanlar içindir.
+   */
+  async arastir(
+    modelId: string,
+    b: { paket?: string | null; vites?: string | null; yilBas?: number | null; yilSon?: number | null },
+    staffId: string,
+    ip?: string,
+  ): Promise<{ id: string; yeniden: boolean }> {
+    if (!(await this.acik()))
+      throw new ConflictException(
+        'Ajan ya da web araştırması kapalı (ajan anahtarı, araştırma sağlayıcısı ya da Yapay zekâ › görevler)',
+      );
+    const m = await this.db.catalogModel.findUnique({
+      where: { id: modelId },
+      select: { id: true, name: true, series: { select: { name: true, make: { select: { name: true } } } } },
+    });
+    if (!m) throw new NotFoundException('Sürüm bulunamadı');
+    const paket = b.paket
+      ? await this.db.catalogTrim.findUnique({ where: { id: b.paket }, select: { id: true, name: true } })
+      : null;
+    if (b.paket && !paket) throw new BadRequestException('Paket bulunamadı');
+    const aralik: [number, number] | null =
+      b.yilBas || b.yilSon ? [b.yilBas ?? b.yilSon ?? 0, b.yilSon ?? new Date().getFullYear()] : null;
+    if (aralik && aralik[0] > aralik[1]) throw new BadRequestException('İlk yıl son yıldan büyük olamaz');
+    const vites = b.vites ?? null;
+    const key = [m.id, paket?.id ?? '*', vites ?? '*', aralik ? `${aralik[0]}-${aralik[1]}` : '*'].join('|');
+    const var_ = await this.db.catalogSpecCheck.findUnique({ where: { key }, select: { id: true } });
+    if (var_) return { id: var_.id, ...(await this.yeniden(var_.id, staffId, ip)) };
+    const title = [
+      `${m.series ? `${m.series.make.name} ${m.series.name} ` : ''}${m.name}`,
+      paket?.name ?? 'Bütün paketler',
+      vites ? (VITES_AD[vites] ?? vites) : 'Vites belirtilmemiş',
+      aralik ? (aralik[0] === aralik[1] ? `${aralik[0]}` : `${aralik[0]}–${aralik[1]}`) : 'Bütün yıllar',
+    ].join(' · ');
+    const id = uuidv7();
+    await this.db.$transaction(async (tx) => {
+      await tx.catalogSpecCheck.create({
+        data: {
+          id,
+          key,
+          modelId: m.id,
+          trimId: paket?.id ?? null,
+          gearbox: vites,
+          yearFrom: aralik?.[0] ?? null,
+          yearTo: aralik?.[1] ?? null,
+          title: title.slice(0, 300),
+        },
+      });
+      await this.outbox.add(tx, 'katalog.teknik_kontrol', { checkId: id });
+      await this.audit.record(
+        {
+          actorType: 'STAFF',
+          actorId: staffId,
+          action: 'teknik_arastirma_istendi',
+          entityType: 'catalog_spec_check',
+          entityId: id,
+          after: { arac: title },
+          ip,
+        },
+        tx,
+      );
+    });
+    return { id, yeniden: false };
   }
 
   /** Düzeltmeyi geri alır: ajanın işlemi üzerinden (yetki ve işlem kaydı orada) */
@@ -384,7 +483,7 @@ const SISTEM = [
 ].join(' ');
 
 /** Alanların açıklaması: anahtar, ad, birim ve biçim */
-const ALAN_LISTESI = TEKNIK_ALANLARI.map((a) => {
+const ALAN_LISTESI = TEKNIK_GUNCEL_ALANLAR.map((a) => {
   const bicim =
     a.tur === 'aralik'
       ? '[en az, en çok] sayı'
@@ -407,7 +506,7 @@ function istem(
 ) {
   const simdiki: Record<string, unknown> = {};
   const eksik: string[] = [];
-  for (const a of TEKNIK_ALANLARI) {
+  for (const a of TEKNIK_GUNCEL_ALANLAR) {
     const v = (mevcut as unknown as Record<string, unknown> | null)?.[a.key];
     if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) simdiki[a.key] = v;
     else eksik.push(a.key);
@@ -418,23 +517,26 @@ function istem(
     '',
     `Sitemizde şu an gösterilen değerler (JSON): ${JSON.stringify(simdiki)}`,
     `Sitemizde boş olan alanlar: ${eksik.join(', ') || 'yok'}`,
-    `Sitemizdeki donanım listesi: ${
-      donanim.length ? donanim.map((g) => `${g.ad}: ${g.ogeler.join(', ')}`).join(' · ') : 'boş'
+    `Sitemizde işaretli donanım: ${
+      donanim.length ? donanim.map((g) => `${g.ad}: ${g.ogeler.join(', ')}`).join(' · ') : 'yok'
     }`,
     '',
-    'Alanlar:',
+    'Alanlar (yalnızca bunlar; başka bilgi yazma):',
     ALAN_LISTESI,
+    '',
+    'Donanım listesi (yalnızca bu öğeler, adı aynen yazılır):',
+    DONANIM_ISTEMI,
     '',
     'Görev:',
     '1. Gösterilen değerlerden yanlış olanları kaynakla düzelt.',
     '2. Boş alanların her birini ara ve kaynakta bulduklarını doldur; bulamadığını yazma.',
-    `3. Donanımı Türkiye'deki ${
-      paketli ? 'bu paketin' : 'bütün paketlerde standart olan'
-    } donanım listesinden doldur; sitemizdeki listede olmayanları yaz.`,
+    `3. Donanım listesindeki öğelerden Türkiye'de ${
+      paketli ? 'bu pakette' : 'bütün paketlerde'
+    } standart olanları işaretle; sitemizde işaretli olmayanları yaz. Emin olmadığını ya da isteğe bağlı (opsiyonel) olanı yazma.`,
     'Yanıt biçimi:',
     '{"degerler": {"<alan>": <değer>}, "donanim": {"<grup>": ["<öğe>"]}, "gizle": ["<alan>"], "aciklama": "<kısa Türkçe not>", "guven": <0 ile 1 arası>}',
     '- degerler: yanlış ya da boş olup kaynakta açıkça yazan alanlar; doğru olanları yazma.',
-    `- donanim: gruplar yalnızca ${DONANIM_GRUPLARI.join(', ')}; öğeler Türkçe ve kısa ("ABS", "Şerit takip sistemi", "Apple CarPlay").`,
+    '- donanim: grup adı ve öğe adı donanım listesindeki gibi; listede olmayan öğe yazma.',
     '- gizle: bu araçta hiç olmayan ama sitede gösterilen alanlar (ör. benzinli araçta batarya ya da menzil).',
     '- guven: kaynakların bu araçla (Türkiye sürümü, motor, paket, vites, yıllar) birebir örtüşme düzeyi.',
   ]
@@ -471,55 +573,40 @@ export function yanitOku(text: string): {
   }
 }
 
-/** Yanıttaki donanım: yalnızca bizim grup adlarımız (büyük/küçük harf farkı yok sayılır), Türkçe kısa öğeler */
+/** Yanıttaki donanım: yalnızca listedeki öğeler (adı ya da bilinen yazımı), listedeki grup ve sırayla */
 function donanimOku(v: unknown): DonanimGrubu[] {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return [];
-  const out: DonanimGrubu[] = [];
-  for (const [ad, ogeler] of Object.entries(v as Record<string, unknown>)) {
-    const grup = DONANIM_GRUPLARI.find(
-      (g) => g.toLocaleLowerCase('tr-TR') === ad.trim().toLocaleLowerCase('tr-TR'),
-    );
-    if (!grup || !Array.isArray(ogeler)) continue;
-    const l = ogeler
-      .filter((x): x is string => typeof x === 'string')
-      .map((x) => x.replace(/\s+/g, ' ').trim())
-      .filter((x) => x.length > 0 && x.length <= 120)
-      .slice(0, 80);
-    if (l.length) out.push({ ad: grup, ogeler: l });
-  }
-  return out;
+  const gruplar: DonanimGrubu[] = [];
+  for (const [ad, ogeler] of Object.entries(v as Record<string, unknown>))
+    if (Array.isArray(ogeler))
+      gruplar.push({
+        ad,
+        ogeler: ogeler.filter((x): x is string => typeof x === 'string' && x.length <= 120).slice(0, 120),
+      });
+  return donanimDuzenle(gruplar).liste;
 }
+
+const anahtarlar = (gruplar: readonly DonanimGrubu[]) =>
+  new Set(donanimDuzenle(gruplar).liste.flatMap((g) => g.ogeler.map((o) => `${g.ad}|${o}`)));
 
 /**
  * Sitedeki donanıma yeni öğeleri ekler (paket başına en yeni liste geçerli olduğu için birleşik liste yazılır; ajanın
- * kaydı geri alınınca önceki liste döner). Yeni öğe yoksa null.
+ * kaydı geri alınınca önceki liste döner). Öğeler listedeki adıyla; yeni öğe yoksa null.
  */
 export function donanimBirlestir(
   mevcut: readonly DonanimGrubu[],
   gelen: readonly DonanimGrubu[],
 ): { liste: DonanimGrubu[]; eklenen: DonanimGrubu[] } | null {
-  const k = (x: string) => x.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, '');
-  const liste = mevcut.map((g) => ({ ad: g.ad, ogeler: [...g.ogeler] }));
-  const eklenen: DonanimGrubu[] = [];
-  for (const g of gelen) {
-    let hedef = liste.find((x) => x.ad.toLocaleLowerCase('tr-TR') === g.ad.toLocaleLowerCase('tr-TR'));
-    if (!hedef) {
-      hedef = { ad: g.ad, ogeler: [] };
-      liste.push(hedef);
-    }
-    const var_ = new Set(liste.flatMap((x) => x.ogeler.map(k)));
-    const yeni = g.ogeler.filter((o) => !var_.has(k(o)));
-    if (!yeni.length) continue;
-    hedef.ogeler.push(...yeni);
-    eklenen.push({ ad: hedef.ad, ogeler: yeni });
-  }
-  if (!eklenen.length) return null;
-  try {
-    return { liste: donanimDogrula(liste.filter((g) => g.ogeler.length)), eklenen };
-  } catch {
-    return null;
-  }
+  const var_ = anahtarlar(mevcut);
+  const ek = [...anahtarlar(gelen)].filter((x) => !var_.has(x));
+  if (!ek.length) return null;
+  return { liste: donanimListesi(new Set([...var_, ...ek])), eklenen: donanimListesi(new Set(ek)) };
 }
+
+/** İstemdeki donanım listesi: grup başına öğe adları */
+const DONANIM_ISTEMI = DONANIM_LISTESI.map((g) => `- ${g.ad}: ${g.ogeler.map((o) => o.ad).join(' | ')}`).join(
+  '\n',
+);
 
 /** "Euro 6d-TEMP", "EU 6d" → "6d-TEMP", "6d"; norm biçiminde değilse ("EU6.2") null */
 export function euroTemiz(s: string): string | null {
@@ -536,7 +623,8 @@ export function farklar(
   const degerler: Record<string, [number, number] | string[]> = {};
   const degisiklikler: KontrolDegisikligi[] = [];
   for (const [k, ham] of Object.entries(gelen)) {
-    const a = TEKNIK_ALANLARI.find((x) => x.key === k);
+    // Yalnızca talep sayfasında gösterilen alanlar (sahip isteği, 7 Aralık 2026)
+    const a = TEKNIK_GUNCEL_ALANLAR.find((x) => x.key === k);
     if (!a) continue;
     let v =
       a.tur === 'aralik' && typeof ham === 'number'

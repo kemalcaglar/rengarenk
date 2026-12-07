@@ -20,7 +20,6 @@ export const GORSEL_LISANSLARI = [
   'Kendi fotoğrafımız',
   'Yazılı izinle',
 ] as const;
-export type GorselLisansi = (typeof GORSEL_LISANSLARI)[number];
 
 /** Elle yüklenen fotoğrafta en az genişlik (piksel) */
 export const GORSEL_EN_AZ_GENISLIK = 800;

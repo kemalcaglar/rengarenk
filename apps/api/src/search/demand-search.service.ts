@@ -394,7 +394,7 @@ export class DemandSearchService {
     } | null,
     kabul: boolean,
   ) {
-    if (!t || t.verify !== 'DOGRULANDI' || t.status !== 'AKTIF') return { takas: kabul, takasArac: null };
+    if (t?.verify !== 'DOGRULANDI' || t.status !== 'AKTIF') return { takas: kabul, takasArac: null };
     const seri = t.seriesKey
       ? await this.db.catalogSeries.findUnique({ where: { key: t.seriesKey }, select: { name: true } })
       : null;

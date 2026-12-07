@@ -348,6 +348,7 @@ Platform tam bir yönetim paneliyle yönetilir; paketler, kotalar ve katalog kod
 - Talep ve mesajlarda yasaklı kelime filtresi
 - Mesajlarda telefon numarası paylaşımının otomatik tespiti; telefon izni vermeyen alıcılara numara isteme veya paylaşma ile kota dolanılmasını engeller
 - Talep veya mesajı yayından kaldırma
+- İlan yönetimi (7 Aralık 2026, sahip kararı): talep, galeri aracı ve garaj aracını yayından kaldırma ve yeniden yayına alma (moderasyon cezası değildir, şikâyet ve itiraz açılmaz, kullanıcıya bildirim isteğe bağlı; kullanıcı kaldırılan ilanı kendisi yeniden yayına alamaz), talep süresini uzatma, başlık ve açıklamayı düzeltme, fotoğraf kaldırma, taslakları görme, bir kullanıcının bütün ilanlarını tek seferde kaldırma. Yetkiler ayrı: `ilan.yonet`, `ilan.sure`, `ilan.toplu_kaldir`. Öne çıkarmayı geri alma ve kalıcı silme yoktur (talepler silinmez, Karar 09).
 - Filtre kuralları panelden yönetilir
 
 ### 13.3 Paket, kota ve öne çıkarma yönetimi

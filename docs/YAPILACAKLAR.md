@@ -7,6 +7,7 @@ adımda şunlar yazılı: ne yapılacağı, nasıl yapılacağı ve maliyeti. Bi
   o adımda yapılır.
 - **Tutarlar:** ayrıntı ve kaynaklar `docs/UCRETLER-VE-GIDERLER.md`'de.
 - **Ayrıntılı nasıl:** her işin uzun anlatımı `docs/CANLIYA-GECIS.md`'de.
+- **Garajım'ı deneme:** `docs/GARAJ-TEST-REHBERI.md` (test sunucusunda `garaj` anahtarı açık).
 - **Gizli değerler** (anahtar, şifre, jeton): sohbete yazma. `Desktop\gizli\` klasörüne bir dosya olarak koy,
   Claude'a yalnızca dosyanın adını söyle.
 
@@ -417,8 +418,9 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 27. adım: Bekleyen bağlantılar
 
-- [ ] **Yapay zekâ (Bedrock):** KVKK sözleşmesinden sonra açılır (`AI_PROVIDER=bedrock`). Kullanım kadar ücretli;
-  bütçe konsolda sınırlı.
+- [ ] **Yapay zekâ (Bedrock):** test sunucusunda açık (Amazon Nova 2 Lite, 7 Aralık 2026); gerçek kullanıcı verisiyle
+  KVKK sözleşmesinden sonra açık kalır. AWS Claude Haiku 5.5 kotasını açınca ona geçilir. Kullanım kadar ücretli; bütçe
+  konsolda sınırlı.
 - [ ] **Reklam ölçümü (Meta, Google Ads):** hesaplar ve KVKK bildirimi gelince açılır.
 - [ ] **EEA teknik değerleri:** EEA'dan erişim gelince.
 - [ ] **SMS yedeği (isteğe bağlı):** gerek görülürse İleti Merkezi'nden paket alınır; fiyat teklifle belirlenir.

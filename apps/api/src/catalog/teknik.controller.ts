@@ -69,6 +69,15 @@ const ekleSchema = z
   .strict()
   .refine((v) => !v.yilBas || !v.yilSon || v.yilBas <= v.yilSon, 'Yıl aralığı ters');
 
+const arastirSchema = z
+  .object({
+    paket: z.uuid().nullable().optional(),
+    vites: z.enum(['manuel', 'otomatik', 'yari_otomatik']).nullable().optional(),
+    yilBas: z.number().int().min(1950).max(2100).nullable().optional(),
+    yilSon: z.number().int().min(1950).max(2100).nullable().optional(),
+  })
+  .strict();
+
 /**
  * Konsol › Katalog › Teknik özellikler (sahip isteği, 17 ve 18 Kasım 2026): kullanıcıların "yanlış" bildirimleri,
  * bilgisi eksik araçlar, motor sürümlerinin değerlerini ve paket donanımını elle girme.
@@ -159,8 +168,20 @@ export class StaffTeknikController {
   @Post('ajan/:id/yeniden')
   @HttpCode(200)
   @RequirePermission('kategori.ayarla')
-  ajanYeniden(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.ajan.yeniden(id);
+  ajanYeniden(@Req() req: StaffRequest, @Param('id', new ParseUUIDPipe()) id: string) {
+    return this.ajan.yeniden(id, req.staff.staff.id, req.ip);
+  }
+
+  /** "Bu aracı yeniden araştır" (sahip isteği, 7 Aralık 2026): seçilen motor sürümü, paket, vites ve yıllar için */
+  @Post('model/:id/arastir')
+  @HttpCode(200)
+  @RequirePermission('kategori.ayarla')
+  ajanArastir(
+    @Req() req: StaffRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ZodPipe(arastirSchema)) b: z.output<typeof arastirSchema>,
+  ) {
+    return this.ajan.arastir(id, b, req.staff.staff.id, req.ip);
   }
 
   /** Ajanın düzeltmesini geri alır (ajan işlemi üzerinden: işlem kaydına girer, düzeltme kaldırılır) */

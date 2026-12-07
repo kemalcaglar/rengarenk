@@ -65,16 +65,6 @@ export const primary = (enabled = true) =>
     cursor: enabled ? 'pointer' : 'default',
     fontFamily: 'inherit',
   }) as const;
-export const linkButton = {
-  border: 0,
-  background: 'transparent',
-  color: colors.link,
-  fontWeight: 700,
-  fontSize: 14.5,
-  padding: 0,
-  cursor: 'pointer',
-  fontFamily: 'inherit',
-} as const;
 
 export function Hata({ children }: { children: ReactNode }) {
   if (!children) return null;

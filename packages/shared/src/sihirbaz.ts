@@ -239,16 +239,6 @@ export function secimiDaralt(deger: unknown, secenekler: readonly FieldOption[])
   return kalan.length ? kalan : undefined;
 }
 
-/** Bütçe değeri tek rakam: eski taleplerdeki aralıkta en çok (yoksa en az) */
-export function butceDegeri(v: unknown): number | undefined {
-  if (typeof v === 'number') return v;
-  if (v && typeof v === 'object') {
-    const r = v as { min?: number; max?: number };
-    return r.max ?? r.min;
-  }
-  return undefined;
-}
-
 /** Sihirbaz adımlarının tanıtımı: her üyeye her adım için bir kez gösterilir (`POST /me/tanitim`) */
 export const SIHIRBAZ_TANITIM = {
   kategori: {

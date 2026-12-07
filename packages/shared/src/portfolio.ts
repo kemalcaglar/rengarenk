@@ -29,7 +29,6 @@ export const eidsRequired = (rootSlug: string) => !EIDS_YOK.has(rootSlug);
 export const PHOTO_MIN = 6;
 export const PHOTO_MAX = 30;
 export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
-export const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export const FUELS = [
   { key: 'benzin', ad: 'Benzin' },

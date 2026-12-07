@@ -42,7 +42,7 @@ Kiralıkta talep bir tarih aralığına bağlıdır ve eşleşme filonun müsait
 
 ## Ekran listesi
 
-İlk sürümde 30 ekran var; yönetim paneli dışındaki her ekran web ve mobilde aynı anda çıkar (16.1).
+İlk sürümde 34 ekran var (Garajım'ın üç ekranı ve konsolda Talepler ve portföy 7 Aralık 2026'da eklendi); yönetim paneli dışındaki her ekran web ve mobilde aynı anda çıkar (16.1).
 
 | Alan | Ekran | İçerik | Platform |
 | --- | --- | --- | --- |
@@ -56,6 +56,9 @@ Kiralıkta talep bir tarih aralığına bağlıdır ve eşleşme filonun müsait
 | Alıcı | Talep oluşturma | Adım adım sihirbaz: kategori, ana araç, kasa ve makyaj, donanım paketi, kriterler, alternatifler, konum ve izin, önizleme, yayın / ödeme; ilerleme çubuğu ve taslak kaydı | Web, mobil |
 | Alıcı | Taleplerim | Aktif, pasif, tamamlanan talepler; düzenle, pasife al, kapat, aracı buldum, uzat | Web, mobil |
 | Hesap | Mesajlarım | Taleplere göre gruplu sohbetler, yalnızca metin; yanıtla, engelle, şikayet et | Web, mobil |
+| Hesap | Garajım | Kendi araçları, durum, e-Devlet doğrulaması, aracına talip olanlar, hatırlatmalar, ek garaj yeri (Karar 60, 63, 64) | Web, mobil |
+| Hesap | Garaja araç ekle | Katalogdan seçim, durum ve boya, fotoğraf ve ekspertiz, beklenen fiyat, e-Devlet doğrulaması (Karar 60) | Web, mobil |
+| Hesap | Garaj aracı sayfası | Sahip, iletilen alıcı ve takas talebini gören için araç sayfası; garajdan iletme (Karar 61, 62) | Web, mobil |
 | Hesap | Favorilerim | Favori talepler ve durum değişiklikleri | Web, mobil |
 | Hesap | Kayıtlı aramalar ve bildirimler | Kayıtlı aramalar, bildirim geçmişi | Web, mobil |
 | Hesap | Haklarım ve satın alımlar | Kalan ücretsiz talep ve günlük mesaj hakkı, ek paketler, öne çıkarma, faturalar | Web, mobil |
@@ -73,6 +76,7 @@ Kiralıkta talep bir tarih aralığına bağlıdır ve eşleşme filonun müsait
 | Yönetim | Galeri başvuruları | İnceleme, yetki belgesi kontrolü, onay / gerekçeli red | Web |
 | Yönetim | Kullanıcılar | Hesap geçmişi, uyarı, engelleme | Web |
 | Yönetim | Şikayet kuyruğu ve içerik filtreleri | Şikayet inceleme, yasaklı kelime ve telefon numarası filtreleri | Web |
+| Yönetim | Talepler ve portföy | Talepler, galeri araçları ve garaj araçları; yayından kaldırma ve yeniden yayına alma, süre uzatma, başlık/açıklama düzeltme, fotoğraf kaldırma, gizleme (Karar 13) | Web |
 | Yönetim | Paket, kota ve fiyatlar | Galeri paketleri, bireysel kotalar, öne çıkarma, deneme süresi, tarihli kurallar | Web |
 | Yönetim | Katalog | Otomatik katalog eşitlemesinin izlenmesi (kaynak durumu, otomatik eklenenler); ad eşleme, araç görselleri, teknik özellik bildirimleri ve düzeltmeleri (Karar 33, 34) | Web |
 | Yönetim | Ödemeler ve raporlar | Abonelikler, başarısız ödemeler, faturalar; talep, mesaj ve gelir raporları | Web |

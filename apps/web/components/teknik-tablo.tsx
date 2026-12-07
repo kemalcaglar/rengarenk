@@ -2,7 +2,7 @@
 
 import {
   type DonanimGrubu,
-  TEKNIK_ALANLARI,
+  TEKNIK_GUNCEL_ALANLAR,
   TEKNIK_KAYNAK,
   type TeknikOzet,
   teknikBolumleri,
@@ -192,7 +192,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
         className={stil.girdi1}
       >
         <option value="">Genel / birden çok değer</option>
-        {TEKNIK_ALANLARI.map((a) => (
+        {TEKNIK_GUNCEL_ALANLAR.map((a) => (
           <option key={a.key} value={a.key}>
             {a.ad}
           </option>

@@ -19,6 +19,8 @@ export interface GarajArac {
   dogrulama: 'TASLAK' | 'BEKLIYOR' | 'DOGRULANDI' | 'REDDEDILDI';
   dogrulamaAd: string;
   eidsNot: string | null;
+  /** Rengarenksite ekibi beklemeye aldıysa gerekçe: sahibi etkin yapamaz */
+  yonetimNotu?: string | null;
   ozet: string;
   veri: GarajVeri;
   fotolar: { id: string; url: string }[];

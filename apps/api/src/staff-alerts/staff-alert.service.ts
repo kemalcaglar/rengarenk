@@ -680,8 +680,7 @@ export class StaffAlertService {
         customRole: { select: { name: true } },
       },
     });
-    if (!s || s.status !== 'INVITED' || !s.inviteExpiresAt || s.inviteExpiresAt < new Date())
-      return 'atlandi';
+    if (s?.status !== 'INVITED' || !s.inviteExpiresAt || s.inviteExpiresAt < new Date()) return 'atlandi';
     if (!this.email || this.email.ad === 'none') {
       this.log.warn('çalışan daveti e-postası gönderilemedi: e-posta kanalı kapalı');
       return 'kanal_yok';

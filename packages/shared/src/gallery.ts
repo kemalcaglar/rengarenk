@@ -120,26 +120,6 @@ export const APPLICATION_STEPS = [
 export const DOCUMENT_MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] as const;
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
-export const APPLICATION_STATUSES = [
-  'DRAFT',
-  'SUBMITTED',
-  'IN_REVIEW',
-  'DOCS_REQUESTED',
-  'APPROVED',
-  'REJECTED',
-  'REVOKED',
-] as const;
-export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
-export const APPLICATION_STATUS_NAMES: Record<ApplicationStatus, string> = {
-  DRAFT: 'Taslak',
-  SUBMITTED: 'Kontrol ediliyor',
-  IN_REVIEW: 'Yönetici incelemesinde',
-  DOCS_REQUESTED: 'Ek belge istendi',
-  APPROVED: 'Onaylandı',
-  REJECTED: 'Reddedildi',
-  REVOKED: 'Onay geri alındı',
-};
-
 /** Otomatik kontroller (YonetimPazar.dc.html): hepsi geçerse ajan onaylar (Karar 03, 41) */
 export const APPLICATION_CHECKS = [
   { key: 'yetki', ad: 'Yetki belgesi' },

@@ -63,7 +63,8 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
      `~/kaynak/.surum`'a yaz.
   2. `(setsid nohup bash ~/derle.sh > ~/derle.log 2>&1 &)`; `~/derle.log` sonunda `BITTI test-<commit>` yazınca biter.
   3. `/srv/rengarenk`'te `.env.prod`'un yedeği `.env.prod.yedek-<commit>`, sonra `TAG=test-<commit>`.
-  4. `C="docker compose -f compose.prod.yml --env-file .env.prod"`; `$C --profile migrate run --rm migrate`, `$C up -d`.
+  4. `C="docker compose -f compose.prod.yml --env-file .env.prod"`; `$C --profile migrate run --rm migrate`,
+     `$C up -d --no-deps web api admin worker` (iade yürütücüsü ayrı sürümde kalır; ona dokunulmaz).
   5. Duman testi (`curl --resolve <alan>:443:127.0.0.1`): `api.` `/health` 200, `beta.` 200, `yonetim.` 307 (girişe
      yönlendirir); günlüklerde hata yok.
 - **Eski imajlar** (3 Aralık 2026'da sahip isteğiyle temizlendi): her sürüm dört imaj bırakır. Çalışan sürüm, önceki iki
@@ -85,7 +86,10 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
 - Galeri denemesi (23 Kasım 2026, sahip kararı): `GALLERY_VERIFY_PROVIDER=fake`, `EIDS_PROVIDER=fake`,
   `PAYMENT_PROVIDER=fake`. Canlı ayarlarda yalnızca `KAPALI_TEST=1` iken izinli (env.ts); para hareketi ve fatura yok.
   Herkese açılırken üçü `none` yapılır. Davranışları `docs/GALERI-TEST-REHBERI.md`'de.
-- Bekleyenler: yedek, izleme, SOPS. `AI_PROVIDER=none` (KVKK).
+- Yapay zekâ (7 Aralık 2026): `AI_PROVIDER=bedrock` (Amazon Nova 2 Lite, AB profili; Claude Haiku 5.5 AWS kotası
+  açılınca), teknik özellik araştırması `AI_ARASTIRMA_PROVIDER=bedrock` (yalnızca ABD bölgesi, istekte yalnızca araç adı).
+  İstekler maskelenir; kapalı testte gerçek kullanıcı verisi yok. Garajım anahtarı (`garaj`) test sunucusunda açık.
+- Bekleyenler: yedek, izleme, SOPS.
 - SMS (22 Kasım 2026, sahip kararı: SMS'in yerine WhatsApp): sunucuda `SMS_PROVIDER=none`, kapalı yedek. İleti Merkezi
   anahtarları `.env.prod`'da duruyor; yedek açılırsa `SMS_PROVIDER=iletimerkezi`, `SMS_SENDER_ID=RENGARENK` (başlık
   onaylanınca) ve `VERIFY_CHANNELS=whatsapp,sms`.

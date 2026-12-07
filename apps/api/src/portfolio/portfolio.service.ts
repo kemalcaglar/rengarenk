@@ -65,6 +65,16 @@ export interface Ctx {
  * Galeri portföyü (Karar 07, 17, 20). Araç taslak olarak eklenir; fotoğraf ve kurallar tamamlanınca "Kaydet ve EİDS'e
  * gönder" ile EİDS'e gider, ruhsat sahibi onaylayınca yayına girer ve alıcılara görünür. Satılan araç hemen kalkar.
  */
+/** Galeriye gösterilen not: konsoldan kaldırıldıysa gerekçe, değilse durum notu (EİDS vb.) */
+const yonetimNotu = (v: {
+  staffRemovedAt: Date | null;
+  staffRemovedNote: string | null;
+  statusNote: string | null;
+}) =>
+  v.staffRemovedAt
+    ? `Rengarenksite ekibi yayından kaldırdı: ${v.staffRemovedNote ?? ''} Ayrıntı için Yardım › Destek’ten yaz.`
+    : v.statusNote;
+
 @Injectable()
 export class PortfolioService {
   private readonly eids: EidsProvider;
@@ -536,6 +546,11 @@ export class PortfolioService {
         'Araç moderasyon kararıyla yayından kaldırıldı; kararı bildirimlerden görüp itiraz edebilirsin',
       );
     }
+    if (v.staffRemovedAt) {
+      throw new ConflictException(
+        'Araç Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yaz',
+      );
+    }
     return this.change(
       c,
       v,
@@ -696,8 +711,10 @@ export class PortfolioService {
         detay: this.ozet(v),
         fiyat: Number(v.priceTl),
         durum: v.status,
-        durumAd: PORTFOLIO_STATUS_NAMES[v.status],
-        not: v.statusNote,
+        durumAd: v.staffRemovedAt ? 'Rengarenksite kaldırdı' : PORTFOLIO_STATUS_NAMES[v.status],
+        not: yonetimNotu(v),
+        /** Konsoldan kaldırıldı: galeri yeniden yayına alamaz */
+        kaldirildi: !!v.staffRemovedAt,
         eids: v.eidsChecks[0]?.status ?? null,
         foto: v.photos[0] ? `/portfoy/fotolar/${v.photos[0].id}` : null,
         fotoSayisi: v._count.photos,
@@ -726,8 +743,9 @@ export class PortfolioService {
       no: Number(v.no),
       ad: (await this.names([v]))(v).ad,
       durum: v.status,
-      durumAd: PORTFOLIO_STATUS_NAMES[v.status],
-      not: v.statusNote,
+      durumAd: v.staffRemovedAt ? 'Rengarenksite kaldırdı' : PORTFOLIO_STATUS_NAMES[v.status],
+      not: yonetimNotu(v),
+      kaldirildi: !!v.staffRemovedAt,
       eids: v.eidsChecks[0] ? { durum: v.eidsChecks[0].status, not: v.eidsChecks[0].note } : null,
       eidsGerekli: eidsRequired(root),
       veri: {

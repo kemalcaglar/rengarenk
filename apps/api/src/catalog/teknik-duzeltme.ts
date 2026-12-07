@@ -1,4 +1,10 @@
-import type { DonanimGrubu, EkSatir, TeknikDuzeltme, TeknikDuzen } from '@rengarenk/shared';
+import {
+  type DonanimGrubu,
+  donanimDuzenle,
+  type EkSatir,
+  type TeknikDuzeltme,
+  type TeknikDuzen,
+} from '@rengarenk/shared';
 import type { Db } from '../database/prisma.js';
 
 export interface MotorDonanimi {
@@ -89,8 +95,11 @@ export function kayitlariSec(
   );
   const degerler = uyan.map((k) => k.values).filter((v) => Object.keys(v).length);
   const paketBasina = new Map<string, MotorDonanimi>();
-  for (const k of uyan)
-    if (k.equipment?.length) paketBasina.set(k.trimId ?? '', { paket: k.paket, gruplar: k.equipment });
+  // Donanım sahibin listesiyle (sahip isteği, 7 Aralık 2026): listedeki adlar ve sıra, karşılığı olmayan öğe gösterilmez
+  for (const k of uyan) {
+    const gruplar = donanimDuzenle(k.equipment).liste;
+    if (gruplar.length) paketBasina.set(k.trimId ?? '', { paket: k.paket, gruplar });
+  }
   // Bütün paketlerin listesi önce, sonra paketler adıyla
   const donanim = [...paketBasina.values()].sort((a, b) =>
     a.paket === null ? -1 : b.paket === null ? 1 : a.paket.localeCompare(b.paket, 'tr'),

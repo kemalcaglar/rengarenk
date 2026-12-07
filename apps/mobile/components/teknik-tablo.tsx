@@ -4,7 +4,7 @@ import {
   type DonanimGrubu,
   kartOran,
   radii,
-  TEKNIK_ALANLARI,
+  TEKNIK_GUNCEL_ALANLAR,
   TEKNIK_KAYNAK,
   type TeknikOzet,
   teknikBolumleri,
@@ -240,7 +240,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
         <Cip on={alan === null} onPress={() => setAlan(null)}>
           Genel
         </Cip>
-        {TEKNIK_ALANLARI.map((a) => (
+        {TEKNIK_GUNCEL_ALANLAR.map((a) => (
           <Cip key={a.key} on={alan === a.key} onPress={() => setAlan(a.key)}>
             {a.ad}
           </Cip>

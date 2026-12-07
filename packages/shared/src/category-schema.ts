@@ -26,7 +26,6 @@ export type FieldType = (typeof FIELD_TYPES)[number];
 
 /** Konsoldan eklenebilen tipler, tasarımdaki sırayla (YonetimIcerik › Alan ekle). Diğerleri sistem tipidir. */
 export const EDITABLE_FIELD_TYPES = ['boolean', 'select', 'multiselect', 'range', 'number', 'text'] as const;
-export type EditableFieldType = (typeof EDITABLE_FIELD_TYPES)[number];
 
 export const FIELD_TYPE_NAMES: Record<FieldType, string> = {
   boolean: 'Evet / hayır',
@@ -54,19 +53,12 @@ export const FIELD_SOURCE_NAMES: Record<FieldSource, string> = {
 /** Talep sihirbazındaki adım (Sihirbaz.dc.html: kategori, ana araç, kriterler, boya ve hasar, konum, önizleme). */
 export const WIZARD_STEPS = ['ana_arac', 'kriterler', 'boya_hasar', 'konum_iletisim'] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
-export const WIZARD_STEP_NAMES: Record<WizardStep, string> = {
-  ana_arac: 'Ana araç',
-  kriterler: 'Kriterler',
-  boya_hasar: 'Boya ve hasar',
-  konum_iletisim: 'Konum ve iletişim',
-};
 
 /**
  * Sert koşul: `yes` eşleşmeden önce eler, `strict` yalnızca alıcı "kesin" dediyse eler (vites, yakıt),
  * `no` yalnızca ağırlıkla skora katılır (Teknik tasarım §6).
  */
 export const HARD_MODES = ['no', 'yes', 'strict'] as const;
-export type HardMode = (typeof HARD_MODES)[number];
 
 export const MAX_WEIGHT = 40;
 /** Bir talepte en çok alternatif sayısı (Karar 05: ana araç sabit, diğer kriterler alternatifli). */
@@ -519,8 +511,6 @@ export function diffDefinitions(
   }
   return { changes, fields };
 }
-
-export const ruleValueLabel = ruleValue;
 
 // ── Talep doğrulayıcı ─────────────────────────────────────────
 

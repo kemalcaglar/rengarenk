@@ -271,7 +271,6 @@ export const ticketNo = (no: number) => `D-${no}`;
 // ── Yardım makaleleri (konsoldan yönetilir) ─────────────────────────
 
 export const HELP_TOPIC_KEYS = HELP_TOPICS.map((t) => t.key) as [string, ...string[]];
-export const HELP_STATUS = { taslak: 'Taslak', yayinda: 'Yayında', arsiv: 'Arşiv' } as const;
 
 /** Konsol: makale ekle ya da düzenle */
 export const helpArticleSchema = z

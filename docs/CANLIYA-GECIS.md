@@ -1,6 +1,6 @@
 # Canlıya geçiş listesi
 
-Son güncelleme: 22 Kasım 2026 (kod, sunucu, DNS ve AWS ile karşılaştırılarak doğrulandı). Siteyi ve uygulamayı herkese açmadan önce yapılacak her işi ve nasıl yapılacağını
+Son güncelleme: 7 Aralık 2026 (kod ve sunucu ayarlarıyla karşılaştırılarak doğrulandı). Siteyi ve uygulamayı herkese açmadan önce yapılacak her işi ve nasıl yapılacağını
 toplar. Biten maddenin kutusunu işaretle (`[ ]` → `[x]`); Claude da iş bitince işaretler.
 
 **Kim yapar:**
@@ -13,12 +13,12 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 
 ---
 
-## Şu an ne durumda (22 Kasım 2026)
+## Şu an ne durumda (7 Aralık 2026)
 
 | Konu | Durum |
 | --- | --- |
 | Sunucu | AWS Frankfurt'ta `rengarenk-1` çalışıyor, kapalı test olarak. Siteye yalnızca izin verilen 4 IP adresi, sunucu bağlantısına (SSH) 2 adres girebiliyor. Adres `beta.rengarenksite.com` |
-| Yazılım | 59 kararın kodu bitti. Testler, lint ve tip denetimi temiz. Test sunucusunda `test-16b685f` (22 Kasım 2026); GitHub ile bilgisayar aynı, gönderilmemiş commit yok |
+| Yazılım | 64 kararın kodu bitti (Garajım `garaj` anahtarının arkasında). Testler, lint ve tip denetimi temiz. Test sunucusunda `test-4a28c2e` (7 Aralık 2026); GitHub'a gönderilmemiş commit'ler var (gönderim sahip onayıyla) |
 | Konsol girişi | Google Workspace ile açık, sahip hesabın tanımlı |
 | E-posta (SES) | Hazır: alan adı doğrulandı, **üretim erişimi verildi** (günde 50.000 e-posta) |
 | Google ile üye girişi | **Yayında** (21 Kasım 2026, sahip): kök alan adının dönüş adresi eklendi |
@@ -26,7 +26,8 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 | Telefon kodu | **WhatsApp'tan gidiyor** (6 Aralık 2026): `VERIFY_CHANNELS=whatsapp,ekran`, `KAPALI_TEST=1`; WhatsApp reddederse kapalı testte kod ekranda gösterilir. Herkese açılırken `ekran` kaldırılır |
 | Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
 | SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none`; `WHATSAPP_PROVIDER=meta` (6 Aralık 2026) |
-| Ödeme, fatura, mağaza, push, yapay zekâ | Kapalı (`none`). Kod hazır, hesaplar bekleniyor. Henüz yazılmayanlar (İYS'ye izinler CSV ile elle yüklenir): mobilde RevenueCat |
+| Push, yapay zekâ | **Açık:** push Firebase (Android) ve Apple (iPhone), yapay zekâ AWS Bedrock (Amazon Nova 2 Lite; Claude Haiku 5.5 kota açılınca) |
+| Ödeme, fatura, mağaza | Ödeme kapalı testte sahte; fatura (Nilvera) ve mağaza kapalı (`none`). Kod hazır, canlı ayar bekleniyor. Henüz yazılmayan: mobilde RevenueCat (İYS'ye izinler CSV ile elle yüklenir) |
 | Yedek, izleme, sırların şifrelenmesi | **Henüz kurulmadı** |
 | AWS kredisi | Activate kabul edildi: 1.000 USD (21 Kasım 2026). Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden |
 
@@ -329,8 +330,10 @@ Bir sorun çıkarsa geri alma: her kurulumdan önce sunucuda `.env.prod.yedek-<s
 
 ## 8. Açılıştan sonra (beklemeden yapılabilir)
 
-- [ ] **AWS Bedrock (yapay zekâ):** KVKK sözleşmesinden sonra `AI_PROVIDER=bedrock`. Ajanın yorumları ve sınıflandırması
-  yapay zekâyla çalışır.
+- [ ] **AWS Bedrock (yapay zekâ):** test sunucusunda açık (`AI_PROVIDER=bedrock`, `AI_ARASTIRMA_PROVIDER=bedrock`;
+  Amazon Nova 2 Lite, 7 Aralık 2026). Gerçek kullanıcı verisiyle KVKK sözleşmesinden sonra açık kalır. Kalan: AWS Claude
+  Haiku 5.5 kotasını açınca modele geçiş (sahip kararı) ve ajanın reklam yorumu ile sınıflandırmasının yapay zekâya
+  taşınması.
 - [ ] **Meta ve Google Ads reklam ölçümü:** hesaplar ve KVKK bildirimi gelince.
 - [ ] **Yedek SMS sağlayıcısı (Netgsm, isteğe bağlı):** SMS artık yalnızca doğrulama kodunun kapalı yedeği; gerek
   görülürse hesap açılınca bağdaştırıcı yazılır.

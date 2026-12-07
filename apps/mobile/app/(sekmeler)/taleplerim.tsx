@@ -40,6 +40,8 @@ interface Talep {
   publishedAt: string | null;
   expiresAt: string | null;
   passiveReason: string | null;
+  /** Rengarenksite ekibi yayından kaldırdıysa gerekçe (passiveReason = yonetim) */
+  yonetimNotu?: string | null;
   closedAt: string | null;
   freeExtensionUsed: boolean;
   updatedAt: string;
@@ -75,10 +77,14 @@ const doldu = (t: Talep) =>
   t.status === 'PASSIVE' && (t.passiveReason === 'sure_doldu' || gun(t.expiresAt) === 0);
 /** Moderasyon kararıyla yayından kaldırıldı (Karar 53): yeniden yayınlanamaz, bildirimden itiraz edilir */
 const moderasyon = (t: Talep) => t.status === 'PASSIVE' && t.passiveReason === 'moderasyon';
+/** Rengarenksite ekibi yayından kaldırdı (ceza değil): sahibi yeniden yayınlayamaz, destek ekibine yazar */
+const yonetimde = (t: Talep) => t.status === 'PASSIVE' && t.passiveReason === 'yonetim';
 
 function sure(t: Talep) {
   if (t.status === 'PUBLISHED') return `${t.category.name} · ${gun(t.expiresAt)} gün kaldı`;
   if (moderasyon(t)) return 'Moderasyon kararıyla yayından kaldırıldı';
+  if (yonetimde(t))
+    return `Rengarenksite ekibi yayından kaldırdı${t.yonetimNotu ? `: ${t.yonetimNotu}` : ''}`;
   if (t.status === 'PASSIVE') return doldu(t) ? `Süresi ${tarih(t.expiresAt)}’da doldu` : 'Pasife alındı';
   if (t.status === 'DRAFT') return `Taslak · 6 adımın ${Math.max(0, t.step - 1)}’i tamam`;
   return `${t.status === 'COMPLETED' ? 'Tamamlandı' : 'Kapatıldı'} · ${tarih(t.closedAt)}`;
@@ -463,6 +469,21 @@ export default function Taleplerim() {
                   }}
                 >
                   <T style={{ fontSize: 14, fontWeight: '700' }}>Kararı gör, itiraz et</T>
+                </Pressable>
+              ) : yonetimde(t) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/yardim')}
+                  style={{
+                    flex: 1,
+                    borderWidth: 1,
+                    borderColor: '#D5DAE5',
+                    borderRadius: butonOran(10),
+                    paddingVertical: 11,
+                    alignItems: 'center',
+                  }}
+                >
+                  <T style={{ fontSize: 14, fontWeight: '700' }}>Destek ekibine yaz</T>
                 </Pressable>
               ) : t.status === 'PASSIVE' ? (
                 <>

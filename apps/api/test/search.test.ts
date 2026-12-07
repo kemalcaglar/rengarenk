@@ -370,7 +370,7 @@ describe('teknik özellik bildirimi ve elle düzeltme (sahip isteği, 17 Kasım 
       talep: t.no,
       motor: '320i',
       alan: 'hp',
-      alanAd: 'Güç',
+      alanAd: 'Motor gücü',
       not: 'Güç 184 hp olmalı',
       modelId: model.id,
     });
@@ -561,16 +561,16 @@ Isofix\t`);
     const m = await motor(pakette.no);
     expect(m.ozet).toMatchObject({ hp: [170, 170], tork: [250, 250], torkDevir: [1500, 1500] });
     expect(m.donanim).toEqual([
-      { paket: 'M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'Isofix'] }] },
+      { paket: 'M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }] },
     ]);
     const p = await motor(paketsiz.no);
     expect(p.donanim).toBeUndefined();
     expect(p.ozet.tork).toBeUndefined();
 
     // Bütün paketler için donanım: paketsiz talepte de görünür, konsolda paketin listesi önce gelir
-    await ekle({ donanim: [{ ad: 'Konfor', ogeler: ['Klima'] }], degerler: {} });
+    await ekle({ donanim: [{ ad: 'Konfor', ogeler: ['Otomatik Klima'] }], degerler: {} });
     expect((await motor(paketsiz.no)).donanim).toEqual([
-      { paket: null, gruplar: [{ ad: 'Konfor', ogeler: ['Klima'] }] },
+      { paket: null, gruplar: [{ ad: 'Konfor', ogeler: ['Otomatik Klima'] }] },
     ]);
     const k = (
       await staffCall(
@@ -582,7 +582,7 @@ Isofix\t`);
       )
     ).body;
     expect(k.paketler).toEqual([{ id: paket.id, ad: 'M Sport', yillar: [2023, 2023] }]);
-    expect(k.donanim).toEqual([{ ad: 'Güvenlik', ogeler: ['ABS', 'Isofix'] }]);
+    expect(k.donanim).toEqual([{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }]);
     expect(k.sonuc.tork).toEqual([250, 250]);
     expect(k.duzeltmeler).toHaveLength(2);
 
@@ -626,7 +626,7 @@ describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kas�
       yilBas: 2024,
       vites: 'otomatik',
       degerler: { tork: [300, 300] },
-      donanim: [{ ad: 'Konfor', ogeler: ['Klima'] }],
+      donanim: [{ ad: 'Konfor', ogeler: ['Otomatik Klima'] }],
     });
     expect(r.status).toBe(200);
     const oto = await motorlar({ vites: ['otomatik'] });

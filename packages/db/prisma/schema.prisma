@@ -1352,6 +1352,8 @@ model Demand {
   correctionNote      String?      @map("correction_note")
   /// Ajanın yapay zekâyla kontrol ettiği başlık ve açıklamanın özeti (SHA-256, ilk 16 hane); metin değişmedikçe yeniden kontrol edilmez
   contentCheckHash    String?      @map("content_check_hash")
+  /// Konsoldan yayından kaldırma gerekçesi (passive_reason = yonetim; sahip kararı, 7 Aralık 2026)
+  staffRemovedNote    String?      @map("staff_removed_note")
   /// Çalışanın önerdiği kategori ("Kategori öneriliyor"); sahibine bildirilir, talep kendi kategorisinde kalır
   suggestedCategoryId String?      @map("suggested_category_id") @db.Uuid
   closedAt            DateTime?    @map("closed_at") @db.Timestamptz(3)
@@ -1636,6 +1638,9 @@ model PortfolioVehicle {
   statusNote        String?         @map("status_note")
   /// Moderasyon yayından kaldırdı: galeri yeniden yayına alamaz, itiraz kabul edilirse kalkar (Karar 53)
   moderatedAt       DateTime?       @map("moderated_at") @db.Timestamptz(3)
+  /// Konsoldan yayından kaldırıldı (moderasyon cezası değil; galeri kendisi yeniden yayına alamaz)
+  staffRemovedAt    DateTime?       @map("staff_removed_at") @db.Timestamptz(3)
+  staffRemovedNote  String?         @map("staff_removed_note")
   /// Aracı düzenleyebilen satış temsilcisi (Karar 20)
   assignedTo        String?         @map("assigned_to") @db.Uuid
   createdBy         String          @map("created_by") @db.Uuid
@@ -3561,6 +3566,9 @@ model GarageVehicle {
   /// sattim | baska | vazgectim | hesap_kapandi
   removeReason      String?      @map("remove_reason")
   removedAt         DateTime?    @map("removed_at") @db.Timestamptz(3)
+  /// Konsoldan kaldırıldı: araç beklemeye düşer, sahibi etkin yapamaz (sahip kararı, 7 Aralık 2026)
+  staffRemovedAt    DateTime?    @map("staff_removed_at") @db.Timestamptz(3)
+  staffRemovedNote  String?      @map("staff_removed_note")
   /// "Alıcı çıkarsa haber ver" (Karar 63)
   notifyBuyers      Boolean      @default(true) @map("notify_buyers")
   /// Muayene ve sigorta bitişleri (Karar 64)

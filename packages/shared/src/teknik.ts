@@ -68,6 +68,10 @@ export interface TeknikOzet {
   gucDevir?: Aralik;
   torkDevir?: Aralik;
   sanzimanlar?: string[];
+  /** Sahip isteği (7 Aralık 2026): motor tipi ("Turbo benzinli", "Dizel", "Tam hibrit") ve süspansiyonlar */
+  motorTipleri?: string[];
+  onSuspansiyon?: string[];
+  arkaSuspansiyon?: string[];
   /** Kaynaklar: "ademe", "vmm", "tsb", "manuel" */
   kaynaklar?: string[];
   /** Konsolda bu araç için gizlenen satırlar (satır anahtarı: `TEKNIK_SATIRLAR`; sahip isteği, 18 Kasım 2026) */
@@ -76,7 +80,7 @@ export interface TeknikOzet {
   ekSatirlar?: EkSatir[];
 }
 
-/** Konsoldan eklenen serbest teknik satır: "Ölçüler ve ağırlık" › "Bagaj (koltuklar yatık)" = "1.146 l" */
+/** Konsoldan eklenen serbest teknik satır: "Boyutlar" › "Bagaj (koltuklar yatık)" = "1.146 l" */
 export interface EkSatir {
   bolum: string;
   etiket: string;
@@ -88,9 +92,6 @@ export interface DonanimGrubu {
   ad: string;
   ogeler: string[];
 }
-
-/** Donanım gruplarının adları (konsoldaki kayıtlar ve ajanın araştırması bu adları kullanır) */
-export const DONANIM_GRUPLARI = ['Güvenlik', 'İç Donanım', 'Dış Donanım', 'Multimedya', 'Konfor'] as const;
 
 const VITES: Record<string, string> = {
   manuel: 'manuel',
@@ -177,16 +178,37 @@ export interface TeknikBolum {
   satirlar: Satir[];
 }
 
-/** Bölümlerin sırası (ek satırda yeni bölüm adı da yazılabilir; yeni bölümler sona eklenir) */
+/**
+ * Bölümlerin sırası (sahip isteği, 7 Aralık 2026; ek satırda yeni bölüm adı da yazılabilir, yeni bölümler sona eklenir).
+ * Marka, model, paket ve model yılı talebin kendisinde yazdığı için tabloda tekrar edilmez.
+ */
 export const TEKNIK_BOLUMLER = [
-  'Genel',
+  'Genel Bilgiler',
   'Motor',
+  'Şanzıman ve Çekiş',
   'Performans',
-  'Şanzıman ve çekiş',
-  'Yakıt tüketimi ve emisyon',
-  'Ölçüler ve ağırlık',
-  'Lastik ve fren',
+  'Yakıt Tüketimi',
+  'Boyutlar',
+  'Ağırlık ve Kapasite',
+  'Fren ve Süspansiyon',
+  'Emisyon',
 ] as const;
+
+/** Eski bölüm adları (önceki ek satırlar) → bugünkü bölüm */
+const ESKI_BOLUM: Record<string, (typeof TEKNIK_BOLUMLER)[number]> = {
+  genel: 'Genel Bilgiler',
+  'şanzıman ve çekiş': 'Şanzıman ve Çekiş',
+  'yakıt tüketimi ve emisyon': 'Yakıt Tüketimi',
+  'ölçüler ve ağırlık': 'Boyutlar',
+  'lastik ve fren': 'Fren ve Süspansiyon',
+};
+/** Ek satırın bölümü: eski adlar bugünkü bölüme, bilinen bölüm adları büyük/küçük harf farkı olmadan eşleşir */
+export function teknikBolumu(ad: string): string {
+  const k = ad.trim().toLocaleLowerCase('tr-TR');
+  return (
+    ESKI_BOLUM[k] ?? TEKNIK_BOLUMLER.find((b) => b.toLocaleLowerCase('tr-TR') === k) ?? (ad.trim() || 'Diğer')
+  );
+}
 
 type SatirTanimi = {
   /** Satırın anahtarı (gizlemede kullanılır): değerin ana alanı */
@@ -200,125 +222,134 @@ const ar = (a: Aralik | undefined, birim: string, basamak = 0): string | null =>
   a ? `${aralik(a, basamak)} ${birim}` : null;
 const liste = (xs: string[] | undefined, f: (x: string) => string = (x) => x) =>
   xs?.length ? [...new Set(xs.map(f))].join(' ya da ') : null;
-const devir = (a: Aralik | undefined) => (a ? `, ${aralik(a)} d/d` : '');
 
-/** Talep sayfasındaki ayrıntılı tablonun satırları, bölüm sırasıyla (konsolda gizlenebilir) */
+/** Vites türleri ("Otomatik"), şanzıman adı biliniyorsa yanında ("Otomatik (EDC)") */
+function sanzimanTipi(o: TeknikOzet): string | null {
+  const turler = [...new Set(o.vitesler.map((v) => vitesYaz(v.split(':')[0] ?? '')))];
+  const adlar = [...new Set(o.sanzimanlar ?? [])];
+  if (!turler.length) return adlar.length ? adlar.join(' ya da ') : null;
+  return `${turler.join(' ya da ')}${adlar.length ? ` (${adlar.join(', ')})` : ''}`;
+}
+/** Vites sayıları ("6 ya da 7"); bilinmiyorsa null */
+function vitesSayisi(o: TeknikOzet): string | null {
+  const s = [...new Set(o.vitesler.map((v) => v.split(':')[1]).filter((x): x is string => !!x))];
+  return s.length ? s.join(' ya da ') : null;
+}
+
+/**
+ * Talep sayfasındaki ayrıntılı tablonun satırları, bölüm sırasıyla (sahip isteği, 7 Aralık 2026: yalnızca bu alanlar;
+ * konsolda gizlenebilir). Yerden yükseklik, dönüş çapı, Cd, lastik ölçüsü, kW ve devirler veride durur, gösterilmez.
+ */
 export const TEKNIK_SATIRLAR: readonly SatirTanimi[] = [
   {
     key: 'govdeler',
-    bolum: 'Genel',
+    bolum: 'Genel Bilgiler',
     etiket: 'Kasa tipi',
     deger: (o) => liste(o.govdeler, (g) => GOVDE[g] ?? g),
   },
-  { key: 'segmentler', bolum: 'Genel', etiket: 'Segment', deger: (o) => liste(o.segmentler) },
+  { key: 'segmentler', bolum: 'Genel Bilgiler', etiket: 'Araç sınıfı', deger: (o) => liste(o.segmentler) },
+  { key: 'motorTipleri', bolum: 'Motor', etiket: 'Motor tipi', deger: (o) => liste(o.motorTipleri) },
+  { key: 'hacimCc', bolum: 'Motor', etiket: 'Motor hacmi', deger: (o) => ar(o.hacimCc, 'cc') },
   {
-    key: 'kapilar',
-    bolum: 'Genel',
-    etiket: 'Kapı sayısı',
-    deger: (o) => (o.kapilar ? aralik(o.kapilar) : null),
-  },
-  {
-    key: 'koltuklar',
-    bolum: 'Genel',
-    etiket: 'Koltuk sayısı',
-    deger: (o) => (o.koltuklar ? aralik(o.koltuklar) : null),
-  },
-  { key: 'hacimCc', bolum: 'Motor', etiket: 'Motor hacmi', deger: (o) => ar(o.hacimCc, 'cm³') },
-  { key: 'silindirler', bolum: 'Motor', etiket: 'Silindir', deger: (o) => liste(o.silindirler, silindirYaz) },
-  {
-    key: 'hp',
+    key: 'silindirler',
     bolum: 'Motor',
-    etiket: 'Güç',
-    deger: (o) =>
-      o.hp ? `${aralik(o.hp)} hp${o.kw ? ` (${aralik(o.kw)} kW)` : ''}${devir(o.gucDevir)}` : null,
+    etiket: 'Silindir sayısı',
+    deger: (o) => liste(o.silindirler, silindirYaz),
   },
-  {
-    key: 'tork',
-    bolum: 'Motor',
-    etiket: 'Tork',
-    deger: (o) => (o.tork ? `${aralik(o.tork)} Nm${devir(o.torkDevir)}` : null),
-  },
+  { key: 'hp', bolum: 'Motor', etiket: 'Motor gücü', deger: (o) => ar(o.hp, 'hp') },
+  { key: 'tork', bolum: 'Motor', etiket: 'Tork', deger: (o) => ar(o.tork, 'Nm') },
   {
     key: 'yakitSistemleri',
     bolum: 'Motor',
     etiket: 'Yakıt sistemi',
     deger: (o) => liste(o.yakitSistemleri, teknikCevir),
   },
-  { key: 'hizlanma', bolum: 'Performans', etiket: '0-100 km/s', deger: (o) => ar(o.hizlanma, 'sn', 1) },
-  { key: 'azamiHiz', bolum: 'Performans', etiket: 'Azami hız', deger: (o) => ar(o.azamiHiz, 'km/s') },
-  { key: 'vitesler', bolum: 'Şanzıman ve çekiş', etiket: 'Vites', deger: (o) => liste(o.vitesler, vitesYaz) },
-  { key: 'sanzimanlar', bolum: 'Şanzıman ve çekiş', etiket: 'Şanzıman', deger: (o) => liste(o.sanzimanlar) },
+  { key: 'sanzimanlar', bolum: 'Şanzıman ve Çekiş', etiket: 'Şanzıman tipi', deger: sanzimanTipi },
+  { key: 'vitesler', bolum: 'Şanzıman ve Çekiş', etiket: 'Vites sayısı', deger: vitesSayisi },
   {
     key: 'cekisler',
-    bolum: 'Şanzıman ve çekiş',
-    etiket: 'Çekiş',
+    bolum: 'Şanzıman ve Çekiş',
+    etiket: 'Çekiş sistemi',
     deger: (o) => liste(o.cekisler, (c) => CEKIS[c] ?? c),
   },
+  { key: 'hizlanma', bolum: 'Performans', etiket: '0-100 km/s', deger: (o) => ar(o.hizlanma, 'sn', 1) },
+  { key: 'azamiHiz', bolum: 'Performans', etiket: 'Maksimum hız', deger: (o) => ar(o.azamiHiz, 'km/s') },
   {
     key: 'tuketimSehir',
-    bolum: 'Yakıt tüketimi ve emisyon',
+    bolum: 'Yakıt Tüketimi',
     etiket: 'Şehir içi',
     deger: (o) => ar(o.tuketimSehir, 'l/100 km', 1),
   },
   {
     key: 'tuketimSehirDisi',
-    bolum: 'Yakıt tüketimi ve emisyon',
+    bolum: 'Yakıt Tüketimi',
     etiket: 'Şehir dışı',
     deger: (o) => ar(o.tuketimSehirDisi, 'l/100 km', 1),
   },
   {
     key: 'tuketim',
-    bolum: 'Yakıt tüketimi ve emisyon',
-    etiket: 'Karma',
+    bolum: 'Yakıt Tüketimi',
+    etiket: 'Ortalama tüketim',
     deger: (o) => ar(o.tuketim, 'l/100 km', 1),
   },
-  { key: 'co2', bolum: 'Yakıt tüketimi ve emisyon', etiket: 'CO₂', deger: (o) => ar(o.co2, 'g/km') },
-  {
-    key: 'euro',
-    bolum: 'Yakıt tüketimi ve emisyon',
-    etiket: 'Emisyon normu',
-    deger: (o) => (o.euro.length ? o.euro.map((e) => `Euro ${e}`).join(', ') : null),
-  },
-  { key: 'depo', bolum: 'Yakıt tüketimi ve emisyon', etiket: 'Yakıt deposu', deger: (o) => ar(o.depo, 'l') },
-  { key: 'menzil', bolum: 'Yakıt tüketimi ve emisyon', etiket: 'Menzil', deger: (o) => ar(o.menzil, 'km') },
-  {
-    key: 'batarya',
-    bolum: 'Yakıt tüketimi ve emisyon',
-    etiket: 'Batarya',
-    deger: (o) => ar(o.batarya, 'kWh', 1),
-  },
-  { key: 'uzunluk', bolum: 'Ölçüler ve ağırlık', etiket: 'Uzunluk', deger: (o) => ar(o.uzunluk, 'mm') },
-  { key: 'genislik', bolum: 'Ölçüler ve ağırlık', etiket: 'Genişlik', deger: (o) => ar(o.genislik, 'mm') },
-  { key: 'yukseklik', bolum: 'Ölçüler ve ağırlık', etiket: 'Yükseklik', deger: (o) => ar(o.yukseklik, 'mm') },
-  { key: 'dingil', bolum: 'Ölçüler ve ağırlık', etiket: 'Dingil mesafesi', deger: (o) => ar(o.dingil, 'mm') },
-  {
-    key: 'yerden',
-    bolum: 'Ölçüler ve ağırlık',
-    etiket: 'Yerden yükseklik',
-    deger: (o) => ar(o.yerden, 'mm'),
-  },
-  { key: 'bagaj', bolum: 'Ölçüler ve ağırlık', etiket: 'Bagaj hacmi', deger: (o) => ar(o.bagaj, 'l') },
-  { key: 'agirlik', bolum: 'Ölçüler ve ağırlık', etiket: 'Boş ağırlık', deger: (o) => ar(o.agirlik, 'kg') },
+  { key: 'depo', bolum: 'Yakıt Tüketimi', etiket: 'Yakıt deposu', deger: (o) => ar(o.depo, 'l') },
+  // Elektrikli ve hibritte deponun yerini tutar (yalnızca değeri varsa görünür)
+  { key: 'menzil', bolum: 'Yakıt Tüketimi', etiket: 'Menzil', deger: (o) => ar(o.menzil, 'km') },
+  { key: 'batarya', bolum: 'Yakıt Tüketimi', etiket: 'Batarya', deger: (o) => ar(o.batarya, 'kWh', 1) },
+  { key: 'uzunluk', bolum: 'Boyutlar', etiket: 'Uzunluk', deger: (o) => ar(o.uzunluk, 'mm') },
+  { key: 'genislik', bolum: 'Boyutlar', etiket: 'Genişlik', deger: (o) => ar(o.genislik, 'mm') },
+  { key: 'yukseklik', bolum: 'Boyutlar', etiket: 'Yükseklik', deger: (o) => ar(o.yukseklik, 'mm') },
+  { key: 'dingil', bolum: 'Boyutlar', etiket: 'Dingil mesafesi', deger: (o) => ar(o.dingil, 'mm') },
+  { key: 'bagaj', bolum: 'Boyutlar', etiket: 'Bagaj hacmi', deger: (o) => ar(o.bagaj, 'l') },
+  { key: 'agirlik', bolum: 'Ağırlık ve Kapasite', etiket: 'Boş ağırlık', deger: (o) => ar(o.agirlik, 'kg') },
   {
     key: 'azamiAgirlik',
-    bolum: 'Ölçüler ve ağırlık',
+    bolum: 'Ağırlık ve Kapasite',
     etiket: 'Azami yüklü ağırlık',
     deger: (o) => ar(o.azamiAgirlik, 'kg'),
   },
-  { key: 'donme', bolum: 'Ölçüler ve ağırlık', etiket: 'Dönüş çapı', deger: (o) => ar(o.donme, 'm', 1) },
   {
-    key: 'cd',
-    bolum: 'Ölçüler ve ağırlık',
-    etiket: 'Sürtünme katsayısı (Cd)',
-    deger: (o) => (o.cd ? aralik(o.cd, 2) : null),
+    key: 'koltuklar',
+    bolum: 'Ağırlık ve Kapasite',
+    etiket: 'Koltuk sayısı',
+    deger: (o) => (o.koltuklar ? aralik(o.koltuklar) : null),
   },
-  { key: 'lastikler', bolum: 'Lastik ve fren', etiket: 'Lastik ölçüsü', deger: (o) => liste(o.lastikler) },
-  { key: 'frenOn', bolum: 'Lastik ve fren', etiket: 'Ön fren', deger: (o) => liste(o.frenOn, teknikCevir) },
+  {
+    key: 'kapilar',
+    bolum: 'Ağırlık ve Kapasite',
+    etiket: 'Kapı sayısı',
+    deger: (o) => (o.kapilar ? aralik(o.kapilar) : null),
+  },
+  {
+    key: 'frenOn',
+    bolum: 'Fren ve Süspansiyon',
+    etiket: 'Ön fren',
+    deger: (o) => liste(o.frenOn, teknikCevir),
+  },
   {
     key: 'frenArka',
-    bolum: 'Lastik ve fren',
+    bolum: 'Fren ve Süspansiyon',
     etiket: 'Arka fren',
     deger: (o) => liste(o.frenArka, teknikCevir),
+  },
+  {
+    key: 'onSuspansiyon',
+    bolum: 'Fren ve Süspansiyon',
+    etiket: 'Ön süspansiyon',
+    deger: (o) => liste(o.onSuspansiyon),
+  },
+  {
+    key: 'arkaSuspansiyon',
+    bolum: 'Fren ve Süspansiyon',
+    etiket: 'Arka süspansiyon',
+    deger: (o) => liste(o.arkaSuspansiyon),
+  },
+  { key: 'co2', bolum: 'Emisyon', etiket: 'CO₂ emisyonu', deger: (o) => ar(o.co2, 'g/km') },
+  {
+    key: 'euro',
+    bolum: 'Emisyon',
+    etiket: 'Emisyon standardı',
+    deger: (o) => (o.euro.length ? o.euro.map((e) => `Euro ${e}`).join(', ') : null),
   },
 ];
 
@@ -335,7 +366,7 @@ export function teknikBolumleri(o: TeknikOzet): TeknikBolum[] {
     if (d) bolumler.get(t.bolum)?.push([t.etiket, d]);
   }
   for (const e of o.ekSatirlar ?? []) {
-    const bolum = e.bolum.trim() || 'Diğer';
+    const bolum = teknikBolumu(e.bolum);
     const satirlar = bolumler.get(bolum) ?? bolumler.set(bolum, []).get(bolum) ?? [];
     const i = satirlar.findIndex(
       ([et]) => et.toLocaleLowerCase('tr-TR') === e.etiket.toLocaleLowerCase('tr-TR'),
@@ -398,6 +429,8 @@ export interface TeknikAlan {
   basamak?: number;
   secenekler?: readonly (readonly [string, string])[];
   ipucu?: string;
+  /** Talep sayfasında gösterilmeyen eski alan (sahip isteği, 7 Aralık 2026): konsolda ve ajanda yok, veride durur */
+  eski?: true;
 }
 
 /** Konsolda elle düzeltilebilen alanlar, talep sayfasındaki bölüm sırasıyla */
@@ -408,55 +441,60 @@ export const TEKNIK_ALANLARI: readonly TeknikAlan[] = [
     tur: 'secim',
     secenekler: Object.entries(GOVDE) as [string, string][],
   },
-  { key: 'segmentler', ad: 'Segment', tur: 'liste', ipucu: 'B, C-SUV' },
-  { key: 'kapilar', ad: 'Kapı sayısı', tur: 'aralik' },
-  { key: 'koltuklar', ad: 'Koltuk sayısı', tur: 'aralik' },
-  { key: 'hacimCc', ad: 'Motor hacmi', tur: 'aralik', birim: 'cm³' },
-  { key: 'silindirler', ad: 'Silindir', tur: 'liste', ipucu: 'L4, V6, H4' },
-  { key: 'hp', ad: 'Güç', tur: 'aralik', birim: 'hp' },
-  { key: 'kw', ad: 'Güç (kW)', tur: 'aralik' },
-  { key: 'gucDevir', ad: 'Azami güç devri', tur: 'aralik', birim: 'd/d' },
+  { key: 'segmentler', ad: 'Araç sınıfı', tur: 'liste', ipucu: 'B, C-SUV' },
+  { key: 'motorTipleri', ad: 'Motor tipi', tur: 'liste', ipucu: 'Turbo benzinli, Dizel, Tam hibrit' },
+  { key: 'hacimCc', ad: 'Motor hacmi', tur: 'aralik', birim: 'cc' },
+  { key: 'silindirler', ad: 'Silindir sayısı', tur: 'liste', ipucu: 'L4, V6, H4' },
+  { key: 'hp', ad: 'Motor gücü', tur: 'aralik', birim: 'hp' },
+  { key: 'kw', ad: 'Güç (kW)', tur: 'aralik', eski: true },
+  { key: 'gucDevir', ad: 'Azami güç devri', tur: 'aralik', birim: 'd/d', eski: true },
   { key: 'tork', ad: 'Tork', tur: 'aralik', birim: 'Nm' },
-  {
-    key: 'torkDevir',
-    ad: 'Azami tork devri',
-    tur: 'aralik',
-    birim: 'd/d',
-    ipucu: 'ör. 1750 ya da 1750–3500',
-  },
+  { key: 'torkDevir', ad: 'Azami tork devri', tur: 'aralik', birim: 'd/d', eski: true },
   { key: 'yakitSistemleri', ad: 'Yakıt sistemi', tur: 'liste', ipucu: 'Turbo direkt enjeksiyon' },
-  { key: 'hizlanma', ad: '0-100 km/s', tur: 'aralik', birim: 'sn', basamak: 1 },
-  { key: 'azamiHiz', ad: 'Azami hız', tur: 'aralik', birim: 'km/s' },
-  { key: 'vitesler', ad: 'Vites', tur: 'liste', ipucu: 'manuel:6, otomatik:7, yari_otomatik:6' },
-  { key: 'sanzimanlar', ad: 'Şanzıman', tur: 'liste', ipucu: 'X-Tronic, EDC, DSG' },
+  { key: 'sanzimanlar', ad: 'Şanzıman tipi', tur: 'liste', ipucu: 'X-Tronic, EDC, DSG' },
+  {
+    key: 'vitesler',
+    ad: 'Vites (tür ve sayı)',
+    tur: 'liste',
+    ipucu: 'manuel:6, otomatik:7, yari_otomatik:6',
+  },
   {
     key: 'cekisler',
-    ad: 'Çekiş',
+    ad: 'Çekiş sistemi',
     tur: 'secim',
     secenekler: Object.entries(CEKIS) as [string, string][],
   },
+  { key: 'hizlanma', ad: '0-100 km/s', tur: 'aralik', birim: 'sn', basamak: 1 },
+  { key: 'azamiHiz', ad: 'Maksimum hız', tur: 'aralik', birim: 'km/s' },
   { key: 'tuketimSehir', ad: 'Şehir içi tüketim', tur: 'aralik', birim: 'l/100 km', basamak: 1 },
   { key: 'tuketimSehirDisi', ad: 'Şehir dışı tüketim', tur: 'aralik', birim: 'l/100 km', basamak: 1 },
-  { key: 'tuketim', ad: 'Karma tüketim', tur: 'aralik', birim: 'l/100 km', basamak: 1 },
-  { key: 'co2', ad: 'CO₂', tur: 'aralik', birim: 'g/km' },
-  { key: 'euro', ad: 'Emisyon normu', tur: 'liste', ipucu: '6d, 6' },
+  { key: 'tuketim', ad: 'Ortalama tüketim', tur: 'aralik', birim: 'l/100 km', basamak: 1 },
   { key: 'depo', ad: 'Yakıt deposu', tur: 'aralik', birim: 'l' },
-  { key: 'menzil', ad: 'Menzil', tur: 'aralik', birim: 'km' },
-  { key: 'batarya', ad: 'Batarya', tur: 'aralik', birim: 'kWh', basamak: 1 },
+  { key: 'menzil', ad: 'Menzil (elektrikli)', tur: 'aralik', birim: 'km' },
+  { key: 'batarya', ad: 'Batarya (elektrikli)', tur: 'aralik', birim: 'kWh', basamak: 1 },
   { key: 'uzunluk', ad: 'Uzunluk', tur: 'aralik', birim: 'mm' },
   { key: 'genislik', ad: 'Genişlik', tur: 'aralik', birim: 'mm' },
   { key: 'yukseklik', ad: 'Yükseklik', tur: 'aralik', birim: 'mm' },
   { key: 'dingil', ad: 'Dingil mesafesi', tur: 'aralik', birim: 'mm' },
-  { key: 'yerden', ad: 'Yerden yükseklik', tur: 'aralik', birim: 'mm' },
   { key: 'bagaj', ad: 'Bagaj hacmi', tur: 'aralik', birim: 'l' },
   { key: 'agirlik', ad: 'Boş ağırlık', tur: 'aralik', birim: 'kg' },
   { key: 'azamiAgirlik', ad: 'Azami yüklü ağırlık', tur: 'aralik', birim: 'kg' },
-  { key: 'donme', ad: 'Dönüş çapı', tur: 'aralik', birim: 'm', basamak: 1 },
-  { key: 'cd', ad: 'Sürtünme katsayısı (Cd)', tur: 'aralik', basamak: 2 },
-  { key: 'lastikler', ad: 'Lastik ölçüsü', tur: 'liste', ipucu: '205/55 R16' },
-  { key: 'frenOn', ad: 'Ön fren', tur: 'liste' },
-  { key: 'frenArka', ad: 'Arka fren', tur: 'liste' },
+  { key: 'koltuklar', ad: 'Koltuk sayısı', tur: 'aralik' },
+  { key: 'kapilar', ad: 'Kapı sayısı', tur: 'aralik' },
+  { key: 'frenOn', ad: 'Ön fren', tur: 'liste', ipucu: 'Havalandırmalı disk' },
+  { key: 'frenArka', ad: 'Arka fren', tur: 'liste', ipucu: 'Disk, Kampana' },
+  { key: 'onSuspansiyon', ad: 'Ön süspansiyon', tur: 'liste', ipucu: 'MacPherson' },
+  { key: 'arkaSuspansiyon', ad: 'Arka süspansiyon', tur: 'liste', ipucu: 'Torsiyon çubuğu' },
+  { key: 'co2', ad: 'CO₂ emisyonu', tur: 'aralik', birim: 'g/km' },
+  { key: 'euro', ad: 'Emisyon standardı', tur: 'liste', ipucu: '6d, 6' },
+  { key: 'yerden', ad: 'Yerden yükseklik', tur: 'aralik', birim: 'mm', eski: true },
+  { key: 'donme', ad: 'Dönüş çapı', tur: 'aralik', birim: 'm', basamak: 1, eski: true },
+  { key: 'cd', ad: 'Sürtünme katsayısı (Cd)', tur: 'aralik', basamak: 2, eski: true },
+  { key: 'lastikler', ad: 'Lastik ölçüsü', tur: 'liste', ipucu: '205/55 R16', eski: true },
 ];
+
+/** Konsolda girilen ve ajanın araştırdığı alanlar (talep sayfasında gösterilenler) */
+export const TEKNIK_GUNCEL_ALANLAR: readonly TeknikAlan[] = TEKNIK_ALANLARI.filter((a) => !a.eski);
 
 /** Elle düzeltme değerleri: alan → aralık ya da liste (yazılmayan alan kaynaklardan gelir) */
 export type TeknikDuzeltme = Partial<Record<TeknikAlan['key'], [number, number] | string[]>>;
@@ -529,10 +567,10 @@ const ekAnahtari = (e: EkSatir) =>
  */
 const EKSIK_KONTROL: readonly (readonly [string, string, (o: TeknikOzet) => boolean])[] = [
   ['Vites', 'vitesler', (o) => o.vitesler.length > 0],
-  ['Güç', 'hp', (o) => !!o.hp],
+  ['Motor gücü', 'hp', (o) => !!o.hp],
   ['Tork', 'tork', (o) => !!o.tork],
   ['0-100 km/s', 'hizlanma', (o) => !!o.hizlanma],
-  ['Azami hız', 'azamiHiz', (o) => !!o.azamiHiz],
+  ['Maksimum hız', 'azamiHiz', (o) => !!o.azamiHiz],
   ['Yakıt tüketimi', 'tuketim', (o) => !!(o.tuketim || o.tuketimSehir)],
   ['Yakıt deposu', 'depo', (o) => !!(o.depo || o.batarya)],
   ['Ölçüler', 'uzunluk', (o) => !!o.uzunluk],

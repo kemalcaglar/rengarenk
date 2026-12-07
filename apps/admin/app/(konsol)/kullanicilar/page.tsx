@@ -69,7 +69,7 @@ interface KaraSatir {
   kim: string;
   zaman: string;
 }
-type Form = null | 'hak' | 'not' | 'uyari' | 'aski' | 'engel';
+type Form = null | 'hak' | 'not' | 'uyari' | 'aski' | 'engel' | 'ilanlar';
 
 /** Durum rozeti (YonetimPazar.dc.html › kisiler) */
 const DURUM: Record<string, [string, string]> = {
@@ -102,6 +102,8 @@ export default function Kullanicilar() {
     oturum: p['destek.yanitla'] === 'tam' || p['hesap.askiya_al'] === 'tam',
     iade: p.iade === 'tam' || p.iade === 'oneri',
     kara: p['sikayet.coz'] === 'tam',
+    /** Bütün ilanlarını kaldırma: yalnızca Sahip ve Yönetici (sahip kararı, 7 Aralık 2026) */
+    ilanlar: p['ilan.toplu_kaldir'] === 'tam',
   };
   const [q, setQ] = useState('');
   const [tur, setTur] = useState<(typeof PEOPLE_FILTERS)[number][0]>('hepsi');
@@ -118,6 +120,7 @@ export default function Kullanicilar() {
     gerekce: '',
   });
   const [metin, setMetin] = useState('');
+  const [ilanBildir, setIlanBildir] = useState(true);
   const [kara, setKara] = useState<KaraSatir[]>([]);
   const [yeniKara, setYeniKara] = useState<{
     tur: (typeof BLOCK_MANUAL_KINDS)[number];
@@ -183,6 +186,28 @@ export default function Kullanicilar() {
       setForm(null);
       setMetin('');
       ara(q, tur);
+    } catch (e) {
+      setHata((e as Error).message);
+    }
+  }
+  /** Kişinin yayındaki talepleri, sahibi olduğu galerinin araçları ve garaj araçları yayından kalkar (ceza değil) */
+  async function ilanlariKaldir() {
+    if (!k) return;
+    setHata(null);
+    try {
+      const r = await yonetim<{ talep: number; arac: number; garaj: number }>(
+        `listings/kullanici/${k.id}/kaldir`,
+        {
+          method: 'POST',
+          body: { gerekce: metin, bildir: ilanBildir },
+        },
+      );
+      setBilgi(
+        `Yayından kaldırıldı: ${r.talep} talep, ${r.arac} portföy aracı, ${r.garaj} garaj aracı. Talepler ve portföy ekranından tek tek geri alınabilir.`,
+      );
+      setForm(null);
+      setMetin('');
+      setK(await yonetim<Kart>(`people/${k.tip}/${k.id}`));
     } catch (e) {
       setHata((e as Error).message);
     }
@@ -263,6 +288,17 @@ export default function Kullanicilar() {
     ['Not ekle', 'not', true, '#D5DAE5', '#1E2333'],
     ['İade öner', 'iade', izin.iade, '#F4DC9A', '#7A5300'],
     ['Kalıcı engelleme öner', 'engel', izin.engel && !kapali, '#E5A6A1', '#A3271F'],
+    ...(izin.ilanlar && k?.tip === 'kisi' && !kapali
+      ? [
+          ['Bütün ilanlarını kaldır', 'ilanlar', true, '#E5A6A1', '#A3271F'] satisfies [
+            string,
+            Form,
+            boolean,
+            string,
+            string,
+          ],
+        ]
+      : []),
   ];
 
   return (
@@ -497,6 +533,43 @@ export default function Kullanicilar() {
                   <p className={stil.metin14}>
                     Destek rolü kişi başına ayda en fazla 10 hak tanımlayabilir; üstü yönetici onayı ister.
                     İade bu ekrandan yapılmaz, yalnızca önerilir.
+                  </p>
+                </div>
+              ) : form === 'ilanlar' ? (
+                <div className={stil.kutu20}>
+                  <label className={stil.etiket5}>
+                    Gerekçe (kişiye gider)
+                    <input
+                      value={metin}
+                      onChange={(e) => setMetin(e.target.value)}
+                      maxLength={500}
+                      placeholder="Ör. Hesapla ilgili inceleme sürüyor"
+                      className={stil.girdi3}
+                    />
+                  </label>
+                  <label className={stil.etiket5}>
+                    <input
+                      type="checkbox"
+                      checked={ilanBildir}
+                      onChange={(e) => setIlanBildir(e.target.checked)}
+                    />{' '}
+                    Kişiye bildir
+                  </label>
+                  <button
+                    type="button"
+                    disabled={metin.trim().length < 10}
+                    onClick={() => {
+                      if (window.confirm('Kişinin yayındaki bütün ilanları kaldırılsın mı?'))
+                        void ilanlariKaldir();
+                    }}
+                    className={cx(stil.dugme14, stil.dugme15)}
+                  >
+                    Bütün ilanlarını kaldır
+                  </button>
+                  <p className={stil.metin14}>
+                    Yayındaki talepleri, sahibi olduğu galerinin yayındaki araçları ve garaj araçları kalkar.
+                    Ceza değildir, moderasyon geçmişine yazılmaz; hesap açık kalır. Tek tek geri almak
+                    Talepler ve portföy ekranından.
                   </p>
                 </div>
               ) : form === 'not' || form === 'uyari' || form === 'aski' || form === 'engel' ? (

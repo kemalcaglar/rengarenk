@@ -6,14 +6,6 @@ import { ENV, type Env } from '../config/env.js';
 import { DesignService } from '../content/design.service.js';
 import { type Db, PRISMA } from '../database/prisma.js';
 
-export interface Rendered {
-  surum: number;
-  sablon: NotifyTemplate;
-  baslik: string;
-  metin: string;
-  url: string | null;
-}
-
 const hb = Handlebars.create();
 const metin = (s: string, veri: object) => hb.compile(s, { noEscape: true })(veri);
 const html = (s: string, veri: object) => hb.compile(s)(veri);

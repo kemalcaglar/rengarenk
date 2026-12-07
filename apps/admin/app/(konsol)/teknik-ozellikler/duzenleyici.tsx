@@ -3,12 +3,14 @@
 import {
   aralikMetni,
   aralikOku,
+  DONANIM_LISTESI,
   type DonanimGrubu,
-  donanimOku,
-  donanimYaz,
+  donanimDuzenle,
+  donanimListesi,
   type EkSatir,
   TEKNIK_ALANLARI,
   TEKNIK_BOLUMLER,
+  TEKNIK_GUNCEL_ALANLAR,
   TEKNIK_SATIR_ANAHTARLARI,
   TEKNIK_SATIRLAR,
   type TeknikAlan,
@@ -73,20 +75,17 @@ const VITES_AD: Record<string, string> = {
 
 /** Satır anahtarı → talep sayfasındaki etiketi */
 const satirAdi = (k: string) => TEKNIK_SATIRLAR.find((t) => t.key === k)?.etiket ?? k;
-/** Satırı olmayan alanlar hangi satırda gösterilir */
-const SATIR_ICINDE: Record<string, string> = {
-  kw: 'Güç satırında',
-  gucDevir: 'Güç satırında',
-  torkDevir: 'Tork satırında',
-};
-
 const ogeSayisi = (g: readonly DonanimGrubu[] | null | undefined) =>
   (g ?? []).reduce((n, x) => n + x.ogeler.length, 0);
 
-/** Okunan değerler → formdaki kutuların metni */
+/** Donanım listesi → işaretli öğelerin anahtarları ("grup|öğe") */
+const anahtarlar = (g: readonly DonanimGrubu[]) =>
+  new Set(g.flatMap((x) => x.ogeler.map((o) => `${x.ad}|${o}`)));
+
+/** Okunan değerler → formdaki kutuların metni (yalnızca sahibin listesindeki alanlar) */
 function formaYaz(d: TeknikDuzeltme): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {};
-  for (const a of TEKNIK_ALANLARI) {
+  for (const a of TEKNIK_GUNCEL_ALANLAR) {
     const v = d[a.key];
     if (!v) continue;
     if (a.tur === 'aralik') out[a.key] = aralikMetni(v as [number, number], a.basamak ?? 0);
@@ -131,11 +130,15 @@ export function Duzenleyici({
   const [gizli, setGizli] = useState<string[]>([]);
   /** Bu kayıtla eklenecek serbest satırlar */
   const [ekSatirlar, setEkSatirlar] = useState<EkSatir[]>([]);
-  const [donanimMetni, setDonanimMetni] = useState('');
+  /** İşaretli donanım öğeleri ("grup|öğe"); null: bu kayıt donanıma dokunmaz */
+  const [donanim, setDonanim] = useState<Set<string> | null>(null);
+  /** Metinde ya da eski kayıtta olup listede karşılığı olmayan öğeler (kaydedilmez) */
+  const [disarida, setDisarida] = useState<string[]>([]);
   const [not, setNot] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
+  const [arastiriliyor, setArastiriliyor] = useState(false);
 
   const yukle = useCallback(() => {
     const q = new URLSearchParams();
@@ -153,8 +156,9 @@ export function Duzenleyici({
     setHata(null);
     setMesaj(null);
     const r = teknikMetniOku(metin);
-    const alan = Object.keys(r.degerler).length;
-    const oge = ogeSayisi(r.donanim);
+    const alan = Object.keys(r.degerler).filter((k) => TEKNIK_GUNCEL_ALANLAR.some((a) => a.key === k)).length;
+    const d = donanimDuzenle(r.donanim);
+    const oge = ogeSayisi(d.liste);
     if (!alan && !oge && !r.yillar) {
       setOkunamayan(r.okunamayan);
       setAdaylar(r.ekAdaylari);
@@ -171,7 +175,8 @@ export function Duzenleyici({
       setYilBas(r.yillar[0] ? String(r.yillar[0]) : '');
       setYilSon(r.yillar[1] ? String(r.yillar[1]) : '');
     }
-    if (oge) setDonanimMetni(donanimYaz(r.donanim));
+    if (oge) setDonanim(anahtarlar(d.liste));
+    setDisarida(d.disarida);
     // Metindeki vites türü bu sürümde satılıyorsa kayıt o vitese bağlanır (değiştirilebilir)
     const tur = r.degerler.vitesler?.length === 1 ? (r.degerler.vitesler[0] as string).split(':')[0] : null;
     const vitesSecildi = !vites && tur && veri?.vitesler.includes(tur) && (veri?.vitesler.length ?? 0) > 1;
@@ -179,7 +184,7 @@ export function Duzenleyici({
     setOkunamayan(r.okunamayan);
     setAdaylar(r.ekAdaylari);
     setMesaj(
-      `${alan} alan${r.yillar ? ', yıl aralığı' : ''} ve ${oge} donanım öğesi dolduruldu${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
+      `${alan} alan${r.yillar ? ', yıl aralığı' : ''} ve ${oge} donanım öğesi dolduruldu${d.disarida.length ? ` (${d.disarida.length} öğenin listede karşılığı yok)` : ''}${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
     );
   }
 
@@ -188,7 +193,7 @@ export function Duzenleyici({
     setHata(null);
     setMesaj(null);
     const degerler: Record<string, [number, number] | string[]> = {};
-    for (const a of TEKNIK_ALANLARI) {
+    for (const a of TEKNIK_GUNCEL_ALANLAR) {
       const v = form[a.key];
       if (v === undefined || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length))
         continue;
@@ -203,14 +208,14 @@ export function Duzenleyici({
           .filter(Boolean);
       } else degerler[a.key] = v as string[];
     }
-    const donanim = donanimMetni.trim() ? donanimOku(donanimMetni) : [];
+    const donanimListe = donanim ? donanimListesi(donanim) : [];
     const ekler = ekSatirlar
       .map((e) => ({ bolum: e.bolum.trim(), etiket: e.etiket.trim(), deger: e.deger.trim() }))
       .filter((e) => e.etiket || e.deger);
     const yarim = ekler.find((e) => !e.bolum || !e.etiket || !e.deger);
     if (yarim)
       return setHata(`Ek satır "${yarim.etiket || yarim.deger}": bölüm, etiket ve değer dolu olmalı`);
-    if (!Object.keys(degerler).length && !donanim.length && !gizli.length && !ekler.length)
+    if (!Object.keys(degerler).length && !donanimListe.length && !gizli.length && !ekler.length)
       return setHata('En az bir değer, donanım, gizlenen ya da eklenen satır yaz');
     setMesgul(true);
     try {
@@ -223,7 +228,7 @@ export function Duzenleyici({
           vites: vites || null,
           yerine,
           degerler,
-          donanim: donanim.length ? donanim : null,
+          donanim: donanimListe.length ? donanimListe : null,
           gizli,
           ekSatirlar: ekler,
           not: not.trim() || null,
@@ -233,7 +238,8 @@ export function Duzenleyici({
       setForm({});
       setNot('');
       setMetin('');
-      setDonanimMetni('');
+      setDonanim(null);
+      setDisarida([]);
       setOkunamayan([]);
       setAdaylar([]);
       setGizli([]);
@@ -260,7 +266,9 @@ export function Duzenleyici({
     setPaket(d.paketId ?? '');
     setVites(d.vites ?? '');
     setForm(formaYaz(d.degerler));
-    setDonanimMetni(d.donanim?.length ? donanimYaz(d.donanim) : '');
+    const dd = donanimDuzenle(d.donanim);
+    setDonanim(dd.liste.length ? anahtarlar(dd.liste) : null);
+    setDisarida(dd.disarida);
     setGizli(d.gizli);
     setEkSatirlar(d.ekSatirlar);
     setNot(d.not ?? '');
@@ -274,7 +282,8 @@ export function Duzenleyici({
   function vazgec() {
     setYerine(null);
     setForm({});
-    setDonanimMetni('');
+    setDonanim(null);
+    setDisarida([]);
     setGizli([]);
     setEkSatirlar([]);
     setNot('');
@@ -292,6 +301,41 @@ export function Duzenleyici({
     setAdaylar((l) => l.filter((x) => !a.includes(x)));
   };
 
+  /** Seçili araç (sürüm, paket, vites, yıllar) için ajan web'de yeniden araştırır (sahip isteği, 7 Aralık 2026) */
+  async function arastir() {
+    setHata(null);
+    setMesaj(null);
+    setArastiriliyor(true);
+    try {
+      const r = await yonetim<{ id: string; yeniden: boolean }>(`catalog/teknik/model/${modelId}/arastir`, {
+        method: 'POST',
+        body: {
+          paket: paket || null,
+          vites: vites || null,
+          yilBas: /^\d{4}$/.test(yilBas) ? Number(yilBas) : null,
+          yilSon: /^\d{4}$/.test(yilSon) ? Number(yilSon) : null,
+        },
+      });
+      setMesaj(
+        r.yeniden
+          ? 'Ajan bu aracı yeniden araştıracak. Sonuç birkaç dakika içinde "Ajanın kontrolleri" sekmesinde ve burada görünür.'
+          : 'Araştırma sıraya alındı. Sonuç birkaç dakika içinde "Ajanın kontrolleri" sekmesinde ve burada görünür.',
+      );
+    } catch (err) {
+      setHata((err as Error).message);
+    } finally {
+      setArastiriliyor(false);
+    }
+  }
+
+  const donanimDegistir = (k: string) =>
+    setDonanim((d) => {
+      const yeni = new Set(d ?? []);
+      if (yeni.has(k)) yeni.delete(k);
+      else yeni.add(k);
+      return yeni;
+    });
+
   async function kaldir(id: string) {
     if (!window.confirm('Kayıt kaldırılsın mı? Kayıt silinmez; kaynaktaki değer yeniden gösterilir.')) return;
     setHata(null);
@@ -305,7 +349,7 @@ export function Duzenleyici({
   }
 
   if (!veri) return <div className="k-panel k-empty">{hata ?? 'Yükleniyor…'}</div>;
-  const donanimOnizleme = donanimMetni.trim() ? donanimOku(donanimMetni) : [];
+  const simdikiDonanim = anahtarlar(donanimDuzenle(veri.donanim).liste);
   return (
     <section className={`k-panel ${stil.kutu1}`} aria-label={`${veri.ad} teknik değerleri ve donanımı`}>
       <strong className={stil.metin1}>
@@ -405,6 +449,18 @@ export function Duzenleyici({
           paket ya da vites seçene başka kayıt girebilirsin. Vitesi TSB adında yazmayan tipler yalnızca "Bütün
           vitesler" kaydını alır.
         </p>
+        <p className={stil.metin7}>
+          <button
+            type="button"
+            className={`k-btn-line ${stil.dugme1}`}
+            disabled={arastiriliyor}
+            onClick={arastir}
+          >
+            {arastiriliyor ? 'Sıraya alınıyor…' : 'Bu aracı yeniden araştır'}
+          </button>{' '}
+          Ajan yukarıda seçilen yıl, paket ve vitesle bu aracı internette yeniden araştırır; bulduğu değerleri
+          ve standart donanımı yazar, bulamadığını boş bırakır.
+        </p>
       </div>
 
       <div className={stil.kutu6}>
@@ -414,7 +470,7 @@ export function Duzenleyici({
             value={metin}
             rows={7}
             placeholder={
-              '--Genel Bakış--\nMotor Gücü\t90 hp\nŞanzıman / Çekiş\tX-Tronic / Önden Çekiş\n…\n--Donanım--\n-Güvenlik-\nABS'
+              '--Motor--\nMotor Gücü\t90 hp\nŞanzıman Tipi\tX-Tronic\n…\n--Donanım--\n-Güvenlik-\nABS'
             }
             onChange={(e) => setMetin(e.target.value)}
             className={stil.girdi1}
@@ -422,8 +478,8 @@ export function Duzenleyici({
         </label>
         <p className={stil.metin8}>
           Teknik özellik ve donanım metnini olduğu gibi yapıştır. Tanınan satırlar aşağıdaki alanlara, üretim
-          yılı yıl aralığına, "--Donanım--" bölümü donanım kutusuna yazılır. Hiçbir şey kaydedilmez; kontrol
-          edip kaydet.
+          yılı yıl aralığına, "--Donanım--" bölümündeki öğeler donanım listesinde işaretlenir. Hiçbir şey
+          kaydedilmez; kontrol edip kaydet.
         </p>
         <button type="button" className="k-btn-ok" disabled={!metin.trim()} onClick={metniOku}>
           Metni oku ve doldur
@@ -482,7 +538,7 @@ export function Duzenleyici({
               </tr>
             </thead>
             <tbody>
-              {TEKNIK_ALANLARI.map((a) => {
+              {TEKNIK_GUNCEL_ALANLAR.map((a) => {
                 const simdi = oku(veri.sonuc, a);
                 const kaynak = oku(veri.kaynak, a);
                 const yeni = form[a.key];
@@ -562,7 +618,7 @@ export function Duzenleyici({
                           )}
                         </label>
                       ) : (
-                        <span className={stil.metin6}>{SATIR_ICINDE[a.key] ?? '—'}</span>
+                        <span className={stil.metin6}>—</span>
                       )}
                     </td>
                   </tr>
@@ -575,8 +631,8 @@ export function Duzenleyici({
         <div className={stil.kutu11}>
           <p className={stil.metin15}>Ek satırlar</p>
           <p className={stil.metin16}>
-            Tabloda olmayan bir bilgiyi ekle (ör. Genel › Garanti: 5 yıl). Var olan bir bölümü seçebilir ya da
-            yeni bölüm adı yazabilirsin; aynı bölümde aynı adlı satır varsa onun yerine geçer.
+            Tabloda olmayan bir bilgiyi ekle (ör. Genel Bilgiler › Garanti: 5 yıl). Var olan bir bölümü
+            seçebilir ya da yeni bölüm adı yazabilirsin; aynı bölümde aynı adlı satır varsa onun yerine geçer.
           </p>
           <datalist id={`bolumler-${modelId}`}>
             {TEKNIK_BOLUMLER.map((b) => (
@@ -626,7 +682,7 @@ export function Duzenleyici({
           <button
             type="button"
             className={`k-btn-line ${stil.dugme5}`}
-            onClick={() => setEkSatirlar((l) => [...l, { bolum: 'Genel', etiket: '', deger: '' }])}
+            onClick={() => setEkSatirlar((l) => [...l, { bolum: 'Genel Bilgiler', etiket: '', deger: '' }])}
           >
             + Satır ekle
           </button>
@@ -639,32 +695,65 @@ export function Duzenleyici({
         </div>
 
         <div className={stil.kutu13}>
-          <label className={`k-field ${stil.etiket8}`}>
-            Donanım
-            {paket ? ` (${veri.paketler.find((p) => p.id === paket)?.ad} paketi)` : ' (bütün paketler)'}
-            <textarea
-              value={donanimMetni}
-              rows={10}
-              placeholder={'-Güvenlik-\nABS\nIsofix\n-Konfor-\nHız Sabitleme Sistemi'}
-              onChange={(e) => setDonanimMetni(e.target.value)}
-              className={stil.girdi5}
-            />
-            <span className={stil.metin18}>
-              Her grup "-Grup adı-" satırıyla başlar, altında her satır bir öğe. Kaydedilen liste bu paketin
-              önceki listesinin yerine geçer.
-            </span>
-          </label>
-          <div className={stil.kutu14}>
+          <div className={stil.etiket8}>
             <p className={stil.metin19}>
-              {donanimOnizleme.length
-                ? `Kaydedilecek: ${ogeSayisi(donanimOnizleme)} öğe, ${donanimOnizleme.length} grup`
-                : `Şu an gösterilen: ${veri.donanim ? `${ogeSayisi(veri.donanim)} öğe` : 'donanım yok'}`}
+              Donanım
+              {paket ? ` (${veri.paketler.find((p) => p.id === paket)?.ad} paketi)` : ' (bütün paketler)'}
             </p>
-            {(donanimOnizleme.length ? donanimOnizleme : (veri.donanim ?? [])).map((g) => (
-              <p key={g.ad} className={stil.metin20}>
-                <strong className={stil.metin21}>{g.ad}:</strong> {g.ogeler.join(', ')}
-              </p>
+            <p className={stil.metin18}>
+              {donanim
+                ? `${donanim.size} öğe işaretli. Kaydedilen liste bu paketin önceki listesinin yerine geçer.`
+                : 'Bu kayıt donanıma dokunmuyor. Bir öğeyi işaretlersen liste bu paketin önceki listesinin yerine geçer.'}{' '}
+              {simdikiDonanim.size && !donanim ? (
+                <button
+                  type="button"
+                  className={`k-btn-line ${stil.dugme1}`}
+                  onClick={() => setDonanim(new Set(simdikiDonanim))}
+                >
+                  Şu an gösterilenle başla ({simdikiDonanim.size})
+                </button>
+              ) : null}
+              {donanim ? (
+                <button
+                  type="button"
+                  className={`k-btn-line ${stil.dugme1}`}
+                  onClick={() => {
+                    setDonanim(null);
+                    setDisarida([]);
+                  }}
+                >
+                  Donanıma dokunma
+                </button>
+              ) : null}
+            </p>
+            {DONANIM_LISTESI.map((g) => (
+              <fieldset key={g.ad} className={stil.kutu16}>
+                <legend className={stil.metin21}>{g.ad}</legend>
+                {g.ogeler.map((o) => {
+                  const k = `${g.ad}|${o.ad}`;
+                  return (
+                    <label
+                      key={k}
+                      className={stil.etiket6}
+                      title={simdikiDonanim.has(k) ? 'Talep sayfasında şu an gösteriliyor' : undefined}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={donanim?.has(k) ?? false}
+                        onChange={() => donanimDegistir(k)}
+                      />
+                      {o.ad}
+                      {!donanim && simdikiDonanim.has(k) ? <span className={stil.metin6}> ✓</span> : null}
+                    </label>
+                  );
+                })}
+              </fieldset>
             ))}
+            {disarida.length ? (
+              <p className={stil.metin18}>
+                Listede karşılığı olmayan, kaydedilmeyecek öğeler: {disarida.join(', ')}
+              </p>
+            ) : null}
           </div>
         </div>
 

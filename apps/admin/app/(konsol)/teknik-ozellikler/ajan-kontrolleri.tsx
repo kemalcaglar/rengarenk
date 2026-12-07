@@ -84,7 +84,11 @@ export function AjanKontrolleri() {
     setNotice(null);
     try {
       await yonetim(`catalog/teknik/ajan/${k.id}/${ne}`, { method: 'POST', body: {} });
-      setNotice(ne === 'geri-al' ? 'Ajanın düzeltmesi geri alındı.' : 'Kontrol yeniden sıraya alındı.');
+      setNotice(
+        ne === 'geri-al'
+          ? 'Ajanın düzeltmesi geri alındı.'
+          : 'Ajan bu aracı yeniden araştıracak; sonuç birkaç dakika içinde burada görünür.',
+      );
       load();
     } catch (e) {
       setError((e as Error).message);
@@ -188,9 +192,11 @@ export function AjanKontrolleri() {
                     Geri al
                   </button>
                 ) : null}
-                {k.durum === 'yapilamadi' || k.durum === 'bulunamadi' ? (
+                {k.durum !== 'bekliyor' ? (
                   <button type="button" className="k-btn-line" onClick={() => islem(k, 'yeniden')}>
-                    Yeniden dene
+                    {k.durum === 'yapilamadi' || k.durum === 'bulunamadi'
+                      ? 'Yeniden dene'
+                      : 'Yeniden araştır'}
                   </button>
                 ) : null}
                 <button

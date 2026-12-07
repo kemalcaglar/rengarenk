@@ -44,22 +44,6 @@
     margin: 0 auto;
     padding: 0 24px;
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 800;
-    font-size: 20px;
-    letter-spacing: -0.4px;
-    color: var(--ink);
-  }
-  .brand i {
-    display: inline-block;
-    width: 8px;
-    height: 18px;
-    border-radius: 4px;
-    margin-right: 2px;
-  }
   .card {
     background: #fff;
     border: 1px solid var(--line);

@@ -12,7 +12,6 @@ import {
   FONTS,
   fontCssUrl,
   kartOran,
-  kartOranCss,
   themeStatus,
 } from './design.js';
 import { colors } from './tokens.js';
@@ -106,6 +105,5 @@ describe('tasarım değerleri: renkli zemin yazısı ve oranlı köşeler', () =
     expect(butonOran(10)).toBe(0);
     applyDesignColors(null);
     expect(kartOran(16)).toBe(16);
-    expect(kartOranCss(16)).toBe('calc(var(--rr-kart-kose) * 16 / 18)');
   });
 });

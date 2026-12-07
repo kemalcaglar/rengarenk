@@ -28,6 +28,7 @@ import {
   galleryAccess,
   hideDemandDescription,
   hideDemandText,
+  maskTrMobile,
   PROMOTE_DAYS,
   REMINDER_DAYS,
   tipSecimeUyar,
@@ -598,13 +599,11 @@ export class DemandService {
       this.entitlements.balance(accountId, 'talep'),
       this.entitlements.balance(accountId, 'uzatma'),
     ]);
-    const phone = user.phone.replace(/\D/g, '');
     return {
       ucretsizTalep: !freeUsed,
       talep: talep + (freeUsed ? 0 : 1),
       uzatma,
-      /** "0 (5XX) XXX XX 67" */
-      telefonMaske: `0 (5XX) XXX XX ${phone.slice(-2)}`,
+      telefonMaske: maskTrMobile(user.phone),
       galeri: null,
     };
   }
@@ -782,11 +781,19 @@ export class DemandService {
     });
   }
 
-  /** Moderasyonun kaldırdığı talebi sahibi yeniden yayına alamaz ya da uzatamaz; itiraz kabul edilirse geri gelir */
+  /**
+   * Moderasyonun ya da yönetimin (konsoldan "Yayından kaldır") kaldırdığı talebi sahibi yeniden yayına alamaz ya da
+   * uzatamaz; itiraz kabul edilirse ya da konsoldan "Yeniden yayına al" denirse geri gelir.
+   */
   private moderasyonKontrol(d: { status: string; passiveReason: string | null }) {
     if (d.status === 'PASSIVE' && d.passiveReason === 'moderasyon') {
       throw new ConflictException(
         'Talep moderasyon kararıyla yayından kaldırıldı; kararı bildirimlerden görüp itiraz edebilirsin',
+      );
+    }
+    if (d.status === 'PASSIVE' && d.passiveReason === 'yonetim') {
+      throw new ConflictException(
+        'Talep Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yaz',
       );
     }
   }
@@ -994,6 +1001,8 @@ export class DemandService {
       publishedAt: d.publishedAt,
       expiresAt: d.expiresAt,
       passiveReason: d.passiveReason,
+      /** Konsoldan yayından kaldırıldıysa gerekçe (passiveReason = yonetim) */
+      yonetimNotu: d.passiveReason === 'yonetim' ? (d.staffRemovedNote ?? '') : null,
       closedAt: d.closedAt,
       freeExtensionUsed: d.freeExtensionUsed,
       /** Ajanın düzeltme isteği (Karar 41): talep yayında, bu bilgiler gizli */

@@ -73,7 +73,7 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
 ## Şu an neler var (Sprint 1)
 
 - Telefon ve SMS koduyla giriş (12 Kasım 2026'dan beri giriş e-posta ve şifre, Google ya da Apple ile; telefon
-  üyelikte bir kez WhatsApp koduyla doğrulanır, Karar 18, aşağıda Sprint 30): kod isteme, doğrulama, 15 dakikalık erişim jetonu, 90 günlük
+  üyelikte bir kez WhatsApp koduyla doğrulanır, Karar 18, aşağıda "Sprint 30 ve sonrası"): kod isteme, doğrulama, 15 dakikalık erişim jetonu, 90 günlük
   yenileme jetonu, jeton döndürme ve çalınan jetonun tekrar kullanımında tüm oturumları kapatma (T09)
 - İşlem kaydı (yalnızca ekleme), outbox ve PostgreSQL kuyruğu (pg-boss) ile olay aktarımı
 - Hak defteri: tek kaynak bir kez işlenir, eş zamanlı kullanım aynı hakkı iki kez harcayamaz
@@ -176,6 +176,31 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
   sayfası ve mobil menü kategorileri buradan okur; API'ye ulaşılamazsa ilk kurulumdaki listeyi gösterir.
 - **Eşleştirme ayarı:** ağırlıklar ikişer artar, taslağa yazılır ve şemayla aynı onaydan geçer. Skor işlevi
   `packages/shared/src/matching.ts` (Teknik tasarım §6). Deneme alanı talep ve portföy gelince çalışır.
+
+## Sprint 30 ve sonrası (12 Kasım – 7 Aralık 2026)
+
+- Üyelik ve giriş (Sprint 30, Karar 18, 50): `apps/api/src/auth/signup.service.ts`; üye ol `POST /auth/register` →
+  `/auth/register/verify` (bilgiler `pending_signups`'ta, şifre scrypt `auth/password.ts`), giriş `POST /auth/login`,
+  Google `/auth/google/*` (`USER_AUTH_PROVIDER`), Apple `POST /auth/apple` (`APPLE_AUTH_PROVIDER`; hesap kapanınca
+  `hesap.apple_kes`). Telefon kodu `POST /auth/code`; kanallar `VERIFY_CHANNELS` (WhatsApp `sms/code-sender.ts`, yedek SMS).
+- WhatsApp (Karar 48, 49): bildirim kanalı `whatsapp`, kritik iletiler Meta'nın onaylı şablonlarıyla
+  (`NotifyTemplate.whatsapp`, gönderici `sms/whatsapp.ts`, `WHATSAPP_PROVIDER` meta/none/console/test).
+- İYS elle (Karar 49): `apps/api/src/notifications/iys.ts` (`IysKayitService.esitle`, `iysCsv`), tablolar `iys_records`,
+  `iys_batches`; konsol Rıza ve çerez kayıtları › İYS'ye aktarım.
+- Push: Android FCM, iPhone doğrudan Apple (`ApnsPush`, `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`; `PlatformPush`).
+- Garajım (Karar 60–64): `apps/api/src/garage/` (uçlar `/garaj/*`, `GarajAcik`; anahtar `garaj`), ortak
+  `packages/shared/src/garage.ts`; tablolar `garage_vehicles`, `garage_photos`, `garage_forwards`, `garage_notices`,
+  `garage_reminders`. Web `/garajim`, `/garaj-araci/[id]`; mobil `app/garaj/`, `app/garaj-araci/[id].tsx`. Rehber
+  `docs/GARAJ-TEST-REHBERI.md`.
+- Ajanın teknik özellik kontrolü (Karar 41, 57): `apps/api/src/catalog/teknik-ajan.service.ts` (istem
+  `teknik-kontrol-v3`, tablo `catalog_spec_checks`, iş `katalog.teknik_kontrol`), web araştırması
+  `ai/arastirma.provider.ts` (`AI_ARASTIRMA_PROVIDER`). Alanlar ortak `TEKNIK_GUNCEL_ALANLAR`, donanım listesi
+  `packages/shared/src/donanim.ts`. Konsol uçları `/staff/catalog/teknik/*` (`.../model/:id/arastir`, ajan kontrolleri).
+- Talep metninin moderasyonu (Karar 41, 42): `ModerationService.ajanTalepIcerik` (istem `talep-icerik-v1`, `kufurVar`).
+- İlan yönetimi (Karar 13): `apps/api/src/moderation/listings.service.ts`, `listings.module.ts` (uçlar
+  `/staff/listings/*`: liste, ayrıntı, fotoğraf, işlem, `talep/sure`, düzenle, fotoğraf kaldır,
+  `kullanici/:userId/kaldir`); ortak `packages/shared/src/listings.ts`; yetkiler `ilan.yonet`, `ilan.sure`,
+  `ilan.toplu_kaldir`; göç `20261207000061_ilan_yonetimi`. Konsol `/talepler-ve-portfoy`.
 
 ## Aşama 8 kalanları (Sprint 27)
 

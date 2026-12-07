@@ -25,6 +25,8 @@ interface Arac {
   dogrulama: 'TASLAK' | 'BEKLIYOR' | 'DOGRULANDI' | 'REDDEDILDI';
   dogrulamaAd: string;
   eidsNot: string | null;
+  /** Rengarenksite ekibi beklemeye aldıysa gerekçe: sahibi etkin yapamaz */
+  yonetimNotu?: string | null;
   ozet: string;
   veri: { beklenenFiyat: number | null; haberVer: boolean };
   fotolar: { id: string; url: string }[];
@@ -388,16 +390,17 @@ export default function Garajim() {
                         }}
                       >
                         <T style={{ fontSize: 13, color: '#4A3500', lineHeight: 19 }}>
-                          Ek garaj yerin bittiği için bu araç beklemede: talip bildirimi gelmez, iletilemez ve
-                          takasa konamaz.
+                          {a.yonetimNotu != null
+                            ? `Rengarenksite ekibi bu aracı beklemeye aldı${a.yonetimNotu ? `: ${a.yonetimNotu}` : ''}. Talip bildirimi gelmez, iletilemez ve takasa konamaz.`
+                            : 'Ek garaj yerin bittiği için bu araç beklemede: talip bildirimi gelmez, iletilemez ve takasa konamaz.'}
                         </T>
                         <Pressable
                           accessibilityRole="button"
-                          onPress={() => etkinYap(a)}
+                          onPress={() => (a.yonetimNotu != null ? router.push('/yardim') : etkinYap(a))}
                           style={{ marginTop: 10, alignSelf: 'flex-start' }}
                         >
                           <T style={{ fontSize: 13.5, fontWeight: '800', color: colors.link }}>
-                            Bu aracı etkin yap
+                            {a.yonetimNotu != null ? 'Destek ekibine yaz' : 'Bu aracı etkin yap'}
                           </T>
                         </Pressable>
                       </View>

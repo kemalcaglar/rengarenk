@@ -4,7 +4,7 @@ Bu klasördeki dosyalar, Claude'da tutulan ürün kapsam dokümanının ve tasar
 22 Kasım 2026'da eşitlendi. Amaç, IDE içinde çalışırken her şeyin depoda okunabilir olmasıdır.
 
 - Ürün kapsam dokümanı (asıl kaynak, 7 sekme): https://claude.ai/artifact/RMkAC6ibrZAduxGnkhdLNK
-- Tasarımlar (canlı tuval, 37 ekran): https://claude.ai/artifact/RyR9zdEhL6JcTHgL5tDS72
+- Tasarımlar (canlı tuval): https://claude.ai/artifact/RyR9zdEhL6JcTHgL5tDS72
 - PDF (v0.59, 71 sayfa, ekran görüntüleriyle): depo kökündeki `Rengarenk_Urun_Kapsam_Dokumani_v0.59.pdf`
   (git'e eklenmez, yalnızca bu bilgisayarda durur)
 
@@ -13,12 +13,13 @@ Bu klasördeki dosyalar, Claude'da tutulan ürün kapsam dokümanının ve tasar
 **Bugünden açılışa sırayla yapılacaklar ve maliyetleri:** [`YAPILACAKLAR.md`](YAPILACAKLAR.md).
 **Devlete, kurumlara ve hizmetlere ödenecek ücretler:** [`UCRETLER-VE-GIDERLER.md`](UCRETLER-VE-GIDERLER.md).
 **Galeriyi test sunucusunda baştan sona deneme:** [`GALERI-TEST-REHBERI.md`](GALERI-TEST-REHBERI.md).
+**Garajım'ı test sunucusunda deneme:** [`GARAJ-TEST-REHBERI.md`](GARAJ-TEST-REHBERI.md).
 
 ## kapsam/
 
 | Dosya | İçerik |
 | --- | --- |
-| `01-urun-kapsami.md` | Ürün özeti ve 59 karar (Karar 01–59), açık konular |
+| `01-urun-kapsami.md` | Ürün özeti ve 64 karar (Karar 01–64), açık konular |
 | `02-teknik-tasarim.md` | Teknik kararlar T01–T14, tek geliştirici için sadeleştirme, veri modeli, eşleştirme skoru, iade güvencesi, bildirim, yapay zekâ, güvenlik |
 | `03-gelistirme-plani.md` | 31 sprintlik plan, aşamalar, dış işlerin son tarihleri, riskler, sprint listeleri |
 | `04-kategori-semalari.md` | 14 vasıta kategorisinin alanları, katalog kaynakları, eşleşme kuralları |
@@ -68,4 +69,5 @@ yazı boyutu ve yerleşim için başvuru olarak kullanılır. Biçim:
 | Ayarlar, HesapMobil | Ayarlar, hesabım, KVKK |
 | Yardim | Yardım merkezi |
 | Yonetim, YonetimEkip, YonetimRapor, YonetimIcerik, YonetimKampanya, YonetimPazar, YonetimSistem | Yönetim konsolu |
+| Garaj, GarajMobil, AracEkle, AracEkleMobil, GarajIlet, Takas | Garajım, garaja araç ekleme, garajdan iletme, takaslı talep (Karar 60–64) |
 | Paletler | Renk paleti seçenekleri |

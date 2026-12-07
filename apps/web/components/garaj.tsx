@@ -5,14 +5,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { cx } from '../lib/cx';
-import { API, binlik, istek } from '../lib/istemci';
+import { binlik, istek } from '../lib/istemci';
 import stil from './garaj.module.css';
 import { EkspertizPenceresi, FotoBuyutucu, FotoCerceve, KucukFoto } from './garaj-foto';
 
 /** Garajım (Karar 60–64) web parçaları: ilet penceresi, garaj dolu penceresi, takas kartı, anahtar */
 
 export const tl = (n: number | null | undefined) => (n ? `${binlik(n)} TL` : '');
-export const garajGorsel = (url: string) => `${API}${url}`;
 
 /** Garaj aracının talebe uyumu: bütçe içinde "tam", pazarlık payı içinde "yakın" (GARAGE_PRICE_TOLERANCE) */
 export type GarajUyum = 'tam' | 'yakin';

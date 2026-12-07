@@ -1,6 +1,6 @@
 # Teknik tasarım
 
-Sürüm 0.2 · 7 Kasım 2026 (son güncelleme 22 Kasım 2026). Bu sekme, ürün kapsamındaki 59 kararın teknik karşılığıdır. Teknik kararların hepsi onaylandı.
+Sürüm 0.2 · 7 Kasım 2026 (son güncelleme 7 Aralık 2026). Bu sekme, ürün kapsamındaki 64 kararın teknik karşılığıdır. Teknik kararların hepsi onaylandı.
 
 ## 1. Teknik kararlar
 
@@ -16,7 +16,7 @@ Sürüm 0.2 · 7 Kasım 2026 (son güncelleme 22 Kasım 2026). Bu sekme, ürün 
 | T08 | Dosyalar | SeaweedFS (S3 uyumlu, Apache-2.0) uygulama sunucusunda; ileride Lightsail depolama alanına ya da S3'e geçilebilir; görseller imgproxy ile boyutlanır. MinIO topluluk sürümü Ekim 2025'te Docker imajı yayınlamayı bıraktı ve Nisan 2026'da arşivlendi; 7 Kasım 2026'da değiştirildi | Kesin |
 | T09 | Kullanıcı girişi | Google, Apple ya da e-posta ve şifre; telefon üyelikte bir kez WhatsApp koduyla; uzun oturum (12 Kasım 2026'da değişti, Karar 18) | Kesin |
 | T10 | Yönetim girişi | Şirket e-postasıyla Google Workspace tek oturum ve zorunlu 2FA | Kesin |
-| T11 | Yapay zekâ | Tüm görevlerde AWS Bedrock (Amazon Nova 2 Lite (Haiku 5.5 seçildi, AWS kotası açılınca ona dönülecek), AB çıkarım profili; 7 Aralık 2026'da Amazon Nova'dan, 12 Kasım 2026'da Vertex AI'dan değişti); ağ geçidi sağlayıcıdan bağımsız, Vertex bağdaştırıcısı da durur | Kesin |
+| T11 | Yapay zekâ | Tüm görevlerde AWS Bedrock, Amazon Nova 2 Lite, AB çıkarım profili (7 Aralık 2026 sahip kararı: Claude Haiku 5.5 seçildi, AWS kotası 0 olduğu için kota açılana kadar Nova 2 Lite; 12 Kasım 2026'da Vertex AI'dan değişti); ağ geçidi sağlayıcıdan bağımsız, Vertex bağdaştırıcısı da durur | Kesin |
 | T12 | Hata izleme | GlitchTip (Sentry uyumlu) kendi sunucumuzda (AWS Frankfurt, Karar 37); kayıtlar başka bir hizmete gitmez | Kesin |
 | T13 | Özellik anahtarları | Kendi tablomuz ve Redis önbelleği; ayrı ürün yok | Kesin |
 | T14 | Mobil yayın | Expo EAS Build; küçük düzeltmeler mağaza beklemeden EAS Update ile | Kesin |
@@ -25,7 +25,7 @@ Tüm maddeler kesinleşti: T10 ve T11 7 Kasım 2026'da sahip tarafından onaylan
 
 ### Tek geliştirici için sadeleştirme (karar, 7 Kasım 2026)
 
-Geliştirmeyi sahip tek başına yapacak; ürün kapsamı değişmedi (Karar 15: 59 kararın tamamı ilk sürümde). İşletme yükünü azaltmak için altyapı sadeleştirildi. Kodun modüler yapısı, OpenSearch ve konteyner yapısı aynen korunur.
+Geliştirmeyi sahip tek başına yapacak; ürün kapsamı değişmedi (Karar 15: kararların tamamı ilk sürümde). İşletme yükünü azaltmak için altyapı sadeleştirildi. Kodun modüler yapısı, OpenSearch ve konteyner yapısı aynen korunur.
 
 | Önce | Şimdi | Ne zaman geri dönülür |
 | --- | --- | --- |
@@ -67,6 +67,7 @@ Her modülün PostgreSQL'de kendi şeması vardır. Ana tablolar:
 | Kategori | categories, category\_schema\_versions | Sürümlü; yayındaki sürüm işaretli (Karar 45). Kategori kuralları ve eşleştirme ağırlıkları sürümün tanımındadır (ayrı category\_rules ve matching\_configs tablosu yok): tasarımdaki Sürümler ağırlık değişikliğini de sürüm sayar, talep ve eşleşme tek sürüm numarası taşır |
 | Talep | demands, demand\_photos, demand\_events | Talep, oluşturulduğu şema sürümünü taşır; sık filtrelenen alanlar ayrı kolon, geri kalanı JSONB |
 | Portföy | portfolio\_vehicles, vehicle\_photos, eids\_checks |  |
+| Garaj (Karar 60–64) | garage\_vehicles, garage\_photos, garage\_forwards, garage\_notices, garage\_reminders | Plaka ve T.C. kimlik no şifreli; garaj yeri ayrı tablo tutmaz, hak defterinden hesaplanır |
 | Eşleşme | matches | Skor ve hesaplandığı ayar sürümü birlikte saklanır |
 | Sohbet | conversations, messages, message\_flags | Mesaj gövdesi şifreli kolon |
 | Haklar | entitlement\_ledger, entitlement\_balances | Defter yalnızca ekleme; bakiye defterden hesaplanır |
@@ -207,7 +208,7 @@ Bu değerler başlangıç içindir ve ayardadır; gerçek taleplerle ayarlanacak
 - **Ağ geçidi uygulama sunucusunda çalışır.** Her istek önce maskelenir: telefon, e-posta, IBAN, T.C. kimlik no, plaka ve ad soyad yer tutucuyla değiştirilir; yanıt dönünce yer tutucular gerektiğinde geri konur. Kişisel veri sağlayıcıya maskelenmeden gitmez (Karar 41, 57).
 - **Bütçe:** görev başına maliyet sayacı; %80'de uyarı, sınırda yalnızca kritik görevler (Karar 57).
 - **İstemler sürümlüdür;** her çağrı görev, istem sürümü, token ve maliyetle kaydedilir. İçerik kaydı da maskelidir.
-- **Sağlayıcı (T11):** tüm görevlerde AWS Bedrock Converse API ile Claude Haiku 5.5 kullanılır (7 Aralık 2026 sahip kararı, önce Nova Lite/Pro; iki boyda da Haiku 5.5, düşünme kapalı; AWS kotayı açana kadar iki boyda Amazon Nova 2 Lite, aynı gün sahip kararı; `eu.` çıkarım profili, istek AB bölgelerinde kalır). AWS kredileri maliyeti karşılar ve AWS ile yapılacak standart sözleşme bu kullanımı da kapsar (Karar 37). Uygulama yalnızca model çağırma yetkili ayrı bir IAM kullanıcısının anahtarını kullanır. Yayından önce her görev 200 gerçekçi, maskeli örnekle sınanır; Türkçe kalitesi yetmeyen görevde başka bir Bedrock modeli denenir. Ağ geçidi sağlayıcıdan bağımsızdır; Vertex bağdaştırıcısı da kodda durur.
+- **Sağlayıcı (T11):** tüm görevlerde AWS Bedrock Converse API ile iki boyda da Amazon Nova 2 Lite kullanılır (`eu.` çıkarım profili, istek AB bölgelerinde kalır). 7 Aralık 2026'da sahip Claude Haiku 5.5'i seçti; AWS kotası 0 olduğu için aynı gün kota açılana kadar Nova 2 Lite kararı verildi. Kota açılınca model tablosu Haiku 5.5'e döner (sıcaklık yok, düşünme kapalı). Teknik özellik araştırması ayrı sağlayıcıyla Nova 2 Lite web araştırması (`nova_grounding`) kullanır; bu yalnızca ABD bölgesinde vardır ve istekte yalnızca araç adı ve katalog değerleri gider. AWS kredileri maliyeti karşılar ve AWS ile yapılacak standart sözleşme bu kullanımı da kapsar (Karar 37). Uygulama yalnızca model çağırma yetkili ayrı bir IAM kullanıcısının anahtarını kullanır. Yayından önce her görev 200 gerçekçi, maskeli örnekle sınanır; Türkçe kalitesi yetmeyen görevde başka bir Bedrock modeli denenir. Ağ geçidi sağlayıcıdan bağımsızdır; Vertex bağdaştırıcısı da kodda durur.
 - **Ajan bir görev çalıştırıcıdır.** Her görev bir tetikleyici, kurallar, izin verilen eylemler ve günlük limitten oluşur (Karar 41). Ajan, yönetim konsolunun kullandığı API'yi "Ajan" rolündeki bir servis hesabıyla çağırır; bu yüzden rolünün izin vermediği hiçbir şeyi teknik olarak yapamaz. Her eylem geri alma bilgisiyle işlem kaydına yazılır. Durdurma düğmesi bir özellik anahtarıdır; her görev ilk adımda onu kontrol eder.
 
 ## 11. Kimlik, yetki ve işlem kaydı
@@ -215,6 +216,7 @@ Bu değerler başlangıç içindir ve ayardadır; gerçek taleplerle ayarlanacak
 - **Kullanıcı girişi (Karar 18, 12 Kasım 2026'da değişti):** Google (OpenID Connect, yetki kodu + PKCE; yönetim girişiyle aynı bağdaştırıcı), iPhone'da Apple (kimlik jetonu Apple'ın açık anahtarlarıyla doğrulanır) ya da e-posta ve şifre (scrypt özeti; hız sınırı ve kara liste girişle aynı). Üyelik telefon kodu doğrulanınca tek veritabanı işleminde açılır; kod WhatsApp ile, yedekte SMS ile gider ve 6 hanelidir, denemeler sınırlıdır. Kısa ömürlü erişim jetonu ve cihaz başına 90 günlük yenileme jetonu kullanılır. E-posta doğrulama ve şifre sıfırlama bağlantıları tek kullanımlıktır, veritabanında yalnızca özetleri durur.
 - **Yönetim girişi:** şirket e-postasıyla tek oturum ve zorunlu 2FA; 30 dakika hareketsizlikte oturum kapanır (Karar 40).
 - **Yetki:** izin tabanlıdır, roller izin kümeleridir; her API uç noktası belirli bir izin ister. Kişisel veri alanları yanıtta varsayılan olarak maskelidir; açmak gerekçe ister ve kayda geçer.
+- **İlan yönetimi (7 Aralık 2026):** çalışan talep, galeri aracı ve garaj aracını yayından kaldırabilir ve yeniden yayına alabilir; bu moderasyon kararı değildir, ilanda `staff_removed_at` / `staff_removed_note` (talepte `passive_reason = yonetim`) tutulur ve kullanıcı kaldırılan ilanı kendisi açamaz. Yetkiler `ilan.yonet`, `ilan.sure`, `ilan.toplu_kaldir`; bir uç birden çok izinden birini kabul edebilir (`RequireAnyPermission`), işlem başına izin ayrıca denetlenir. Her işlem, bildirim olayıyla aynı veritabanı işleminde işlem kaydına yazılır.
 - **Dört göz:** tek bir onay motoru vardır (istek, kimin onaylayacağı, süre, sonuç); onaylanan işlem kuyruktan yürütülür. Fiyat, toplu gönderim, kupon, kalıcı engelleme ve iade aynı motoru kullanır.
 - **İşlem kaydı:** yalnızca ekleme yapılır; her satır bir öncekinin özetini taşıdığı için sonradan değiştirilmesi fark edilir. 2 yıl saklanır.
 
@@ -261,12 +263,13 @@ Her aşama özellik anahtarının arkasında canlıya çıkar; önce çalışanl
 
 ## 16. Açık teknik konular
 
-- [x] Yapay zekâ sağlayıcısı: tüm görevlerde AWS Bedrock, Claude Haiku 5.5 (kota açılana kadar Nova 2 Lite; 7 Aralık 2026'da Nova'dan; 12 Kasım 2026'da Vertex AI'dan değişti)
+- [x] Yapay zekâ sağlayıcısı: tüm görevlerde AWS Bedrock, Amazon Nova 2 Lite (Claude Haiku 5.5 seçildi, AWS kotası açılınca ona geçilir; 7 Aralık 2026; 12 Kasım 2026'da Vertex AI'dan değişti)
 - [x] Yönetim girişi için Google Workspace (onaylandı)
 - [x] AWS kurulumu: Lightsail sunucusu, statik IP, güvenlik duvarı (12–13 Kasım 2026, kapalı test)
-- [ ] AWS: yedek alanı, izleme, SOPS, Bedrock'un açılması, KVKK standart sözleşmesi ve bildirimi (Karar 37)
+- [x] AWS Bedrock'un açılması (test sunucusunda çalışıyor, 7 Aralık 2026)
+- [ ] AWS: yedek alanı, izleme, SOPS, KVKK standart sözleşmesi ve bildirimi (Karar 37)
 - [x] E-posta: Amazon SES alan adı doğrulaması ve üretim erişimi (Karar 50; 19 Kasım 2026)
-- [ ] Telefon doğrulama kodu ve kritik bildirimler: WhatsApp (Meta İşletme hesabı, numara, üç onaylı şablon); SMS kapalı yedek (Karar 18, 48)
-- [ ] e-Arşiv entegratörünün seçimi
+- [x] Telefon doğrulama kodu ve kritik bildirimler: WhatsApp (numara ve üç onaylı şablon hazır, test sunucusunda açık, 6 Aralık 2026; Meta işletme doğrulaması değerlendirmede); SMS kapalı yedek (Karar 18, 48)
+- [x] e-Arşiv entegratörünün seçimi: Nilvera (sözleşme imzalandı, 2–6 Aralık 2026)
 - [ ] Apple ve Google geliştirici hesaplarının şirket adına açılması (Apple kurumsal hesap için D-U-N-S numarası gerekir)
 - [ ] Eşleştirme uyum kurallarının ilk değerlerinin gerçek taleplerle ayarlanması

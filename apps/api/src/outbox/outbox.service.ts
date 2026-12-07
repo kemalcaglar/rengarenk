@@ -20,6 +20,11 @@ export type EventType =
   | 'talep.kategori_onerisi'
   | 'portfoy.belge_istendi'
   | 'portfoy.calisan_notu'
+  // İlan yönetimi (sahip kararı, 7 Aralık 2026): konsoldan kaldırma, geri alma, düzeltme ve süre; sahibine bildirilir
+  | 'ilan.kaldirildi'
+  | 'ilan.yeniden_yayinda'
+  | 'ilan.duzenlendi'
+  | 'talep.sure_degisti'
   | 'arac.bulundu'
   | 'odeme.alindi'
   // Ödenen tutar siparişle uyuşmuyor: hak tanımlanmadı, inceleme (sahip)
