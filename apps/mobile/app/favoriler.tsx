@@ -1,4 +1,5 @@
 import {
+  butceMetni,
   butonOran,
   colors,
   kartOran,
@@ -29,6 +30,9 @@ interface Favori {
   yilMax: number | null;
   butceMin: number | null;
   butceMax: number | null;
+  /** Garajdan takaslı talep (Karar 62): bütçe yerine "Takas aracı + nakit" */
+  takasArac?: string | null;
+  takasNakit?: number | null;
   bitis: string | null;
 }
 interface Arama {
@@ -295,7 +299,7 @@ export default function Favoriler() {
                         }}
                       >
                         <T style={{ fontSize: 14, fontWeight: '800', color: colors.link }}>
-                          {butceAraligi(f.butceMin, f.butceMax)}
+                          {butceMetni(f, butceAraligi)}
                         </T>
                         <T style={{ fontSize: 12.5, fontWeight: '700', color: renk }}>{dm}</T>
                       </View>

@@ -66,7 +66,8 @@ Canlıda EİDS erişimi Ticaret Bakanlığı'ndan gelene kadar `garaj` kapalı k
 ## 6. Alıcı talep açar: "alıcı var" ve talip olanlar (B → A)
 
 1. B ile gir, **Talep oluştur**: A'nın doğrulanmış aracıyla **aynı kategori, marka ve seri**; aracın yılını ve
-   kilometresini kapsayan aralık; bütçe A'nın beklenen fiyatından **yüksek ya da eşit**; konum A'nın aracıyla **aynı il**.
+   kilometresini kapsayan aralık; konum A'nın aracıyla **aynı il**. Bütçe 5. adımda (Konum ve iletişim) açıklamanın
+   altında, "Takas yok" seçildikten sonra sorulur: A'nın beklenen fiyatına en çok ±200.000 TL uzak olsun.
 2. Talebi yayına al.
 3. Birkaç saniye sonra A ile gir. **Beklenen:**
    - Zilde "Aracına uyan bir alıcı var" (ve e-posta).
@@ -86,11 +87,13 @@ Canlıda EİDS erişimi Ticaret Bakanlığı'ndan gelene kadar `garaj` kapalı k
 ## 8. Takaslı talep (B)
 
 1. B kendi garajına bir araç eklesin ve `34 TST 202` ile doğrulasın.
-2. B yeni talep oluştursun; "Konum ve iletişim" adımında takas için **Garajımdan araç vereceğim**, aracını seç, üstüne
-   nakit yaz (ör. 150.000 TL). Yayına al.
+2. B yeni talep oluştursun; "Konum ve iletişim" adımında açıklamanın altında takas için **Garajımdan araç vereceğim**,
+   aracını seç, üstüne nakit yaz (ör. 150.000 TL). **Bütçe sorulmaz**; "Toplam bütçe: Clio 2021 + 150.000 TL" görünür.
+   Aracın garajda beklenen fiyatı yoksa burada yazılır (araca da kaydedilir). Yayına al.
 3. **Beklenen:**
    - Talep sayfasında takas kartı: araç fotoğrafları, özet, boya, "+ 150.000 TL nakit". Beklenen fiyatı yalnızca B görür.
-   - **Talepler** listesinde "Takaslı" süzgeci bu talebi getirir; kartta "Takas: <araç> <yıl>".
+   - Bütçe kutusunda sayı yerine "Takas aracı + 150.000 TL" (A ile bak; B kendi talebinde iç bütçeyi görür).
+   - **Talepler** listesinde "Takaslı" süzgeci bu talebi getirir; kartta "Takas: <araç> <yıl>" ve "Takas aracı + 150.000 TL".
 4. Doğrulanmamış araç takas listesinde seçilemez.
 5. B o aracı garajından çıkarsın. **Beklenen:** talep takassız sürer, takas kartı kaybolur.
 

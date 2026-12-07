@@ -1,6 +1,11 @@
 'use client';
 
-import { type DemandSearchQuery, MAX_SAVED_SEARCHES, SAVED_SEARCH_NOTIFY } from '@rengarenk/shared';
+import {
+  butceMetni,
+  type DemandSearchQuery,
+  MAX_SAVED_SEARCHES,
+  SAVED_SEARCH_NOTIFY,
+} from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -29,6 +34,9 @@ interface Favori {
   yilMax: number | null;
   butceMin: number | null;
   butceMax: number | null;
+  /** Garajdan takaslı talep (Karar 62): bütçe yerine "Takas aracı + nakit" */
+  takasArac?: string | null;
+  takasNakit?: number | null;
   yayin: string | null;
 }
 interface Arama {
@@ -60,7 +68,7 @@ const ozet = (f: Favori) =>
     f.arac,
     yilAraligi(f.yilMin, f.yilMax),
     f.kmMax ? `En fazla ${binlik(f.kmMax)} km` : '',
-    butceAraligi(f.butceMin, f.butceMax),
+    butceMetni(f, butceAraligi),
   ]
     .filter(Boolean)
     .join(' · ');

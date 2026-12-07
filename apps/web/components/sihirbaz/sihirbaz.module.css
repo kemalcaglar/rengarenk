@@ -816,9 +816,12 @@
   font-family: inherit;
 }
 
-/* Bütçe sorusunun altındaki takas seçimi (Takas.dc.html › bütçe adımı) */
+/* Açıklamanın altında takas seçimi ve bütçe (Takas.dc.html; sahip kuralı, 7 Aralık 2026) */
 .butceAlti {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid #eef0f5;
+}
+.butceAyrac {
+  margin-top: 18px;
 }

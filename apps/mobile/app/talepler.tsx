@@ -1,4 +1,4 @@
-import { butonOran, colors, ILLER, kartOran, radii, searchQueryKey } from '@rengarenk/shared';
+import { butceMetni, butonOran, colors, ILLER, kartOran, radii, searchQueryKey } from '@rengarenk/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, Image, Modal, Pressable, View } from 'react-native';
@@ -31,6 +31,9 @@ interface Sonuc {
   kmMax: number | null;
   butceMin: number | null;
   butceMax: number | null;
+  /** Garajdan takaslı talep (Karar 62): bütçe yerine "Takas aracı + nakit" */
+  takasArac?: string | null;
+  takasNakit?: number | null;
   il: string | null;
   ilce: string | null;
   yayin: string;
@@ -346,7 +349,7 @@ export default function Talepler() {
                   .join(' · ')}
               </T>
               <T style={{ fontSize: 14.5, fontWeight: '800', color: colors.link, marginTop: 6 }}>
-                {butceAraligi(t.butceMin, t.butceMax)}
+                {butceMetni(t, butceAraligi)}
               </T>
               <View
                 style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 6 }}

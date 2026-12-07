@@ -118,7 +118,12 @@ export default async function AracSayfasi({ params }: { params: Promise<{ no: st
               Boya, değişen ve hasar
             </h2>
             <div className={stil.kutu9}>
-              <AracSemasiGorunum parts={parts} etiket={`Parça bazında boya ve değişen: ${a.hasar.ozet}`} />
+              <AracSemasiGorunum
+                parts={parts}
+                bos="belirtilmemis"
+                lejant
+                etiket={`Parça bazında boya ve değişen: ${a.hasar.ozet}`}
+              />
               <div className={stil.kutu10}>
                 <div className={stil.kutu11}>
                   {a.hasar.durumlar.map((d) => (

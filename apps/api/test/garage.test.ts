@@ -276,6 +276,33 @@ describe('Garajım (Karar 60–64)', () => {
     const p = await call(app, 'GET', `/talepler/${t.no}`);
     expect(p.body.takas).toMatchObject({ aracId: id, nakit: 400_000, beklenenFiyat: null });
     expect(JSON.stringify(p.body.takas)).not.toContain('34 GHI');
+    // Bütçe ayrıca sorulmaz: iç bütçe beklenen fiyat + nakit (eşleşme), başkasına gösterilmez (sahip kuralı, 7 Aralık 2026)
+    const ic = await db.demand.findUniqueOrThrow({ where: { id: t.id } });
+    expect(Number(ic.budgetMax)).toBe(2_700_000);
+    expect((ic.data as { alternatifler: { butce: unknown }[] }).alternatifler[0]?.butce).toEqual({
+      max: 2_700_000,
+    });
+    expect(p.body.budgetMax).toBeNull();
+    expect(JSON.stringify(p.body.data)).not.toContain('2700000');
+    const sahibi = await call(app, 'GET', `/talepler/${t.no}`, undefined, u.token);
+    expect(sahibi.body.budgetMax).toBe(2_700_000);
+    // Beklenen fiyatı garajda olmayan araç: sihirbazda yazılan fiyat araca da kaydedilir
+    const u2 = await login('+905339990015');
+    const f = await call(app, 'POST', '/garaj', { ...BMW, beklenenFiyat: null }, u2.token);
+    expect(f.status).toBe(201);
+    const fid = f.body.id as string;
+    await call(app, 'POST', `/garaj/${fid}/dogrula`, { plaka: '34 GHI 778', tckn: TCKN }, u2.token);
+    const t2 = await talep(u2.token);
+    expect((await call(app, 'PUT', `/garaj/takas/${t2.id}`, { aracId: fid }, u2.token)).status).toBe(400);
+    const k2 = await call(
+      app,
+      'PUT',
+      `/garaj/takas/${t2.id}`,
+      { aracId: fid, fiyat: 900_000, nakit: 100_000 },
+      u2.token,
+    );
+    expect(k2.body.beklenenFiyat).toBe(900_000);
+    expect(Number((await db.demand.findUniqueOrThrow({ where: { id: t2.id } })).budgetMax)).toBe(1_000_000);
 
     await call(app, 'POST', `/garaj/${id}/cikar`, { neden: 'vazgectim' }, u.token);
     expect((await call(app, 'GET', `/talepler/${t.no}`)).body.takas).toBeNull();

@@ -263,10 +263,16 @@ export class DemandService {
     const saatte = aranabilir(d.user.callFrom, d.user.callTo);
     const izinli = d.status === 'PUBLISHED' && d.phoneVisible && Boolean(viewerUserId);
     const showPhone = izinli && (saatte || viewerUserId === d.userId);
+    const takas = await this.takas(d.id, viewerUserId === d.userId);
+    // Garajdan takasta iç bütçe (beklenen fiyat + nakit) başkasına gösterilmez: "Takas aracı + nakit" (Takas.dc.html)
+    const butceGizli = Boolean(takas) && viewerUserId !== d.userId;
+    const ozet = this.summary(d);
     return {
-      ...this.summary(d),
+      ...ozet,
+      ...(butceGizli ? { budgetMin: null, budgetMax: null } : {}),
       data: {
         ...data,
+        alternatifler: butceGizli ? data.alternatifler.map(({ butce: _b, ...a }) => a) : data.alternatifler,
         alanlar:
           typeof data.alanlar?.aciklama === 'string'
             ? { ...data.alanlar, aciklama: hideDemandDescription(data.alanlar.aciklama) }
@@ -274,7 +280,7 @@ export class DemandService {
       },
       gorunum: await this.gorunum(d, data),
       /** Garajdan takasa konan araç (Karar 62) */
-      takas: await this.takas(d.id, viewerUserId === d.userId),
+      takas,
       schema: { version: d.schemaVersion, fields: effectiveFields(def), rules: def.rules },
       owner: {
         name: galeri

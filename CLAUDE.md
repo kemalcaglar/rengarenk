@@ -564,7 +564,14 @@ pnpm format        # Biome ile biçimlendir
   `fiyatPayi`, `butceFarki`; galeri eşleşmesi değişmedi). Araç sayfası `GET /garaj/:id/sayfa` (sahip, iletilen alıcı,
   yayındaki takas talebini gören), teknik özellikler `DemandService.aracTeknigi`; web `/garaj-araci/[id]`, mobil
   `app/garaj-araci/[id].tsx`. Görseller çerçevede kırpılmadan (bulanık kenar) ve tıklanınca aynı sayfada büyür (yeni
-  sekme yok). Talep sihirbazında bütçe yalnızca bütçe adımında; takas seçimi orada (garajdan araçta üstüne nakit).
+  sekme yok).
+  Sihirbazda bütçe ve takas (7 Aralık 2026, sahip kuralı): bütçe taban alanı `konum_iletisim` adımında, açıklamanın altında,
+  bütün alternatiflere aynı değer; önce takas seçimi (Takas yok / Garajımdan araç vereceğim / Takas olabilir). Garajdan
+  takasta bütçe sorulmaz: iç bütçe = aracın beklenen fiyatı + nakit (`takasKoy`, fiyat garajda yoksa sihirbazda yazılır
+  ve araca kaydedilir; fiyat değişince `takasDizini` yeniler). Başkasına iç bütçe gösterilmez: `takasButcesi` ("Takas
+  aracı + 350.000 TL"), kartlarda `butceMetni`; arama, favori ve talep sayfası bütçeyi null döner. Ekspertiz şeması ortak
+  `boya-semasi.ts` (web `components/arac-semasi.tsx`, mobil `components/talep/ortak.tsx`): değeri olmayan parça beyanda
+  "Belirtilmemiş" gri, talepte orijinal. Mobil talep sayfasında ilan sahibi şeridi başlığın altında, eylemler alt çubukta.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

@@ -13,6 +13,7 @@ import {
   type PublicCategory,
   secimiDaralt,
   TEKNIK_KAYNAK,
+  takasButcesi,
   teknikSatirlari,
   uygunSecenekler,
 } from '@rengarenk/shared';
@@ -32,7 +33,7 @@ import { type BoyaDegeri, BoyaSemasi, boyaOzeti } from './boya';
 import { ButceKoluSaglayici, butceOlayi, useDeneyKolu } from './deney';
 import { type KatalogDegeri, katalogKategorisi, useKatalog } from './katalog';
 import stil from './sihirbaz.module.css';
-import { type TakasSecim, TakasSecimi } from './takas';
+import { type TakasAday, type TakasSecim, TakasSecimi, takasToplami } from './takas';
 import { SihirbazTanitimi } from './tanitim';
 
 const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0', '#F3EFFF', '#FFF0EA'];
@@ -140,7 +141,13 @@ export function Sihirbaz() {
   const kirli = useRef(false);
   // Garajdan takas (Karar 62): seçim yayında ya da kayıtta PUT /garaj/takas ile yazılır
   const garajAcik = useBayrak('garaj');
-  const [takasSecim, setTakasSecim] = useState<TakasSecim>({ aracId: null, nakit: null });
+  const [takasSecim, setTakasSecim] = useState<TakasSecim>({
+    garaj: false,
+    aracId: null,
+    nakit: null,
+    fiyat: null,
+  });
+  const [takasAdaylari, setTakasAdaylari] = useState<TakasAday[] | null>(null);
   const takasKirli = useRef(false);
   // Bütçe adımı deneyi (Karar 44): üyenin kolu ve adımı görme / geçme olayları
   const butceKolu = useDeneyKolu(giris);
@@ -166,7 +173,12 @@ export function Sihirbaz() {
       alternatifler: t.data?.alternatifler?.length ? t.data.alternatifler : [{}],
     });
     setIletisim(t.contact);
-    setTakasSecim({ aracId: t.takas?.aracId ?? null, nakit: t.takas?.nakit ?? null });
+    setTakasSecim({
+      garaj: Boolean(t.takas?.aracId),
+      aracId: t.takas?.aracId ?? null,
+      nakit: t.takas?.nakit ?? null,
+      fiyat: null,
+    });
     takasKirli.current = false;
     setBaslik(t.headline ?? '');
     setAdim(
@@ -188,6 +200,13 @@ export function Sihirbaz() {
     const id = q.get('id');
     if (id) yukle(id).catch((e: Error) => setUyari(e.message));
   }, [giris, yukle]);
+
+  useEffect(() => {
+    if (!giris || !garajAcik) return;
+    istek<TakasAday[]>('/garaj/takas-adaylari')
+      .then(setTakasAdaylari)
+      .catch(() => setTakasAdaylari([]));
+  }, [giris, garajAcik]);
 
   // Haklar seçili hesaba göre: taslak açıldıysa taslağın hesabı, değilse "Kimin adına" seçimi
   const etkinHesap = taslak ? (taslak.hesap?.id ?? null) : hesap;
@@ -226,10 +245,10 @@ export function Sihirbaz() {
   useEffect(() => {
     const once = oncekiAdim.current;
     oncekiAdim.current = adim;
-    if (!taslak || duzenle || !alanlar.some((f) => f.key === 'butce' && f.step === 'kriterler')) return;
+    if (!taslak || duzenle || !alanlar.some((f) => f.key === 'butce')) return;
     const sira = (k: AdimKey) => ADIMLAR.findIndex((a) => a.key === k);
-    if (adim === 'kriterler') butceOlayi('gorus');
-    else if (once === 'kriterler' && sira(adim) > sira('kriterler')) butceOlayi('gecis');
+    if (adim === 'konum_iletisim') butceOlayi('gorus');
+    else if (once === 'konum_iletisim' && sira(adim) > sira('konum_iletisim')) butceOlayi('gecis');
   }, [adim, taslak, duzenle, alanlar]);
 
   // Taslağı kaydet: her değişiklikten 700 ms sonra (Karar 21: yarım kalan talep taslak olarak saklanır)
@@ -298,31 +317,57 @@ export function Sihirbaz() {
     if (typeof v === 'boolean') return f.when.in.includes(v ? 'evet' : 'hayir');
     return v !== undefined && f.when.in.includes(String(v));
   };
+  /** Bütün alternatiflere aynı değer (bütçe bir kez sorulur; sahip kuralı, 7 Aralık 2026) */
+  const herAlternatife = (k: string, v: unknown) =>
+    degistir((d) => ({
+      ...d,
+      alternatifler: d.alternatifler.map((x) => {
+        const y = { ...x };
+        if (v === undefined) delete y[k];
+        else y[k] = v;
+        return y;
+      }),
+    }));
   /**
-   * Takas seçimi bütçenin altında (sahip kuralı, 7 Aralık 2026: bütçe yalnızca bütçe sorusunda sorulur; Takas.dc.html
-   * › bütçe adımı). Garaj anahtarı açık ve talep kişinin kendi adınaysa şemadaki `takas` alanı Konum ve iletişim
-   * adımında çizilmez; anahtar kapalıyken ya da galeri adına talepte eski yerinde kalır.
+   * Konum ve iletişim adımında açıklamanın altı (sahip kuralı, 7 Aralık 2026; Takas.dc.html): önce takas seçimi, sonra
+   * bütçe. "Garajımdan araç vereceğim"de bütçe sorulmaz: iç bütçe aracın beklenen fiyatı + nakit. Garaj anahtarı kapalıyken
+   * ya da galeri adına talepte şemadaki "Takas" (evet/hayır) alanı ve bütçe.
    */
   const takasAlani = alanlar.find((f) => f.key === 'takas');
-  const takasButcede = Boolean(
-    garajAcik &&
-      taslak &&
-      !taslak.hesap &&
-      takasAlani &&
-      alanlar.some((f) => f.key === 'butce' && f.step === 'kriterler'),
+  const butceAlani = alanlar.find((f) => f.key === 'butce');
+  const takasGarajli = Boolean(garajAcik && taslak && !taslak.hesap && takasAlani);
+  const garajModu = takasGarajli && takasSecim.garaj;
+  const butceHatasi = hatalar.find((h) => /^alternatifler\.\d+\.butce/.test(h.path))?.message;
+  const takasDegis = (v: boolean | undefined, sc: TakasSecim) => {
+    if (takasAlani) yaz(takasAlani)(v);
+    takasKirli.current = true;
+    setTakasSecim(sc);
+    const toplam = takasToplami(sc, takasAdaylari);
+    if (sc.garaj && toplam) herAlternatife('butce', { max: toplam });
+  };
+  const odemeBolumu = (
+    <div className={stil.butceAlti}>
+      {takasGarajli && takasAlani && gorunur(takasAlani) ? (
+        <TakasSecimi
+          deger={deger(takasAlani) as boolean | undefined}
+          secim={takasSecim}
+          degis={takasDegis}
+          adaylar={takasAdaylari}
+          hata={garajModu ? butceHatasi : undefined}
+        />
+      ) : null}
+      {butceAlani && !garajModu ? (
+        <div className={takasGarajli ? stil.butceAyrac : undefined}>
+          <Alan
+            f={butceAlani}
+            value={veri.alternatifler[0]?.butce}
+            onChange={(v) => herAlternatife('butce', v)}
+            hata={butceHatasi}
+          />
+        </div>
+      ) : null}
+    </div>
   );
-  const takasSecimi =
-    takasButcede && takasAlani && gorunur(takasAlani) ? (
-      <TakasSecimi
-        deger={deger(takasAlani) as boolean | undefined}
-        secim={takasSecim}
-        degis={(v, sc) => {
-          yaz(takasAlani)(v);
-          takasKirli.current = true;
-          setTakasSecim(sc);
-        }}
-      />
-    ) : null;
   const hataOf = (f: CategoryField) =>
     hatalar.find(
       (h) =>
@@ -378,9 +423,22 @@ export function Sihirbaz() {
 
   async function yayinla() {
     if (!taslak) return;
-    setBusy(true);
     setUyari(null);
     setHatalar([]);
+    // Garajdan takasta bütçe sorulmaz: araç seçilmeli ve beklenen fiyatı bilinmeli (iç bütçe = fiyat + nakit)
+    if (garajModu && !takasToplami(takasSecim, takasAdaylari)) {
+      setHatalar([
+        {
+          path: 'alternatifler.0.butce',
+          message: takasSecim.aracId
+            ? 'Takas aracın için beklediğin fiyatı yaz'
+            : 'Garajından takasa vereceğin aracı seç',
+        },
+      ]);
+      setAdim('konum_iletisim');
+      return;
+    }
+    setBusy(true);
     try {
       await istek(`/demands/${taslak.id}`, {
         method: 'PATCH',
@@ -395,7 +453,11 @@ export function Sihirbaz() {
       if (garajAcik && !taslak.hesap && takasKirli.current) {
         await istek(`/garaj/takas/${taslak.id}`, {
           method: 'PUT',
-          body: { aracId: takasSecim.aracId, nakit: takasSecim.aracId ? takasSecim.nakit : null },
+          body: {
+            aracId: takasSecim.garaj ? takasSecim.aracId : null,
+            nakit: takasSecim.garaj ? takasSecim.nakit : null,
+            fiyat: takasSecim.garaj ? takasSecim.fiyat : null,
+          },
         });
         takasKirli.current = false;
       }
@@ -731,7 +793,6 @@ export function Sihirbaz() {
                   yaz={yaz}
                   gorunur={gorunur}
                   hataOf={hataOf}
-                  butceAlti={takasSecimi}
                 />
               </>
             ) : null}
@@ -786,18 +847,22 @@ export function Sihirbaz() {
                       (f) =>
                         f.step === 'konum_iletisim' &&
                         f.key !== 'konum' &&
-                        !(f.key === 'takas' && takasButcede) &&
+                        f.key !== 'butce' &&
+                        !(f.key === 'takas' && takasGarajli) &&
                         gorunur(f),
                     )
                     .map((f) => (
                       <div key={f.key} className={cx(f.type === 'text' ? stil.kutu15 : undefined)}>
                         {f.key === 'aciklama' ? (
-                          <AciklamaEditoru
-                            f={f}
-                            value={deger(f) as string | undefined}
-                            onChange={yaz(f)}
-                            hata={hataOf(f)}
-                          />
+                          <>
+                            <AciklamaEditoru
+                              f={f}
+                              value={deger(f) as string | undefined}
+                              onChange={yaz(f)}
+                              hata={hataOf(f)}
+                            />
+                            {odemeBolumu}
+                          </>
                         ) : (
                           <Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />
                         )}
@@ -876,6 +941,14 @@ export function Sihirbaz() {
                 duzenle={duzenle}
                 oneCikar={oneCikar}
                 setOneCikar={setOneCikar}
+                takasYazi={
+                  garajModu
+                    ? takasButcesi(
+                        takasSecim.nakit,
+                        takasAdaylari?.find((a) => a.id === takasSecim.aracId)?.kisaAd,
+                      )
+                    : null
+                }
               />
             ) : null}
 
@@ -1131,12 +1204,9 @@ function Kriterler({
   gorunur,
   hataOf,
   alternatifEkle,
-  butceAlti,
 }: AdimProps & {
   alt: number;
   alternatifEkle?: () => void;
-  /** Bütçe sorusunun altında (garajdan takas seçimi; Karar 62) */
-  butceAlti?: ReactNode;
 }) {
   const katalogAlani = Object.entries(veri.alanlar).find(
     ([, x]) => x && typeof x === 'object' && 'make' in (x as object),
@@ -1375,7 +1445,6 @@ function Kriterler({
               gecildi={gecilenler.has(f.key)}
             />
             {daraldi ? <span className={stil.metin33}>Seçtiğin kasada satılanlar gösteriliyor.</span> : null}
-            {f.key === 'butce' && butceAlti ? <div className={stil.butceAlti}>{butceAlti}</div> : null}
             {!f.required &&
             (f.type === 'number' || f.type === 'range' || f.type === 'select') &&
             deger(f) === undefined ? (
@@ -1493,7 +1562,10 @@ function Onizleme({
   duzenle,
   oneCikar,
   setOneCikar,
+  takasYazi,
 }: {
+  /** Garajdan takasta bütçe yerine "Clio 2021 + 350.000 TL" */
+  takasYazi?: string | null;
   duzenle?: boolean;
   taslak: Taslak;
   veri: Veri;
@@ -1540,7 +1612,7 @@ function Onizleme({
               {[
                 `${veri.alternatifler.length} alternatif`,
                 [konum?.il, konum?.ilce].filter(Boolean).join(', '),
-                butceOzeti(veri.alternatifler),
+                takasYazi ?? butceOzeti(veri.alternatifler),
               ]
                 .filter(Boolean)
                 .join(' · ')}

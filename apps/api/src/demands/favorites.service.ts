@@ -120,8 +120,11 @@ export class FavoritesService {
         ilce: d.ilce,
         yilMin: d.yearMin,
         yilMax: d.yearMax,
-        butceMin: d.budgetMin === null ? null : Number(d.budgetMin),
-        butceMax: d.budgetMax === null ? null : Number(d.budgetMax),
+        // Garajdan takaslı talepte iç bütçe gösterilmez: "Takas aracı + nakit" (Karar 62)
+        butceMin: d.tradeVehicleId || d.budgetMin === null ? null : Number(d.budgetMin),
+        butceMax: d.tradeVehicleId || d.budgetMax === null ? null : Number(d.budgetMax),
+        takasArac: d.tradeVehicleId ? 'Takas aracı' : null,
+        takasNakit: d.tradeVehicleId && d.tradeCashTl !== null ? Number(d.tradeCashTl) : null,
         yayin: d.publishedAt,
         bitis: d.status === 'PUBLISHED' ? d.expiresAt : null,
         eklendi: createdAt,

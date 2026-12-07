@@ -24,7 +24,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { type TakasSecim, TakasSecimi, useGarajAcik } from '../components/garaj';
+import {
+  BOS_TAKAS,
+  type TakasSecim,
+  TakasSecimi,
+  takasToplami,
+  useGarajAcik,
+  useTakasAdaylari,
+} from '../components/garaj';
 import { Ikon } from '../components/ikon';
 import { T, TInput } from '../components/t';
 import { AciklamaEditoru } from '../components/talep/aciklama-editoru';
@@ -218,8 +225,9 @@ export default function TalepOlustur() {
   const [busy, setBusy] = useState(false);
   // Takaslı talep (Karar 62): garajdan doğrulanmış araç ve üstüne nakit; anahtar kapalıysa eski "Takas" alanı
   const garajAcik = useGarajAcik();
-  const [takasArac, setTakasArac] = useState<TakasSecim>(null);
+  const [takasArac, setTakasArac] = useState<TakasSecim>(BOS_TAKAS);
   const takasIlk = useRef<string | null>(null);
+  const takasAdaylari = useTakasAdaylari(garajAcik);
   const kirli = useRef(false);
   const kaydirma = useRef<ComponentRef<typeof ScrollView>>(null);
   // Kaydırma konumu ve görünen yükseklik: yeni açılan soru yalnızca görünmüyorsa, gerektiği kadar kaydırılır
@@ -241,7 +249,9 @@ export default function TalepOlustur() {
       if (!['DRAFT', 'PUBLISHED', 'PASSIVE'].includes(t.status))
         return router.replace('/(sekmeler)/taleplerim');
       setTaslak(t);
-      setTakasArac(t.takas ? { aracId: t.takas.aracId, nakit: t.takas.nakit } : null);
+      setTakasArac(
+        t.takas ? { garaj: true, aracId: t.takas.aracId, nakit: t.takas.nakit, fiyat: null } : BOS_TAKAS,
+      );
       takasIlk.current = t.takas?.aracId ?? null;
       const ilk = {
         alanlar: t.data?.alanlar ?? {},
@@ -403,9 +413,22 @@ export default function TalepOlustur() {
 
   async function bitir(cik = false) {
     if (!taslak) return router.back();
-    setBusy(true);
     setUyari(null);
     setHatalar([]);
+    // Garajdan takasta bütçe sorulmaz: araç seçilmeli ve beklenen fiyatı bilinmeli (iç bütçe = fiyat + nakit)
+    if (!cik && garajModu && !takasToplami(takasArac, takasAdaylari)) {
+      setHatalar([
+        {
+          path: 'alternatifler.0.butce',
+          message: takasArac.aracId
+            ? 'Takas aracın için beklediğin fiyatı yaz'
+            : 'Garajından takasa vereceğin aracı seç',
+        },
+      ]);
+      setAdim('konum_iletisim');
+      return;
+    }
+    setBusy(true);
     try {
       await istek(`/demands/${taslak.id}`, {
         method: 'PATCH',
@@ -417,12 +440,17 @@ export default function TalepOlustur() {
         },
       });
       // Takas aracı yayından önce talebe konur (arama dizini yayında onu da yazar)
-      if (garajAcik && (takasArac || takasIlk.current)) {
+      const takasId = garajModu ? takasArac.aracId : null;
+      if (garajAcik && !taslak.hesap && (takasId || takasIlk.current)) {
         await istek(`/garaj/takas/${taslak.id}`, {
           method: 'PUT',
-          body: { aracId: takasArac?.aracId ?? null, nakit: takasArac?.nakit ?? null },
+          body: {
+            aracId: takasId,
+            nakit: takasId ? takasArac.nakit : null,
+            fiyat: takasId ? takasArac.fiyat : null,
+          },
         });
-        takasIlk.current = takasArac?.aracId ?? null;
+        takasIlk.current = takasId;
       }
       kirli.current = false;
       if (cik || duzenle) return router.replace('/(sekmeler)/taleplerim');
@@ -457,25 +485,48 @@ export default function TalepOlustur() {
   );
   const acik = new Set(kategoriler.flatMap((c) => [c.slug, ...c.children.map((x) => x.slug)]));
 
-  // Garaj açıkken takas bütçe sorusunun altında sorulur; bütçe başka yerde sorulmaz (sahip kuralı, 7 Aralık 2026).
-  // Anahtar kapalıyken ya da kategoride bütçe yoksa takas eski yerinde (Konum ve iletişim) kalır.
+  // Konum ve iletişim adımında açıklamanın altında önce takas, sonra bütçe (sahip kuralı, 7 Aralık 2026; Takas.dc.html).
+  // "Garajımdan araç vereceğim"de bütçe sorulmaz: iç bütçe aracın beklenen fiyatı + nakit. Garaj anahtarı kapalıyken ya
+  // da galeri adına talepte şemadaki "Takas" (evet/hayır) alanı ve bütçe.
   const takasAlani = alanlar.find((f) => f.key === 'takas');
-  const takasButcede = Boolean(
-    garajAcik &&
-      takasAlani &&
-      gorunur(takasAlani) &&
-      adimAlanlari('kriterler').some((f) => f.key === 'butce'),
-  );
-  const takasSecimi = (f: CategoryField) => (
-    <TakasSecimi
-      deger={deger(f) as boolean | undefined}
-      arac={takasArac}
-      onDeger={(v) => yaz(f)(v)}
-      onArac={(v) => {
-        kirli.current = true;
-        setTakasArac(v);
-      }}
-    />
+  const butceAlani = alanlar.find((f) => f.key === 'butce');
+  const takasGarajli = Boolean(garajAcik && taslak && !taslak.hesap && takasAlani);
+  const garajModu = takasGarajli && takasArac.garaj;
+  const butceHatasi = hatalar.find((h) => /^alternatifler\.\d+\.butce/.test(h.path))?.message;
+  /** Bütün alternatiflere aynı bütçe (bütçe bir kez sorulur) */
+  const butceYaz = (v: unknown) =>
+    degistir((d) => ({
+      ...d,
+      alternatifler: d.alternatifler.map((x) => {
+        const y = { ...x };
+        if (v === undefined) delete y.butce;
+        else y.butce = v;
+        return y;
+      }),
+    }));
+  const odemeBolumu = (
+    <>
+      {takasGarajli && takasAlani && gorunur(takasAlani) ? (
+        <TakasSecimi
+          deger={deger(takasAlani) as boolean | undefined}
+          secim={takasArac}
+          adaylar={takasAdaylari}
+          hata={garajModu ? butceHatasi : undefined}
+          onDegis={(v, sc) => {
+            yaz(takasAlani)(v);
+            kirli.current = true;
+            setTakasArac(sc);
+            const toplam = takasToplami(sc, takasAdaylari);
+            if (sc.garaj && toplam) butceYaz({ max: toplam });
+          }}
+        />
+      ) : null}
+      {butceAlani && !garajModu ? (
+        <View style={takasGarajli ? { marginTop: 16 } : undefined}>
+          <Alan f={butceAlani} value={veri.alternatifler[0]?.butce} onChange={butceYaz} hata={butceHatasi} />
+        </View>
+      ) : null}
+    </>
   );
   const kart = (children: ReactNode, key?: string) => (
     <View key={key} style={{ ...kartStil, marginBottom: 10 }}>
@@ -933,7 +984,6 @@ export default function TalepOlustur() {
                 veri.alternatifler.length < MAX_ALTERNATIVES ? () => alternatifEkle(true) : undefined
               }
               kaydir={gorunurYap}
-              butceAlti={takasButcede && takasAlani ? takasSecimi(takasAlani) : undefined}
             />
           </>
         ) : null}
@@ -1078,16 +1128,16 @@ export default function TalepOlustur() {
               </>,
               'konum',
             )}
+            {butceAlani || takasGarajli ? kart(odemeBolumu, 'odeme') : null}
             {alanlar
               .filter(
-                (f) => f.step === 'konum_iletisim' && !['konum', 'aciklama'].includes(f.key) && gorunur(f),
+                (f) =>
+                  f.step === 'konum_iletisim' &&
+                  !['konum', 'aciklama', 'butce'].includes(f.key) &&
+                  !(f.key === 'takas' && takasGarajli) &&
+                  gorunur(f),
               )
-              .filter((f) => !(f.key === 'takas' && takasButcede))
-              .map((f) =>
-                f.key === 'takas' && garajAcik
-                  ? kart(takasSecimi(f), f.key)
-                  : kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key),
-              )}
+              .map((f) => kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key))}
             <T style={{ fontSize: 16, fontWeight: '800', marginTop: 10, marginBottom: 8 }}>
               Satıcılar sana nasıl ulaşsın?
             </T>
@@ -1272,10 +1322,7 @@ function Kriterler({
   hataOf,
   alternatifEkle,
   kaydir,
-  butceAlti,
 }: {
-  /** Bütçe sorusunun altında gösterilen (takas seçimi; bütçe yalnızca orada sorulur, sahip kuralı 7 Aralık 2026) */
-  butceAlti?: ReactNode;
   /** Yeni açılan soruyu görünür yapar (y, h: kartın sayfa içeriğindeki konumu ve yüksekliği) */
   kaydir: (y: number, h: number) => void;
   alanlar: CategoryField[];
@@ -1573,11 +1620,6 @@ function Kriterler({
                   {gecildi ? '✓ Fark etmez' : 'Fark etmez'}
                 </T>
               </Pressable>
-            ) : null}
-            {f.key === 'butce' && butceAlti ? (
-              <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#EEF0F5' }}>
-                {butceAlti}
-              </View>
             ) : null}
           </>,
           f.key,

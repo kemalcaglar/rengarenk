@@ -1,4 +1,4 @@
-import { butonOran, colors, kartOran, radii } from '@rengarenk/shared';
+import { butonOran, colors, kartOran, radii, takasButcesi } from '@rengarenk/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Switch, TextInput, View } from 'react-native';
@@ -421,7 +421,7 @@ export function TakasKarti({ k }: { k: TakasKartVeri }) {
   );
 }
 
-interface TakasAday {
+export interface TakasAday {
   id: string;
   ad: string;
   kisaAd: string;
@@ -430,62 +430,86 @@ interface TakasAday {
   beklenenFiyat: number | null;
   foto: string | null;
 }
-export type TakasSecim = { aracId: string; nakit: number | null } | null;
-
 /**
- * Talep sihirbazında takas (Takas.dc.html; Karar 62): Takas yok / Garajımdan araç vereceğim / Takas olabilir. Bütçe
- * sorusunun altında durur; bütçe yalnızca orada sorulur (sahip kuralı, 7 Aralık 2026), burada ayrı toplam bütçe yok.
- * Yalnızca e-Devlet ile doğrulanmış garaj aracı seçilir; üstüne nakit. Seçilen araç yayından önce
- * `PUT /garaj/takas/:talepId` ile talebe konur (sihirbaz kaydeder).
+ * Garajdan takas seçimi (Karar 62): `garaj` "Garajımdan araç vereceğim" seçili mi; `fiyat` aracın beklenen fiyatı
+ * garajda yoksa burada yazılan (yalnızca sahibine görünür)
  */
-export function TakasSecimi({
-  deger,
-  arac,
-  onDeger,
-  onArac,
-}: {
-  deger: boolean | undefined;
-  arac: TakasSecim;
-  onDeger: (v: boolean) => void;
-  onArac: (v: TakasSecim) => void;
-}) {
+export type TakasSecim = {
+  garaj: boolean;
+  aracId: string | null;
+  nakit: number | null;
+  fiyat: number | null;
+};
+export const BOS_TAKAS: TakasSecim = { garaj: false, aracId: null, nakit: null, fiyat: null };
+
+/** Takasa konabilecek garaj araçları */
+export function useTakasAdaylari(acik: boolean) {
   const { istek } = useOturum();
   const [adaylar, setAdaylar] = useState<TakasAday[] | null>(null);
   useEffect(() => {
+    if (!acik) return;
     istek<TakasAday[]>('/garaj/takas-adaylari')
       .then(setAdaylar)
       .catch(() => setAdaylar([]));
-  }, [istek]);
-  const secim = arac ? 'garaj' : deger ? 'evet' : 'hayir';
+  }, [istek, acik]);
+  return adaylar;
+}
+
+/** Garajdan takasta iç bütçe: beklenen fiyat + nakit (eşleşme için; herkese "Takas aracı + nakit" görünür) */
+export function takasToplami(s: TakasSecim, adaylar: TakasAday[] | null): number | null {
+  if (!s.garaj || !s.aracId) return null;
+  const fiyat = adaylar?.find((a) => a.id === s.aracId)?.beklenenFiyat ?? s.fiyat;
+  return fiyat ? fiyat + (s.nakit ?? 0) : null;
+}
+
+/**
+ * Talep sihirbazında takas (Takas.dc.html; Karar 62): Takas yok / Garajımdan araç vereceğim / Takas olabilir. Konum ve
+ * iletişim adımında açıklamanın altında (sahip kuralı, 7 Aralık 2026); "Takas yok" ve "Takas olabilir"de altında bütçe
+ * sorulur (sihirbaz çizer), "Garajımdan"da bütçe sorulmaz: doğrulanmış garaj aracı ve üstüne nakit. Seçilen araç
+ * yayından önce `PUT /garaj/takas/:talepId` ile talebe konur (sihirbaz kaydeder).
+ */
+export function TakasSecimi({
+  deger,
+  secim: sc,
+  adaylar,
+  onDegis,
+  hata,
+}: {
+  deger: boolean | undefined;
+  secim: TakasSecim;
+  adaylar: TakasAday[] | null;
+  onDegis: (deger: boolean, s: TakasSecim) => void;
+  /** Garaj seçiliyken bütçe hatası (araç ya da fiyat eksik) */
+  hata?: string;
+}) {
+  const secim = sc.garaj ? 'garaj' : deger === true ? 'evet' : deger === false ? 'hayir' : null;
   const secenekler = [
     ['hayir', 'Takas yok', 'Yalnızca nakit'],
     ['garaj', 'Garajımdan araç vereceğim', 'Doğrulanmış aracın ve üstüne nakit'],
     ['evet', 'Takas olabilir', 'Aracım garajımda değil; satıcıyla konuşurum'],
   ] as const;
-  const [garajAcik, setGarajAcik] = useState(secim === 'garaj');
+  const secili = adaylar?.find((a) => a.id === sc.aracId);
 
   return (
     <View>
       <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 8 }}>Takas</T>
       <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
         {secenekler.map(([k, ad, alt]) => {
-          const s = k === 'garaj' ? garajAcik || secim === 'garaj' : !garajAcik && secim === k;
+          const s = secim === k;
           return (
             <Pressable
               key={k}
               accessibilityRole="radio"
               accessibilityState={{ checked: s }}
               onPress={() => {
-                setGarajAcik(k === 'garaj');
-                if (k === 'hayir') {
-                  onArac(null);
-                  onDeger(false);
-                } else if (k === 'evet') {
-                  onArac(null);
-                  onDeger(true);
-                } else {
-                  onDeger(true);
-                }
+                if (k === 'hayir') onDegis(false, { ...sc, garaj: false, aracId: null });
+                else if (k === 'evet') onDegis(true, { ...sc, garaj: false, aracId: null });
+                else
+                  onDegis(true, {
+                    ...sc,
+                    garaj: true,
+                    aracId: sc.aracId ?? adaylar?.find((a) => a.dogrulandi)?.id ?? null,
+                  });
               }}
               style={{
                 flexDirection: 'row',
@@ -516,7 +540,7 @@ export function TakasSecimi({
           );
         })}
       </View>
-      {garajAcik || secim === 'garaj' ? (
+      {secim === 'garaj' ? (
         <View style={{ marginTop: 14 }}>
           <T style={{ fontSize: 13.5, fontWeight: '700', marginBottom: 8 }}>Garajından takas aracı</T>
           {adaylar === null ? null : adaylar.length === 0 ? (
@@ -533,14 +557,14 @@ export function TakasSecimi({
           ) : (
             <View style={{ gap: 8 }}>
               {adaylar.map((a) => {
-                const s = arac?.aracId === a.id;
+                const s = sc.aracId === a.id;
                 return (
                   <Pressable
                     key={a.id}
                     accessibilityRole="button"
                     accessibilityState={{ selected: s, disabled: !a.dogrulandi }}
                     disabled={!a.dogrulandi}
-                    onPress={() => onArac({ aracId: a.id, nakit: arac?.nakit ?? null })}
+                    onPress={() => onDegis(true, { ...sc, aracId: a.id })}
                     style={{
                       flexDirection: 'row',
                       alignItems: 'center',
@@ -597,15 +621,69 @@ export function TakasSecimi({
           >
             <TextInput
               keyboardType="number-pad"
-              editable={Boolean(arac)}
-              value={arac?.nakit ? binlik(arac.nakit) : ''}
-              onChangeText={(x) => arac && onArac({ ...arac, nakit: Number(x.replace(/\D/g, '')) || null })}
+              value={sc.nakit ? binlik(sc.nakit) : ''}
+              onChangeText={(x) => onDegis(true, { ...sc, nakit: Number(x.replace(/\D/g, '')) || null })}
               placeholder="0"
               placeholderTextColor="#8A90A0"
               style={{ flex: 1, paddingVertical: 12, fontSize: 16, fontWeight: '800', color: colors.ink }}
             />
             <T style={{ fontWeight: '700', color: colors.muted }}>TL</T>
           </View>
+          {secili && !secili.beklenenFiyat ? (
+            <>
+              <T style={{ fontSize: 13.5, fontWeight: '700', marginTop: 14, marginBottom: 6 }}>
+                {secili.kisaAd} için beklediğin fiyat
+              </T>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderWidth: 1,
+                  borderColor: '#D5DAE5',
+                  borderRadius: butonOran(12),
+                  paddingHorizontal: 12,
+                }}
+              >
+                <TextInput
+                  keyboardType="number-pad"
+                  accessibilityLabel={`${secili.kisaAd} için beklediğin fiyat`}
+                  value={sc.fiyat ? binlik(sc.fiyat) : ''}
+                  onChangeText={(x) => onDegis(true, { ...sc, fiyat: Number(x.replace(/\D/g, '')) || null })}
+                  placeholder="Ör. 1.450.000"
+                  placeholderTextColor="#8A90A0"
+                  style={{ flex: 1, paddingVertical: 12, fontSize: 16, fontWeight: '800', color: colors.ink }}
+                />
+                <T style={{ fontWeight: '700', color: colors.muted }}>TL</T>
+              </View>
+              <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
+                Yalnızca sen görürsün; garajındaki araca da kaydedilir ve uygun satıcıları bulmakta
+                kullanılır.
+              </T>
+            </>
+          ) : null}
+          {secili ? (
+            <View
+              style={{ marginTop: 14, padding: 12, borderRadius: kartOran(12), backgroundColor: '#EEF3FF' }}
+            >
+              <T style={{ fontSize: 13, fontWeight: '700', color: colors.muted }}>Toplam bütçe</T>
+              <T style={{ fontSize: 17, fontWeight: '800', marginTop: 2 }}>
+                {takasButcesi(sc.nakit, secili.kisaAd)}
+              </T>
+              {secili.beklenenFiyat ? (
+                <T style={{ marginTop: 4, fontSize: 11.5, color: colors.muted }}>
+                  {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL · yalnızca sana görünür
+                </T>
+              ) : null}
+            </View>
+          ) : null}
+          {hata ? (
+            <T
+              accessibilityRole="alert"
+              style={{ marginTop: 10, fontSize: 13, fontWeight: '600', color: '#A3271F' }}
+            >
+              {hata}
+            </T>
+          ) : null}
           <T style={{ marginTop: 10, fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
             Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plakan görünmez. Pazarlık ve
             anlaşma senin ile satıcı arasındadır.

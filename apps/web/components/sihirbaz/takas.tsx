@@ -1,20 +1,26 @@
 'use client';
 
+import { takasButcesi } from '@rengarenk/shared';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cx } from '../../lib/cx';
-import { binlik, istek, sayiOku } from '../../lib/istemci';
+import { binlik, sayiOku } from '../../lib/istemci';
 import { AracCizimi } from '../garaj';
 import { KucukFoto } from '../garaj-foto';
 import stil from './takas.module.css';
 
-/** Talebe garajdan konan takas aracı (Karar 62); `aracId` boşsa garajdan araç yok */
+/**
+ * Talebe garajdan konan takas aracı (Karar 62); `garaj` "Garajımdan araç vereceğim" seçili mi, `aracId` boşsa araç
+ * seçilmedi. `fiyat`: aracın beklenen fiyatı garajda yoksa burada yazılan (yalnızca sahibine görünür).
+ */
 export interface TakasSecim {
+  garaj: boolean;
   aracId: string | null;
   nakit: number | null;
+  fiyat: number | null;
 }
 
-interface Aday {
+export interface TakasAday {
   id: string;
   ad: string;
   kisaAd: string;
@@ -32,40 +38,44 @@ const SECENEKLER: { k: Mod; ad: string; alt: string }[] = [
   { k: 'evet', ad: 'Takas olabilir', alt: 'Aracım garajımda değil; satıcıyla konuşurum' },
 ];
 
+/** Garajdan takasta iç bütçe: aracın beklenen fiyatı + nakit (eşleşme için; herkese "Takas aracı + nakit" görünür) */
+export function takasToplami(secim: TakasSecim, adaylar: TakasAday[] | null): number | null {
+  if (!secim.garaj || !secim.aracId) return null;
+  const a = adaylar?.find((x) => x.id === secim.aracId);
+  const fiyat = a?.beklenenFiyat ?? secim.fiyat;
+  return fiyat ? fiyat + (secim.nakit ?? 0) : null;
+}
+
 /**
- * Sihirbazdaki "Takas" bölümü (Takas.dc.html), bütçe sorusunun altında; ayrı bir toplam bütçe sorulmaz (sahip kuralı,
- * 7 Aralık 2026: bütçe yalnızca bütçe sorusunda). Şemadaki `takas` (evet/hayır) alanını yazar; "Garajımdan" seçilirse
- * yalnızca e-Devlet ile doğrulanmış etkin garaj aracı seçilebilir, üstüne nakit yazılır. Garaj seçimi yayında ya da
- * kayıtta `PUT /garaj/takas/:talepId` ile kaydedilir.
+ * Sihirbazdaki "Takas" bölümü (Takas.dc.html), Konum ve iletişim adımında açıklamanın altında (sahip kuralı, 7 Aralık
+ * 2026): önce üç seçenekten biri seçilir. "Takas yok" ve "Takas olabilir"de altında bütçe sorulur (bütçeyi çağıran
+ * çizer); "Garajımdan araç vereceğim"de bütçe sorulmaz: yalnızca e-Devlet ile doğrulanmış etkin garaj aracı seçilir ve
+ * üstüne nakit yazılır. Şemadaki `takas` (evet/hayır) alanını yazar; garaj seçimi yayında `PUT /garaj/takas/:talepId`.
  */
 export function TakasSecimi({
   deger,
   secim,
   degis,
+  adaylar,
+  hata,
 }: {
   deger: boolean | undefined;
   secim: TakasSecim;
   degis: (deger: boolean | undefined, secim: TakasSecim) => void;
+  adaylar: TakasAday[] | null;
+  /** Garaj seçiliyken bütçe hatası (araç ya da fiyat eksik) */
+  hata?: string;
 }) {
-  const [mod, setMod] = useState<Mod | null>(
-    secim.aracId ? 'garaj' : deger === true ? 'evet' : deger === false ? 'hayir' : null,
-  );
-  const [adaylar, setAdaylar] = useState<Aday[] | null>(null);
+  const mod: Mod | null = secim.garaj ? 'garaj' : deger === true ? 'evet' : deger === false ? 'hayir' : null;
   const [nakitYazi, setNakitYazi] = useState(secim.nakit ? binlik(secim.nakit) : '');
-
-  useEffect(() => {
-    istek<Aday[]>('/garaj/takas-adaylari')
-      .then(setAdaylar)
-      .catch(() => setAdaylar([]));
-  }, []);
+  const [fiyatYazi, setFiyatYazi] = useState(secim.fiyat ? binlik(secim.fiyat) : '');
 
   function sec(k: Mod) {
-    setMod(k);
-    if (k === 'hayir') degis(false, { aracId: null, nakit: null });
-    else if (k === 'evet') degis(true, { aracId: null, nakit: null });
+    if (k === 'hayir') degis(false, { ...secim, garaj: false, aracId: null });
+    else if (k === 'evet') degis(true, { ...secim, garaj: false, aracId: null });
     else {
       const ilk = secim.aracId ?? adaylar?.find((a) => a.dogrulandi)?.id ?? null;
-      degis(true, { aracId: ilk, nakit: secim.nakit });
+      degis(true, { ...secim, garaj: true, aracId: ilk });
     }
   }
 
@@ -117,7 +127,7 @@ export function TakasSecimi({
                     type="button"
                     aria-pressed={on}
                     disabled={!a.dogrulandi}
-                    onClick={() => degis(true, { aracId: a.id, nakit: secim.nakit })}
+                    onClick={() => degis(true, { ...secim, aracId: a.id })}
                     className={cx(stil.arac, on ? stil.aracAcik : undefined)}
                   >
                     <span className={cx(stil.aracGorsel, a.dogrulandi ? undefined : stil.aracGorselSari)}>
@@ -162,18 +172,55 @@ export function TakasSecimi({
                 onChange={(e) => {
                   const n = sayiOku(e.target.value);
                   setNakitYazi(n === undefined ? '' : binlik(n));
-                  degis(true, { aracId: secim.aracId, nakit: n ?? null });
+                  degis(true, { ...secim, nakit: n ?? null });
                 }}
                 className={stil.nakitGirdi}
               />
               <span className={stil.tl}>TL</span>
             </div>
-            {secili?.beklenenFiyat ? (
-              <span className={stil.toplamAlt}>
-                {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL · yalnızca sana görünür
-              </span>
-            ) : null}
           </div>
+          {secili && !secili.beklenenFiyat ? (
+            <div className={stil.nakitSatir}>
+              <label htmlFor="takas-fiyat" className={stil.etiketKucuk}>
+                {secili.kisaAd} için beklediğin fiyat
+              </label>
+              <div className={stil.nakit}>
+                <input
+                  id="takas-fiyat"
+                  inputMode="numeric"
+                  value={fiyatYazi}
+                  placeholder="Ör. 1.450.000"
+                  onChange={(e) => {
+                    const n = sayiOku(e.target.value);
+                    setFiyatYazi(n === undefined ? '' : binlik(n));
+                    degis(true, { ...secim, fiyat: n ?? null });
+                  }}
+                  className={stil.nakitGirdi}
+                />
+                <span className={stil.tl}>TL</span>
+              </div>
+              <span className={stil.toplamAlt}>
+                Yalnızca sen görürsün; garajındaki araca da kaydedilir ve uygun satıcıları bulmakta
+                kullanılır.
+              </span>
+            </div>
+          ) : null}
+          {secili ? (
+            <div className={stil.toplam}>
+              <span className={stil.etiketKucuk}>Toplam bütçe</span>
+              <strong className={stil.toplamDeger}>{takasButcesi(secim.nakit, secili.kisaAd)}</strong>
+              {secili.beklenenFiyat ? (
+                <span className={stil.toplamAlt}>
+                  {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL · yalnızca sana görünür
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {hata ? (
+            <p role="alert" className={stil.hata}>
+              {hata}
+            </p>
+          ) : null}
           <p className={stil.not}>
             Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plaka numaran paylaşılmaz.
             Pazarlık ve anlaşma senin ile satıcı arasındadır.

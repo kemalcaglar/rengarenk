@@ -1,4 +1,4 @@
-import { compactBudget, ONE_CIKARMA } from '@rengarenk/shared';
+import { butceMetni, compactBudget, ONE_CIKARMA } from '@rengarenk/shared';
 import Link from 'next/link';
 import { AracKapak } from '../../components/arac-kapak';
 import { cx } from '../../lib/cx';
@@ -21,6 +21,9 @@ export interface VitrinKart {
   baslik: string;
   butceMin: number | null;
   butceMax: number | null;
+  /** Garajdan takaslı talep (Karar 62): bütçe yerine "Takas aracı + nakit" */
+  takasArac?: string | null;
+  takasNakit?: number | null;
   il: string | null;
   ilce: string | null;
   yayin: string;
@@ -69,7 +72,7 @@ export function VitrinBolumu({ vitrin }: { vitrin: TalepYaniti }) {
               )}
             </span>
             <span className={stil.metin2}>{v.baslik}</span>
-            <span className={stil.metin3}>{compactBudget(v.butceMin, v.butceMax) || ' '}</span>
+            <span className={stil.metin3}>{butceMetni(v, compactBudget) || ' '}</span>
             <span className={stil.metin4}>{v.il ?? 'Tüm Türkiye'}</span>
           </Link>
         ))}

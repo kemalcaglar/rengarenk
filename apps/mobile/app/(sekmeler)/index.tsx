@@ -1,4 +1,5 @@
 import {
+  butceMetni,
   butonOran,
   colors,
   compactBudget,
@@ -49,6 +50,9 @@ interface Kart {
   kmMax: number | null;
   butceMin: number | null;
   butceMax: number | null;
+  /** Garajdan takaslı talep (Karar 62): bütçe yerine "Takas aracı + nakit" */
+  takasArac?: string | null;
+  takasNakit?: number | null;
   il: string | null;
   yayin: string;
   foto: string | null;
@@ -340,7 +344,7 @@ export default function Home() {
                       minHeight: 30,
                     }}
                   >
-                    {compactBudget(v.butceMin, v.butceMax) || ' '}
+                    {butceMetni(v, compactBudget) || ' '}
                   </T>
                   <T numberOfLines={1} style={{ fontSize: 10.5, color: colors.muted, marginTop: 1 }}>
                     {v.il ?? 'Tüm Türkiye'}
@@ -450,7 +454,7 @@ export default function Home() {
                         .join(' · ')}
                     </T>
                     <T style={{ fontSize: 14, fontWeight: '800', color: colors.link, marginTop: 5 }}>
-                      {compactBudget(t.butceMin, t.butceMax)}
+                      {butceMetni(t, compactBudget)}
                     </T>
                   </View>
                 </Pressable>

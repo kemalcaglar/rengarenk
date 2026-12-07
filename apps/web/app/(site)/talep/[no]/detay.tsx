@@ -7,6 +7,7 @@ import {
   PAINT_STATES,
   saatYaz,
   type TeknikOzet,
+  takasButcesi,
 } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -622,8 +623,11 @@ export function TalepDetay({
               ))}
             </dl>
             <div className={stil.kutu24}>
-              <span className={stil.metin15}>Bütçe</span>
-              <span className={stil.metin16}>{butceAraligi(butce?.min, butce?.max) || '—'}</span>
+              <span className={stil.metin15}>{t.takas ? 'Bütçe · Takaslı' : 'Bütçe'}</span>
+              {/* Garajdan takasta "Takas aracı + nakit" (Takas.dc.html); iç bütçe gösterilmez */}
+              <span className={stil.metin16}>
+                {t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max) || '—'}
+              </span>
             </div>
           </section>
 

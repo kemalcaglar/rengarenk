@@ -341,8 +341,8 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
 
       <View style={kart}>
         <Baslik yazi="Boya, değişen ve hasar" />
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <AracSemasi parts={parcalar} width={120} />
+        <View style={{ gap: 12 }}>
+          <AracSemasi parts={parcalar} width={260} bos="belirtilmemis" lejant />
           <View style={{ flex: 1, gap: 6 }}>
             {durumlar.map((d) => (
               <View key={d.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

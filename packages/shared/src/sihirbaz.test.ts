@@ -22,10 +22,10 @@ const alan = (k: string) => {
 };
 
 describe('sihirbaz 3. adım (sahip isteği, 17 Kasım 2026)', () => {
-  it('sıra: kasa, paket, yıl, diğerleri, bütçe en sonda; hasar kaydı, motor hacmi ve gücü sorulmaz', () => {
+  it('sıra: kasa, paket, yıl, diğerleri; bütçe bu adımda değil (konum ve iletişimde); hasar kaydı, motor hacmi ve gücü sorulmaz', () => {
     const s = kriterSirasi(kriterler).map((f) => f.key);
     expect(s.slice(0, 3)).toEqual(['kasa', 'paket', 'yil']);
-    expect(s.at(-1)).toBe('butce');
+    expect(s).not.toContain('butce');
     expect(s).not.toContain('hasar');
     expect(s).not.toContain('motorHacmi');
     expect(s).not.toContain('motorGucu');

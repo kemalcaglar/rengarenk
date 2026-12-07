@@ -171,3 +171,26 @@
   font-weight: 700;
   color: var(--rr-baglanti, #2450c8);
 }
+/* "Toplam bütçe: Clio + 350.000 TL" (Takas.dc.html) */
+.toplam {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: calc(var(--rr-kart-kose) * 12 / 18);
+  background: #eef3ff;
+  max-width: 420px;
+}
+.toplamDeger {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--rr-murekkep, #1e2333);
+}
+.hata {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c0392b;
+}
+.butce {
+  margin-top: 16px;
+}

@@ -23,6 +23,28 @@ export const GARAGE_REMINDER_DAYS = [30, 7] as const;
  * talepler de "bütçesine yakın" olarak gösterilir, iletilebilir ve alıcı bildirimi gider.
  */
 export const GARAGE_PRICE_TOLERANCE = 200_000;
+
+/**
+ * Garajdan takaslı talebin herkese görünen bütçesi (Takas.dc.html: "Takas aracı + 350.000 TL"; sahip kuralı, 7 Aralık
+ * 2026: garajdan araç verilince ayrıca bütçe sorulmaz). İç bütçe (eşleşme, sıralama) aracın beklenen fiyatı + nakittir
+ * ve gösterilmez: beklenen fiyat yalnızca sahibine görünür.
+ */
+export function takasButcesi(nakit: number | null | undefined, arac = 'Takas aracı'): string {
+  return nakit ? `${arac} + ${new Intl.NumberFormat('tr-TR').format(nakit)} TL` : arac;
+}
+
+/** Kartlarda bütçe metni: garajdan takaslı talepte "Takas aracı + nakit", diğerlerinde verilen biçim */
+export function butceMetni(
+  k: {
+    butceMin: number | null;
+    butceMax: number | null;
+    takasArac?: string | null;
+    takasNakit?: number | null;
+  },
+  bicim: (min: number | null, max: number | null) => string,
+): string {
+  return k.takasArac ? takasButcesi(k.takasNakit) : bicim(k.butceMin, k.butceMax);
+}
 export const GARAGE_PHOTO_MIN = 4;
 export const GARAGE_PHOTO_MAX = 20;
 
@@ -154,6 +176,14 @@ export const garageRemoveSchema = z.object({
 export const demandTradeSchema = z.object({
   aracId: z.uuid().nullable(),
   nakit: z.coerce.number().int().min(0).max(10_000_000_000).nullable().optional(),
+  /** Aracın beklenen fiyatı garajda yoksa burada yazılır (iç bütçe = beklenen fiyat + nakit; yalnızca sahibine görünür) */
+  fiyat: z.coerce
+    .number()
+    .int()
+    .min(1000, 'Fiyat en az 1.000 TL olmalı')
+    .max(10_000_000_000)
+    .nullable()
+    .optional(),
 });
 
 /** Hatırlatma türleri (Karar 64) */

@@ -199,6 +199,8 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - e-Devlet doğrulaması EİDS ile (plaka + ruhsat sahibinin T.C. kimlik no; kimlik no karar gelince silinir). Doğrulanan
   araç uyan taleplere ilk mesaj hakkıyla "Garajımdan ilet"ilir (Karar 61) ve talebe takas olarak konur (Karar 62).
 - "Aracına talip olanlar" ve "alıcı çıkarsa haber ver" (haftada en çok 3; Karar 63), 30 ve 7 gün kala hatırlatmalar (Karar 64).
+- Talep sihirbazında bütçe 5. adımda açıklamanın altında, önce takas seçimiyle; "Garajımdan araç vereceğim"de bütçe
+  sorulmaz (aracın beklenen fiyatı + nakit, herkese "Takas aracı + nakit" görünür).
 - Özellik anahtarı `garaj`; canlıda EİDS erişimi gelene kadar kapalı. Test sunucusunda sahte EİDS ile açık
   (plakası 0 ile biten araç reddedilir, 9 ile biten bekler).
 

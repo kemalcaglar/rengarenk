@@ -3,12 +3,14 @@ import {
   type CategoryField,
   type CategoryRules,
   colors,
+  ekle,
   kartOran,
   PAINT_PARTS,
   PAINT_STATES,
   radii,
   saatYaz,
   type TeknikOzet,
+  takasButcesi,
 } from '@rengarenk/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -17,7 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AciklamaGoster } from '../../components/aciklama';
 import { AracKapak } from '../../components/arac-kapak';
 import { Banner } from '../../components/banner';
-import { GarajIletKutusu, TakasKarti, type TakasKartVeri } from '../../components/garaj';
+import { Etiket, GarajIletKutusu, TakasKarti, type TakasKartVeri } from '../../components/garaj';
 import { Ikon } from '../../components/ikon';
 import { IlkMesaj } from '../../components/ilk-mesaj';
 import { Sikayet } from '../../components/sikayet';
@@ -82,6 +84,10 @@ interface Talep {
   owner: {
     name: string;
     isYou: boolean;
+    /** Galeri adına açılmış talep (Karar 12.2) */
+    galeri?: { ad: string; slug: string } | null;
+    /** Üyelik başlangıcı ("Kasım 2025'ten beri üye") */
+    memberSince?: string;
     favori: boolean;
     phone: string | null;
     phoneHidden: boolean;
@@ -99,7 +105,10 @@ const BOYA_AD: Record<string, string> = {
   degisen: 'Değişen kabul',
 };
 
-/** Talep detayı (tasarım: Mobil.dc.html; Karar 08, 11.4, 24): altta Mesaj at ve izin verildiyse Ara. */
+/**
+ * Talep detayı (tasarım: Mobil.dc.html; Karar 08, 11.4, 24). İlan sahibi ve bütçe başlığın hemen altında (sahip isteği,
+ * 7 Aralık 2026); altta sabit çubukta Mesaj at, izin verildiyse Ara ve WhatsApp.
+ */
 export default function TalepDetay() {
   const { no } = useLocalSearchParams<{ no: string }>();
   const { durum, istek } = useOturum();
@@ -209,6 +218,14 @@ export default function TalepDetay() {
       }),
   ].filter((x): x is { label: string; value: string } => x !== null);
   const butce = a.butce as { min?: number; max?: number } | undefined;
+  // Başlığın altındaki bütçe: bütün alternatiflerin aralığı
+  const butceler = t.data.alternatifler.map((x) => x.butce as { min?: number; max?: number } | undefined);
+  const enAz = butceler.map((b) => b?.min).filter((n): n is number => typeof n === 'number');
+  const enCok = butceler.map((b) => b?.max).filter((n): n is number => typeof n === 'number');
+  const tumButce = butceAraligi(
+    enAz.length ? Math.min(...enAz) : null,
+    enCok.length ? Math.max(...enCok) : null,
+  );
   const boya = t.data.alanlar.boya as { limit: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
@@ -277,6 +294,41 @@ export default function TalepDetay() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <Banner yer="talep_detay" style={{ marginBottom: 12 }} />
+        <View style={{ flexDirection: 'row' }}>
+          <T
+            style={{
+              backgroundColor: yayinda ? '#E7FAF0' : '#F3F5FA',
+              color: yayinda ? '#11683F' : '#3A4052',
+              fontSize: 12.5,
+              fontWeight: '700',
+              paddingVertical: 5,
+              paddingHorizontal: 11,
+              borderRadius: radii.etiket,
+              overflow: 'hidden',
+            }}
+          >
+            {yayinda
+              ? `Yayında · ${gun} gün kaldı`
+              : t.status === 'PASSIVE'
+                ? 'Pasif'
+                : t.status === 'COMPLETED'
+                  ? 'Tamamlandı'
+                  : 'Kapatıldı'}
+          </T>
+        </View>
+        <T
+          accessibilityRole="header"
+          style={{ fontSize: 21, fontWeight: '800', lineHeight: 27, marginTop: 10 }}
+        >
+          {t.baslik}
+        </T>
+        <T style={{ fontSize: 13, color: colors.muted, marginTop: 6 }}>
+          {[`Yayın ${uzunTarih(t.publishedAt)}`, [t.il, t.ilce].filter(Boolean).join(', ')]
+            .filter(Boolean)
+            .join(' · ')}
+        </T>
+        <ButceSatiri butce={tumButce} takas={t.takas ?? null} />
+        <SahipSeridi owner={t.owner} />
         {foto ? (
           <Modal visible={buyuk} animationType="fade" onRequestClose={() => setBuyuk(false)} transparent>
             <View style={{ flex: 1, backgroundColor: 'rgba(14,17,26,0.96)' }}>
@@ -322,6 +374,7 @@ export default function TalepDetay() {
         {/* Fotoğraf kırpılmadan sığar (kenarlar bulanık kopyayla dolar), dokununca tam ekran büyür (sahip isteği) */}
         <View
           style={{
+            marginTop: 12,
             aspectRatio: 16 / 9,
             borderRadius: kartOran(16),
             overflow: 'hidden',
@@ -403,60 +456,6 @@ export default function TalepDetay() {
             </T>
           ) : null}
         </View>
-        <View style={{ flexDirection: 'row', marginTop: 14 }}>
-          <T
-            style={{
-              backgroundColor: yayinda ? '#E7FAF0' : '#F3F5FA',
-              color: yayinda ? '#11683F' : '#3A4052',
-              fontSize: 12.5,
-              fontWeight: '700',
-              paddingVertical: 5,
-              paddingHorizontal: 11,
-              borderRadius: radii.etiket,
-              overflow: 'hidden',
-            }}
-          >
-            {yayinda
-              ? `Yayında · ${gun} gün kaldı`
-              : t.status === 'PASSIVE'
-                ? 'Pasif'
-                : t.status === 'COMPLETED'
-                  ? 'Tamamlandı'
-                  : 'Kapatıldı'}
-          </T>
-        </View>
-        <T
-          accessibilityRole="header"
-          style={{ fontSize: 21, fontWeight: '800', lineHeight: 27, marginTop: 10 }}
-        >
-          {t.baslik}
-        </T>
-        <T style={{ fontSize: 13, color: colors.muted, marginTop: 6 }}>
-          {[`Yayın ${uzunTarih(t.publishedAt)}`, [t.il, t.ilce].filter(Boolean).join(', ')]
-            .filter(Boolean)
-            .join(' · ')}
-        </T>
-
-        <View style={{ ...bolum, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: '#EEF3FF',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(t.owner.name)}</T>
-          </View>
-          <View style={{ flex: 1 }}>
-            <T style={{ fontSize: 15.5, fontWeight: '800' }}>{t.owner.name}</T>
-            <T style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 2 }}>
-              Telefon numarası doğrulandı
-            </T>
-          </View>
-        </View>
 
         <View style={bolum}>
           <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '800', marginBottom: 10 }}>
@@ -516,9 +515,20 @@ export default function TalepDetay() {
                 padding: 12,
               }}
             >
-              <T style={{ fontSize: 13.5, fontWeight: '600', color: '#3A4052' }}>Bütçe</T>
-              <T style={{ fontSize: 17, fontWeight: '800', color: colors.link }}>
-                {butceAraligi(butce?.min, butce?.max) || '—'}
+              <View style={{ gap: 4 }}>
+                <T style={{ fontSize: 13.5, fontWeight: '600', color: '#3A4052' }}>Bütçe</T>
+                {t.takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
+              </View>
+              <T
+                style={{
+                  flexShrink: 1,
+                  fontSize: 17,
+                  fontWeight: '800',
+                  color: colors.link,
+                  textAlign: 'right',
+                }}
+              >
+                {t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max) || '—'}
               </T>
             </View>
           </View>
@@ -602,7 +612,7 @@ export default function TalepDetay() {
                     : 'değişen parça kabul edilmez.'}
                 </T>
                 <View style={{ alignItems: 'center' }}>
-                  <AracSemasi parts={boya.parts} width={160} />
+                  <AracSemasi parts={boya.parts} width={260} />
                 </View>
                 {PAINT_STATES.map((s) => {
                   const p = PAINT_PARTS.filter((x) => (boya.parts[x.key] ?? 'orijinal') === s.key).map(
@@ -749,11 +759,6 @@ export default function TalepDetay() {
                   onPress={() =>
                     t.owner.phone ? Linking.openURL(`tel:${t.owner.phone}`) : router.push('/giris')
                   }
-                  onLongPress={() =>
-                    t.owner.whatsapp && t.owner.phone
-                      ? Linking.openURL(`https://wa.me/${t.owner.phone.replace(/\D/g, '')}`)
-                      : undefined
-                  }
                   style={{
                     flex: 1,
                     borderWidth: 1.5,
@@ -766,6 +771,22 @@ export default function TalepDetay() {
                   <T style={{ fontSize: 14.5, fontWeight: '700', color: '#11683F' }}>Ara</T>
                 </Pressable>
               ) : null}
+              {yayinda && t.owner.whatsapp && t.owner.phone ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="WhatsApp'tan yaz"
+                  onPress={() => Linking.openURL(`https://wa.me/${t.owner.phone?.replace(/\D/g, '')}`)}
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#E7FAF0',
+                    borderRadius: radii.buton,
+                    paddingVertical: 14,
+                    alignItems: 'center',
+                  }}
+                >
+                  <T style={{ fontSize: 14.5, fontWeight: '700', color: '#11683F' }}>WhatsApp</T>
+                </Pressable>
+              ) : null}
             </View>
             {yayinda && t.owner.aramaSaati?.simdiGizli ? (
               <T style={{ textAlign: 'center', fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
@@ -773,15 +794,6 @@ export default function TalepDetay() {
                 {t.owner.aramaSaati.bit === 24 ? '24.00' : saatYaz(t.owner.aramaSaati.bit)} arasında görünür.
                 Mesaj her zaman açık.
               </T>
-            ) : null}
-            {yayinda && t.owner.whatsapp && t.owner.phone ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => Linking.openURL(`https://wa.me/${t.owner.phone?.replace(/\D/g, '')}`)}
-                style={{ alignItems: 'center', paddingVertical: 4 }}
-              >
-                <T style={{ fontSize: 13.5, fontWeight: '700', color: '#11683F' }}>WhatsApp'tan yaz</T>
-              </Pressable>
             ) : null}
           </>
         )}
@@ -800,5 +812,89 @@ export default function TalepDetay() {
         />
       ) : null}
     </SafeAreaView>
+  );
+}
+
+/** "Kasım 2025'ten beri üye" */
+function uyelik(iso: string) {
+  const d = new Date(iso);
+  const ay = new Intl.DateTimeFormat('tr-TR', { month: 'long', timeZone: 'Europe/Istanbul' }).format(d);
+  const yil = new Intl.DateTimeFormat('tr-TR', { year: 'numeric', timeZone: 'Europe/Istanbul' }).format(d);
+  return `${ekle(`${ay} ${yil}`, 'ayrilma')} beri üye`;
+}
+
+/**
+ * Başlığın altındaki bütçe (sahip isteği, 7 Aralık 2026: ilan sahibi ve bütçe sayfanın üstünde). Garajdan takaslı
+ * talepte sayı yerine "Takas aracı + nakit" (Takas.dc.html; beklenen fiyat gösterilmez).
+ */
+function ButceSatiri({ butce, takas }: { butce: string; takas: TakasKartVeri | null }) {
+  const yazi = takas ? takasButcesi(takas.nakit) : butce;
+  if (!yazi) return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+      <T style={{ fontSize: 13, color: colors.muted }}>Bütçe</T>
+      <T style={{ fontSize: 18, fontWeight: '800', color: colors.link }}>{yazi}</T>
+      {takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
+    </View>
+  );
+}
+
+/**
+ * İlan sahibi şeridi (sahip isteği, 7 Aralık 2026: "ilan açanın bilgileri çok altta kalıyor"): fotoğrafın üstünde,
+ * başlığın hemen altında; galeri adına talepte dokununca galeri profili açılır. Mesaj ve arama alttaki sabit çubukta.
+ */
+function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
+  const galeri = owner.galeri ?? null;
+  const alt = [
+    galeri ? 'Galeri' : 'Telefon numarası doğrulandı',
+    owner.memberSince ? uyelik(owner.memberSince) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <Pressable
+      accessibilityRole={galeri ? 'link' : undefined}
+      accessibilityLabel={galeri ? `${galeri.ad}, galeri profilini aç` : `Talep sahibi ${owner.name}`}
+      disabled={!galeri}
+      onPress={() => (galeri ? router.push(`/galeri/${galeri.slug}`) : undefined)}
+      style={{
+        ...kartStil,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginTop: 12,
+        paddingVertical: 10,
+        paddingHorizontal: 12,
+        borderRadius: kartOran(14),
+      }}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: '#EEF3FF',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(owner.name)}</T>
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T style={{ fontSize: 12, color: colors.muted }}>Talep sahibi</T>
+        <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
+          {owner.name}
+        </T>
+        <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 1 }}>
+          {galeri ? '' : '✓ '}
+          {alt}
+        </T>
+      </View>
+      {owner.isYou ? (
+        <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" />
+      ) : galeri ? (
+        <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
+      ) : null}
+    </Pressable>
   );
 }

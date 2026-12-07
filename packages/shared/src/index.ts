@@ -5,6 +5,7 @@ export * from './arac-gorseli.js';
 export * from './assistant.js';
 export * from './audit.js';
 export * from './auth.js';
+export * from './boya-semasi.js';
 export * from './campaigns.js';
 export * from './categories.js';
 export * from './category-defaults.js';

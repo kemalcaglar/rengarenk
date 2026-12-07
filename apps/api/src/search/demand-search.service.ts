@@ -61,6 +61,8 @@ export interface DemandHit {
   /** Takas kabul ediyor (Karar 62) ve garajından takas aracı koyduysa kısa adı ("Clio 2021") */
   takas: boolean;
   takasArac: string | null;
+  /** Garajdan takasta üstüne nakit; kartta bütçe yerine "Takas aracı + nakit" (beklenen fiyat görünmez) */
+  takasNakit: number | null;
 }
 
 /** "2019–2023", "2019 ve sonrası", "2015 ve öncesi" */
@@ -122,6 +124,7 @@ const MAPPING = {
       /** Takaslı talep (Karar 62): takas kabul ediyor ya da garajından takas aracı koydu */
       takas: { type: 'boolean' },
       takasArac: { type: 'keyword', index: false },
+      takasNakit: { type: 'long', index: false },
     },
   },
 } as const;
@@ -135,8 +138,9 @@ const hit = (s: Record<string, unknown>): DemandHit =>
     yilMin: s.yilMin,
     yilMax: s.yilMax,
     kmMax: s.kmMax,
-    butceMin: s.butceMin,
-    butceMax: s.butceMax,
+    // Garajdan takaslı talepte iç bütçe (araç + nakit) gösterilmez
+    butceMin: s.takasArac ? null : s.butceMin,
+    butceMax: s.takasArac ? null : s.butceMax,
     il: s.il,
     ilce: s.ilce,
     alternatifler: s.alternatifler,
@@ -151,6 +155,7 @@ const hit = (s: Record<string, unknown>): DemandHit =>
     ustSira: suruyor(s.ustSira),
     takas: s.takas === true,
     takasArac: (s.takasArac as string | undefined) ?? null,
+    takasNakit: s.takasArac ? ((s.takasNakit as number | undefined) ?? null) : null,
   }) as DemandHit;
 
 /**
@@ -372,6 +377,7 @@ export class DemandSearchService {
       kapakBilgi,
       ...(await this.promotions(d.id)),
       ...(await this.takas(d.tradeVehicle, data.alanlar?.takas === true)),
+      takasNakit: d.tradeCashTl === null ? null : Number(d.tradeCashTl),
     };
   }
 

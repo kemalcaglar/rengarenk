@@ -1,4 +1,4 @@
-import { ILLER, type PublicCategory } from '@rengarenk/shared';
+import { butceMetni, ILLER, type PublicCategory } from '@rengarenk/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -44,6 +44,7 @@ interface Sonuc {
   /** Takaslı talep (Karar 62) ve garajdan konan takas aracının kısa adı ("Clio 2021") */
   takas?: boolean;
   takasArac?: string | null;
+  takasNakit?: number | null;
 }
 interface Yanit {
   toplam: number;
@@ -435,9 +436,7 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
                 <span className={sinif('rr-ts-bilgi', css.bilgi)} data-bos={t.kmMax ? undefined : ''}>
                   {t.kmMax ? `${binlik(t.kmMax)} km` : '—'}
                 </span>
-                <span className={sinif('rr-ts-butce', css.butce)}>
-                  {butceAraligi(t.butceMin, t.butceMax)}
-                </span>
+                <span className={sinif('rr-ts-butce', css.butce)}>{butceMetni(t, butceAraligi)}</span>
                 <span className={css.yer}>{[t.il, t.ilce].filter(Boolean).join(', ')}</span>
               </div>
             ))}

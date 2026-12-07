@@ -89,11 +89,13 @@ export const PAINT_PARTS = [
   { key: 'sagArkaCamurluk', ad: 'Sağ arka çamurluk' },
 ] as const;
 /** Parça başına kabul edilen en kötü durum: orijinal < lokal boya < boya < değişen */
+/** Renkler ekspertiz şemasındaki alışılmış anlamla (sahip isteği, 7 Aralık 2026): orijinal yeşil, lokal boya açık sarı,
+ * boya sarı, değişen kırmızı; `yazi` renkli zeminde okunur yazı rengi. */
 export const PAINT_STATES = [
-  { key: 'orijinal', ad: 'Orijinal', renk: '#EEF0F5' },
-  { key: 'lokal', ad: 'Lokal boya', renk: '#FFE08A' },
-  { key: 'boya', ad: 'Boya', renk: '#9EC1FF' },
-  { key: 'degisen', ad: 'Değişen', renk: '#FF9C9C' },
+  { key: 'orijinal', ad: 'Orijinal', renk: '#7ED957', yazi: '#1E2333' },
+  { key: 'lokal', ad: 'Lokal boya', renk: '#FFF1A6', yazi: '#1E2333' },
+  { key: 'boya', ad: 'Boya', renk: '#FFD43B', yazi: '#1E2333' },
+  { key: 'degisen', ad: 'Değişen', renk: '#E5243B', yazi: '#FFFFFF' },
 ] as const;
 
 // ── Tanım şeması ──────────────────────────────────────────────
@@ -237,7 +239,9 @@ export const BASE_FIELDS: readonly CategoryField[] = [
     unit: 'TL',
     min: 0,
     max: 1_000_000_000,
-    step: 'kriterler',
+    // Konum ve iletişim adımında, açıklamanın ve takas seçiminin altında; bütün alternatiflere aynı değer yazılır
+    // (sahip kuralı, 7 Aralık 2026: bütçe bir kez sorulur, garajdan takasta hiç sorulmaz)
+    step: 'konum_iletisim',
     scope: 'alternatif',
   },
   {

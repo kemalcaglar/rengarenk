@@ -586,7 +586,6 @@ export default function AracEkle() {
                 </Alan>
               </div>
               <span className={stil.etiket}>Boya ve değişen</span>
-              <p className={stil.not}>Parçaya dokundukça durumu değişir.</p>
               <BoyaSemasi
                 beyan
                 value={{ limit: 0, parts: v.hasar.parcalar }}

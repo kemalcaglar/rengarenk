@@ -842,30 +842,40 @@ export class GarageService {
   }
 
   /** Talebe takas aracı ve nakit koyar ya da kaldırır (yalnızca talep sahibi) */
-  async takasKoy(userId: string, demandId: string, b: { aracId: string | null; nakit?: number | null }) {
+  async takasKoy(
+    userId: string,
+    demandId: string,
+    b: { aracId: string | null; nakit?: number | null; fiyat?: number | null },
+  ) {
     const d = await this.db.demand.findUnique({ where: { id: demandId } });
     if (!d || d.userId !== userId) throw new NotFoundException('Talep bulunamadı');
     if (!['DRAFT', 'PUBLISHED', 'PASSIVE'].includes(d.status))
       throw new ConflictException('Bu talep değiştirilemez');
+    let fiyat: number | null = null;
     if (b.aracId) {
       const v = await this.db.garageVehicle.findFirst({ where: { id: b.aracId, userId } });
       if (!v || v.status !== 'AKTIF') throw new NotFoundException('Araç garajında etkin değil');
       if (v.verify !== 'DOGRULANDI')
         throw new UnprocessableEntityException('Takasa yalnızca e-Devlet ile doğrulanmış araç konabilir');
+      fiyat = v.expectedPriceTl !== null ? Number(v.expectedPriceTl) : (b.fiyat ?? null);
+      // Bütçe ayrıca sorulmaz (sahip kuralı, 7 Aralık 2026): iç bütçe aracın beklenen fiyatı + nakit
+      if (!fiyat)
+        throw new BadRequestException({
+          message: 'Takas aracın için beklediğin fiyatı yaz',
+          issues: [{ path: 'takas.fiyat', message: 'Takas aracın için beklediğin fiyatı yaz' }],
+        });
     }
     await this.db.$transaction(async (tx) => {
-      const data = d.data as { alanlar?: Record<string, unknown>; alternatifler?: unknown[] };
+      if (b.aracId && fiyat && b.fiyat && fiyat === b.fiyat)
+        await tx.garageVehicle.update({ where: { id: b.aracId }, data: { expectedPriceTl: BigInt(fiyat) } });
+      const nakit = b.aracId && b.nakit ? b.nakit : null;
       await tx.demand.update({
         where: { id: demandId },
         data: {
           tradeVehicleId: b.aracId,
-          tradeCashTl: b.aracId && b.nakit ? BigInt(b.nakit) : null,
-          // Garajdan araç konunca "Takas" alanı da evet olur (eşleşme ve süzgeç)
-          ...(b.aracId
-            ? {
-                data: { ...data, alanlar: { ...(data.alanlar ?? {}), takas: true } } as Prisma.InputJsonValue,
-              }
-            : {}),
+          tradeCashTl: nakit === null ? null : BigInt(nakit),
+          // Garajdan araç konunca "Takas" alanı da evet olur (eşleşme ve süzgeç), bütçe araç + nakittir
+          ...(b.aracId && fiyat ? takasVerisi(d.data, fiyat + (nakit ?? 0)) : {}),
         },
       });
       if (d.status === 'PUBLISHED') await this.outbox.add(tx, 'talep.guncellendi', { demandId });
@@ -893,11 +903,23 @@ export class GarageService {
 
   /** Araç bilgisi değişti: takasa konduğu yayındaki talepler dizinde yenilenir */
   private async takasDizini(tx: Tx, vehicleId: string) {
-    const ds = await tx.demand.findMany({
-      where: { tradeVehicleId: vehicleId, status: 'PUBLISHED' },
-      select: { id: true },
+    const v = await tx.garageVehicle.findUnique({
+      where: { id: vehicleId },
+      select: { expectedPriceTl: true },
     });
-    for (const d of ds) await this.outbox.add(tx, 'talep.guncellendi', { demandId: d.id });
+    const ds = await tx.demand.findMany({
+      where: { tradeVehicleId: vehicleId, status: { in: ['DRAFT', 'PUBLISHED', 'PASSIVE'] } },
+      select: { id: true, status: true, data: true, tradeCashTl: true },
+    });
+    for (const d of ds) {
+      // Beklenen fiyat değişince takaslı talebin iç bütçesi de değişir (araç + nakit)
+      if (v?.expectedPriceTl)
+        await tx.demand.update({
+          where: { id: d.id },
+          data: takasVerisi(d.data, Number(v.expectedPriceTl) + Number(d.tradeCashTl ?? 0)),
+        });
+      if (d.status === 'PUBLISHED') await this.outbox.add(tx, 'talep.guncellendi', { demandId: d.id });
+    }
   }
 
   // ── Talip olanlar (Karar 63) ──────────────────────────────────
@@ -1258,4 +1280,28 @@ export class GarageService {
         : 'belirtilmemiş',
     };
   }
+}
+
+/**
+ * Garajdan takaslı talebin verisi (Karar 62; sahip kuralı, 7 Aralık 2026): "Takas" alanı evet, bütün alternatiflerin
+ * bütçesi aracın beklenen fiyatı + nakit. Bütçe eşleşme ve sıralama içindir; herkese "Takas aracı + nakit" görünür.
+ */
+function takasVerisi(veri: unknown, toplam: number) {
+  const data = (veri ?? {}) as {
+    alanlar?: Record<string, unknown>;
+    alternatifler?: Record<string, unknown>[];
+  };
+  const alternatifler = (data.alternatifler?.length ? data.alternatifler : [{}]).map((a) => ({
+    ...a,
+    butce: { max: toplam },
+  }));
+  return {
+    data: {
+      ...data,
+      alanlar: { ...(data.alanlar ?? {}), takas: true },
+      alternatifler,
+    } as Prisma.InputJsonValue,
+    budgetMin: BigInt(toplam),
+    budgetMax: BigInt(toplam),
+  };
 }
