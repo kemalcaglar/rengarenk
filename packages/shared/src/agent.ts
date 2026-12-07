@@ -31,13 +31,14 @@ export const AI_BUDGET = {
 /**
  * Model boyları (Teknik tasarım §10): sınıflandırma gibi basit işlerde küçük, taslak ve neden analizinde büyük model.
  * Sağlayıcı başına tablo; canlıda AWS Bedrock (Karar 37, 57; 12 Kasım 2026). Bedrock kimlikleri AB bölgeler arası
- * çıkarım profilidir (`eu.` öneki: istek AB bölgelerinde kalır). Fiyatlar 1 milyon token başına USD; hesap açılınca
- * güncel fiyat listesiyle doğrulanır. Sahte sağlayıcı Bedrock tablosuyla sayar.
+ * çıkarım profilidir (`eu.` öneki: istek AB bölgelerinde kalır). İki boyda da Claude Haiku 5.5 (sahip kararı,
+ * 7 Aralık 2026: Türkçe metinde Nova'dan iyi, Nova Pro'dan ucuz); fiyatlar Bedrock Frankfurt konsolundaki AB fiyatı,
+ * 1 milyon token başına USD. Sahte sağlayıcı Bedrock tablosuyla sayar.
  */
 export const AI_MODELS = {
   bedrock: {
-    kucuk: { id: 'eu.amazon.nova-lite-v1:0', girdiUsd: 0.06, ciktiUsd: 0.24 },
-    buyuk: { id: 'eu.amazon.nova-pro-v1:0', girdiUsd: 0.8, ciktiUsd: 3.2 },
+    kucuk: { id: 'eu.anthropic.claude-haiku-5-5', girdiUsd: 0.11, ciktiUsd: 0.55 },
+    buyuk: { id: 'eu.anthropic.claude-haiku-5-5', girdiUsd: 0.11, ciktiUsd: 0.55 },
   },
   vertex: {
     kucuk: { id: 'gemini-2.5-flash', girdiUsd: 0.3, ciktiUsd: 2.5 },

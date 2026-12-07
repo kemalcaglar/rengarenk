@@ -126,7 +126,7 @@ const schema = z.object({
   APNS_TOPIC: z.string().default('com.rengarenksite.app'),
   /**
    * Yapay zekâ sağlayıcısı (T11, Karar 41, 57): none (çağrı yapılmaz, ajan kural metinlerini kullanır), fake (yerel
-   * deneme; maliyet tahminle sayılır), bedrock (AWS Bedrock, Amazon Nova; canlı), vertex (Google Vertex AI Gemini).
+   * deneme; maliyet tahminle sayılır), bedrock (AWS Bedrock, Claude Haiku 5.5; canlı), vertex (Google Vertex AI Gemini).
    * İstekler her zaman maskelenir.
    */
   AI_PROVIDER: z.enum(['none', 'fake', 'bedrock', 'vertex']).default('none'),

@@ -337,7 +337,7 @@ pnpm format        # Biome ile biçimlendir
   ortamı); imajlar sunucuda derlenir, `.env.prod` yalnızca sunucuda, 443/22 yalnızca sahibin IP adresine. İade yürütücü
   modülüne `PricingCoreModule` eklendi (sahip onayıyla; `test/refund-executor-module.test.ts` modülü canlıdaki gibi kurar).
   Yapay zekâ
-  AWS Bedrock (`AI_PROVIDER=bedrock`, `BedrockAiProvider` Converse API, model tablosu `AI_MODELS.bedrock` Nova Lite/Pro
+  AWS Bedrock (`AI_PROVIDER=bedrock`, `BedrockAiProvider` Converse API, model tablosu `AI_MODELS.bedrock`, 7 Aralık 2026'dan beri iki boyda Claude Haiku 5.5
   `eu.` profili; Vertex de duruyor, `aiCostMicroUsd(sağlayıcı, boy, …)`). AWS Activate Founders kabul edildi: 1.000 USD kredi
   (21 Kasım 2026; Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden). Tanıtım sayfası `deploy/tanitim` (Güzel Hosting, cPanel).
   API'de 216 test.

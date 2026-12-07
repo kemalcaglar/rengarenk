@@ -3,7 +3,7 @@ import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-r
 import type { Env } from '../config/env.js';
 
 export interface AiProviderRequest {
-  /** Sağlayıcıdaki model kimliği (eu.amazon.nova-lite-v1:0, gemini-2.5-flash) */
+  /** Sağlayıcıdaki model kimliği (eu.anthropic.claude-haiku-5-5, gemini-2.5-flash) */
   model: string;
   system: string;
   /** Maskelenmiş istek */
@@ -59,7 +59,7 @@ export interface BedrockConverseClient {
 }
 
 /**
- * AWS Bedrock (Amazon Nova), Converse API (docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).
+ * AWS Bedrock (Claude Haiku 5.5; Nova da çalışır), Converse API (docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).
  * Bölge Frankfurt; model kimlikleri AB çıkarım profili (`eu.`), istek AB bölgelerinde kalır (Karar 37, 57). Anahtar
  * yalnızca bedrock:InvokeModel yetkili ayrı bir IAM kullanıcısına aittir.
  */
@@ -79,12 +79,18 @@ export class BedrockAiProvider implements AiProvider {
   }
 
   async generate(q: AiProviderRequest): Promise<AiProviderResult> {
+    const claude = q.model.includes('anthropic.claude');
     const r = await this.client.send(
       new ConverseCommand({
         modelId: q.model,
         system: [{ text: q.system }],
         messages: [{ role: 'user', content: [{ text: kullaniciMetni(q) }] }],
-        inferenceConfig: { temperature: 0.2, maxTokens: q.maxOutputTokens },
+        // Claude Haiku 5.5 sıcaklık ayarını kabul etmez; düşünme varsayılan açıktır ve kısa yanıt payını (80–600 token)
+        // tüketir. Bu görevler kısa sınıflandırma ve taslak olduğu için düşünme kapalı (araç çağrısı yok).
+        inferenceConfig: claude
+          ? { maxTokens: q.maxOutputTokens }
+          : { temperature: 0.2, maxTokens: q.maxOutputTokens },
+        ...(claude ? { additionalModelRequestFields: { thinking: { type: 'disabled' } } } : {}),
       }),
     );
     const text = (r.output?.message?.content ?? [])
