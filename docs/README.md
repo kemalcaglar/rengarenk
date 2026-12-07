@@ -1,7 +1,7 @@
 # Belgeler
 
 Bu klasördeki dosyalar, Claude'da tutulan ürün kapsam dokümanının ve tasarımların kopyasıdır; iki taraf en son
-22 Kasım 2026'da eşitlendi. Amaç, IDE içinde çalışırken her şeyin depoda okunabilir olmasıdır.
+7 Aralık 2026'da eşitlendi. Amaç, IDE içinde çalışırken her şeyin depoda okunabilir olmasıdır.
 
 - Ürün kapsam dokümanı (asıl kaynak, 7 sekme): https://claude.ai/artifact/RMkAC6ibrZAduxGnkhdLNK
 - Tasarımlar (canlı tuval): https://claude.ai/artifact/RyR9zdEhL6JcTHgL5tDS72

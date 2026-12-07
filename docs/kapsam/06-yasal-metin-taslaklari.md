@@ -1,6 +1,6 @@
 # Yasal metin taslakları
 
-Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi; şirket alanları şahıs işletmesine göre, dolu sürüm depoda tutulmaz) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
+Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi; şirket alanları şahıs işletmesine göre, dolu sürüm depoda tutulmaz; 7 Aralık 2026'da Garajım satırları ve künye eklendi) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
 
 Yayına girecek her metin yönetim konsolunda sürümlü tutulur ve kullanıcının hangi sürümü ne zaman onayladığı saklanır (Karar 46).
 
