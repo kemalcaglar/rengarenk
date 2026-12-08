@@ -62,8 +62,8 @@ const tarih = (iso: string) =>
 const kalanGun = (iso: string) => Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
 /**
- * Haklarım ve ödemeler (tasarım: Haklarim.dc.html; Karar 12, 31, 39). Sepet, fatura bilgileri, PayTR ödeme çerçevesi,
- * Karar 39 onayları. Tasarımdan fark: ödeme çerçevesi "Siparişi onayla ve öde" düğmesinden sonra açılır (PayTR
+ * Haklarım ve ödemeler (tasarım: Haklarim.dc.html; Karar 12, 31, 39). Sepet, fatura bilgileri, iyzico ödeme çerçevesi,
+ * Karar 39 onayları. Tasarımdan fark: ödeme çerçevesi "Siparişi onayla ve öde" düğmesinden sonra açılır (ödeme kuruluşu
  * çerçevesi siparişin tutarıyla oluşturulur); kart bilgileri çerçevenin içinde girilir ve Rengarenk'e gelmez.
  */
 export default function Haklarim() {

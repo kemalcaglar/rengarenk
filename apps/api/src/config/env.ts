@@ -23,10 +23,16 @@ const schema = z.object({
    */
   EIDS_PROVIDER: z.enum(['none', 'fake']).default('none'),
   /**
-   * Web ödemesi (Karar 12.7): none ödeme kapalı (PayTR sözleşmesi gelene kadar canlı), paytr gerçek iFrame API,
-   * fake geliştirme ve test için kendi sahte ödeme sayfası (canlıda yalnızca KAPALI_TEST=1).
+   * Web ödemesi (Karar 12.7): none ödeme kapalı (iyzico sözleşmesi gelene kadar canlı), iyzico gerçek ödeme formu
+   * (8 Aralık 2026 sahip kararı: PayTR başvuruyu kabul etmedi), paytr eski bağdaştırıcı, fake geliştirme ve test için kendi
+   * sahte ödeme sayfası (canlıda yalnızca KAPALI_TEST=1).
    */
-  PAYMENT_PROVIDER: z.enum(['none', 'fake', 'paytr']).default('none'),
+  PAYMENT_PROVIDER: z.enum(['none', 'fake', 'paytr', 'iyzico']).default('none'),
+  /** iyzico üye işyeri API anahtarı ve gizli anahtarı (merchant panelinde Ayarlar › Firma ayarları) */
+  IYZICO_API_KEY: z.string().optional(),
+  IYZICO_SECRET_KEY: z.string().optional(),
+  /** iyzico ortamı: sandbox (sandbox-api.iyzipay.com, sahte kartlar) ya da canli (api.iyzipay.com) */
+  IYZICO_ORTAM: z.enum(['sandbox', 'canli']).default('sandbox'),
   PAYTR_MERCHANT_ID: z.string().optional(),
   PAYTR_MERCHANT_KEY: z.string().optional(),
   PAYTR_MERCHANT_SALT: z.string().optional(),
@@ -79,11 +85,14 @@ const schema = z.object({
    * paytr gerçek (PayTR iade API), fake geliştirme ve test (canlıda kullanılamaz). PayTR mağaza bilgileri bu süreç için
    * ayrı adla (`IADE_PAYTR_*`) ve ayrı ortam dosyasıyla verilir; API ve işçi bu değişkenleri okumaz.
    */
-  REFUND_PROVIDER: z.enum(['none', 'fake', 'paytr']).default('none'),
+  REFUND_PROVIDER: z.enum(['none', 'fake', 'paytr', 'iyzico']).default('none'),
   IADE_YURUTUCU: z.enum(['0', '1']).default('0'),
   IADE_PAYTR_MERCHANT_ID: z.string().optional(),
   IADE_PAYTR_MERCHANT_KEY: z.string().optional(),
   IADE_PAYTR_MERCHANT_SALT: z.string().optional(),
+  /** iyzico iadesi (yalnızca iade yürütücü süreci okur); ortam IYZICO_ORTAM ile aynı kurala uyar */
+  IADE_IYZICO_API_KEY: z.string().optional(),
+  IADE_IYZICO_SECRET_KEY: z.string().optional(),
   /** RevenueCat panelinde bildirim (webhook) için tanımlanan Authorization değeri */
   REVENUECAT_WEBHOOK_AUTH: z.string().min(24).optional(),
   /**
@@ -279,9 +288,15 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     // Gerçek fatura yalnızca gerçek tahsilata kesilir
     if (
       e.NILVERA_ORTAM === 'canli' &&
-      (e.NODE_ENV !== 'production' || e.PAYMENT_PROVIDER !== 'paytr' || e.PAYTR_TEST_MODE === '1')
+      (e.NODE_ENV !== 'production' ||
+        !(
+          (e.PAYMENT_PROVIDER === 'paytr' && e.PAYTR_TEST_MODE === '0') ||
+          (e.PAYMENT_PROVIDER === 'iyzico' && e.IYZICO_ORTAM === 'canli')
+        ))
     )
-      throw new Error('Nilvera canlı ortamı yalnızca canlıda ve gerçek PayTR ödemesiyle kullanılabilir');
+      throw new Error(
+        'Nilvera canlı ortamı yalnızca canlıda ve gerçek ödemeyle (iyzico canlı) kullanılabilir',
+      );
     // Ortak test ortamına gerçek müşteri bilgisi gitmez
     if (e.NILVERA_ORTAM === 'test' && e.NODE_ENV === 'production' && e.KAPALI_TEST !== '1')
       throw new Error('Nilvera test ortamı canlıda yalnızca kapalı testte kullanılabilir');
@@ -330,6 +345,16 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   ) {
     throw new Error('PayTR için PAYTR_MERCHANT_ID, PAYTR_MERCHANT_KEY ve PAYTR_MERCHANT_SALT gerekli');
   }
+  if (e.PAYMENT_PROVIDER === 'iyzico' && !(e.IYZICO_API_KEY && e.IYZICO_SECRET_KEY))
+    throw new Error('iyzico için IYZICO_API_KEY ve IYZICO_SECRET_KEY gerekli');
+  // iyzico sandbox'ı yalnızca geliştirmede ve kapalı testte (gerçek para çekilmez, sahte kartlar)
+  if (
+    e.NODE_ENV === 'production' &&
+    e.KAPALI_TEST !== '1' &&
+    (e.PAYMENT_PROVIDER === 'iyzico' || e.REFUND_PROVIDER === 'iyzico') &&
+    e.IYZICO_ORTAM !== 'canli'
+  )
+    throw new Error('Canlıda iyzico sandbox ortamı kullanılamaz (IYZICO_ORTAM=canli)');
   if (e.META_PROVIDER === 'capi' && !(e.META_PIXEL_ID && e.META_CAPI_TOKEN))
     throw new Error('Meta Conversions API için META_PIXEL_ID ve META_CAPI_TOKEN gerekli');
   if (e.AI_PROVIDER === 'bedrock' && !(e.BEDROCK_ACCESS_KEY_ID && e.BEDROCK_SECRET_ACCESS_KEY))

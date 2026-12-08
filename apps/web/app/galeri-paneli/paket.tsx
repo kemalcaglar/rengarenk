@@ -109,7 +109,7 @@ function ozellikler(p: PaketSecenek) {
 
 /**
  * Galeri paneli › Paket ve faturalar (GaleriPanel.dc.html; Karar 12.2, 12.4, 12.7, 39). Paket yalnızca web'den, yalnızca
- * galeri sahibi tarafından alınır; kart PayTR'de saklanır ve dönem sonunda kendiliğinden yenilenir. Üst pakete geçiş
+ * galeri sahibi tarafından alınır; kart iyzico'da saklanır ve dönem sonunda kendiliğinden yenilenir. Üst pakete geçiş
  * hemen (kalan sürenin farkı), alt paket ve aylık/yıllık değişikliği sonraki dönemde; iptal dönem sonunda geçerli.
  */
 export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: () => void }) {

@@ -239,9 +239,18 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   hazır: Hakkımızda, Teslimat ve iade şartları, Gizlilik politikası, Mesafeli satış sözleşmesi, alt bilgide Visa,
   Mastercard ve "iyzico ile Öde" logoları. Hem tanıtım sitesinde (rengarenksite.com) hem uygulamanın sitesinde.
 - Senin yapacakların: Konsol › Yasal metinler'de yeni taslakları yayınla (Kullanım koşulları, KVKK aydınlatma, Ön
-  bilgilendirme ve yeni Teslimat ve iade şartları); tanıtım paketini (`Rengarenk Proje Harici	anitimengarenksite-tanitim.zip`)
+  bilgilendirme ve yeni Teslimat ve iade şartları); tanıtım paketini (`Rengarenk Proje Harici	anitim
+engarenksite-tanitim.zip`)
   Güzel Hosting'e yükle; iyzico başvurusunda site adresi rengarenksite.com.
-- Kalan: iyzico bağdaştırıcısı (ödeme formu, kart saklama, bildirim). İade yürütücüsü de bağlanacağı için önce sana sorulur.
+- iyzico bağdaştırıcısı yazıldı (8 Aralık 2026, onayınla; iade yürütücüsü dahil). Gerçek iyzico'yla denemek için sandbox
+  anahtarları gerekiyor; ayrıca iyzico'dan kart saklama ve saklı karttan 3D'siz çekim açılmalı (abonelik yenilemesi).
+  Ayrıntı `docs/YAPILACAKLAR.md` 18. adım.
+
+### Teknik özelliklerde işlem geçmişi (8 Aralık 2026)
+- Konsol › Katalog › Teknik özellikler › "İşlem geçmişi": elle girdiğin bütün kayıtlar (araç, kasa, paket, vites, kim,
+  ne zaman), "Ayrıntı" ile değerler ve donanım. Etkin kaydı "Kaldır", kaldırılanı "Geri getir"; düzenlenmiş bir kaydı geri
+  getirirsen düzenleme geri alınır. Aynı liste düzenleyicinin altında yalnızca o motor için de var.
+- Test: bir kaydı düzenle, geçmişte eski kaydı "Düzenlemeyi geri al" ile geri getir; talep sayfasında eski değer görünmeli.
 - Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.

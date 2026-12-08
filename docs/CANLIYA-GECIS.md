@@ -172,8 +172,17 @@ Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
 Bunlar gelmeden site satın alma kapalı açılabilir.
 
 - [ ] **iyzico (web ödemesi ve galeri aboneliği; 8 Aralık 2026'da PayTR'nin yerine, PayTR başvuruyu kabul etmedi).**
-  Web sitesi ölçütleri ve sıradaki işler `docs/YAPILACAKLAR.md` 18. adımda. Aşağıdaki PayTR adımları iyzico'ya göre
-  yeniden yazılacak (bildirim adresi, kart saklama, test kipi).
+  Web sitesi ölçütleri ve sıradaki işler `docs/YAPILACAKLAR.md` 18. adımda. Bağdaştırıcı hazır (8 Aralık 2026):
+  ödeme formu çerçevede açılır, dönüş `https://api.rengarenksite.com/odeme/iyzico/donus/<sipariş>`, sonuç imzalı sorguyla
+  alınır; dönüş gelmezse işçi formun anahtarıyla sorar. İade yürütücüsü iyzico'nun iade ucuna (ödeme no'suyla) bağlı.
+  1. iyzico'ya şirketle üye işyeri başvurusu (site: rengarenksite.com).
+  2. iyzico'dan (entegrasyon@iyzico.com) iste: (a) ödeme formunda kart saklama ve `cardUserKey`/`cardToken` dönüşü,
+     (b) saklı karttan 3D'siz çekim (galeri aboneliğinin otomatik yenilemesi), (c) isteğe bağlı bildirim (webhook) imzası.
+     (a) ve (b) açılmazsa abonelik yine alınır, ama yenilemede galeri sahibi ödemeyi elle yapar.
+  3. Sandbox anahtarlarını (merchant panel › Ayarlar) gizli klasöre koy; Claude test sunucusunda
+     `PAYMENT_PROVIDER=iyzico`, `IYZICO_ORTAM=sandbox` ile dener (test kartı 5528 7900 0000 0008, 3D kodu 123456).
+  4. Canlı anahtarlar gelince `IYZICO_ORTAM=canli`; iade için `.env.iade`'ye `REFUND_PROVIDER=iyzico` ve `IADE_IYZICO_*`
+     (açılması iade akışına dokunduğu için senin onayınla).
 - [ ] ~~**PayTR (web ödemesi ve galeri aboneliği).**~~ Yapılmayacak.
   1. PayTR'ye şirketle üye işyeri başvurusu yap. Sitede yasal metinlerin yayında olması istenir.
   2. Mağaza panelinde bildirim adresi: `https://api.rengarenksite.com/odeme/bildirim`.
@@ -184,9 +193,9 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
     onayınla yapılır.
 - [ ] **e-Arşiv fatura entegratörü.** Fatura kesilmeden satış açılmaz.
   - Kod hazır: Nilvera bağdaştırıcısı test ortamında denendi (2 Aralık 2026). Sözleşme imzalandı, canlı hesap ve API
-    anahtarı hazır (6 Aralık 2026; gizli klasörde `nilvera-api-key.txt`). PayTR gerçeğe geçene kadar canlı fatura kapalı.
+    anahtarı hazır (6 Aralık 2026; gizli klasörde `nilvera-api-key.txt`). iyzico gerçeğe geçene kadar canlı fatura kapalı.
   - Açarken `.env.prod`: `EARSIV_PROVIDER=nilvera`, `NILVERA_ORTAM=canli`, `NILVERA_API_KEY`, `NILVERA_EARSIV_SERI=ARR`,
-    `NILVERA_EFATURA_SERI=RGR`. Canlı ortam yalnızca gerçek PayTR ödemesiyle açılır (`env.ts` denetler).
+    `NILVERA_EFATURA_SERI=RGR`. Canlı ortam yalnızca gerçek iyzico ödemesiyle açılır (`env.ts` denetler).
   - İade belgesi hazır: kullanılmamış bireysel satış 7 gün içindeyse e-Arşiv iptal edilir; gider pusulası ve kurumsal
     alıcının iade faturası Konsol › Ödemeler › İadeler'e elle yüklenir (YAPILACAKLAR 19. adım).
 - [ ] **Apple Developer Program.** Apple, şahıs şirketlerinin "bireysel" hesapla kaydolmasını istiyor; o zaman mağazada

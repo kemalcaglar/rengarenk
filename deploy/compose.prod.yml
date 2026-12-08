@@ -37,8 +37,8 @@ services:
     command: ["node", "dist/worker.js"]
     depends_on: { postgres: { condition: service_healthy } }
 
-  # İade yürütücü (Teknik tasarım §7, kilit 2): yalnızca Sahibin onayladığı iadeleri yürütür. PayTR iade bilgileri
-  # (IADE_PAYTR_*) yalnızca bu kapsayıcının ayrı ortam dosyasındadır; API ve işçi bu dosyayı okumaz.
+  # İade yürütücü (Teknik tasarım §7, kilit 2): yalnızca Sahibin onayladığı iadeleri yürütür. iyzico iade bilgileri
+  # (IADE_IYZICO_*) yalnızca bu kapsayıcının ayrı ortam dosyasındadır; API ve işçi bu dosyayı okumaz.
   iade-yurutucu:
     <<: *app
     image: ghcr.io/kemalcaglar/rengarenk-api:${TAG}

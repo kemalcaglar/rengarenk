@@ -18,7 +18,7 @@ const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   `img-src 'self' data: blob: ${API} https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.tr`,
   `connect-src 'self' ${API} ${API.replace(/^http/, 'ws')} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net`,
-  `frame-src 'self' ${API} https://www.paytr.com https://www.googletagmanager.com https://*.doubleclick.net`,
+  `frame-src 'self' ${API} https://*.iyzipay.com https://*.iyzico.com https://www.paytr.com https://www.googletagmanager.com https://*.doubleclick.net`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

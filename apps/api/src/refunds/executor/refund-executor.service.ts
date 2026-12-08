@@ -130,16 +130,18 @@ export class RefundExecutorService {
         },
         tx,
       );
-      return { refund, order: o };
+      return { refund, order: o, ref: odeme.providerRef };
     });
     if ('atla' in hazir) return null;
     if ('neden' in hazir) return this.reddet(approvalId, hazir.neden as string);
 
-    const { refund, order } = hazir;
+    const { refund, order, ref } = hazir;
     const sonuc = await this.gateway.refund({
       oid: order.no,
+      paymentRef: ref,
       amountKurus: Number(refund.amountKurus),
       referenceNo: refund.referenceNo as string,
+      userIp: order.userIp,
     });
 
     if (sonuc.status === 'unknown') {
@@ -147,10 +149,11 @@ export class RefundExecutorService {
         await tx.refund.update({
           where: { id: refund.id },
           data: {
-            failReason: `Sonuç belirsiz: ${sonuc.message ?? ''}; PayTR panelinden kontrol edilmeli`.slice(
-              0,
-              300,
-            ),
+            failReason:
+              `Sonuç belirsiz: ${sonuc.message ?? ''}; ödeme kuruluşunun panelinden kontrol edilmeli`.slice(
+                0,
+                300,
+              ),
           },
         });
         await this.outbox.add(tx, 'iade.belirsiz', { refundId: refund.id, orderId: order.id });

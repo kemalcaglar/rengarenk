@@ -12,6 +12,7 @@ const ALWAYS_OPEN = [
   '/flags',
   '/docs',
   '/odeme/bildirim',
+  '/odeme/iyzico',
   '/odeme/magaza',
   '/eposta/geri-bildirim',
   '/iletisim/ayril',

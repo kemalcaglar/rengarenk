@@ -1,0 +1,95 @@
+.kutu1 {
+  display: grid;
+  gap: 10px;
+}
+.arac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.ara {
+  flex: 1 1 280px;
+  border: 1px solid #d5dae5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+.secim {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.satir {
+  padding: 14px 18px;
+  display: grid;
+  gap: 10px;
+}
+.soluk {
+  background: #f7f8fb;
+}
+.ust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bilgi {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 360px;
+  font-size: 14px;
+}
+.alt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.etkin {
+  background: #dff7ea;
+  color: #116b3c;
+}
+.kaldirildi {
+  background: #eceff5;
+  color: #4b5366;
+}
+.dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.kirmizi {
+  color: #c2334d;
+  border-color: #f0c4cd;
+}
+.ayrinti {
+  border-top: 1px solid #eef0f5;
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+.degerler {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 18px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.degerler div {
+  display: flex;
+  gap: 6px;
+}
+.degerler dt {
+  color: var(--muted);
+}
+.degerler dd {
+  margin: 0;
+  font-weight: 700;
+}
+.donanim {
+  margin: 0;
+  font-size: 13.5px;
+}

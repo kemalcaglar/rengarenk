@@ -1980,8 +1980,10 @@ model Order {
   /// Mağaza satışında işlem no (App Store / Google Play transaction id); aynı satış iki kez işlenmez
   externalId     String?     @unique @map("external_id")
   subscriptionId String?     @map("subscription_id") @db.Uuid
-  /// paytr | fake
+  /// paytr | iyzico | fake
   provider       String
+  /// iyzico ödeme formunun anahtarı (token): dönüş gelmezse işçi sonucu bununla sorar
+  providerToken  String?     @map("provider_token")
   /// @pii Ödeme kuruluşuna giden müşteri IP'si
   userIp         String?     @map("user_ip")
   failReason     String?     @map("fail_reason")
@@ -2026,6 +2028,8 @@ model Payment {
   failCode    String?  @map("fail_code")
   failMessage String?  @map("fail_message")
   testMode    Boolean  @default(false) @map("test_mode")
+  /// Ödeme kuruluşundaki ödeme no'su (iyzico paymentId; iade bununla yapılır)
+  providerRef String?  @map("provider_ref")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   order Order @relation(fields: [orderId], references: [id])

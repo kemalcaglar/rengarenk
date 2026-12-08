@@ -133,7 +133,7 @@ export default function Entegrasyonlar() {
   const src = (keys: string[]) => (d?.sources ?? []).filter((s) => keys.includes(s.key));
   const kartlar: Kart[] = d
     ? [
-        bekleyen('PayTR', 'Web ödemeleri ve abonelikler'),
+        bekleyen('iyzico', 'Web ödemeleri ve abonelikler (kayıtlı kartla yenileme)'),
         bekleyen('App Store ve Google Play', 'Mobil satın alma · RevenueCat üzerinden'),
         bekleyen('e-Arşiv fatura entegratörü', 'Fatura kesme'),
         {

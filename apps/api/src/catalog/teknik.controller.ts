@@ -21,6 +21,7 @@ const yil = z.coerce.number().int().min(1900).max(2100);
 const durumSchema = z.enum(['acik', 'kapali']).optional();
 const metinSchema = z.object({ metin: z.string().trim().min(1).max(20_000) }).strict();
 const kararSchema = z.object({ durum: z.enum(['duzeltildi', 'reddedildi']) }).strict();
+const gecmisSorgu = z.object({ model: z.uuid().optional() }).strict();
 const yilSorgu = z
   .object({
     yilBas: yil.optional(),
@@ -152,6 +153,21 @@ export class StaffTeknikController {
     @Body(new ZodPipe(ekleSchema)) b: z.output<typeof ekleSchema>,
   ) {
     return this.teknik.ekle(id, b, req.staff.staff.id, req.ip);
+  }
+
+  /** İşlem geçmişi: elle girilen kayıtlar (etkin ve kaldırılmış), en yeni önce; `model` verilirse yalnızca o sürüm */
+  @Get('gecmis')
+  @RequirePermission('kategori.ayarla')
+  gecmis(@Query(new ZodPipe(gecmisSorgu)) q: z.output<typeof gecmisSorgu>) {
+    return this.teknik.gecmis(q.model ?? null);
+  }
+
+  /** Kaldırılmış kaydı geri getirir (düzenlemeyle kaldırıldıysa yerine gelen kayıt kaldırılır) */
+  @Post('duzeltme/:id/geri-getir')
+  @HttpCode(200)
+  @RequirePermission('kategori.ayarla')
+  geriGetir(@Req() req: StaffRequest, @Param('id', new ParseUUIDPipe()) id: string) {
+    return this.teknik.geriGetir(id, req.staff.staff.id, req.ip);
   }
 
   @Post('duzeltme/:id/kaldir')

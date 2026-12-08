@@ -41,7 +41,7 @@ import { OutboxService } from '../outbox/outbox.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
 import { CouponService } from './coupon.service.js';
 import { type Kalem, kalemler } from './order-item.js';
-import { GALLERY_EXTRAS, OrdersService, siparisNo } from './orders.service.js';
+import { adresOf, GALLERY_EXTRAS, OrdersService, siparisNo } from './orders.service.js';
 import { FakePayment, PaymentProviderFactory } from './providers.js';
 import { SubscriptionBilling } from './subscription-billing.js';
 
@@ -395,7 +395,10 @@ export class SubscriptionsService {
     return { no, odemeAdresi: `${this.env.API_PUBLIC_URL}/odeme/kart/${no}`, toplamKurus: toplam };
   }
 
-  /** Kart sayfası: PayTR'de kart formu doğrudan PayTR'ye gönderilir; sahte sağlayıcıda sahte sayfaya yönlenir */
+  /**
+   * Kart sayfası: iyzico'da kart kaydeden ödeme formuna yönlenir; PayTR'de kart formu doğrudan PayTR'ye gönderilir;
+   * sahte sağlayıcıda sahte sayfaya yönlenir.
+   */
   async cardPage(no: string): Promise<{ yonlendir?: string; html?: string }> {
     const o = await this.db.order.findUnique({
       where: { no },
@@ -406,18 +409,27 @@ export class SubscriptionsService {
     if (provider instanceof FakePayment) return { yonlendir: `/odeme/sahte/${encodeURIComponent(no)}` };
     if (o.status !== 'PENDING') return { html: sayfa('<p>Bu sipariş artık beklemede değil.</p>') };
     const b = o.billing as Billing;
-    const form = provider.cardForm({
+    const baslat = await provider.cardCheckout({
       oid: o.no,
       amountKurus: Number(o.totalKurus),
       email: b.eposta,
       userIp: o.userIp ?? '127.0.0.1',
       basket: kalemler(o.items).map((k) => [k.ad, (k.birimKurus / 100).toFixed(2), k.adet]),
       userName: b.ad,
-      userAddress: `${b.ilce} / ${b.il}`,
+      userAddress: adresOf(b),
       userPhone: o.user.phone,
+      userId: o.userId,
+      city: b.il,
       ...this.orders.returnUrls(o.no, true),
       utoken: o.subscription?.cardToken ? this.billing.box.open(o.subscription.cardToken) : null,
     });
+    // iyzico: kart kaydeden ödeme formuna yönlenir; formun anahtarı siparişe yazılır (dönüş gelmezse işçi sorar)
+    if (!('form' in baslat)) {
+      if (baslat.token)
+        await this.db.order.update({ where: { id: o.id }, data: { providerToken: baslat.token } });
+      return { yonlendir: baslat.url };
+    }
+    const form = baslat.form;
     const gizli = Object.entries(form.fields)
       .map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`)
       .join('');
@@ -682,12 +694,19 @@ ${alan('Kart numarası', 'card_number', 'inputmode="numeric" maxlength="16" auto
         userIp: o.userIp ?? '127.0.0.1',
         basket: kalemler(o.items).map((k) => [k.ad, (k.birimKurus / 100).toFixed(2), k.adet]),
         userName: b.ad,
-        userAddress: `${b.ilce} / ${b.il}`,
+        userAddress: adresOf(b),
         userPhone: o.user.phone,
+        userId: o.userId,
+        city: b.il,
         ...this.orders.returnUrls(o.no, true),
         utoken,
         ctoken: kart.ctoken,
       });
+      // iyzico sonucu yanıtta verir (bildirim gelmez): ödeme kaydı ve dönem aynı yoldan işlenir
+      if (r.notification) {
+        await this.orders.isle(r.notification);
+        return r.status;
+      }
       if (r.status === 'failed') return fail(r.message ?? 'Kart reddedildi');
       // Sahte sağlayıcı bildirimi kendisi gönderir (gerçekte PayTR bildirim adresine yollar)
       if (provider instanceof FakePayment) {

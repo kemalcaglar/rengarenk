@@ -24,7 +24,7 @@ olarak açık (aşağıda); açılıştan önce canlı sunucu olur. Denemeler bu
    `rengarenk` AWS CLI profiliyle (IAM kullanıcısı `rengarenk-kurulum`). Docker Engine ve compose eklentisi. `deploy` adında bir kullanıcı, `/srv/rengarenk` klasörü.
 2. **DNS:** `rengarenksite.com`, `www`, `api`, `yonetim` kayıtları uygulama sunucusunun IP adresine.
 3. **Dosyalar:** bu klasördeki `compose.prod.yml` ve `Caddyfile` → `/srv/rengarenk/`.
-4. **Ortam değişkenleri:** `.env.prod.example`'dan `/srv/rengarenk/.env.prod`. İade yürütücü için ayrıca `.env.iade.example`'dan `/srv/rengarenk/.env.iade` (yalnızca `iade-yurutucu` kapsayıcısı okur; PayTR iade bilgileri yalnızca burada). Değerlerin SOPS ile
+4. **Ortam değişkenleri:** `.env.prod.example`'dan `/srv/rengarenk/.env.prod`. İade yürütücü için ayrıca `.env.iade.example`'dan `/srv/rengarenk/.env.iade` (yalnızca `iade-yurutucu` kapsayıcısı okur; iyzico iade bilgileri yalnızca burada). Değerlerin SOPS ile
    şifreli kopyası depoya konacak (`deploy/secrets.prod.enc.env`; henüz kurulmadı, `docs/CANLIYA-GECIS.md` bölüm 5). Canlı kipte API
    eksik değerle açılmaz; neyin eksik olduğunu günlüğe yazar.
 5. **Dosya deposu anahtarları:** `seaweedfs.s3.example.json`'dan `/srv/rengarenk/seaweedfs.s3.json`.

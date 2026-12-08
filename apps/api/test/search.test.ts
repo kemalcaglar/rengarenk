@@ -652,6 +652,41 @@ describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kas�
     expect((await motorlar({ vites: ['otomatik'] }))[0]?.ozet.tork).toEqual([320, 320]);
     expect((await ekle({ yerine: r.body.id, degerler: { tork: [1, 1] } })).status).toBe(409);
 
+    // İşlem geçmişi ve geri alma (sahip isteği, 8 Aralık 2026): düzenlenen kaydı geri getirmek düzenlemeyi geri alır
+    const gecmis = async () =>
+      (await staffCall(app, 'GET', `/staff/catalog/teknik/gecmis?model=${model.id}`, undefined, owner))
+        .body as { id: string; durum: string; yerineGelen: string | null; ekleyen: string | null }[];
+    const geriGetir = async (id: string) =>
+      (await staffCall(app, 'POST', `/staff/catalog/teknik/duzeltme/${id}/geri-getir`, {}, owner)).status;
+    const g1 = await gecmis();
+    const sira = (id: string) => g1.findIndex((k) => k.id === id);
+    expect(sira(d.body.id)).toBeGreaterThanOrEqual(0);
+    expect(sira(d.body.id)).toBeLessThan(sira(r.body.id));
+    expect(g1[sira(r.body.id)]).toMatchObject({ durum: 'kaldirildi', yerineGelen: d.body.id });
+    expect(g1[sira(d.body.id)]?.ekleyen).toBeTruthy();
+    expect(await geriGetir(d.body.id)).toBe(409);
+    const tork = async () =>
+      (
+        await staffCall(
+          app,
+          'GET',
+          `/staff/catalog/teknik/model/${model.id}?yilBas=2024&yilSon=2024&vites=otomatik`,
+          undefined,
+          owner,
+        )
+      ).body.sonuc?.tork;
+    expect(await geriGetir(r.body.id)).toBe(200);
+    expect(await tork()).toEqual([300, 300]);
+    const g2 = await gecmis();
+    expect(g2.find((k) => k.id === d.body.id)).toMatchObject({ durum: 'kaldirildi', yerineGelen: r.body.id });
+    expect(g2.find((k) => k.id === r.body.id)).toMatchObject({ durum: 'aktif', yerineGelen: null });
+    // Yeniden getirmek düzenlemeyi geri koyar
+    expect(await geriGetir(d.body.id)).toBe(200);
+    expect(await tork()).toEqual([320, 320]);
+    expect(
+      await db.auditLog.count({ where: { action: 'teknik_duzeltme_geri_getirildi', entityId: d.body.id } }),
+    ).toBe(1);
+
     // Araç seçimi: marka ve modeller
     const bmw = (await staffCall(app, 'GET', '/staff/catalog/teknik/markalar', undefined, owner)).body.find(
       (x: { ad: string }) => x.ad === 'BMW',

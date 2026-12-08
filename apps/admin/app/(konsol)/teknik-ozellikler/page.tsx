@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { tarih, yonetim } from '../../../lib/istemci';
 import { Duzenleyici } from './duzenleyici';
+import { Gecmis } from './gecmis';
 import stil from './page.module.css';
 
 const WEB = process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000';
@@ -41,7 +42,7 @@ interface Eksik {
   makeId: string | null;
 }
 
-type Tab = 'eksik' | 'acik' | 'kapali' | 'ara';
+type Tab = 'eksik' | 'acik' | 'kapali' | 'ara' | 'gecmis';
 const DURUM_AD = { acik: 'Açık', duzeltildi: 'Düzeltildi', reddedildi: 'Reddedildi' } as const;
 
 /**
@@ -64,7 +65,7 @@ export default function TeknikOzellikler() {
   const [surum, setSurum] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    if (tab === 'ara') return;
+    if (tab === 'ara' || tab === 'gecmis') return;
     if (tab === 'eksik') {
       setEksikler(null);
       yonetim<Eksik[]>('catalog/teknik/eksikler')
@@ -144,6 +145,7 @@ export default function TeknikOzellikler() {
             ['acik', 'Açık bildirimler'],
             ['kapali', 'Kapanan bildirimler'],
             ['ara', 'Araç ara ve bilgi gir'],
+            ['gecmis', 'İşlem geçmişi'],
           ] as const
         ).map(([k, ad]) => (
           <button key={k} type="button" className="k-chip" aria-pressed={tab === k} onClick={() => setTab(k)}>
@@ -151,6 +153,17 @@ export default function TeknikOzellikler() {
           </button>
         ))}
       </fieldset>
+
+      {tab === 'gecmis' ? (
+        <>
+          <p className={stil.metin1}>
+            Elle girdiğin bütün kayıtlar, en yeni önce. Etkin kaydı kaldırabilir, kaldırdığını geri
+            getirebilirsin; düzenlediğin bir kaydı geri getirirsen düzenleme geri alınır. Hiçbir kayıt
+            silinmez.
+          </p>
+          <Gecmis />
+        </>
+      ) : null}
 
       {tab === 'eksik' ? (
         eksikler === null ? (
@@ -318,7 +331,7 @@ export default function TeknikOzellikler() {
           </div>
           {surum ? <Duzenleyici key={surum} modelId={surum} /> : null}
         </>
-      ) : liste === null ? (
+      ) : tab === 'gecmis' ? null : liste === null ? (
         <div className="k-panel k-empty">Yükleniyor…</div>
       ) : liste.length === 0 ? (
         <div className="k-panel k-empty">

@@ -310,7 +310,16 @@ describe('yönetim girişi ayarları', () => {
     expect(() => loadEnv({ ...prod, EARSIV_PROVIDER: 'nilvera' })).toThrow('NILVERA_API_KEY');
     expect(() => loadEnv({ ...prod, ...nilvera })).toThrow('kapalı testte');
     expect(() => loadEnv({ ...prod, ...nilvera, KAPALI_TEST: '1' })).not.toThrow();
-    expect(() => loadEnv({ ...prod, ...nilvera, NILVERA_ORTAM: 'canli' })).toThrow('gerçek PayTR');
+    expect(() => loadEnv({ ...prod, ...nilvera, NILVERA_ORTAM: 'canli' })).toThrow('gerçek ödemeyle');
+    // iyzico (8 Aralık 2026): anahtarlar zorunlu; sandbox canlıda yalnızca kapalı testte; canlı fatura canlı iyzico ile
+    const iyzico = { PAYMENT_PROVIDER: 'iyzico', IYZICO_API_KEY: 'k', IYZICO_SECRET_KEY: 's' };
+    expect(() => loadEnv({ ...prod, PAYMENT_PROVIDER: 'iyzico' })).toThrow('IYZICO_API_KEY');
+    expect(() => loadEnv({ ...prod, ...iyzico })).toThrow('sandbox');
+    expect(() => loadEnv({ ...prod, ...iyzico, KAPALI_TEST: '1' })).not.toThrow();
+    expect(() => loadEnv({ ...prod, REFUND_PROVIDER: 'iyzico' })).toThrow('sandbox');
+    expect(() =>
+      loadEnv({ ...prod, ...iyzico, IYZICO_ORTAM: 'canli', ...nilvera, NILVERA_ORTAM: 'canli' }),
+    ).not.toThrow();
     expect(() => loadEnv({ ...prod, APPLE_AUTH_PROVIDER: 'fake' })).toThrow('sahte Apple');
     expect(() => loadEnv({ ...prod, USER_AUTH_PROVIDER: 'google' })).toThrow('USER_GOOGLE_CLIENT_ID');
     expect(() => loadEnv({ ...prod, VERIFY_CHANNELS: 'whatsapp,sms' })).toThrow('WHATSAPP_TOKEN');

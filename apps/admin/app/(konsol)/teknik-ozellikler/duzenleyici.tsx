@@ -23,6 +23,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { cx } from '../../../lib/cx';
 import { tarih, yonetim } from '../../../lib/istemci';
 import stil from './duzenleyici.module.css';
+import { Gecmis } from './gecmis';
 
 interface ModelVerisi {
   id: string;
@@ -404,6 +405,8 @@ export function Duzenleyici({
 
   if (!veri) return <div className="k-panel k-empty">{hata ?? 'Yükleniyor…'}</div>;
   const simdikiDonanim = anahtarlar(donanimDuzenle(veri.donanim).liste);
+  const kapsamlar = veri.duzeltmeler.map((d) => `${d.yillar.join('-')}|${d.paketId}|${d.vites}|${d.govde}`);
+  const ayniKapsam = new Set(kapsamlar).size < kapsamlar.length;
   return (
     <section className={`k-panel ${stil.kutu1}`} aria-label={`${veri.ad} teknik değerleri ve donanımı`}>
       <strong className={stil.metin1}>
@@ -840,6 +843,13 @@ export function Duzenleyici({
       </form>
 
       <h3 className={stil.baslik1}>Etkin kayıtlar</h3>
+      {ayniKapsam ? (
+        <p className={`k-note ${stil.metin23}`}>
+          Aynı araçlar (kasa, paket ve vites) için birden çok etkin kayıt var. Hepsi birlikte uygulanır: aynı
+          alanda en yeni kaydın değeri, donanımda en yeni donanımlı kayıt geçerli. Eskisini istemiyorsan
+          kaldır.
+        </p>
+      ) : null}
       {veri.duzeltmeler.length === 0 ? (
         <p className={stil.metin23}>Bu sürümde elle girilmiş kayıt yok.</p>
       ) : (
@@ -876,6 +886,10 @@ export function Duzenleyici({
           </div>
         ))
       )}
+      <details className={stil.gecmis}>
+        <summary>Bu sürümün işlem geçmişi (kaldırılan kayıtları geri getir)</summary>
+        <Gecmis modelId={modelId} degisti={yukle} />
+      </details>
     </section>
   );
 }

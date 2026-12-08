@@ -622,6 +622,23 @@ pnpm format        # Biome ile biçimlendir
   Tanıtım sitesi çok sayfalı: `deploy/tanitim/yap.py` gizli klasördeki dolu yasal metinden yasal sayfaları üretir
   (şirket bilgisi depoya girmez), ekran görüntüleri yerelde demo veriyle (`deploy/tanitim/kaynak/gorseller`). Ödeme kodu
   henüz PayTR'ye göre; iyzico bağdaştırıcısı ayrı iş (iade yürütücüsüne dokunacağı için önce sahibe sorulur).
+- **iyzico bağdaştırıcısı (8 Aralık 2026, sahip onayıyla, iade yürütücüsü dahil):** `PAYMENT_PROVIDER=iyzico`
+  (`IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_ORTAM` sandbox|canli; canlıda sandbox yalnızca `KAPALI_TEST=1`).
+  İstemci ve imza `apps/api/src/payments/iyzico.ts` (IYZWSv2; yanıt imzası doğrulanır), sağlayıcı `IyzicoPayment`
+  (`providers.ts`): ödeme formu çerçevede (`paymentPageUrl` + `iframe=true`), sepet her zaman tek kalem (v2 iade ödeme
+  no'suyla), dönüş `POST /odeme/iyzico/donus/:no` (`OrdersService.iyzicoDonus`: sonuç imzalı sorguyla, yoldaki sipariş
+  no'suyla aynı olmalı), dönüş gelmezse işçi `housekeeping` formun anahtarıyla (`orders.provider_token`) sorar; sonuç
+  işleme tek yerde `OrdersService.isle`. Ödeme no'su `payments.provider_ref` (ödeme satırı yalnızca eklenir, değer
+  eklemede). Abonelik: kart kaydeden form (`cardCheckout`), saklı karttan çekim `chargeStored` sonucu yanıtta verir
+  (`ChargeResult.notification`). iyzico kart anahtarlarını ve 3D'siz çekimi kendisi açmazsa yenileme "kayıtlı kart yok"
+  ile ödemesi beklenen duruma düşer. İade: `IyzicoRefund` (`refund-gateway.ts`, `REFUND_PROVIDER=iyzico`,
+  `IADE_IYZICO_*`), yanıt istekle uyuşmazsa "belirsiz". Testte iyzico sahte sunucusu `test/iyzico.test.ts`
+  (`vi.stubGlobal('fetch')`). Gerçek iyzico'yla henüz denenmedi.
+- **Teknik özelliklerde işlem geçmişi (8 Aralık 2026, sahip isteği):** konsol Katalog › Teknik özellikler › "İşlem
+  geçmişi" ve düzenleyicinin altında sürümün geçmişi (`gecmis.tsx`): bütün elle kayıtlar, etkin olan kaldırılır,
+  kaldırılan geri getirilir (`POST staff/catalog/teknik/duzeltme/:id/geri-getir`; düzenlenmiş kaydı geri getirmek yerine
+  gelen kaydı kaldırır, yani düzenlemeyi geri alır). Kayıt silinmez. Konsolda saatler Türkiye saatiyle (sunucu UTC).
+  API'de 291 test.
 - **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
   çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
   `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),

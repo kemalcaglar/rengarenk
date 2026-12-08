@@ -386,6 +386,7 @@ while (!stopping) {
       // Ödemeler: bekleyen e-Arşiv faturaları yeniden denenir, süresi geçen ödenmemiş siparişler iptal sayılır
       const od = await orders.housekeeping();
       if (od.iptal) log.log(`ödemeler: ${od.iptal} sipariş süresi doldu`);
+      if (od.iyzico) log.log(`ödemeler: ${od.iyzico} iyzico sonucu dönüşsüz alındı`);
       if (od.sessiz) log.warn(`ödemeler: ${od.sessiz} otomatik çekimin bildirimi gelmedi`);
       // Galeri abonelikleri (Karar 12.2, 12.7): dönem sonu yenileme ve yeniden deneme, hatırlatma, aylık hak döngüsü
       const ab = await subscriptions.renewDue();

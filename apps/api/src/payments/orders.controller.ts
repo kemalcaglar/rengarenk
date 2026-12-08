@@ -114,6 +114,16 @@ export class PaymentCallbackController {
     return res.send('OK');
   }
 
+  /**
+   * iyzico ödeme formunun dönüşü: tarayıcı formun anahtarını (token) POST eder. Sonuç iyzico'ya imzalı sorguyla sorulur;
+   * tarayıcı sonuç sayfasına yönlenir. Oturum istemez (iyzico'nun sayfasından gelinir).
+   */
+  @Post('iyzico/donus/:no')
+  async iyzicoDonus(@Param('no') no: string, @Body() body: Record<string, string>, @Res() res: Reply) {
+    const url = await this.orders.iyzicoDonus(no, typeof body?.token === 'string' ? body.token : undefined);
+    return res.redirect(url, 303);
+  }
+
   @Get('sahte/:no')
   async fakePage(@Param('no') no: string, @Res() res: Reply) {
     const html = await this.orders.fakePage(no);

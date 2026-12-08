@@ -304,8 +304,15 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
      yeni "Teslimat ve iade şartları"). Sahip onayıyla.
   2. [ ] Tanıtım sitesinin yeni paketini Güzel Hosting'e yükle (`deploy/tanitim/README.md`).
   3. [ ] iyzico başvurusunda site adresi olarak rengarenksite.com'u ver.
-- [ ] **iyzico bağdaştırıcısı.** Ödeme kodu bugün PayTR'ye göre yazılı (`apps/api/src/payments/`); iyzico'nun ödeme
-  formu ve kart saklamasıyla yeni bağdaştırıcı yazılacak. İade yürütücüsü de iyzico'ya bağlanacağı için önce sana sorulur.
+- [x] **iyzico bağdaştırıcısı (8 Aralık 2026, sahip onayıyla; iade yürütücüsü dahil).** Ödeme formu çerçevede açılır,
+  sonuç imzalı sorguyla alınır, dönüş gelmezse işçi sorar; galeri aboneliğinde kart saklama ve saklı karttan yenileme;
+  iade iyzico'nun iade ucuna ödeme no'suyla. Gerçek iyzico'yla henüz denenmedi (anahtar bekleniyor). İade kilidi değişmedi.
+- [ ] **iyzico'dan istenecekler ve deneme** (`docs/CANLIYA-GECIS.md` › 3):
+  1. [ ] Üye işyeri başvurusu (site rengarenksite.com).
+  2. [ ] entegrasyon@iyzico.com'dan: ödeme formunda kart saklama ve kart anahtarlarının dönüşü, saklı karttan 3D'siz çekim
+     (abonelik yenilemesi). Açılmazsa yenilemede galeri sahibi elle öder.
+  3. [ ] Sandbox anahtarlarını gizli klasöre koy; Claude test sunucusunda dener (kart 5528 7900 0000 0008, 3D kodu 123456).
+  4. [ ] Canlı anahtarlar ve iade yürütücüsünün açılması (`REFUND_PROVIDER=iyzico`) senin onayınla.
 
 ### 18. adım (eski): PayTR
 

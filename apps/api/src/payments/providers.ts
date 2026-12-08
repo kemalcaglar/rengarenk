@@ -1,6 +1,15 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { ENV, type Env } from '../config/env.js';
+import {
+  adSoyad,
+  IyzicoIstemci,
+  type IyzicoYanit,
+  imzaFiyati,
+  iyzicoFiyat,
+  iyzicoTelefon,
+  kurusOf,
+} from './iyzico.js';
 import { NilveraEArsiv } from './nilvera.js';
 
 export interface CheckoutInput {
@@ -8,13 +17,23 @@ export interface CheckoutInput {
   amountKurus: number;
   email: string;
   userIp: string;
-  /** PayTR sepeti: [ad, birim fiyat "199.00", adet] */
+  /** Sepet: [ad, birim fiyat "199.00", adet] */
   basket: [string, string, number][];
   userName: string;
   userAddress: string;
   userPhone: string;
+  /** Alıcının kullanıcı no'su (iyzico alıcı kimliği) */
+  userId: string;
+  /** Fatura ili (iyzico şehir alanı) */
+  city: string;
   okUrl: string;
   failUrl: string;
+}
+
+/** Başlatılan ödeme: ödeme sayfasının adresi; iyzico'da formun anahtarı da (dönüş gelmezse sonuç bununla sorulur) */
+export interface CheckoutStart {
+  url: string;
+  token?: string | null;
 }
 
 export interface Notification {
@@ -26,8 +45,10 @@ export interface Notification {
   failCode: string | null;
   failMessage: string | null;
   testMode: boolean;
-  /** Kart saklandıysa ödeme kuruluşunun kullanıcı anahtarı (PayTR utoken) */
+  /** Kart saklandıysa ödeme kuruluşunun kullanıcı anahtarı (PayTR utoken, iyzico cardUserKey) */
   cardToken: string | null;
+  /** Ödeme kuruluşundaki ödeme no'su (iyzico paymentId; iade bununla yapılır) */
+  providerRef?: string | null;
 }
 
 /** Kart saklayan ödeme (galeri aboneliği): kartı kayıtlı kullanıcının anahtarı da gönderilir */
@@ -51,6 +72,8 @@ export interface StoredCard {
 export interface ChargeResult {
   status: 'success' | 'failed' | 'wait_callback';
   message: string | null;
+  /** Sonuç yanıtta kesinse (iyzico) bildirim yerine işlenecek sonuç */
+  notification?: Notification;
 }
 
 /**
@@ -58,16 +81,18 @@ export interface ChargeResult {
  * sonuç imzalı bildirimle gelir. İade bu arayüzde yoktur: iade yalnızca sahibin onayıyla, ayrı yürütücü süreçte yapılır.
  */
 export interface PaymentProvider {
-  readonly ad: 'none' | 'fake' | 'paytr';
-  /** Ödeme çerçevesinin adresi */
-  checkout(i: CheckoutInput): Promise<string>;
+  readonly ad: 'none' | 'fake' | 'paytr' | 'iyzico';
+  /** Ödeme sayfasını başlatır */
+  checkout(i: CheckoutInput): Promise<CheckoutStart>;
   /** Bildirimin imzasını doğrular; geçersizse null */
   verify(body: Record<string, string>): Notification | null;
+  /** Ödeme formunun sonucunu anahtarıyla sorar (iyzico dönüşü ve işçi); sonuç yoksa ya da beklemedeyse null */
+  result(token: string): Promise<Notification | null>;
   /**
-   * Kartı saklayarak ödeme formu (PayTR Direkt API, `store_card=1`). Kart bilgisi tarayıcıdan doğrudan ödeme kuruluşuna
-   * gider; Rengarenk sunucusuna gelmez.
+   * Kartı saklayarak ödeme. PayTR'de kendi formumuz (Direkt API, `store_card=1`; kart bilgisi tarayıcıdan doğrudan
+   * PayTR'ye gider), iyzico'da kart kaydeden ödeme formu (adrese yönlenir). Kart bilgisi Rengarenk'e gelmez.
    */
-  cardForm(i: CardCheckoutInput): CardForm;
+  cardCheckout(i: CardCheckoutInput): Promise<{ form: CardForm } | CheckoutStart>;
   /** Kullanıcının saklı kartları (PayTR CAPI LIST) */
   cards(utoken: string): Promise<StoredCard[]>;
   /** Saklı karttan tekrarlı tahsilat (3D'siz, `recurring_payment=1`); kesin sonuç bildirimle de gelir */
@@ -105,13 +130,16 @@ const tutar = (kurus: number) => (kurus / 100).toFixed(2);
 /** Ödeme kapalı: PayTR sözleşmesi gelene kadar canlıda satın alma yapılamaz. */
 export class NoPayment implements PaymentProvider {
   readonly ad = 'none' as const;
-  async checkout(): Promise<string> {
+  async checkout(): Promise<CheckoutStart> {
     throw new Error('Ödeme şu an kapalı');
   }
   verify() {
     return null;
   }
-  cardForm(): CardForm {
+  async result() {
+    return null;
+  }
+  async cardCheckout(): Promise<{ form: CardForm }> {
     throw new Error('Ödeme şu an kapalı');
   }
   async cards(): Promise<StoredCard[]> {
@@ -136,7 +164,7 @@ export class PaytrPayment implements PaymentProvider {
     private readonly testMode: '0' | '1',
   ) {}
 
-  async checkout(i: CheckoutInput): Promise<string> {
+  async checkout(i: CheckoutInput): Promise<CheckoutStart> {
     const basket = Buffer.from(JSON.stringify(i.basket)).toString('base64');
     const noInstallment = '1';
     const maxInstallment = '0';
@@ -174,11 +202,16 @@ export class PaytrPayment implements PaymentProvider {
     });
     const j = (await r.json().catch(() => ({}))) as { status?: string; token?: string; reason?: string };
     if (j.status !== 'success' || !j.token) throw new Error(`PayTR: ${j.reason ?? r.status}`);
-    return `https://www.paytr.com/odeme/guvenli/${j.token}`;
+    return { url: `https://www.paytr.com/odeme/guvenli/${j.token}` };
   }
 
   verify(body: Record<string, string>) {
     return parseNotification(body, this.key, this.salt);
+  }
+
+  /** PayTR sonucu yalnızca bildirimle gönderir */
+  async result() {
+    return null;
   }
 
   /**
@@ -216,10 +249,12 @@ export class PaytrPayment implements PaymentProvider {
     };
   }
 
-  cardForm(i: CardCheckoutInput): CardForm {
+  async cardCheckout(i: CardCheckoutInput) {
     return {
-      action: 'https://www.paytr.com/odeme',
-      fields: { ...this.ortak(i, '0'), store_card: '1', ...(i.utoken ? { utoken: i.utoken } : {}) },
+      form: {
+        action: 'https://www.paytr.com/odeme',
+        fields: { ...this.ortak(i, '0'), store_card: '1', ...(i.utoken ? { utoken: i.utoken } : {}) },
+      },
     };
   }
 
@@ -262,6 +297,239 @@ export class PaytrPayment implements PaymentProvider {
   }
 }
 
+/** iyzico ödeme formunun ve saklı karttan çekimin yanıtı (yalnızca kullanılan alanlar) */
+interface IyzicoOdeme extends IyzicoYanit {
+  paymentStatus?: string;
+  paymentId?: string;
+  price?: number | string;
+  paidPrice?: number | string;
+  currency?: string;
+  basketId?: string;
+  token?: string;
+  fraudStatus?: number;
+  cardUserKey?: string;
+  cardToken?: string;
+}
+
+/**
+ * iyzico (8 Aralık 2026, sahip kararı: PayTR başvuruyu kabul etmedi). Ödeme formu (Checkout Form) çerçevede açılır
+ * (`paymentPageUrl` + `iframe=true`); tarayıcı formun anahtarıyla `/odeme/iyzico/donus/:no` adresine döner, sonuç
+ * imzalı sorguyla (retrieve) alınır. Sepet her zaman tek kalem gönderilir: iyzico'nun iade ucu (v2, ödeme no'suyla)
+ * çok kalemli sepette önerilmiyor. Kart saklama: ödeme formu kart anahtarlarını (cardUserKey, cardToken) yalnızca
+ * iyzico açınca döner; dönmezse yenileme "kayıtlı kart yok" ile ödemesi beklenen duruma düşer ve galeri sahibi elle öder.
+ * Saklı karttan 3D'siz çekim için de iyzico'nun izni gerekir.
+ */
+export class IyzicoPayment implements PaymentProvider {
+  readonly ad = 'iyzico' as const;
+  constructor(
+    private readonly c: IyzicoIstemci,
+    private readonly apiUrl: string,
+  ) {}
+
+  private alici(i: CheckoutInput) {
+    const { name, surname } = adSoyad(i.userName);
+    return {
+      buyer: {
+        id: i.userId,
+        name,
+        surname,
+        // T.C. kimlik no istenmez (Karar 12): iyzico'nun belgelediği yer tutucu
+        identityNumber: '11111111111',
+        email: i.email,
+        gsmNumber: iyzicoTelefon(i.userPhone),
+        registrationAddress: i.userAddress.slice(0, 250),
+        city: i.city,
+        country: 'Turkey',
+        ip: i.userIp,
+      },
+      billingAddress: {
+        contactName: i.userName.slice(0, 100),
+        city: i.city,
+        country: 'Turkey',
+        address: i.userAddress.slice(0, 250),
+      },
+    };
+  }
+
+  /** Tek kalemli sepet: kalem adları birleştirilir, tutar siparişin toplamı */
+  private sepet(i: CheckoutInput) {
+    const adlar = i.basket.map(([ad, , adet]) => (adet > 1 ? `${adet} x ${ad}` : ad));
+    return [
+      {
+        id: i.oid,
+        name: (adlar.length === 1 ? adlar[0] : `Rengarenksite hizmetleri: ${adlar.join(', ')}`)?.slice(
+          0,
+          200,
+        ),
+        category1: 'Dijital hizmet',
+        itemType: 'VIRTUAL',
+        price: iyzicoFiyat(i.amountKurus),
+      },
+    ];
+  }
+
+  private async formBaslat(i: CheckoutInput, grup: 'PRODUCT' | 'SUBSCRIPTION', cardUserKey?: string | null) {
+    const fiyat = iyzicoFiyat(i.amountKurus);
+    const r = await this.c.post<IyzicoOdeme & { paymentPageUrl?: string }>(
+      '/payment/iyzipos/checkoutform/initialize/auth/ecom',
+      {
+        locale: 'tr',
+        conversationId: i.oid,
+        price: fiyat,
+        paidPrice: fiyat,
+        currency: 'TRY',
+        basketId: i.oid,
+        paymentGroup: grup,
+        callbackUrl: `${this.apiUrl}/odeme/iyzico/donus/${encodeURIComponent(i.oid)}`,
+        enabledInstallments: [1],
+        ...(cardUserKey ? { cardUserKey } : {}),
+        ...this.alici(i),
+        basketItems: this.sepet(i),
+      },
+      20_000,
+    );
+    if (r.status !== 'success' || !r.token || !r.paymentPageUrl)
+      throw new Error(
+        `iyzico: ${r.errorMessage ?? 'ödeme formu açılamadı'}${r.errorCode ? ` (${r.errorCode})` : ''}`,
+      );
+    if (!this.c.imzaDogru([r.conversationId, r.token], r.signature))
+      throw new Error('iyzico: ödeme formu yanıtının imzası doğrulanamadı');
+    const url = `${r.paymentPageUrl}${r.paymentPageUrl.includes('?') ? '&' : '?'}iframe=true`;
+    return { url, token: r.token };
+  }
+
+  checkout(i: CheckoutInput): Promise<CheckoutStart> {
+    return this.formBaslat(i, 'PRODUCT');
+  }
+
+  /** iyzico'nun sunucudan sunucuya bildirimi (webhook) kullanılmıyor: sonuç dönüşte ve işçide sorgulanır */
+  verify() {
+    return null;
+  }
+
+  /**
+   * Ödeme formunun sonucu. İmza doğrulanmazsa fırlatır. Ödeme sürüyorsa ya da dolandırıcılık incelemesindeyse
+   * (fraudStatus 0) null: işçi sonra yeniden sorar. iyzico yalnızca fraudStatus 1'de teslim edilmesini ister.
+   */
+  async result(token: string): Promise<Notification | null> {
+    const r = await this.c.post<IyzicoOdeme>('/payment/iyzipos/checkoutform/auth/ecom/detail', {
+      locale: 'tr',
+      token,
+    });
+    if (r.status !== 'success') {
+      throw new Error(
+        `iyzico: ${r.errorMessage ?? 'sonuç alınamadı'}${r.errorCode ? ` (${r.errorCode})` : ''}`,
+      );
+    }
+    const oid = r.basketId ?? r.conversationId;
+    if (!oid) return null;
+    if (
+      !this.c.imzaDogru(
+        [
+          r.paymentStatus,
+          r.paymentId,
+          r.currency,
+          r.basketId,
+          r.conversationId,
+          imzaFiyati(r.paidPrice),
+          imzaFiyati(r.price),
+          r.token,
+        ],
+        r.signature,
+      )
+    )
+      throw new Error('iyzico: sonuç imzası doğrulanamadı');
+    if (r.paymentStatus === 'SUCCESS') {
+      if (r.fraudStatus === 0) return null;
+      if (r.fraudStatus === -1)
+        return this.bildirim(oid, r, 'failed', 'Ödeme güvenlik incelemesinde reddedildi');
+      return this.bildirim(oid, r, 'success');
+    }
+    if (r.paymentStatus === 'FAILURE')
+      return this.bildirim(oid, r, 'failed', r.errorMessage ?? 'Ödeme onaylanmadı');
+    return null;
+  }
+
+  private bildirim(oid: string, r: IyzicoOdeme, status: 'success' | 'failed', neden?: string): Notification {
+    return {
+      oid,
+      status,
+      amountKurus: kurusOf(r.price),
+      totalKurus: kurusOf(r.paidPrice ?? r.price),
+      method: 'card',
+      failCode: status === 'failed' ? (r.errorCode ?? null) : null,
+      failMessage: status === 'failed' ? (neden ?? null) : null,
+      testMode: this.c.ortam === 'sandbox',
+      cardToken: status === 'success' ? (r.cardUserKey ?? null) : null,
+      providerRef: r.paymentId ?? null,
+    };
+  }
+
+  /** Kart kaydeden ödeme formu (galeri aboneliği): kart kayıtlı kullanıcının anahtarıyla */
+  cardCheckout(i: CardCheckoutInput): Promise<CheckoutStart> {
+    return this.formBaslat(i, 'SUBSCRIPTION', i.utoken);
+  }
+
+  async cards(utoken: string): Promise<StoredCard[]> {
+    const r = await this.c.post<IyzicoYanit & { cardDetails?: Record<string, string>[] }>(
+      '/cardstorage/cards',
+      {
+        locale: 'tr',
+        cardUserKey: utoken,
+      },
+    );
+    if (r.status !== 'success' || !Array.isArray(r.cardDetails)) return [];
+    return r.cardDetails.map((k) => ({
+      ctoken: k.cardToken ?? '',
+      last4: k.lastFourDigits ?? '',
+      schema: (k.cardAssociation ?? 'KART').replace('MASTER_CARD', 'MASTERCARD').replace('_', ' '),
+      requireCvv: false,
+    }));
+  }
+
+  /** Saklı karttan çekim (3D'siz; iyzico'nun izniyle). Sonuç yanıtta kesindir, bildirim gelmez. */
+  async chargeStored(i: CheckoutInput & { utoken: string; ctoken: string }): Promise<ChargeResult> {
+    const fiyat = iyzicoFiyat(i.amountKurus);
+    const r = await this.c.post<IyzicoOdeme>('/payment/auth', {
+      locale: 'tr',
+      conversationId: i.oid,
+      price: fiyat,
+      paidPrice: fiyat,
+      currency: 'TRY',
+      installment: 1,
+      basketId: i.oid,
+      paymentChannel: 'WEB',
+      paymentGroup: 'SUBSCRIPTION',
+      paymentCard: { cardUserKey: i.utoken, cardToken: i.ctoken },
+      ...this.alici(i),
+      basketItems: this.sepet(i),
+    });
+    if (r.status !== 'success') {
+      const neden = `${r.errorMessage ?? 'Kart reddedildi'}${r.errorCode ? ` (${r.errorCode})` : ''}`.slice(
+        0,
+        300,
+      );
+      return { status: 'failed', message: neden, notification: this.bildirim(i.oid, r, 'failed', neden) };
+    }
+    if (
+      !this.c.imzaDogru(
+        [r.paymentId, r.currency, r.basketId, r.conversationId, imzaFiyati(r.paidPrice), imzaFiyati(r.price)],
+        r.signature,
+      )
+    )
+      throw new Error('iyzico: çekim yanıtının imzası doğrulanamadı');
+    // İncelemedeki ödeme: sipariş beklemede kalır (bir gün içinde sonuçlanmazsa sahip inceler)
+    if (r.fraudStatus === 0) return { status: 'wait_callback', message: 'Ödeme incelemede' };
+    if (r.fraudStatus === -1)
+      return {
+        status: 'failed',
+        message: 'Ödeme güvenlik incelemesinde reddedildi',
+        notification: this.bildirim(i.oid, r, 'failed', 'Ödeme güvenlik incelemesinde reddedildi'),
+      };
+    return { status: 'success', message: null, notification: this.bildirim(i.oid, r, 'success') };
+  }
+}
+
 /**
  * Geliştirme ve test: kendi sahte ödeme sayfamız (`/odeme/sahte/:no`). Sayfa PayTR'nin bildirimiyle aynı biçimde,
  * aynı özetle bildirim gönderir; böylece bildirim işleme kodu gerçek akışla aynı yoldan sınanır.
@@ -276,8 +544,11 @@ export class FakePayment implements PaymentProvider {
   ) {
     this.key = `sahte-odeme:${secret}`;
   }
-  async checkout(i: CheckoutInput): Promise<string> {
-    return `${this.apiUrl}/odeme/sahte/${encodeURIComponent(i.oid)}`;
+  async checkout(i: CheckoutInput): Promise<CheckoutStart> {
+    return { url: `${this.apiUrl}/odeme/sahte/${encodeURIComponent(i.oid)}` };
+  }
+  async result() {
+    return null;
   }
   /** Sahte sayfanın göndereceği bildirim gövdesi; kart saklandıysa kullanıcı anahtarıyla */
   notification(oid: string, status: 'success' | 'failed', amountKurus: number, utoken?: string) {
@@ -301,8 +572,8 @@ export class FakePayment implements PaymentProvider {
     return parseNotification(body, this.key, this.salt);
   }
   /** Sahte kart sayfası: kart bilgisi istenmez, "kartı kaydet" düğmeleri */
-  cardForm(i: CardCheckoutInput): CardForm {
-    return { action: `${this.apiUrl}/odeme/sahte/${encodeURIComponent(i.oid)}`, fields: {} };
+  async cardCheckout(i: CardCheckoutInput) {
+    return { form: { action: `${this.apiUrl}/odeme/sahte/${encodeURIComponent(i.oid)}`, fields: {} } };
   }
   /** "sahte-red-" ile başlayan anahtarın kartı yenilemede reddedilir (başarısız yenileme denemesi için) */
   async cards(utoken: string): Promise<StoredCard[]> {
@@ -323,16 +594,21 @@ export class PaymentProviderFactory {
     if (this.provider) return this.provider;
     const e = this.env;
     this.provider =
-      e.PAYMENT_PROVIDER === 'paytr'
-        ? new PaytrPayment(
-            e.PAYTR_MERCHANT_ID as string,
-            e.PAYTR_MERCHANT_KEY as string,
-            e.PAYTR_MERCHANT_SALT as string,
-            e.PAYTR_TEST_MODE,
+      e.PAYMENT_PROVIDER === 'iyzico'
+        ? new IyzicoPayment(
+            new IyzicoIstemci(e.IYZICO_API_KEY as string, e.IYZICO_SECRET_KEY as string, e.IYZICO_ORTAM),
+            e.API_PUBLIC_URL,
           )
-        : e.PAYMENT_PROVIDER === 'fake'
-          ? new FakePayment(e.API_PUBLIC_URL, e.JWT_SECRET)
-          : new NoPayment();
+        : e.PAYMENT_PROVIDER === 'paytr'
+          ? new PaytrPayment(
+              e.PAYTR_MERCHANT_ID as string,
+              e.PAYTR_MERCHANT_KEY as string,
+              e.PAYTR_MERCHANT_SALT as string,
+              e.PAYTR_TEST_MODE,
+            )
+          : e.PAYMENT_PROVIDER === 'fake'
+            ? new FakePayment(e.API_PUBLIC_URL, e.JWT_SECRET)
+            : new NoPayment();
     return this.provider;
   }
 }
@@ -411,7 +687,7 @@ export class EArsivFactory {
         earsivSeri: e.NILVERA_EARSIV_SERI as string,
         efaturaSeri: e.NILVERA_EFATURA_SERI as string,
         site: new URL(e.WEB_ORIGIN).host,
-        odemeAracisi: 'PayTR',
+        odemeAracisi: e.PAYMENT_PROVIDER === 'paytr' ? 'PayTR' : 'iyzico',
       });
     return new NoEArsiv();
   }

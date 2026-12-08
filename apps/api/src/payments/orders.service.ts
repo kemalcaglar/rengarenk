@@ -54,7 +54,7 @@ import {
 import { SubscriptionBilling } from './subscription-billing.js';
 
 const DAY = 86_400_000;
-/** Ödenmeyen sipariş bu süre sonra iptal sayılır (PayTR çerçevesi 30 dakika açık kalır) */
+/** Ödenmeyen sipariş bu süre sonra iptal sayılır (ödeme sayfası 30 dakika açık kalır) */
 const PENDING_MINUTES = 45;
 
 /** Galeri hesabının satın alabildiği ek paketler (GaleriPanel.dc.html "Ek paket al"; Karar 12.4) */
@@ -67,6 +67,10 @@ const siparisNo = () =>
     .toUpperCase()}`;
 
 export { siparisNo };
+
+/** Ödeme kuruluşuna giden adres: açık adres (varsa), ilçe ve il */
+export const adresOf = (b: Pick<Billing, 'adres' | 'ilce' | 'il'>) =>
+  [b.adres, `${b.ilce} / ${b.il}`].filter(Boolean).join(', ');
 
 const bugun = () => {
   const tr = new Date(Date.now() + 3 * 3600_000);
@@ -331,17 +335,21 @@ export class OrdersService {
 
     let odemeAdresi: string;
     try {
-      odemeAdresi = await provider.checkout({
+      const b = await provider.checkout({
         oid: no,
         amountKurus: toplam,
         email: fatura.eposta,
         userIp: meta.ip ?? '127.0.0.1',
         basket: kalemler.map((k) => [k.ad, (k.birimKurus / 100).toFixed(2), k.adet]),
         userName: fatura.ad,
-        userAddress: `${fatura.ilce} / ${fatura.il}`,
+        userAddress: adresOf(fatura),
         userPhone: user.phone,
+        userId,
+        city: fatura.il,
         ...this.returnUrls(no, !!galeri),
       });
+      odemeAdresi = b.url;
+      if (b.token) await this.db.order.update({ where: { id }, data: { providerToken: b.token } });
     } catch (e) {
       await this.db.order.update({
         where: { id },
@@ -440,6 +448,40 @@ export class OrdersService {
   async notify(body: Record<string, string>): Promise<boolean> {
     const n = this.providers.get().verify(body);
     if (!n) return false;
+    await this.isle(n);
+    return true;
+  }
+
+  /**
+   * iyzico dönüşü (8 Aralık 2026): ödeme formu tarayıcıyı anahtarla (token) buraya gönderir; sonuç iyzico'ya imzalı
+   * sorguyla sorulur (dönüşteki bilgiye güvenilmez), sipariş no'su yoldakiyle aynı olmalı. Tarayıcının gideceği
+   * sonuç sayfasını döner.
+   */
+  async iyzicoDonus(no: string, token: string | undefined) {
+    const o = await this.db.order.findUnique({
+      where: { no },
+      select: { id: true, kind: true, account: { select: { kind: true } } },
+    });
+    if (!o) throw new NotFoundException('Sipariş bulunamadı');
+    const urls = this.returnUrls(no, o.kind !== 'urun' || o.account.kind === 'BUSINESS');
+    const provider = this.providers.get();
+    if (!token || provider.ad !== 'iyzico') return urls.failUrl;
+    const n = await provider.result(token).catch((e: Error) => {
+      this.log.error(`iyzico sonucu ${no}: ${e.message}`);
+      return null;
+    });
+    // Sonuç alınamazsa sipariş beklemede kalır; işçi anahtarla yeniden sorar
+    if (!n) return urls.okUrl;
+    if (n.oid !== no) {
+      this.log.warn(`iyzico dönüşü başka siparişin: ${no} ≠ ${n.oid}`);
+      return urls.failUrl;
+    }
+    await this.isle(n);
+    return n.status === 'success' ? urls.okUrl : urls.failUrl;
+  }
+
+  /** Doğrulanmış ödeme sonucunu işler (bildirim, iyzico dönüşü ya da saklı karttan çekim) */
+  async isle(n: Notification) {
     await this.db.$transaction(async (tx) => {
       const [o] = await tx.$queryRaw<Order[]>`SELECT * FROM orders WHERE no = ${n.oid} FOR UPDATE`;
       if (!o) {
@@ -459,6 +501,7 @@ export class OrdersService {
           failCode: n.failCode,
           failMessage: n.failMessage?.slice(0, 300) ?? null,
           testMode: n.testMode,
+          providerRef: n.providerRef ?? null,
         },
       });
       if (siparis.status !== 'PENDING' && siparis.status !== 'CANCELLED') return; // zaten işlendi
@@ -764,6 +807,31 @@ ${
       take: 100,
     });
     for (const b of iadeler) await this.issueRefundInvoice(b.refundId);
+    // iyzico: dönüşü gelmeyen ödeme formunun (tarayıcı kapanmış olabilir) sonucu anahtarla sorulur
+    const provider = this.providers.get();
+    let soruldu = 0;
+    if (provider.ad === 'iyzico') {
+      const acik = await this.db.order.findMany({
+        where: {
+          status: 'PENDING',
+          provider: 'iyzico',
+          providerToken: { not: null },
+          createdAt: { lt: new Date(Date.now() - 3 * 60_000) },
+        },
+        select: { no: true, providerToken: true },
+        orderBy: { createdAt: 'asc' },
+        take: 50,
+      });
+      for (const a of acik) {
+        const n = await provider.result(a.providerToken as string).catch((e: Error) => {
+          this.log.warn(`iyzico sonucu ${a.no}: ${e.message}`);
+          return null;
+        });
+        if (n?.oid !== a.no) continue;
+        await this.isle(n);
+        soruldu++;
+      }
+    }
     const iptal = await this.db.order.updateMany({
       where: {
         status: 'PENDING',
@@ -791,7 +859,7 @@ ${
         await this.outbox.add(tx, 'abonelik.bildirim_gelmedi', { orderId: s.id, accountId: s.accountId });
       });
     }
-    return { fatura: bekleyen.length, iptal: iptal.count, sessiz: sessiz.length };
+    return { fatura: bekleyen.length, iptal: iptal.count, sessiz: sessiz.length, iyzico: soruldu };
   }
 
   async invoicePdf(userId: string, orderId: string) {

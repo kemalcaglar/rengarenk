@@ -657,6 +657,123 @@ export class TeknikDuzeltmeService {
     });
   }
 
+  /**
+   * İşlem geçmişi (sahip isteği, 8 Aralık 2026: "eski yaptığım işlemleri görüp geri alabilirsem"): bütün araçlardaki
+   * (ya da bir motor sürümündeki) elle kayıtlar, en yeni önce; etkin, kaldırılmış ve yerine yenisi konmuş olanlar.
+   */
+  async gecmis(modelId?: string | null, limit = 200) {
+    const kayitlar = await this.db.catalogSpecOverride.findMany({
+      where: modelId ? { modelId } : {},
+      orderBy: { createdAt: 'desc' },
+      take: Math.min(limit, 500),
+      select: {
+        id: true,
+        modelId: true,
+        yearFrom: true,
+        yearTo: true,
+        values: true,
+        equipment: true,
+        gearbox: true,
+        body: true,
+        hiddenRows: true,
+        extraRows: true,
+        note: true,
+        status: true,
+        replacedBy: true,
+        createdBy: true,
+        removedBy: true,
+        removedAt: true,
+        createdAt: true,
+        trim: { select: { name: true } },
+        model: {
+          select: { name: true, series: { select: { name: true, make: { select: { name: true } } } } },
+        },
+      },
+    });
+    const kisiler = await this.db.staffMember.findMany({
+      where: { id: { in: [...new Set(kayitlar.flatMap((k) => [k.createdBy, k.removedBy ?? k.createdBy]))] } },
+      select: { id: true, name: true, email: true },
+    });
+    const ad = (id: string | null) => {
+      const k = kisiler.find((x) => x.id === id);
+      return k ? k.name || k.email : null;
+    };
+    return kayitlar.map((k) => ({
+      id: k.id,
+      modelId: k.modelId,
+      arac: k.model.series ? `${k.model.series.make.name} ${k.model.series.name}` : null,
+      motor: k.model.name,
+      yillar: [k.yearFrom, k.yearTo] as [number | null, number | null],
+      paket: k.trim?.name ?? null,
+      vites: k.gearbox,
+      govde: k.body,
+      degerler: k.values as TeknikDuzeltme,
+      donanim: (k.equipment as DonanimGrubu[] | null) ?? null,
+      gizli: k.hiddenRows,
+      ekSatirlar: (k.extraRows as EkSatir[] | null) ?? [],
+      not: k.note,
+      durum: k.status as 'aktif' | 'kaldirildi',
+      yerineGelen: k.replacedBy,
+      ekleyen: ad(k.createdBy),
+      kaldiran: k.removedBy ? ad(k.removedBy) : null,
+      zaman: k.createdAt.toISOString(),
+      kaldirilma: k.removedAt?.toISOString() ?? null,
+    }));
+  }
+
+  /**
+   * Kaldırılmış kaydı geri getirir. Kayıt düzenlenerek kaldırıldıysa (yerine yenisi konduysa) zincirdeki etkin yeni
+   * kayıt aynı işlemde kaldırılır: düzenleme geri alınmış olur. Kayıtlar silinmez, işlem kaydına yazılır.
+   */
+  async geriGetir(id: string, staffId: string, ip?: string) {
+    return this.db.$transaction(async (tx) => {
+      const d = await tx.catalogSpecOverride.findUnique({
+        where: { id },
+        select: { status: true, modelId: true, replacedBy: true },
+      });
+      if (!d) throw new NotFoundException('Kayıt bulunamadı');
+      if (d.status !== 'kaldirildi') throw new ConflictException('Kayıt zaten etkin');
+      // Düzenleme zinciri: bu kaydın yerine gelen, onun yerine gelen … etkin olanı bul
+      let sonraki = d.replacedBy;
+      let etkin: string | null = null;
+      for (let i = 0; sonraki && i < 50; i++) {
+        const s = await tx.catalogSpecOverride.findUnique({
+          where: { id: sonraki },
+          select: { id: true, status: true, replacedBy: true },
+        });
+        if (!s) break;
+        if (s.status === 'aktif') {
+          etkin = s.id;
+          break;
+        }
+        sonraki = s.replacedBy;
+      }
+      if (etkin)
+        await tx.catalogSpecOverride.update({
+          where: { id: etkin },
+          data: { status: 'kaldirildi', removedBy: staffId, removedAt: new Date(), replacedBy: id },
+        });
+      const u = await tx.catalogSpecOverride.updateMany({
+        where: { id, status: 'kaldirildi' },
+        data: { status: 'aktif', removedBy: null, removedAt: null, replacedBy: null },
+      });
+      if (u.count !== 1) throw new ConflictException('Kayıt değişti; sayfayı yenile');
+      await this.audit.record(
+        {
+          actorType: 'STAFF',
+          actorId: staffId,
+          action: 'teknik_duzeltme_geri_getirildi',
+          entityType: 'catalog_spec_override',
+          entityId: id,
+          after: { model: d.modelId, ...(etkin ? { kaldirilan: etkin } : {}) },
+          ip,
+        },
+        tx,
+      );
+      return { id, kaldirilan: etkin };
+    });
+  }
+
   async kaldir(id: string, staffId: string, ip?: string, ayniIslemde?: (tx: Tx) => Promise<void>) {
     const d = await this.db.catalogSpecOverride.findUnique({
       where: { id },

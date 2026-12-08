@@ -5,7 +5,7 @@ import { cx } from '../../../../lib/cx';
 import stil from './page.module.css';
 
 /**
- * Ödeme kuruluşunun dönüş sayfası (PayTR merchant_ok_url / merchant_fail_url). Bu sayfaya ödeme bilgisi gelmez;
+ * Ödeme kuruluşunun dönüş sayfası (iyzico dönüşünden sonra API buraya yönlendirir). Bu sayfaya ödeme bilgisi gelmez;
  * sonuç imzalı bildirimle API'ye ulaşır. Çerçevenin içinde açıldıysa kısa bir not gösterir (üst sayfa durumu izler),
  * doğrudan açıldıysa Haklarım'a (galeri siparişinde galeri paneline) sipariş numarasıyla döner.
  */
