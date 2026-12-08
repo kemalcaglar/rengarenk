@@ -583,6 +583,19 @@ Isofix\t`);
       )
     ).body;
     expect(k.paketler).toEqual([{ id: paket.id, ad: 'M Sport', yillar: [2023, 2023] }]);
+    expect(k.paketKasada).toBe(true);
+    // Paketin satılmadığı kasa: paket listede kalır ama konsol bunu öğrenip paketi sıfırlar (sahip isteği, 8 Aralık 2026)
+    const baskaKasa = (
+      await staffCall(
+        app,
+        'GET',
+        `/staff/catalog/teknik/model/${model.id}?paket=${paket.id}&yilBas=2010&yilSon=2012`,
+        undefined,
+        owner,
+      )
+    ).body;
+    expect(baskaKasa.paketKasada).toBe(false);
+    expect(baskaKasa.paketler.map((x: { id: string }) => x.id)).toEqual([paket.id]);
     expect(k.donanim).toEqual([{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }]);
     expect(k.sonuc.tork).toEqual([250, 250]);
     expect(k.duzeltmeler).toHaveLength(2);

@@ -259,6 +259,8 @@ engarenksite-tanitim.zip`)
   donanımı olduğu gibi bırakır).
 - Manuel araçlarda vites yalnızca "Manuel" yazar (talep sayfası, sihirbaz, konsol); vites kutusuna "manuel" yazman yeter.
   Otomatikte ileri sayısı ("otomatik:7") yazılmaya devam eder.
+- Kasa seçmek artık paketi "Bütün paketler"e döndürmez (Metinden doldur'un kasayı kendisi seçtiği durum dahil). Seçili
+  paket yeni kasada satılmıyorsa paket sıfırlanır ve paket kutusunun altında kırmızı yazıyla söylenir.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.
 

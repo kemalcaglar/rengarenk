@@ -22,7 +22,7 @@ import {
   vitesKutuOku,
   vitesYaz,
 } from '@rengarenk/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cx } from '../../../lib/cx';
 import { tarih, yonetim } from '../../../lib/istemci';
 import stil from './duzenleyici.module.css';
@@ -42,6 +42,8 @@ interface ModelVerisi {
     govde: string | null;
   }[];
   paketler: { id: string; ad: string; yillar: [number, number] | null }[];
+  /** Seçili paket seçili kasada satılıyor mu (paket seçili değilse true) */
+  paketKasada: boolean;
   vitesler: string[];
   tipler: { ad: string; paket: string | null; vites: string | null; yillar: [number, number] | null }[];
   kaynak: TeknikOzet | null;
@@ -160,6 +162,10 @@ export function Duzenleyici({
   const [mesaj, setMesaj] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
 
+  /** Kasa değişince paket korunur; yeni kasanın verisi gelince paket o kasada yoksa sıfırlanır */
+  const kasaDegisti = useRef<string | null>(null);
+  const [paketUyari, setPaketUyari] = useState<string | null>(null);
+
   const yukle = useCallback(() => {
     const q = new URLSearchParams();
     if (/^\d{4}$/.test(yilBas)) q.set('yilBas', yilBas);
@@ -167,8 +173,20 @@ export function Duzenleyici({
     if (paket) q.set('paket', paket);
     if (vites) q.set('vites', vites);
     if (govde) q.set('govde', govde);
+    const kasaAnahtari = `${yilBas}|${yilSon}|${govde}`;
     yonetim<ModelVerisi>(`catalog/teknik/model/${modelId}?${q}`)
-      .then(setVeri)
+      .then((v) => {
+        setVeri(v);
+        if (kasaDegisti.current !== kasaAnahtari) return;
+        kasaDegisti.current = null;
+        if (paket && !v.paketKasada) {
+          const ad = v.paketler.find((p) => p.id === paket)?.ad;
+          setPaket('');
+          setPaketUyari(
+            `${ad ? `"${ad}" paketi` : 'Seçili paket'} bu kasada satılmıyor; paket "Bütün paketler" yapıldı.`,
+          );
+        }
+      })
       .catch((e: Error) => setHata(e.message));
   }, [modelId, yilBas, yilSon, paket, vites, govde]);
   useEffect(yukle, [yukle]);
@@ -179,12 +197,18 @@ export function Duzenleyici({
   );
   const kasaSecili = !!(yilBas || yilSon || govde);
   const kasaDegeri = kasaUyan?.value ?? (kasaSecili ? 'ozel' : '');
+  // Paket sıfırlanmaz (sahip isteği, 8 Aralık 2026: önce paket seçilip sonra kasa seçilince kayıt bütün paketlere
+  // gidiyordu); yalnızca paket yeni kasada satılmıyorsa yukle() sıfırlar ve söyler
   function kasaSec(v: string) {
     const k = veri?.kasalar.find((x) => x.value === v);
-    setYilBas(k ? String(k.ilk) : '');
-    setYilSon(k?.son ? String(k.son) : '');
-    setGovde(k?.govde ?? '');
-    setPaket('');
+    const ilk = k ? String(k.ilk) : '';
+    const son = k?.son ? String(k.son) : '';
+    const g = k?.govde ?? '';
+    setPaketUyari(null);
+    if (paket) kasaDegisti.current = `${ilk}|${son}|${g}`;
+    setYilBas(ilk);
+    setYilSon(son);
+    setGovde(g);
   }
   const GOVDE_AD = Object.fromEntries(
     TEKNIK_ALANLARI.find((a) => a.key === 'govdeler')?.secenekler ?? [],
@@ -357,6 +381,9 @@ export function Duzenleyici({
   /** Kaydı forma yükler; kaydedince yenisi onun yerine geçer */
   function duzenle(d: ModelVerisi['duzeltmeler'][number]) {
     setYerine(d.id);
+    // Eski kayıt olduğu gibi yüklenir: paketi kasada olmasa da sıfırlanmaz
+    kasaDegisti.current = null;
+    setPaketUyari(null);
     setYilBas(d.yillar[0] ? String(d.yillar[0]) : '');
     setYilSon(d.yillar[1] ? String(d.yillar[1]) : '');
     setPaket(d.paketId ?? '');
@@ -466,7 +493,13 @@ export function Duzenleyici({
           </label>
           <label className={`k-field ${stil.etiket2}`}>
             Paket
-            <select value={paket} onChange={(e) => setPaket(e.target.value)}>
+            <select
+              value={paket}
+              onChange={(e) => {
+                setPaketUyari(null);
+                setPaket(e.target.value);
+              }}
+            >
               <option value="">Bütün paketler</option>
               {veri.paketler.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -475,6 +508,11 @@ export function Duzenleyici({
                 </option>
               ))}
             </select>
+            {paketUyari ? (
+              <span className="k-error" role="status">
+                {paketUyari}
+              </span>
+            ) : null}
           </label>
           <label className={`k-field ${stil.etiket3}`}>
             Vites

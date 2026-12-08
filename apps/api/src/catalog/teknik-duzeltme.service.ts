@@ -283,6 +283,8 @@ export class TeknikDuzeltmeService {
     const pakettekiler = kasadaki.filter((t) => !paket || t.trim?.id === paket.id);
     // Paket seçenekleri: kasadaki tiplerin paketleri (seçili paket her zaman listede)
     const kasaPaketleri = new Set(kasadaki.flatMap((t) => (t.trim ? [t.trim.id] : [])));
+    // Kasa değişince konsol paketi korur; paket yeni kasada yoksa bunu buradan öğrenip sıfırlar (sahip isteği, 8 Aralık 2026)
+    const paketKasada = !paket || kasaPaketleri.has(paket.id);
     if (paket) kasaPaketleri.add(paket.id);
     // Vites seçenekleri: seçilen yıl ve paketteki tiplerin TSB adından bilinen vitesleri
     const vitesler = [...new Set(pakettekiler.map((t) => t.gearbox).filter((g): g is string => !!g))].sort();
@@ -332,6 +334,7 @@ export class TeknikDuzeltmeService {
         .filter((p) => kasaPaketleri.has(p.id))
         .map((p) => ({ id: p.id, ad: p.ad, yillar: yil([...p.yillar]) }))
         .sort((a, b) => a.ad.localeCompare(b.ad, 'tr')),
+      paketKasada,
       vitesler,
       // Kaydın uygulanacağı tipler (yıl aralığı, paket ve vitesle)
       tipler: hedef
