@@ -96,13 +96,20 @@ function vitesSayilari(norm: string): Set<number> {
 
 const yuvarla = (x: number) => Math.round(x * 100) / 100;
 
-/** Metin listesi değeri metinde geçiyor mu: her uzun sözcüğün ilk dört harfi metinde olmalı ("Benzinli" ← "Benzin") */
+/**
+ * Metin listesi değeri metinde geçiyor mu: her sözcük metinde aynen yazılı olmalı (sahip bildirimi, 8 Aralık 2026:
+ * "Benzin" yazılan metinden "benzinlik" alınmıştı). Ek eklenmiş ya da değiştirilmiş sözcük kabul edilmez.
+ */
 function metindeGeciyor(deger: string, metinNorm: string): boolean {
-  const sozcukler = etiketNorm(deger)
-    .split(' ')
-    .filter((s) => s.length >= 3 && !/^\d+$/.test(s));
-  return sozcukler.every((s) => metinNorm.includes(s.slice(0, 4)));
+  const sozcukler = new Set(metinNorm.split(/[^a-z0-9]+/));
+  return etiketNorm(deger)
+    .split(/[^a-z0-9]+/)
+    .filter((s) => s.length >= 2)
+    .every((s) => sozcukler.has(s));
 }
+
+/** Yalnızca vites türünü söyleyen şanzıman adı ("Manuel", "Otomatik vites"): vites alanında zaten var */
+const SADECE_VITES_TURU = /^(vites|sanziman|otomatik|manuel|duz|yari otomatik)( vites| sanziman)?$/;
 
 function jsonBul(text: string): Record<string, unknown> | null {
   const m = text.match(/\{[\s\S]*\}/);
@@ -205,10 +212,12 @@ export function teknikYzBirlestir(
       continue;
     }
     const liste = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string');
-    const temiz = [...new Set(liste.map((x) => x.trim()).filter((x) => x && x.length <= 100))].slice(0, 10);
+    const temiz = [...new Set(liste.map((x) => x.trim()).filter((x) => x && x.length <= 100))]
+      .filter((x) => a.key !== 'sanzimanlar' || !SADECE_VITES_TURU.test(etiketNorm(x)))
+      .slice(0, 10);
     if (!temiz.length) {
-      // Boş liste "bilgi yok" demektir, reddedilen sayılmaz
-      if (liste.length || !Array.isArray(v)) ret();
+      // Boş liste "bilgi yok" demektir, reddedilen sayılmaz; şanzıman adı yerine yazılan vites türü de sessizce düşer
+      if ((liste.length && a.key !== 'sanzimanlar') || !Array.isArray(v)) ret();
       continue;
     }
     if (a.tur === 'secim') {

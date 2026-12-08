@@ -110,6 +110,10 @@ describe('ayrıntılı teknik tablo (sahip isteği, 17 Kasım 2026)', () => {
         ],
       },
     ]);
+    // Şanzıman adı yalnızca vites türüyse tekrar yazılmaz ("Manuel (manuel)" değil)
+    expect(teknikBolumleri({ ...bosOzet(), vitesler: ['manuel:'], sanzimanlar: ['manuel'] })).toEqual([
+      { baslik: 'Şanzıman ve Çekiş', satirlar: [['Şanzıman tipi', 'Manuel']] },
+    ]);
   });
 });
 

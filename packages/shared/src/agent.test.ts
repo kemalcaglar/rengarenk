@@ -28,6 +28,11 @@ describe('yapay zekâ maskeleme (Karar 41, 57)', () => {
     expect(maskPii(t).text).toBe(t);
   });
 
+  it('lastik ölçüsü plaka sayılmaz (sahip örneği, 8 Aralık 2026)', () => {
+    const t = 'Lastik Ölçüleri\t205/55 R16 91V';
+    expect(maskPii(t).text).toBe(t);
+  });
+
   it('maliyet milyonda bir USD ile hesaplanır; başlangıç sınırı 150 USD', () => {
     expect(aiCostMicroUsd('vertex', 'kucuk', 1_000_000, 0)).toBe(300_000);
     expect(aiCostMicroUsd('vertex', 'buyuk', 1000, 1000)).toBe(11_250);

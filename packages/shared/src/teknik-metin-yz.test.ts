@@ -55,6 +55,8 @@ describe('çizgisiz başlıklı metin (sahip isteği, 8 Aralık 2026)', () => {
     expect(r.degerler.vitesler).toEqual(['otomatik:7']);
     expect(r.degerler.sanzimanlar).toEqual(['EDC / 7 Vites']);
     expect(r.degerler.govdeler).toEqual(['sedan']);
+    expect(r.degerler.motorTipleri).toEqual(['Benzin']);
+    expect(r.degerler.silindirler).toEqual(['4']);
     expect(r.degerler.hp).toEqual([140, 140]);
     expect(r.degerler.tork).toEqual([240, 240]);
     expect(r.donanim.map((g) => g.ad)).toEqual(['Güvenlik', 'İç Donanım', 'Dış Donanım', 'Konfor']);
@@ -81,7 +83,7 @@ describe('yapay zekâ okuması doğrulanır (Karar 41, 57)', () => {
       degerler: {
         hp: 140,
         tork: [240, 240],
-        motorTipleri: ['Benzinli'],
+        motorTipleri: ['Benzin'],
         silindirler: ['4'],
         cekisler: ['onden'],
         vitesler: ['otomatik:7'],
@@ -97,7 +99,7 @@ describe('yapay zekâ okuması doğrulanır (Karar 41, 57)', () => {
     const r = teknikYzBirlestir(`Elbette:\n${yanit}`, MEGANE, kural);
     expect(r.kaynak).toBe('yz');
     expect(r.reddedilen).toEqual([]);
-    expect(r.degerler.motorTipleri).toEqual(['Benzinli']);
+    expect(r.degerler.motorTipleri).toEqual(['Benzin']);
     expect(r.degerler.hp).toEqual([140, 140]);
     // Yapay zekânın yazmadığı alan kuraldan kalır
     expect(r.degerler.uzunluk).toEqual([4632, 4632]);
@@ -126,7 +128,8 @@ describe('yapay zekâ okuması doğrulanır (Karar 41, 57)', () => {
     const r = teknikYzBirlestir(yanit, MEGANE, kural);
     expect(r.degerler.hp).toEqual([140, 140]);
     expect(r.degerler.govdeler).toEqual(['sedan']);
-    expect(r.degerler.motorTipleri).toBeUndefined();
+    // "Turbo benzinli" metinde yok: kuralın okuduğu kalır
+    expect(r.degerler.motorTipleri).toEqual(['Benzin']);
     expect(r.degerler.vitesler).toEqual(['otomatik:7']);
     expect(r.yillar).toEqual([2016, null]);
     expect(r.ekAdaylari).toEqual([]);
@@ -181,6 +184,33 @@ describe('yapay zekâ okuması doğrulanır (Karar 41, 57)', () => {
     expect(d.liste.flatMap((g) => g.ogeler)).not.toContain('Otomatik Klima');
     expect(d.liste.flatMap((g) => g.ogeler)).toContain('BAS (Acil Fren Desteği)');
     expect(d.disarida).toEqual(['Klima']);
+  });
+
+  it('gerçek model yanıtı, manuel Megane (8 Aralık 2026): "benzinlik", uydurma vites sayısı ve "manuel" şanzıman alınmaz', () => {
+    const metin = [
+      'Yakıt / Motor Tipi\tBenzin / 4 silindir',
+      'Şanzıman / Çekiş\tManuel / Önden Çekiş',
+      'Motor Hacmi\t1332 cc',
+      'Lastik Ölçüleri\t205/55 R16 91V',
+    ].join('\n');
+    const k = teknikMetniOku(metin);
+    expect(k.degerler.vitesler).toEqual(['manuel:']);
+    expect(k.degerler.sanzimanlar).toBeUndefined();
+    const yanit = JSON.stringify({
+      degerler: {
+        motorTipleri: ['benzinlik'],
+        hacimCc: 1332,
+        sanzimanlar: ['manuel'],
+        vitesler: ['manuel:5'],
+        cekisler: ['onden'],
+      },
+    });
+    const r = teknikYzBirlestir(yanit, metin, k);
+    expect(r.degerler.motorTipleri).toEqual(['Benzin']);
+    expect(r.degerler.vitesler).toEqual(['manuel:']);
+    expect(r.degerler.sanzimanlar).toBeUndefined();
+    expect(r.degerler.hacimCc).toEqual([1332, 1332]);
+    expect(r.reddedilen).toEqual(['Motor tipi: ["benzinlik"]', 'Vites (tür ve sayı): ["manuel:5"]']);
   });
 });
 

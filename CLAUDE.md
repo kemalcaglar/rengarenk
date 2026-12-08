@@ -608,6 +608,12 @@ pnpm format        # Biome ile biçimlendir
   tiplerinin hepsi o tipteyse uygulanır (`kayitlariSec(..., govdeler)`; talep sayfasında grup `kasaTipiOf(t.body)`).
   Paket listesi seçilen kasadaki tiplerden. Kasaya uymayan eski kayıt "kayıttaki yıllar" olarak görünür. Metinden
   okurken üretim yılı kasa seçer (ilk yılı ve kasa tipi tek kasaya uyarsa). API'de 284, ortak pakette 164 test.
+- **Metinden okuma düzeltmeleri (8 Aralık 2026, sahip bildirimi: manuel Megane'de "benzinlik", "Manuel (manuel)", manuel
+  sekmede otomatiğin donanımı):** yapay zekânın metin değeri sözcük sözcük metinde aynen yazılı olmalı (`metindeGeciyor`;
+  ek eklenmiş sözcük alınmaz); yalnızca vites türünü söyleyen şanzıman adı ("manuel") alınmaz ve tabloda tekrar yazılmaz
+  (`sanzimanTipi`); "Yakıt / Motor Tipi: Benzin / 4 silindir" satırında silindir dışı parça motor tipi; plaka maskesi
+  "/" sonrasını almaz (lastik ölçüsü "205/55 R16" plaka sanılıyordu). Konsolda değerlerdeki vites türü seçili vitesle
+  uyuşmazsa kayıt engellenir (otomatiğin metni Manuel seçiliyken kaydedilmişti). Ortak pakette 166 test.
 - **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
   çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
   `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),

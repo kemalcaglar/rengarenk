@@ -198,13 +198,21 @@ const KURALLAR: [RegExp, Yaz][] = [
   ],
   [
     /motor tipi|motor turu|silindir sayisi|^silindir$/,
-    (v, _n, d) => {
-      const m = /(\d{1,2})\s*silindir/i.exec(v) ?? /\b([LVHW]\d{1,2})\b/i.exec(v);
+    (v, n, d) => {
+      const silindir = (s: string) => /(\d{1,2})\s*silindir/i.exec(s) ?? /\b([LVHW]\d{1,2})\b/i.exec(s);
+      const m = silindir(v);
       const sade = /^\s*(\d{1,2})\s*$/.exec(v);
       const deger = m?.[1] ?? sade?.[1];
-      if (!deger) return false;
-      d.silindirler = [deger.toUpperCase()];
-      return true;
+      // "Yakıt / Motor Tipi: Benzin / 4 silindir" (sahip örneği, 8 Aralık 2026): silindir dışındaki parça motor tipi
+      const tip = /motor (tipi|turu)/.test(n)
+        ? v
+            .split('/')
+            .map((p) => p.trim())
+            .filter((p) => p && !silindir(p) && !/^\d+$/.test(p))
+        : [];
+      if (tip.length) d.motorTipleri = [tip.join(' ')];
+      if (deger) d.silindirler = [deger.toUpperCase()];
+      return !!deger || tip.length > 0;
     },
   ],
   [

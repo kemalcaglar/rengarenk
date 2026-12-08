@@ -248,6 +248,10 @@ export function Duzenleyici({
     if (vitesSecildi) setVites(tur);
     setOkunamayan(r.okunamayan);
     setAdaylar(r.ekAdaylari);
+    if (vites && tur && tur !== vites)
+      setHata(
+        `Metin ${VITES_AD[tur] ?? tur} vitesli aracı anlatıyor ama yukarıda "${VITES_AD[vites] ?? vites}" seçili. Kaydetmeden önce vitesi düzelt.`,
+      );
     setMesaj(
       `${okuyan}: ${alan} alan ve ${oge} donanım öğesi dolduruldu${d.disarida.length ? ` (${d.disarida.length} öğenin listede karşılığı yok)` : ''}${secilenKasa ? `; kasa "${secilenKasa.ad} · ${secilenKasa.yillar}" seçildi` : ''}${vitesSecildi ? `; vites "${VITES_AD[tur] ?? tur}" seçildi` : ''}. Kaydetmeden önce hangi araçlara uygulanacağını ve değerleri kontrol et.`,
     );
@@ -273,6 +277,15 @@ export function Duzenleyici({
           .filter(Boolean);
       } else degerler[a.key] = v as string[];
     }
+    // Kayıt bir vitese bağlıysa değerlerdeki vites türü aynı olmalı (sahip bildirimi, 8 Aralık 2026: otomatik aracın
+    // metni Manuel seçiliyken kaydedilmiş, manuel sekmesinde otomatiğin değerleri ve donanımı görünmüştü)
+    const baskaVites = vites
+      ? (degerler.vitesler as string[] | undefined)?.map((v) => v.split(':')[0]).find((t) => t && t !== vites)
+      : undefined;
+    if (baskaVites)
+      return setHata(
+        `Değerlerde vites "${VITES_AD[baskaVites] ?? baskaVites}" yazıyor ama kayıt "${VITES_AD[vites] ?? vites}" vitese uygulanacak. Yukarıdan doğru vitesi seç ya da vites alanını düzelt.`,
+      );
     const donanimListe = donanim ? donanimListesi(donanim) : [];
     const ekler = ekSatirlar
       .map((e) => ({ bolum: e.bolum.trim(), etiket: e.etiket.trim(), deger: e.deger.trim() }))

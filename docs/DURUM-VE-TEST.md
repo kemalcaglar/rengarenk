@@ -229,6 +229,10 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - Kasa seçimi (8 Aralık 2026, sahip isteği): düzenleyicide "İlk yıl / Son yıl" yerine ilan açarken sihirbazda çıkan
   kasalar (ör. "Sedan · 2016–2020"). Kayıt yalnızca o kasanın yıllarına ve kasa tipine uygulanır: Sedan kasasına
   girilen bilgi aynı yıllardaki Hatchback'te görünmez. Paket listesi seçilen kasadaki paketlerdir.
+- Metinden okuma düzeltmeleri (8 Aralık 2026, sahip bildirimi): yapay zekâ metindeki sözcüğü değiştiremez ("Benzin" →
+  "benzinlik" alınmaz); "Manuel" şanzıman tabloda "Manuel (manuel)" diye tekrar yazılmaz; lastik ölçüsü artık plaka diye
+  gizlenmez. Değerlerdeki vites (ör. otomatik) yukarıda seçili vitesle (ör. Manuel) uyuşmazsa kaydetmez ve uyarır.
+  Test: Manuel seçiliyken otomatik aracın metnini oku; kırmızı uyarı çıkmalı, "Kaydet" hata vermeli.
 - Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.

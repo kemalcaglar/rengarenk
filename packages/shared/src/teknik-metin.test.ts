@@ -59,6 +59,7 @@ describe('teknik metni okuma (sahip isteği, 18 Kasım 2026)', () => {
       segmentler: ['B'],
       govdeler: ['hatchback'],
       kapilar: [5, 5],
+      motorTipleri: ['Benzin'],
       silindirler: ['3'],
       tuketimSehir: [6, 6],
       tuketimSehirDisi: [4.4, 4.4],

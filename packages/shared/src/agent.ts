@@ -94,10 +94,10 @@ const PATTERNS: { tur: string; re: RegExp; geriKonur: boolean }[] = [
   },
   // T.C. kimlik no: 11 hane, ilk hane 0 değil. Geri konmaz.
   { tur: 'TCKN', re: /(?<!\d)[1-9]\d{10}(?!\d)/g, geriKonur: false },
-  // Plaka: il kodu (01–81), 1–3 harf, 2–5 hane
+  // Plaka: il kodu (01–81), 1–3 harf, 2–5 hane; "/" sonrası lastik ölçüsüdür ("205/55 R16 91V"), plaka değil
   {
     tur: 'PLAKA',
-    re: /(?<![\p{L}\d])(?:0[1-9]|[1-7]\d|8[01])\s?[A-ZÇĞİÖŞÜ]{1,3}\s?\d{2,5}(?![\p{L}\d])/gu,
+    re: /(?<![\p{L}\d/])(?:0[1-9]|[1-7]\d|8[01])\s?[A-ZÇĞİÖŞÜ]{1,3}\s?\d{2,5}(?![\p{L}\d])/gu,
     geriKonur: true,
   },
 ];

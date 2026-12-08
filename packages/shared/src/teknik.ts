@@ -226,7 +226,11 @@ const liste = (xs: string[] | undefined, f: (x: string) => string = (x) => x) =>
 /** Vites türleri ("Otomatik"), şanzıman adı biliniyorsa yanında ("Otomatik (EDC)") */
 function sanzimanTipi(o: TeknikOzet): string | null {
   const turler = [...new Set(o.vitesler.map((v) => vitesYaz(v.split(':')[0] ?? '')))];
-  const adlar = [...new Set(o.sanzimanlar ?? [])];
+  // Yalnızca vites türünü söyleyen ad ("manuel") tekrar yazılmaz: "Manuel (manuel)" olmasın
+  const adlar = [...new Set(o.sanzimanlar ?? [])].filter(
+    (a) =>
+      !/^(manuel|otomatik|düz|yarı otomatik)( vites| şanzıman)?$/.test(a.trim().toLocaleLowerCase('tr-TR')),
+  );
   if (!turler.length) return adlar.length ? adlar.join(' ya da ') : null;
   return `${turler.join(' ya da ')}${adlar.length ? ` (${adlar.join(', ')})` : ''}`;
 }
