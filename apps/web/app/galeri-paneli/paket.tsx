@@ -401,7 +401,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
                   KDV hariç ·{' '}
                   {a.iptal
                     ? `${tarih(a.bitis)} tarihinde bitecek`
-                    : `Yenileme ${tarih(a.bitis)} · PayTR ile otomatik`}
+                    : `Yenileme ${tarih(a.bitis)} · kayıtlı kartla otomatik`}
                 </span>
               </p>
               <ul className={stil.liste1}>
@@ -621,7 +621,10 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
             <h2 id="od" className={stil.baslik5}>
               Ödeme
             </h2>
-            <span className={stil.metin21}>PayTR güvenli ödeme · 3D Secure</span>
+            <span className={stil.metin21}>
+              {/* biome-ignore lint/performance/noImgElement: durağan SVG logo */}
+              <img src="/odeme/iyzico-ile-ode.svg" alt="iyzico ile Öde" width={122} height={18} /> · 3D Secure
+            </span>
           </div>
           <div className={stil.kutu15}>
             <span className={stil.metin22}>{secim.ad}</span>
@@ -669,7 +672,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
             {secim.not} Tutar KDV dahildir. Fatura galerinin ticari unvanı ve vergi numarasıyla kesilir.
           </p>
           {siparis ? (
-            <iframe title="PayTR kart bilgileri" src={siparis.odemeAdresi} className={stil.gorsel1} />
+            <iframe title="iyzico kart bilgileri" src={siparis.odemeAdresi} className={stil.gorsel1} />
           ) : (
             <form
               onSubmit={(e) => {

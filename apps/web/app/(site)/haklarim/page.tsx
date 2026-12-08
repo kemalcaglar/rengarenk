@@ -542,18 +542,22 @@ export default function Haklarim() {
                     <h2 id="kb" className={stil.baslik7}>
                       Kart bilgileri
                     </h2>
-                    <span className={stil.metin22}>PayTR güvenli ödeme · 3D Secure</span>
+                    <span className={stil.metin22}>
+                      {/* biome-ignore lint/performance/noImgElement: durağan SVG logo */}
+                      <img src="/odeme/iyzico-ile-ode.svg" alt="iyzico ile Öde" width={122} height={18} /> ·
+                      3D Secure
+                    </span>
                   </div>
                   {siparis?.odemeAdresi ? (
                     <iframe
-                      title="PayTR ödeme çerçevesi"
+                      title="iyzico ödeme çerçevesi"
                       src={siparis.odemeAdresi}
                       className={stil.gorsel1}
                     />
                   ) : (
                     <div className={stil.kutu23}>
                       <div className={stil.kutu24}>
-                        Bu alan PayTR’nin ödeme çerçevesidir; siparişi onaylayınca açılır
+                        Bu alan iyzico’nun ödeme çerçevesidir; siparişi onaylayınca açılır
                       </div>
                       <div className={`rr-iki-sutun ${stil.kutu25}`}>
                         {['Kart üzerindeki isim', 'Kart numarası', 'AA / YY', 'CVC'].map((x, i) => (

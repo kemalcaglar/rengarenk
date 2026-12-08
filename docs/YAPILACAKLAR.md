@@ -293,9 +293,23 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ## E. Satış
 
-### 18. adım: PayTR
+### 18. adım: iyzico (PayTR'nin yerine)
 
-- [ ] **Ne:** web ödemesi ve galeri aboneliği.
+- **Karar (8 Aralık 2026):** PayTR başvuruyu kabul etmedi; web ödemesi ve galeri aboneliği iyzico ile alınır.
+- [ ] **iyzico web sitesi ölçütleri.** Hakkımızda, SSL, Teslimat ve İade Şartları, Gizlilik, Mesafeli Satış Sözleşmesi,
+  Visa ve Mastercard logoları, "iyzico ile Öde" logosu. Hazırlandı (8 Aralık 2026): tanıtım sitesinde ayrı sayfalar ve alt
+  bilgide logo bandı (`deploy/tanitim`), uygulamanın sitesinde `/hakkimizda`, `/teslimat-ve-iade`, `/gizlilik` ve alt
+  bilgide logo bandı. Yapılacaklar:
+  1. [ ] Konsol › Yasal metinler: yeni taslakları yayınla (Kullanım koşulları, KVKK, Ön bilgilendirme'de PayTR → iyzico;
+     yeni "Teslimat ve iade şartları"). Sahip onayıyla.
+  2. [ ] Tanıtım sitesinin yeni paketini Güzel Hosting'e yükle (`deploy/tanitim/README.md`).
+  3. [ ] iyzico başvurusunda site adresi olarak rengarenksite.com'u ver.
+- [ ] **iyzico bağdaştırıcısı.** Ödeme kodu bugün PayTR'ye göre yazılı (`apps/api/src/payments/`); iyzico'nun ödeme
+  formu ve kart saklamasıyla yeni bağdaştırıcı yazılacak. İade yürütücüsü de iyzico'ya bağlanacağı için önce sana sorulur.
+
+### 18. adım (eski): PayTR
+
+- [x] **Ne:** web ödemesi ve galeri aboneliği. PayTR başvuruyu kabul etmedi (8 Aralık 2026); aşağıdakiler yapılmayacak.
 - **Nasıl:**
   1. Şirketle üye işyeri başvurusu yap. PayTR sitede yasal metinlerin yayında olmasını ister (10. adım).
   2. Bildirim adresi olarak `https://api.rengarenksite.com/odeme/bildirim` gir; kart saklamayı açtır.

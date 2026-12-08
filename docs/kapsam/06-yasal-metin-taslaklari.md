@@ -1,6 +1,6 @@
 # Yasal metin taslakları
 
-Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi; şirket alanları şahıs işletmesine göre, dolu sürüm depoda tutulmaz; 7 Aralık 2026'da Garajım satırları ve künye eklendi) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
+Sürüm 0.2 · 3 Aralık 2026 (marka adı Rengarenksite, fatura adresi, Apple bildirimi; şirket alanları şahıs işletmesine göre, dolu sürüm depoda tutulmaz; 7 Aralık 2026'da Garajım satırları ve künye eklendi; 8 Aralık 2026'da ödeme kuruluşu iyzico oldu ve Teslimat ve iade şartları eklendi) · avukat incelemesi için taslak. Metinler, ürün kapsamındaki kararlarla (özellikle Karar 39, 49, 55, 58 ve 59) birebir uyumlu yazıldı. Köşeli parantez içindeki yerler doldurulacak bilgilerdir. "Avukat notu" ile başlayan satırlar metne girmez; avukatın karar vermesi gereken noktaları gösterir.
 
 Yayına girecek her metin yönetim konsolunda sürümlü tutulur ve kullanıcının hangi sürümü ne zaman onayladığı saklanır (Karar 46).
 
@@ -48,7 +48,7 @@ Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "a
 ### 1.6 Ücretli hizmetler
 
 - Ücretli hizmetler: ek talep hakkı, ek ilk mesaj, talep uzatma, üst sıra, acil arıyorum etiketi, ana sayfa vitrini ve kurumsal paketler. Güncel fiyatlar satın alma ekranında KDV dahil gösterilir.
-- Web'den yapılan ödemeler PayTR ödeme kuruluşu aracılığıyla alınır; kart bilgileri Rengarenksite tarafından saklanmaz. Mobil uygulamadan yapılan satın almalar Apple App Store veya Google Play üzerinden yapılır ve o mağazanın koşullarına tabidir.
+- Web'den yapılan ödemeler iyzico ödeme kuruluşu (iyzi Ödeme ve Elektronik Para Hizmetleri A.Ş.) aracılığıyla alınır; kart bilgileri Rengarenksite tarafından saklanmaz. Mobil uygulamadan yapılan satın almalar Apple App Store veya Google Play üzerinden yapılır ve o mağazanın koşullarına tabidir.
 - Cayma hakkı ve iade kuralları Ön bilgilendirme formunda ve Mesafeli hizmet sözleşmesinde yer alır.
 
 ### 1.7 Satıcı rozetleri ve yıldızlar
@@ -128,7 +128,7 @@ Dolandırıcılığı önlemek, destek taleplerine hızlı yanıt vermek ve tale
 | Alıcı | Amaç | Yer |
 | --- | --- | --- |
 | Amazon Web Services (barındırma, Amazon Bedrock) | Verilerin saklanması ve işlenmesi; maskeli yapay zekâ işlemleri | Yurt dışı (Almanya, AB), standart sözleşmeyle |
-| PayTR (ödeme kuruluşu) | Web ödemeleri | Türkiye |
+| iyzi Ödeme ve Elektronik Para Hizmetleri A.Ş. (iyzico, ödeme kuruluşu) | Web ödemeleri | Türkiye |
 | e-Arşiv fatura entegratörü | Fatura düzenleme | Türkiye |
 | Meta Platforms (WhatsApp Business) | Doğrulama kodu ve kritik bildirimler | Yurt dışı, standart sözleşmeyle |
 | İleti Yönetim Sistemi (İYS) | Ticari ileti onaylarının kaydı | Türkiye |
@@ -235,7 +235,7 @@ Her web ödemesinde sepetin içeriğiyle doldurulur, en az 12 punto gösterilir,
 1. **Hizmet sağlayıcı:** \[Şirket unvanı\], \[vergi dairesi ve no\], adres \[adres\], telefon \[numara\], e-posta \[destek e-posta adresi\].
 2. **Hizmetin temel nitelikleri:** bu formun başındaki sipariş bölümünde adı, adedi ve süresiyle yazan hizmetler.
 3. **Toplam fiyat:** sipariş bölümünde yazan toplam, tüm vergiler dahil. Ek ücret yoktur.
-4. **Ödeme:** kredi veya banka kartıyla, PayTR ödeme altyapısı üzerinden. Kart bilgileri Rengarenksite'de saklanmaz.
+4. **Ödeme:** kredi veya banka kartıyla, iyzico ödeme altyapısı üzerinden. Kart bilgileri Rengarenksite'de saklanmaz.
 5. **İfa:** haklar ödeme onaylanır onaylanmaz hesabına tanımlanır. Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, aşağıdaki ikinci onayı verdiysen hemen başlar.
 6. **Cayma hakkı:** sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilirsin.
     - Ek talep ve ilk mesaj hakları kullanılmadıysa tam, kısmen kullanıldıysa kullanılmayan kısım oranında iade edilir.
@@ -310,7 +310,42 @@ Rengarenksite, alıcıların aradıkları araçları talep olarak yayınladığ�
 
 İç süreç notu: e-ticaret yönetmeliği (RG 29.12.2022) md. 5/1 ve mesafeli sözleşmeler yönetmeliği md. 5/1-b'nin istediği bilgiler. Dolu sürüm depoda tutulmaz; sunucuya `yasal:yukle` ile taslak olarak girer, sahip onayıyla yayınlanır. ETBİS karekodu kaydından sonra sitenin alt bilgisine eklenir.
 
-## 10. Avukata götürülecek sorular
+## 10. Teslimat ve iade şartları
+
+Rengarenksite'de satılanlar fiziksel ürün değil, Platform üzerinde sunulan dijital hizmetlerdir (ek talep hakkı, ilk mesaj hakkı, öne çıkarma, acil etiketi, vitrin, talep süresini uzatma ve galeri paketleri). Kargo ile gönderim yapılmaz ve kargo ücreti alınmaz.
+
+### 10.1 Teslimat (hizmetin ifası)
+
+- Haklar ödeme onaylanır onaylanmaz hesabına tanımlanır ve Haklarım ekranında görünür. Hakların kullanım süresi sınırsızdır.
+- Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, ödeme ekranında hemen başlatılmasını onayladıysan ödeme onayıyla başlar ve satın alınan süre boyunca geçerlidir.
+- Galeri paketi ödeme onayıyla etkinleşir ve dönem sonunda kendiliğinden yenilenir (Galeri hizmet sözleşmesi).
+- Rengarenksite'den kaynaklanan bir kesinti nedeniyle hizmet süresinden kaybedilen günler aynı süre kadar uzatılır.
+- Ödemeden sonra Ön bilgilendirme formu, Mesafeli hizmet sözleşmesi ve fatura e-posta adresine gönderilir; Haklarım ekranından da erişilebilir.
+
+### 10.2 Cayma hakkı ve iade
+
+- Sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilirsin.
+- Ek talep ve ilk mesaj hakları kullanılmadıysa tam, kısmen kullanıldıysa kullanılmayan kısım oranında iade edilir.
+- Senin onayınla cayma süresi içinde ifasına başlanan hizmetlerde (öne çıkarma, acil etiketi, vitrin, uzatma) hizmet başladıktan sonra cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-h).
+- Cayma bildirimi: Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[destek e-posta adresi\] adresine.
+- İade, cayma bildiriminin bize ulaştığı tarihten itibaren en geç 14 gün içinde ödeme yaptığın karta yapılır. Tutarın kart hesabına yansıma süresi bankana bağlıdır.
+- Hesabını kapatırsan web'den alınıp hiç kullanılmamış hakların ödenen tutar üzerinden karta iade edilir; başlamış öne çıkarma hizmetleri iade edilmez.
+- Mobil uygulamadan (Apple App Store veya Google Play) yapılan satın almaların iadesi o mağaza üzerinden, mağazanın kurallarına göre yapılır.
+
+### 10.3 Galeri paketleri
+
+- Galeri aboneliğini istediği zaman iptal edebilir; abonelik dönem sonuna kadar kullanılır ve kısmi iade yapılmaz.
+- Yıllık plan hiç kullanılmadıysa ilk 14 gün içinde tam iade edilir.
+
+### 10.4 Araç satışı
+
+Rengarenksite araç satmaz ve araç satışının tarafı değildir. Aracın teslimi, ödemesi ve iadesi Platform dışında alıcı ile satıcı arasında yapılır; Rengarenksite bunlar için ödeme almaz ve aracılık etmez.
+
+### 10.5 Ödeme ve iletişim
+
+Web ödemeleri kredi veya banka kartıyla, iyzico ödeme altyapısı üzerinden alınır; kart bilgileri Rengarenksite'de saklanmaz. Teslimat ve iade ile ilgili soruların için destek sohbeti ya da \[destek e-posta adresi\].
+
+## 11. Avukata götürülecek sorular
 
 - <span class="ck">○</span> <span class="todo">Platformun aracı hizmet sağlayıcı ve ilan platformu sayılıp sayılmadığı; buna göre doğrulama, saklama ve bildirim yükümlülükleri</span>
 - <span class="ck">○</span> <span class="todo">Hakların (ek talep, ilk mesaj) cayma istisnasına girip girmediği ve oranlı iade kuralı</span>

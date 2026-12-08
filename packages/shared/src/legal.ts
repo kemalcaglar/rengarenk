@@ -21,6 +21,8 @@ export const LEGAL_TEXTS = {
   galeri_sozlesmesi: { ad: 'Galeri hizmet sözleşmesi', kullanim: 'Galeri başvurusunda ve abonelikte' },
   /** Hizmet sağlayıcı bilgileri (e-ticaret yönetmeliği md. 5; 5651 tanıtıcı bilgi); onaylatılmaz, yalnızca gösterilir */
   kunye: { ad: 'Künye', kullanim: 'Sitenin altında ve uygulamada bağlantı' },
+  /** Dijital hizmetlerin ifası, cayma ve iade (iyzico web sitesi ölçütü, 8 Aralık 2026); onaylatılmaz, gösterilir */
+  teslimat_iade: { ad: 'Teslimat ve iade şartları', kullanim: 'Sitenin altında ve ödeme ekranında bağlantı' },
 } as const;
 export type LegalKey = keyof typeof LEGAL_TEXTS;
 export const LEGAL_KEY_LIST = Object.keys(LEGAL_TEXTS) as LegalKey[];
@@ -44,6 +46,7 @@ export const LEGAL_PATHS: Record<LegalKey, string> = {
   mesafeli_sozlesme: 'mesafeli-sozlesme',
   galeri_sozlesmesi: 'galeri-sozlesmesi',
   kunye: 'kunye',
+  teslimat_iade: 'teslimat-ve-iade',
 };
 
 /** Konsolda taslak kaydı */

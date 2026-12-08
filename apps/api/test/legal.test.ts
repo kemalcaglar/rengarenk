@@ -36,7 +36,7 @@ describe('yasal metin taslak dosyası', () => {
     const d = parseLegalDrafts(
       readFileSync(resolve('../../docs/kapsam/06-yasal-metin-taslaklari.md'), 'utf8'),
     );
-    expect(d).toHaveLength(9);
+    expect(d).toHaveLength(10);
     for (const t of d) {
       expect(t.body).not.toMatch(/Avukat notu|İç süreç notu|sahip kararı|Karar \d/);
       expect(t.body).not.toMatch(/Rengarenk(?!site)/);

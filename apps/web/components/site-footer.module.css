@@ -19,3 +19,19 @@
   flex-wrap: wrap;
   gap: 18px;
 }
+.kutu3 {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  font-size: 13.5px;
+  color: var(--rr-soluk, #5a6073);
+}
+.gorsel1 {
+  max-width: 100%;
+  height: auto;
+}

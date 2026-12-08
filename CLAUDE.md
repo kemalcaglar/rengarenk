@@ -614,6 +614,14 @@ pnpm format        # Biome ile biçimlendir
   (`sanzimanTipi`); "Yakıt / Motor Tipi: Benzin / 4 silindir" satırında silindir dışı parça motor tipi; plaka maskesi
   "/" sonrasını almaz (lastik ölçüsü "205/55 R16" plaka sanılıyordu). Konsolda değerlerdeki vites türü seçili vitesle
   uyuşmazsa kayıt engellenir (otomatiğin metni Manuel seçiliyken kaydedilmişti). Ortak pakette 166 test.
+- **Ödeme kuruluşu iyzico (8 Aralık 2026, sahip kararı; Karar 12, 38):** PayTR başvuruyu kabul etmedi. iyzico'nun web
+  sitesi ölçütleri karşılandı: yasal metinlerin 10. bölümü "Teslimat ve iade şartları" (anahtar `teslimat_iade`, web
+  `/teslimat-ve-iade`; avukata sorular 11. bölüm), KVKK, kullanım koşulları ve ön bilgilendirmede PayTR → iyzico (yeni
+  taslaklar, yayın sahip onayıyla), web `/hakkimizda`, `/gizlilik` (→ `/kvkk`), alt bilgide ikinci satır ve iyzico logo
+  bandı (`apps/web/public/odeme/`; web imajı artık `public` klasörünü kopyalar), ödeme ekranlarında "iyzico ile Öde".
+  Tanıtım sitesi çok sayfalı: `deploy/tanitim/yap.py` gizli klasördeki dolu yasal metinden yasal sayfaları üretir
+  (şirket bilgisi depoya girmez), ekran görüntüleri yerelde demo veriyle (`deploy/tanitim/kaynak/gorseller`). Ödeme kodu
+  henüz PayTR'ye göre; iyzico bağdaştırıcısı ayrı iş (iade yürütücüsüne dokunacağı için önce sahibe sorulur).
 - **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
   çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
   `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),

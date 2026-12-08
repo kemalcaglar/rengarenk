@@ -171,7 +171,10 @@ Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
 
 Bunlar gelmeden site satın alma kapalı açılabilir.
 
-- [ ] **PayTR (web ödemesi ve galeri aboneliği).**
+- [ ] **iyzico (web ödemesi ve galeri aboneliği; 8 Aralık 2026'da PayTR'nin yerine, PayTR başvuruyu kabul etmedi).**
+  Web sitesi ölçütleri ve sıradaki işler `docs/YAPILACAKLAR.md` 18. adımda. Aşağıdaki PayTR adımları iyzico'ya göre
+  yeniden yazılacak (bildirim adresi, kart saklama, test kipi).
+- [ ] ~~**PayTR (web ödemesi ve galeri aboneliği).**~~ Yapılmayacak.
   1. PayTR'ye şirketle üye işyeri başvurusu yap. Sitede yasal metinlerin yayında olması istenir.
   2. Mağaza panelinde bildirim adresi: `https://api.rengarenksite.com/odeme/bildirim`.
   3. Kart saklama (abonelik için) özelliğini açtır.

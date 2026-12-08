@@ -14,6 +14,8 @@ WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm turbo run build --filter=@rengarenk/${APP}...
+# Durağan dosyalar (ör. web'de ödeme logoları); klasörü olmayan uygulama için boş açılır
+RUN mkdir -p /repo/apps/${APP}/public
 
 FROM node:22-slim AS runtime
 ARG APP
@@ -21,6 +23,7 @@ ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/${APP}/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
+COPY --from=build --chown=node:node /repo/apps/${APP}/public ./apps/${APP}/public
 USER node
 EXPOSE 3000
 ENV APP=${APP}

@@ -25,7 +25,7 @@ Sürüm 0.64 · 64 karar kesinleşti (60–64 tasarım aşamasında, 7 Aralık 2
 | 09 | Talep yönetimi | Kapat, pasife al, düzenle, aracı buldum | Kesinleşti |
 | 10 | Talep yayın süresi | 30 gün; 7 / 3 / 1 gün önce hatırlatma; süre dolunca pasif, tek dokunuşla uzatma | Kesinleşti |
 | 11 | Mesaj kontrolü ve iletişim kutusu | Tek ilk mesaj + günlük limit + engelle/şikayet; sahibinden.com tarzı iletişim kutusu | Kesinleşti |
-| 12 | Gelir modeli ve kotalar | Bireysel kotalar ve ek hizmetler; galeri paketleri 1.490 / 3.490 / 7.490 TL; 30 gün sınırlı deneme; PayTR | Kesinleşti |
+| 12 | Gelir modeli ve kotalar | Bireysel kotalar ve ek hizmetler; galeri paketleri 1.490 / 3.490 / 7.490 TL; 30 gün sınırlı deneme; iyzico (8 Aralık 2026, PayTR yerine) | Kesinleşti |
 | 13 | Yönetim paneli | Tam panel: onay, moderasyon, içerik filtreleri, paket/fiyat, ödeme, katalog, raporlar | Kesinleşti |
 | 14 | Platformlar | Web + iOS + Android birlikte, ortak arka uç, mobilde tek kod tabanı | Kesinleşti |
 | 15 | İlk sürüm kapsamı | Kararların tamamı ilk sürümde, fazlara bölünmeden | Kesinleşti |
@@ -51,7 +51,7 @@ Sürüm 0.64 · 64 karar kesinleşti (60–64 tasarım aşamasında, 7 Aralık 2
 | 35 | Büyüme ve reklam ölçümü | Lansman yok; online reklam; Meta Pixel + Conversions API, izinli ölçüm | Kesinleşti |
 | 36 | Maliyet ilkesi | Sabit bütçe, ekip, takvim kuralı yok; önce ücretsiz veya kredili seçenek | Kesinleşti |
 | 37 | Barındırma ve kişisel veri | Sistemin tamamı AWS Frankfurt'ta (Lightsail, Bedrock) kredilerle; yurt dışına aktarım KVKK m.9 standart sözleşmesiyle ve 5 iş günü içinde Kurum'a bildirimle (12 Kasım 2026'da değişti) | Kesinleşti |
-| 38 | Mobil ödeme | Bireysel haklar mobilde App Store / Google Play, web'de PayTR; galeri aboneliği yalnızca web | Kesinleşti |
+| 38 | Mobil ödeme | Bireysel haklar mobilde App Store / Google Play, web'de iyzico (8 Aralık 2026, PayTR yerine); galeri aboneliği yalnızca web | Kesinleşti |
 | 39 | Tüketici hakları ve platform yükümlülükleri | Onay metinleri, cayma, iade ve yayın öncesi yükümlülükler için varsayılanlar | Kesinleşti (avukatla gözden geçirilecek) |
 | 40 | Çalışanlar ve yetkiler | Hazır ve özel roller, dört göz onayı, iki adımlı giriş, veri maskeleme, silinemez işlem kaydı | Kesinleşti |
 | 41 | Rengarenk Ajanı | Operasyon ajanı kural içinde kendi işler, gerisini önerir; iade asla sahibin onayı olmadan yapılmaz | Kesinleşti |
@@ -1065,7 +1065,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 * [x] Aylık sabit gider tahmini: yapılmayacak, giderler en aza indirilecek (Karar 36)
 
 - [x] Galeri deneme süresi: 30 gün, sınırlı haklarla
-- [x] Ödeme sağlayıcısı: PayTR
+- [x] Ödeme sağlayıcısı: iyzico (8 Aralık 2026 sahip kararı; PayTR başvuruyu kabul etmedi)
 
 * [x] Mobil teknoloji: React Native + Expo (Karar 16)
 

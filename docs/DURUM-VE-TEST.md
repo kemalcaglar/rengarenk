@@ -233,6 +233,15 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   "benzinlik" alınmaz); "Manuel" şanzıman tabloda "Manuel (manuel)" diye tekrar yazılmaz; lastik ölçüsü artık plaka diye
   gizlenmez. Değerlerdeki vites (ör. otomatik) yukarıda seçili vitesle (ör. Manuel) uyuşmazsa kaydetmez ve uyarır.
   Test: Manuel seçiliyken otomatik aracın metnini oku; kırmızı uyarı çıkmalı, "Kaydet" hata vermeli.
+
+### Ödeme kuruluşu iyzico (8 Aralık 2026, sahip kararı)
+- PayTR başvuruyu kabul etmedi; web ödemesi ve galeri aboneliği iyzico ile alınacak. iyzico'nun web sitesi ölçütleri
+  hazır: Hakkımızda, Teslimat ve iade şartları, Gizlilik politikası, Mesafeli satış sözleşmesi, alt bilgide Visa,
+  Mastercard ve "iyzico ile Öde" logoları. Hem tanıtım sitesinde (rengarenksite.com) hem uygulamanın sitesinde.
+- Senin yapacakların: Konsol › Yasal metinler'de yeni taslakları yayınla (Kullanım koşulları, KVKK aydınlatma, Ön
+  bilgilendirme ve yeni Teslimat ve iade şartları); tanıtım paketini (`Rengarenk Proje Harici	anitimengarenksite-tanitim.zip`)
+  Güzel Hosting'e yükle; iyzico başvurusunda site adresi rengarenksite.com.
+- Kalan: iyzico bağdaştırıcısı (ödeme formu, kart saklama, bildirim). İade yürütücüsü de bağlanacağı için önce sana sorulur.
 - Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.
