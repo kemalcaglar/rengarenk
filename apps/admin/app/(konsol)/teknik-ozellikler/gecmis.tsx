@@ -7,6 +7,7 @@ import {
   TEKNIK_ALANLARI,
   TEKNIK_SATIRLAR,
   type TeknikDuzeltme,
+  vitesYaz,
 } from '@rengarenk/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { tarih, yonetim } from '../../../lib/istemci';
@@ -59,7 +60,9 @@ const degerYaz = (k: string, v: unknown) => {
   const d =
     Array.isArray(v) && typeof v[0] === 'number'
       ? `${aralikMetni(v as [number, number], a?.basamak ?? 0)}${a?.birim ? ` ${a.birim}` : ''}`
-      : (v as string[]).map((x) => a?.secenekler?.find(([s]) => s === x)?.[1] ?? x).join(', ');
+      : k === 'vitesler'
+        ? (v as string[]).map(vitesYaz).join(', ')
+        : (v as string[]).map((x) => a?.secenekler?.find(([s]) => s === x)?.[1] ?? x).join(', ');
   return [a?.ad ?? k, d] as const;
 };
 
@@ -162,7 +165,11 @@ export function Gecmis({ modelId, degisti }: { modelId?: string; degisti?: () =>
                       {k.ekleyen ? ` · ${k.ekleyen}` : ''}
                       {' · '}
                       {degerler.length ? `${degerler.length} değer` : 'değer yok'}
-                      {donanimSayi ? ` · ${donanimSayi} donanım öğesi` : ''}
+                      {donanimSayi
+                        ? ` · ${donanimSayi} donanım öğesi`
+                        : k.donanim?.length === 0
+                          ? ' · donanım listesi boşaltıldı'
+                          : ''}
                       {k.gizli.length ? ` · ${k.gizli.length} gizli satır` : ''}
                       {k.ekSatirlar.length ? ` · ${k.ekSatirlar.length} ek satır` : ''}
                     </span>

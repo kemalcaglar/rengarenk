@@ -8,13 +8,25 @@ import {
   teknikEksikleri,
   teknikOneCikanlar,
   teknikSatirlari,
+  vitesKutuMetni,
+  vitesKutuOku,
   vitesYaz,
 } from './teknik.js';
 
 describe('teknik özet gösterimi', () => {
   it('vites, güç, tüketim, CO2, ağırlık ve Euro normu Türkçe yazılır; aralık ve seçenek korunur', () => {
-    expect(vitesYaz('manuel:6')).toBe('6 ileri manuel');
+    // Manuelde ileri sayısı yazılmaz (sahip isteği, 8 Aralık 2026)
+    expect(vitesYaz('manuel:6')).toBe('Manuel');
     expect(vitesYaz('otomatik:')).toBe('Otomatik');
+    expect(vitesYaz('otomatik:7')).toBe('7 ileri otomatik');
+    expect(vitesKutuMetni('manuel:6')).toBe('manuel');
+    expect(vitesKutuMetni('manuel:')).toBe('manuel');
+    expect(vitesKutuMetni('otomatik:')).toBe('otomatik');
+    expect(vitesKutuMetni('otomatik:7')).toBe('otomatik:7');
+    expect(vitesKutuOku('manuel')).toBe('manuel:');
+    expect(vitesKutuOku('Manuel:6')).toBe('manuel:');
+    expect(vitesKutuOku('otomatik')).toBe('otomatik:');
+    expect(vitesKutuOku('otomatik : 7')).toBe('otomatik:7');
     expect(
       teknikSatirlari({
         vitesler: ['manuel:6', 'otomatik:7'],
@@ -27,7 +39,7 @@ describe('teknik özet gösterimi', () => {
         surum: 4,
       }),
     ).toEqual([
-      ['Vites', '6 ileri manuel ya da 7 ileri otomatik'],
+      ['Vites', 'Manuel ya da 7 ileri otomatik'],
       ['Güç', '110 hp (81 kW)'],
       ['Karma tüketim', '4,2–4,8 l/100 km'],
       ['CO₂', '98–110 g/km'],
@@ -112,6 +124,10 @@ describe('ayrıntılı teknik tablo (sahip isteği, 17 Kasım 2026)', () => {
     ]);
     // Şanzıman adı yalnızca vites türüyse tekrar yazılmaz ("Manuel (manuel)" değil)
     expect(teknikBolumleri({ ...bosOzet(), vitesler: ['manuel:'], sanzimanlar: ['manuel'] })).toEqual([
+      { baslik: 'Şanzıman ve Çekiş', satirlar: [['Şanzıman tipi', 'Manuel']] },
+    ]);
+    // Manuelin ileri sayısı kaynakta yazılı olsa da "Vites sayısı" satırı çıkmaz
+    expect(teknikBolumleri({ ...bosOzet(), vitesler: ['manuel:6'] })).toEqual([
       { baslik: 'Şanzıman ve Çekiş', satirlar: [['Şanzıman tipi', 'Manuel']] },
     ]);
   });

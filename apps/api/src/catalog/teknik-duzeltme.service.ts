@@ -518,7 +518,8 @@ export class TeknikDuzeltmeService {
         donanimVar: false,
       };
     });
-    return [...satirlar.filter((r) => r.eksik.length || !r.donanimVar), ...motorsuz].sort(
+    // Donanım zorunlu değil (sahip isteği, 8 Aralık 2026): değerleri tam olan araç donanımsız da listeden çıkar
+    return [...satirlar.filter((r) => r.eksik.length), ...motorsuz].sort(
       (a, b) => b.talepSayisi - a.talepSayisi || (a.arac ?? '').localeCompare(b.arac ?? '', 'tr'),
     );
   }
@@ -589,13 +590,16 @@ export class TeknikDuzeltmeService {
         throw new ConflictException('Düzenlenen kayıt artık etkin değil; sayfayı yenile');
     }
     const degerler = dogrula(b.degerler);
-    const donanim = b.donanim?.length ? donanimDogrula(b.donanim) : null;
+    // null: donanıma dokunmaz; boş liste: paketin önceki donanım listesini kaldırır (donanım zorunlu değil)
+    const donanim = b.donanim ? donanimDogrula(b.donanim) : null;
     const gizli = [...new Set(b.gizli ?? [])];
     const bilinmeyen = gizli.find((g) => !TEKNIK_SATIR_ANAHTARLARI.has(g));
     if (bilinmeyen) throw new BadRequestException(`Bilinmeyen satır: ${bilinmeyen}`);
     const ekSatirlar = ekSatirDogrula(b.ekSatirlar ?? []);
-    if (!Object.keys(degerler).length && !donanim && !gizli.length && !ekSatirlar.length)
-      throw new BadRequestException('En az bir değer, donanım, gizlenen ya da eklenen satır yaz');
+    if (!Object.keys(degerler).length && donanim === null && !gizli.length && !ekSatirlar.length)
+      throw new BadRequestException(
+        'Kaydedilecek bir şey yok: en az bir değer, gizlenen ya da eklenen satır yaz',
+      );
     return this.db.$transaction(async (tx) => {
       const d = await tx.catalogSpecOverride.create({
         data: {

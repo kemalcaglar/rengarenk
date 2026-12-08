@@ -118,11 +118,31 @@ const sayi = (n: number, basamak = 0) =>
 const aralik = (a: [number, number], basamak = 0) =>
   a[0] === a[1] ? sayi(a[0], basamak) : `${sayi(a[0], basamak)}–${sayi(a[1], basamak)}`;
 
-/** "6 ileri manuel", "Otomatik" */
+/**
+ * "7 ileri otomatik", "Otomatik", "Manuel". Manuelde ileri sayısı yazılmaz (sahip isteği, 8 Aralık 2026: "manuelse
+ * manuel bu kadarı yeter"); kaynaktaki sayı veride durur.
+ */
 export function vitesYaz(v: string): string {
   const [tur = '', adet = ''] = v.split(':');
   const ad = VITES[tur] ?? tur;
-  return adet ? `${adet} ileri ${ad}` : ad.charAt(0).toLocaleUpperCase('tr-TR') + ad.slice(1);
+  return adet && tur !== 'manuel'
+    ? `${adet} ileri ${ad}`
+    : ad.charAt(0).toLocaleUpperCase('tr-TR') + ad.slice(1);
+}
+
+/** Konsoldaki vites kutusunun metni: "manuel", "otomatik", "otomatik:7" (manuelde sayı yok, boş sayıda ":" yok) */
+export function vitesKutuMetni(v: string): string {
+  const [tur = '', adet = ''] = v.split(':');
+  return tur === 'manuel' || !adet ? tur : `${tur}:${adet}`;
+}
+
+/** Konsoldaki kutuya yazılan vites → saklanan biçim ("manuel" ve "manuel:6" → "manuel:", "otomatik" → "otomatik:") */
+export function vitesKutuOku(x: string): string {
+  const [tur = '', adet = ''] = x
+    .trim()
+    .toLocaleLowerCase('tr-TR')
+    .split(/\s*:\s*/);
+  return tur === 'manuel' ? 'manuel:' : `${tur}:${adet}`;
 }
 
 /** "L4" → "4 silindir, sıralı" */
@@ -234,9 +254,16 @@ function sanzimanTipi(o: TeknikOzet): string | null {
   if (!turler.length) return adlar.length ? adlar.join(' ya da ') : null;
   return `${turler.join(' ya da ')}${adlar.length ? ` (${adlar.join(', ')})` : ''}`;
 }
-/** Vites sayıları ("6 ya da 7"); bilinmiyorsa null */
+/** Vites sayıları ("6 ya da 7"); bilinmiyorsa null. Manuelin sayısı yazılmaz (sahip isteği, 8 Aralık 2026) */
 function vitesSayisi(o: TeknikOzet): string | null {
-  const s = [...new Set(o.vitesler.map((v) => v.split(':')[1]).filter((x): x is string => !!x))];
+  const s = [
+    ...new Set(
+      o.vitesler
+        .filter((v) => !v.startsWith('manuel:'))
+        .map((v) => v.split(':')[1])
+        .filter((x): x is string => !!x),
+    ),
+  ];
   return s.length ? s.join(' ya da ') : null;
 }
 
@@ -460,7 +487,7 @@ export const TEKNIK_ALANLARI: readonly TeknikAlan[] = [
     key: 'vitesler',
     ad: 'Vites (tür ve sayı)',
     tur: 'liste',
-    ipucu: 'manuel:6, otomatik:7, yari_otomatik:6',
+    ipucu: 'manuel, otomatik:7, yari_otomatik:6 (manuelde sayı yazılmaz)',
   },
   {
     key: 'cekisler',

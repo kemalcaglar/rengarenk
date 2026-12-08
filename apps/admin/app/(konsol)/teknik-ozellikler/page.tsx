@@ -174,7 +174,7 @@ export default function TeknikOzellikler() {
           <>
             <p className={stil.metin1}>
               Yayındaki taleplerde geçen motor sürümleri; vites, güç, tork, 0-100, azami hız, tüketim, depo,
-              ölçüler, bagaj ya da ağırlık eksikse veya donanım girilmemişse listelenir. En çok talepte geçen
+              ölçüler, bagaj ya da ağırlık eksikse listelenir (donanım zorunlu değil). En çok talepte geçen
               önce.
             </p>
             {eksikler.map((x) => {

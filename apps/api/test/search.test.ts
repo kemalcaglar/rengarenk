@@ -555,7 +555,7 @@ ABS\t
 Isofix\t`);
     const ekle = (b: object) => staffCall(app, 'POST', `/staff/catalog/teknik/model/${model.id}`, b, owner);
     expect((await ekle({ paket: baska.id, degerler: r.degerler })).status).toBe(400);
-    expect((await ekle({ degerler: {}, donanim: [] })).status).toBe(400);
+    expect((await ekle({ degerler: {} })).status).toBe(400);
     expect((await ekle({ paket: paket.id, degerler: r.degerler, donanim: r.donanim })).status).toBe(200);
 
     // Pakete özel kayıt yalnızca o paketi seçen talepte
@@ -587,6 +587,19 @@ Isofix\t`);
     expect(k.sonuc.tork).toEqual([250, 250]);
     expect(k.duzeltmeler).toHaveLength(2);
 
+    expect((await eksikler()).find((x) => x.modelId === model.id)).toBeUndefined();
+
+    // Donanım zorunlu değil (sahip isteği, 8 Aralık 2026): boş liste paketin önceki donanımını kaldırır, değerleri tam
+    // olan araç donanımsız da eksikler listesine dönmez
+    expect((await ekle({ degerler: {}, donanim: [] })).status).toBe(200);
+    expect((await motor(paketsiz.no)).donanim).toBeUndefined();
+    expect((await motor(pakette.no)).donanim).toEqual([
+      { paket: 'M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }] },
+    ]);
+    expect((await ekle({ paket: paket.id, degerler: {}, donanim: [] })).status).toBe(200);
+    const bos = await motor(pakette.no);
+    expect(bos.donanim).toBeUndefined();
+    expect(bos.ozet.tork).toEqual([250, 250]);
     expect((await eksikler()).find((x) => x.modelId === model.id)).toBeUndefined();
   });
 });

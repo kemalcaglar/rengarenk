@@ -108,8 +108,11 @@ export function kayitlariSec(
   const paketBasina = new Map<string, MotorDonanimi>();
   // Donanım sahibin listesiyle (sahip isteği, 7 Aralık 2026): listedeki adlar ve sıra, karşılığı olmayan öğe gösterilmez
   for (const k of uyan) {
+    if (!k.equipment) continue;
     const gruplar = donanimDuzenle(k.equipment).liste;
     if (gruplar.length) paketBasina.set(k.trimId ?? '', { paket: k.paket, gruplar });
+    // Boş liste: sahip bu paketin donanımını boşalttı, önceki liste gösterilmez
+    else if (!k.equipment.length) paketBasina.delete(k.trimId ?? '');
   }
   // Bütün paketlerin listesi önce, sonra paketler adıyla
   const donanim = [...paketBasina.values()].sort((a, b) =>

@@ -639,6 +639,11 @@ pnpm format        # Biome ile biçimlendir
   kaldırılan geri getirilir (`POST staff/catalog/teknik/duzeltme/:id/geri-getir`; düzenlenmiş kaydı geri getirmek yerine
   gelen kaydı kaldırır, yani düzenlemeyi geri alır). Kayıt silinmez. Konsolda saatler Türkiye saatiyle (sunucu UTC).
   API'de 291 test.
+- **Donanım zorunlu değil, manuelde vites sayısı yok (8 Aralık 2026, sahip isteği):** "Bilgisi eksik araçlar" yalnızca
+  eksik değere bakar (donanımsız araç listede kalmaz). Kayıtta `donanim: null` donanıma dokunmaz, `donanim: []` o paketin
+  önceki donanım listesini kaldırır (`kayitlariSec`); konsolda bütün işaretleri kaldırmak boş liste gönderir. Manuel vites
+  her yerde yalnızca "Manuel" (`vitesYaz`, "Vites sayısı" satırı manueli saymaz; kaynaktaki sayı veride durur); konsol
+  kutusunda "manuel", "otomatik:7" yazılır (`vitesKutuMetni`, `vitesKutuOku`). Ortak pakette 166 test.
 - **Kasa kasa tipini belirler (7 Aralık 2026, sahip bildirimi: Megane'de sedan kasa seçilince kasa tipinde hatchback
   çıkıyordu):** sihirbazda seçilen kasanın gövdeleri (`Kusak.govdeler`) `KriterSecimi.govdeler` ile verilir;
   `secimTipleri` gövdesi bilinen tiplerden yalnızca kasanın kasa tipindekileri alır (yakıt, vites, çekiş de buna göre),

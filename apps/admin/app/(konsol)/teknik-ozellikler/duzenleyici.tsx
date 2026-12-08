@@ -18,6 +18,9 @@ import {
   type TeknikMetinYzSonucu,
   type TeknikOzet,
   teknikMetniOku,
+  vitesKutuMetni,
+  vitesKutuOku,
+  vitesYaz,
 } from '@rengarenk/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { cx } from '../../../lib/cx';
@@ -64,6 +67,7 @@ const oku = (o: TeknikOzet | null, a: TeknikAlan): string => {
   const v = (o as unknown as Record<string, unknown> | null)?.[a.key];
   if (!v) return '';
   if (a.tur === 'aralik') return aralikMetni(v as [number, number], a.basamak ?? 0);
+  if (a.key === 'vitesler') return [...new Set((v as string[]).map(vitesYaz))].join(', ');
   return (v as string[]).map((x) => a.secenekler?.find(([k]) => k === x)?.[1] ?? x).join(', ');
 };
 
@@ -74,7 +78,9 @@ const yaz = (d: TeknikDuzeltme) =>
       const deger =
         Array.isArray(v) && typeof v[0] === 'number'
           ? aralikMetni(v as [number, number], a?.basamak ?? 0)
-          : (v as string[]).map((x) => a?.secenekler?.find(([s]) => s === x)?.[1] ?? x).join(', ');
+          : k === 'vitesler'
+            ? (v as string[]).map(vitesYaz).join(', ')
+            : (v as string[]).map((x) => a?.secenekler?.find(([s]) => s === x)?.[1] ?? x).join(', ');
       return `${a?.ad ?? k}: ${deger}${a?.birim && Array.isArray(v) && typeof v[0] === 'number' ? ` ${a.birim}` : ''}`;
     })
     .join(' · ');
@@ -102,6 +108,7 @@ function formaYaz(d: TeknikDuzeltme): Record<string, string | string[]> {
     if (!v) continue;
     if (a.tur === 'aralik') out[a.key] = aralikMetni(v as [number, number], a.basamak ?? 0);
     else if (a.tur === 'secim') out[a.key] = v as string[];
+    else if (a.key === 'vitesler') out[a.key] = [...new Set((v as string[]).map(vitesKutuMetni))].join(', ');
     else out[a.key] = (v as string[]).join(', ');
   }
   return out;
@@ -272,10 +279,12 @@ export function Duzenleyici({
         if (!r) return setHata(`${a.ad}: sayı ya da "en az–en çok" yaz (ör. 150 ya da 150–170)`);
         degerler[a.key] = r;
       } else if (a.tur === 'liste') {
-        degerler[a.key] = (v as string)
+        const l = (v as string)
           .split(',')
           .map((x) => x.trim())
           .filter(Boolean);
+        // Vites kutusunda "manuel", "otomatik:7" yazılır; saklanan biçim "manuel:", "otomatik:7"
+        degerler[a.key] = a.key === 'vitesler' ? [...new Set(l.map(vitesKutuOku))] : l;
       } else degerler[a.key] = v as string[];
     }
     // Kayıt bir vitese bağlıysa değerlerdeki vites türü aynı olmalı (sahip bildirimi, 8 Aralık 2026: otomatik aracın
@@ -294,8 +303,13 @@ export function Duzenleyici({
     const yarim = ekler.find((e) => !e.bolum || !e.etiket || !e.deger);
     if (yarim)
       return setHata(`Ek satır "${yarim.etiket || yarim.deger}": bölüm, etiket ve değer dolu olmalı`);
-    if (!Object.keys(degerler).length && !donanimListe.length && !gizli.length && !ekler.length)
-      return setHata('En az bir değer, donanım, gizlenen ya da eklenen satır yaz');
+    // Donanım zorunlu değil (sahip isteği, 8 Aralık 2026); yalnızca tamamen boş kayıt anlamsız
+    if (!Object.keys(degerler).length && !donanim && !gizli.length && !ekler.length)
+      return setHata(
+        yerine
+          ? 'Kayıtta hiçbir şey kalmadı. Kaydı tamamen kaldırmak için listedeki "Kaldır" düğmesini kullan.'
+          : 'Kaydedilecek bir şey yok: en az bir değer, gizlenen ya da eklenen satır yaz',
+      );
     setMesgul(true);
     try {
       await yonetim(`catalog/teknik/model/${modelId}`, {
@@ -308,7 +322,8 @@ export function Duzenleyici({
           govde: govde || null,
           yerine,
           degerler,
-          donanim: donanimListe.length ? donanimListe : null,
+          // İşaretsiz liste [] olarak gider: paketin önceki donanım listesini kaldırır
+          donanim: donanim ? donanimListe : null,
           gizli,
           ekSatirlar: ekler,
           not: not.trim() || null,
@@ -349,7 +364,8 @@ export function Duzenleyici({
     setGovde(d.govde ?? '');
     setForm(formaYaz(d.degerler));
     const dd = donanimDuzenle(d.donanim);
-    setDonanim(dd.liste.length ? anahtarlar(dd.liste) : null);
+    // Boş liste (sahip donanımı boşaltmış) da bir seçimdir; null "donanıma dokunma"
+    setDonanim(dd.liste.length || d.donanim?.length === 0 ? anahtarlar(dd.liste) : null);
     setDisarida(dd.disarida);
     setGizli(d.gizli);
     setEkSatirlar(d.ekSatirlar);
@@ -766,7 +782,9 @@ export function Duzenleyici({
             </p>
             <p className={stil.metin18}>
               {donanim
-                ? `${donanim.size} öğe işaretli. Kaydedilen liste bu paketin önceki listesinin yerine geçer.`
+                ? donanim.size
+                  ? `${donanim.size} öğe işaretli. Kaydedilen liste bu paketin önceki listesinin yerine geçer.`
+                  : 'Hiç öğe işaretli değil: kaydedince bu paketin önceki donanım listesi kaldırılır (donanım girmek zorunlu değil).'
                 : 'Bu kayıt donanıma dokunmuyor. Bir öğeyi işaretlersen liste bu paketin önceki listesinin yerine geçer.'}{' '}
               {simdikiDonanim.size && !donanim ? (
                 <button
@@ -862,7 +880,11 @@ export function Duzenleyici({
                 {d.vites ? ` · ${VITES_AD[d.vites] ?? d.vites}` : ' · bütün vitesler'}
               </strong>
               {Object.keys(d.degerler).length ? ` · ${yaz(d.degerler)}` : ''}
-              {d.donanim?.length ? ` · Donanım: ${ogeSayisi(d.donanim)} öğe` : ''}
+              {d.donanim?.length
+                ? ` · Donanım: ${ogeSayisi(d.donanim)} öğe`
+                : d.donanim
+                  ? ' · Donanım listesi boşaltıldı'
+                  : ''}
               {d.gizli.length ? ` · Gizli: ${d.gizli.map(satirAdi).join(', ')}` : ''}
               {d.ekSatirlar.length
                 ? ` · Ek: ${d.ekSatirlar.map((e) => `${e.etiket}: ${e.deger}`).join(', ')}`

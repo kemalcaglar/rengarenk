@@ -252,6 +252,13 @@ engarenksite-tanitim.zip`)
   getirirsen düzenleme geri alınır. Aynı liste düzenleyicinin altında yalnızca o motor için de var.
 - Test: bir kaydı düzenle, geçmişte eski kaydı "Düzenlemeyi geri al" ile geri getir; talep sayfasında eski değer görünmeli.
 - Ajanın daha önce yaptığı düzeltmeler sitede durur; istenirse Ajan sayfasından ya da düzenleyiciden kaldırılır.
+
+### Donanım zorunlu değil, manuelde vites sayısı yok (8 Aralık 2026)
+- Değerleri tam olan araç, donanım girilmese de "Bilgisi eksik araçlar" listesinden çıkar.
+- Donanımda bütün işaretleri kaldırıp kaydedersen o paketin önceki donanım listesi kaldırılır ("Donanıma dokunma" ise
+  donanımı olduğu gibi bırakır).
+- Manuel araçlarda vites yalnızca "Manuel" yazar (talep sayfası, sihirbaz, konsol); vites kutusuna "manuel" yazman yeter.
+  Otomatikte ileri sayısı ("otomatik:7") yazılmaya devam eder.
 - Donanım sabit bir listeden seçilir (Güvenlik, İç Donanım, Dış Donanım, Multimedya, Konfor;
   `packages/shared/src/donanim.ts`). Tek araca özel seçenekler (metalik boya, spor jant, spor egzoz…) listede yok.
 
