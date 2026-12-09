@@ -289,8 +289,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   1. [x] Kararları ver (rehber › 5): garajda eşin ya da yakının aracı **kabul edildi** (9 Aralık 2026); dönüş adresleri
      `https://rengarenksite.com/eids/donus` ve kapalı test için `https://beta.rengarenksite.com/eids/donus`.
   2. [x] **eids@ticaret.gov.tr**'ye e-posta gönder (9 Aralık 2026'da gönderildi). Sunucu IP'si
-     63.184.9.173 sabittir (Lightsail statik IP). 5 Aralık'ta gönderdiysen ve yanıt yoksa taslağı yanıt olarak yeniden
-     gönder.
+     63.184.9.173 sabittir (Lightsail statik IP).
   3. [ ] Yanıt 23 Aralık 2026'ya (10 iş günü) kadar gelmezse İç Ticaret Genel Müdürlüğü'nü ara: 0312 449 48 87.
   4. [ ] Firma Kodu ve servis şifresi gelince `gizli\eids.txt`'ye koy, belgeleri Claude'a ver; Claude yazar (yaklaşık 3
      gün), test sunucusunda kendi aracınla denenir, canlıda senin onayınla açılır.
