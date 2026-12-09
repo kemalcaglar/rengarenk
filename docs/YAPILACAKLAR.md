@@ -275,19 +275,27 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 ### 17. adım: EİDS ve kurum doğrulamaları için Ticaret Bakanlığı'na başvur
 
 - [ ] **Ne:**
-  - EİDS erişimi olmadan galerilerin kara taşıtı ilanları canlıda yayına giremez (yönetmelik m.22/ç).
+  - EİDS erişimi olmadan galerinin portföy aracı ve bireyselin garaj aracı canlıda yayına giremez (yönetmelik
+    m.22/1-b ve ç; aykırılık başına 228.000 TL'ye kadar ceza).
   - Yetki belgesi, GİB ve MERSİS erişimi gelirse galeri başvuruları otomatik kontrol edilir. Gelmezse elle incelenir.
-- **Nasıl (Bakanlığın entegrasyon belgelerinden, 5 Aralık 2026):** başvuru dilekçeyle ya da KEP'le değil,
-  **eids@ticaret.gov.tr** adresine e-postayla yapılır. Bakanlık firmaya bir **Firma Kodu** ve servis için kullanıcı
-  adı/şifre (Basic Authentication) verir; servise yalnızca bildirilen sunucu IP adresinden erişilir. Firma, e-Devlet
-  dönüş adresini (`returnUrl`) ve sunucu IP'sini (63.184.9.173) bildirir. Servisler: `EidsAracApi` (araç ilanına
-  yetki) ve `EidsApi/Kullanici/GetKullaniciKodu` (e-Devlet ile doğrulanan kişinin kodu; yetki kodu 2 dakika geçerli).
-  Dönüş adresi olarak `https://rengarenksite.com/eids/donus` bildirildi; sayfası entegrasyonla yazılacak.
-  1. Ticaret Bakanlığı'ndan ilan platformu olarak EİDS entegrasyon erişimi iste: Firma Kodu, servis erişimi,
-     güncel entegrasyon belgesi ve test ortamı.
-  2. Gelen belgeyi Claude'a ver; Claude sağlayıcıyı yazar (yaklaşık 2 gün).
-  3. Yetki belgesi doğrulaması için de aynı başvuruda sor.
-- **Maliyet:** entegrasyon ücretine dair kaynak bulunamadı; Bakanlığa sor.
+- **Ayrıntı:** `docs/EIDS-REHBERI.md` (9 Aralık 2026'da Bakanlığın resmî yazısı ve entegrasyon belgelerinden baştan
+  araştırıldı; e-posta taslağı orada).
+- **Kısaca nasıl çalışır:** kullanıcı bir kez EİDS üzerinden e-Devlet'e girer, bize adı, soyadı ve değişmeyen bir
+  kullanıcı kodu gelir (T.C. kimlik no gelmez, istenmez). Sonra her araçta plakayla sorgu yapılır ve yanıt **anında**
+  gelir. Bireyselde araç kendisinin, eşinin ya da 1.–2. derece yakınının ise olumludur. Galeride araç sahibi önce
+  e-Devlet'te galeriyi en az 3 aylığına yetkilendirir. Bugünkü kod "istek aç, sonucu bekle" varsayımıyla yazıldı;
+  erişim gelince değişecek (rehber › 4).
+- **Nasıl:**
+  1. Kararları ver (rehber › 5): garajda eşin ya da yakının aracı kabul edilsin mi (öneri: evet); dönüş adresleri
+     `https://rengarenksite.com/eids/donus` ve kapalı test için `https://beta.rengarenksite.com/eids/donus`.
+  2. **eids@ticaret.gov.tr**'ye e-posta gönder (rehberdeki taslak, köşeli parantezleri doldur). Sunucu IP'si
+     63.184.9.173 sabittir (Lightsail statik IP). 5 Aralık'ta gönderdiysen ve yanıt yoksa taslağı yanıt olarak yeniden
+     gönder.
+  3. Yanıt 10 iş gününde gelmezse İç Ticaret Genel Müdürlüğü'nü ara: 0312 449 48 87.
+  4. Firma Kodu ve servis şifresi gelince `gizli\eids.txt`'ye koy, belgeleri Claude'a ver; Claude yazar (yaklaşık 3
+     gün), test sunucusunda kendi aracınla denenir, canlıda senin onayınla açılır.
+  5. Avukata: talep açan alıcı kapsamda mı, EİDS'ten gelen ad, soyad ve kullanıcı kodu için aydınlatma metni.
+- **Maliyet:** entegrasyon ücretine dair resmî kaynak yok; e-postada soruluyor.
 
 ---
 

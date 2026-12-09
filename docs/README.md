@@ -14,6 +14,7 @@ Bu klasördeki dosyalar, Claude'da tutulan ürün kapsam dokümanının ve tasar
 **Devlete, kurumlara ve hizmetlere ödenecek ücretler:** [`UCRETLER-VE-GIDERLER.md`](UCRETLER-VE-GIDERLER.md).
 **Galeriyi test sunucusunda baştan sona deneme:** [`GALERI-TEST-REHBERI.md`](GALERI-TEST-REHBERI.md).
 **Garajım'ı test sunucusunda deneme:** [`GARAJ-TEST-REHBERI.md`](GARAJ-TEST-REHBERI.md).
+**EİDS (e-Devlet ile ilan doğrulama) başvurusu ve entegrasyonu:** [`EIDS-REHBERI.md`](EIDS-REHBERI.md).
 
 ## kapsam/
 

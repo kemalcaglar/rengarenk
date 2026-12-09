@@ -547,6 +547,10 @@ pnpm format        # Biome ile biçimlendir
   `06-yasal-metin-taslaklari.md` › 9 (avukata sorular artık 10. bölüm), dolu sürüm gizli klasörde. 6 Aralık 2026'da dokuz yasal metnin hepsi sahip onayıyla yayında (künye s.2).
   Esnaf sicil 118630, Yomra Esnaf ve Sanatkârlar Odası (oda sicil 4111), KEP `kemal.caglar.2@hs01.kep.tr`. EİDS başvurusu
   eids@ticaret.gov.tr'ye e-postayla (Firma Kodu, sunucu IP'si, `returnUrl` `https://rengarenksite.com/eids/donus`).
+  Gerçek EİDS akışı `docs/EIDS-REHBERI.md` (9 Aralık 2026): kişi bir kez e-Devlet'e girer (Faz 1, ad + soyad +
+  kullanıcı kodu döner, T.C. kimlik no gelmez), plaka sorgusu anında yanıt verir (Faz 2, marka/ticari ad/model yılı
+  ilanda değiştirilemez, `ilanSuresi`). Bugünkü `eids.ts` "istek aç, bekle" varsayımıyla yazıldı ve garaj T.C. kimlik
+  no alıyor; erişim gelince rehberin 4. bölümüne göre değişir.
 - **Garajım (7 Aralık 2026, Karar 60–64, sahip kararı):** `apps/api/src/garage/` (`garage.service.ts`, uçlar `/garaj/*`,
   işçide EİDS yoklaması, `talep.yayinlandi` → alıcı bildirimi, sabah 09.00 günlük iş), `packages/shared/src/garage.ts`,
   tablolar `garage_vehicles`, `garage_photos`, `garage_forwards`, `garage_notices`, `garage_reminders`, talepte
