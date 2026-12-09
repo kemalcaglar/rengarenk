@@ -133,11 +133,12 @@ Bakanlığa yeni adres bildirilmeden EİDS çalışmaz.
 
 ### Sahip
 
-1. [ ] **Kararları ver** (bölüm 5): garajda yakının aracı kabul edildi (9 Aralık 2026); dönüş adresleri kaldı.
-2. [ ] **E-postayı gönder:** kime `eids@ticaret.gov.tr` (adres Bakanlığın 28.11.2024 tarihli resmî yazısında ve
+1. [x] **Kararları ver** (bölüm 5): garajda yakının aracı kabul edildi; dönüş adresleri e-postadaki iki adres
+   (9 Aralık 2026).
+2. [x] **E-postayı gönder (9 Aralık 2026'da gönderildi):** kime `eids@ticaret.gov.tr` (adres Bakanlığın 28.11.2024 tarihli resmî yazısında ve
    entegrasyon belgesinde geçiyor). Şirketin KEP adresinden gönderirsen iz de kalır. Taslak aşağıda. 5 Aralık 2026'da
    gönderdiysen ve yanıt gelmediyse, bu taslağı önceki e-postaya yanıt olarak yeniden gönder.
-3. [ ] **Yanıt 10 iş gününde gelmezse ara:** İç Ticaret Genel Müdürlüğü, 0312 449 48 87 (2024 yazısındaki numara).
+3. [ ] **Yanıt 23 Aralık 2026'ya (10 iş günü) kadar gelmezse ara:** İç Ticaret Genel Müdürlüğü, 0312 449 48 87 (2024 yazısındaki numara).
 4. [ ] **Yanıt gelince:** Firma Kodu, kullanıcı adı ve şifreyi `Desktop\Rengarenk Proje Harici\gizli\eids.txt`'ye
    koy (sohbete yazma). Gelen belgeleri bana ver.
 5. [ ] **Avukata sor:** talep açan alıcı ve garaj aracını talebe ileten bireysel kapsamda mı; EİDS'ten gelen ad,

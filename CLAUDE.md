@@ -551,7 +551,8 @@ pnpm format        # Biome ile biçimlendir
   kullanıcı kodu döner, T.C. kimlik no gelmez), plaka sorgusu anında yanıt verir (Faz 2, marka/ticari ad/model yılı
   ilanda değiştirilemez, `ilanSuresi`). Bugünkü `eids.ts` "istek aç, bekle" varsayımıyla yazıldı ve garaj T.C. kimlik
   no alıyor; erişim gelince rehberin 4. bölümüne göre değişir. Garaja eşin ve 1.–2. derece kan hısımının aracı da
-  girer (sahip kararı 9 Aralık 2026, Karar 60; EİDS kuralıyla aynı).
+  girer (sahip kararı 9 Aralık 2026, Karar 60; EİDS kuralıyla aynı). Başvuru e-postası 9 Aralık 2026'da gönderildi
+  (dönüş adresleri `rengarenksite.com` ve `beta.rengarenksite.com` `/eids/donus`); Bakanlığın yanıtı bekleniyor.
 - **Garajım (7 Aralık 2026, Karar 60–64, sahip kararı):** `apps/api/src/garage/` (`garage.service.ts`, uçlar `/garaj/*`,
   işçide EİDS yoklaması, `talep.yayinlandi` → alıcı bildirimi, sabah 09.00 günlük iş), `packages/shared/src/garage.ts`,
   tablolar `garage_vehicles`, `garage_photos`, `garage_forwards`, `garage_notices`, `garage_reminders`, talepte
