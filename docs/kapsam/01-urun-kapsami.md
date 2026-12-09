@@ -1012,7 +1012,9 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 
 **Sahip kararı, 7 Aralık 2026.** Kullanıcı (bireysel ya da galeri çalışanı, kendi adına) sahip olduğu aracı garajına ekler. Garaj başka kimseye görünmez.
 
-- **e-Devlet doğrulaması zorunlu:** araç eklenirken plaka ve TCKN alınır, araç EİDS ile doğrulanır (aracın sahibi kendisi olmalı). Doğrulanmamış araç taslak kalır: talip olanlar görünür ve hatırlatmalar çalışır, ama iletilemez ve takasa konamaz. EİDS erişimi gelene kadar özellik anahtarı kapalıdır (Karar 15, yarım özellik).
+**9 Aralık 2026'da değişti (sahip kararı):** garaja kullanıcının kendi aracının yanında eşinin ve 1.–2. derece kan hısımının (anne, baba, çocuk, büyükanne, büyükbaba, torun, kardeş) aracı da eklenebilir. Bu, yönetmelik m.22/1-ç'nin ve EİDS'in kuralıyla aynıdır: EİDS bu kişilerin aracına da olumlu yanıt verir ve aracın kime ait olduğunu söylemez. Gerçek EİDS akışında TCKN alınmaz; kullanıcı e-Devlet'e bir kez girer, plaka sorgusu anında yanıt verir (`docs/EIDS-REHBERI.md`).
+
+- **e-Devlet doğrulaması zorunlu:** araç eklenirken plaka ve TCKN alınır, araç EİDS ile doğrulanır (aracın sahibi kendisi, eşi ya da 1.–2. derece kan hısımı olmalı; 9 Aralık 2026'da değişti, TCKN gerçek EİDS gelince kalkar). Doğrulanmamış araç taslak kalır: talip olanlar görünür ve hatırlatmalar çalışır, ama iletilemez ve takasa konamaz. EİDS erişimi gelene kadar özellik anahtarı kapalıdır (Karar 15, yarım özellik).
 - **Hangi araçlar:** yalnızca plakalı kara taşıtları (otomobil, arazi/SUV/pickup, elektrikli, motosiklet, minivan/panelvan, ticari, karavan, klasik). Deniz ve hava araçlarının e-Devlet doğrulaması olmadığı için garaja girmez.
 - **Ekleme adımları:** araç, durum, fotoğraf ve ekspertiz, fiyat ve bildirim, e-Devlet doğrulaması (tasarım `AracEkle.dc.html`). Doğrulama "sonra" seçilirse araç taslak kalır; garaj doluysa önce ek garaj yeri penceresi açılır.
 - **Araç bilgisi katalogdan:** marka, seri, model, yıl, paket ve kasa sihirbazla seçilir; km, renk, hasar, tramer, boya/değişen talep alanlarıyla aynı şemadan (Karar 45).
@@ -1108,6 +1110,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 | 8.3 | Mesajlaşma, telefon ve WhatsApp | Metin mesajlaşma + alıcı izinli telefon + WhatsApp |
 | Numaralandırma | İletişim altyapısı ve talep yönetimi ikisi de "Karar 09" | 08 iletişim, 09 talep yönetimi |
 | Karar 18, 26 (7 Aralık 2026) | Bireysel kullanıcı araç gösteremez; fotoğraf ve araç kartı yasak | EİDS doğrulanmış garaj aracı iletilebilir, kart olarak eklenebilir, takasa konabilir (Karar 60–62) |
+| Karar 60 (9 Aralık 2026) | Garaja yalnızca kullanıcının kendi aracı | Eşinin ve 1.–2. derece kan hısımının aracı da (yönetmelik m.22/1-ç, EİDS kuralı) |
 
 ## Kaynaklar
 

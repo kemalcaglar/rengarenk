@@ -286,7 +286,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   e-Devlet'te galeriyi en az 3 aylığına yetkilendirir. Bugünkü kod "istek aç, sonucu bekle" varsayımıyla yazıldı;
   erişim gelince değişecek (rehber › 4).
 - **Nasıl:**
-  1. Kararları ver (rehber › 5): garajda eşin ya da yakının aracı kabul edilsin mi (öneri: evet); dönüş adresleri
+  1. Kararları ver (rehber › 5): garajda eşin ya da yakının aracı **kabul edildi** (9 Aralık 2026); dönüş adresleri
      `https://rengarenksite.com/eids/donus` ve kapalı test için `https://beta.rengarenksite.com/eids/donus`.
   2. **eids@ticaret.gov.tr**'ye e-posta gönder (rehberdeki taslak, köşeli parantezleri doldur). Sunucu IP'si
      63.184.9.173 sabittir (Lightsail statik IP). 5 Aralık'ta gönderdiysen ve yanıt yoksa taslağı yanıt olarak yeniden

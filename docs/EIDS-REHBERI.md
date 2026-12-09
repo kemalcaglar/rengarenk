@@ -91,7 +91,7 @@ Bugünkü kod EİDS'i "plakayı gönder, araç sahibi e-Devlet'te onaylasın, so
 | Konu | Bugün | Gerçek EİDS ile |
 |---|---|---|
 | Garaj aracı | Plaka **ve T.C. kimlik no** alınır, sonuç beklenir | Kişi bir kez e-Devlet'e girer, plaka sorgusu anında yanıt verir. **T.C. kimlik no artık alınmaz** (gereksiz kişisel veri); `tcknSealed` kalkar |
-| Garajda kimin aracı | Karar 60: "aracın sahibi kendisi olmalı" | EİDS eşin ve 1.–2. derece hısımın aracına da olumlu der, kimin olduğunu söylemez. **Sahip kararı gerekiyor** (bölüm 5) |
+| Garajda kimin aracı | Karar 60: "aracın sahibi kendisi olmalı" | Kendisinin, eşinin ya da 1.–2. derece kan hısımının aracı (sahip kararı, 9 Aralık 2026). Arayüz metinlerinde "ruhsat sahibi onayladı" yerine "e-Devlet ile doğrulandı" yazılır |
 | Galeri aracı | Plaka ve vergi no ile istek açılır, işçi beş dakikada bir sorar | Galerinin yetkilisi bir kez e-Devlet'le doğrulanır (vergi no ile; kullanıcı kodu saklanır). Araç eklenince anında sorgu. Yetki yoksa galeriye "araç sahibinden e-Devlet'te yetki iste" yönlendirmesi |
 | Araç bilgisi | Galerinin seçtiği katalog bilgisi | Marka, ticari ad, model yılı EİDS'ten gelir ve değiştirilemez; katalog seçimi bunlara uymalı |
 | İlan süresi | Bizim yayın süremiz | EİDS'in `ilanSuresi` gelince ilan kalkar; yenilemede yeniden sorgu |
@@ -108,9 +108,8 @@ Bakanlığa yeni adres bildirilmeden EİDS çalışmaz.
 
 ## 5. Sahibin karar vermesi gerekenler
 
-1. **Garajda eşin ya da yakının aracı.** EİDS bunlara da olumlu der. Seçenekler:
-   - (a) Kabul et: yönetmeliğe uygun, kullanıcı ailesinin aracını da koyabilir. **Önerilen.**
-   - (b) Yalnızca kendi aracı: EİDS bunu ayırt etmez; kullanıcıdan "araç benim" beyanı alınır, doğrulanamaz.
+1. **Garajda eşin ya da yakının aracı: kabul edildi (sahip kararı, 9 Aralık 2026).** Kullanıcı kendi aracının yanında
+   eşinin ve 1.–2. derece kan hısımının aracını da garajına koyabilir; EİDS'in ve yönetmeliğin kuralıyla aynı.
 2. **Dönüş adresi.** Kök alan adı bugün tanıtım sitesini açıyor (Güzel Hosting). Bakanlığa iki adres bildir:
    `https://rengarenksite.com/eids/donus` (canlı; açılışta kök alan adı uygulamaya bağlanır) ve
    `https://beta.rengarenksite.com/eids/donus` (kapalı test). Tek adres kabul ederlerse önce beta, açılışta değişiklik.
@@ -134,7 +133,7 @@ Bakanlığa yeni adres bildirilmeden EİDS çalışmaz.
 
 ### Sahip
 
-1. [ ] **Kararları ver** (bölüm 5: garajda yakının aracı, dönüş adresleri).
+1. [ ] **Kararları ver** (bölüm 5): garajda yakının aracı kabul edildi (9 Aralık 2026); dönüş adresleri kaldı.
 2. [ ] **E-postayı gönder:** kime `eids@ticaret.gov.tr` (adres Bakanlığın 28.11.2024 tarihli resmî yazısında ve
    entegrasyon belgesinde geçiyor). Şirketin KEP adresinden gönderirsen iz de kalır. Taslak aşağıda. 5 Aralık 2026'da
    gönderdiysen ve yanıt gelmediyse, bu taslağı önceki e-postaya yanıt olarak yeniden gönder.
