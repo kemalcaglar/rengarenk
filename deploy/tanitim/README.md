@@ -9,6 +9,7 @@ Renkler ve logo `docs/tasarim/Anasayfa.dc.html` ve `packages/shared/src/tokens.t
 | Ölçüt                                         | Nerede                                                                                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Hakkımızda sayfası                            | `hakkimizda.html`                                                                                            |
+| Abonelik paketleri, fiyat ve içerikleri       | `fiyatlar.html` (12 Aralık 2026, iyzico'nun isteği): paketler, ek hizmetler, "Nasıl satın alınır?"            |
 | SSL sertifikası                               | cPanel › SSL/TLS Status (AutoSSL)                                                                            |
 | Teslimat ve iade şartları                     | `teslimat-ve-iade.html` (yasal metinlerin 10. bölümü)                                                        |
 | Gizlilik sözleşmesi                           | `gizlilik.html` (KVKK aydınlatma metni ve çerez politikası)                                                  |
@@ -16,6 +17,10 @@ Renkler ve logo `docs/tasarim/Anasayfa.dc.html` ve `packages/shared/src/tokens.t
 | Visa, Mastercard ve "iyzico ile Öde" logoları | her sayfanın alt bilgisinde iyzico'nun logo bandı (`kaynak/odeme/`, iyzico logo paketinden, değiştirilmeden) |
 
 ## Yapı
+
+- `fiyatlar.html`'deki fiyatlar elle yazılır ve test sunucusundaki geçerli fiyat listesiyle (konsol › Kurallar ve
+  fiyatlar, `price_books`) aynı olmalı: fiyat listesi değişince bu sayfayı da güncelle, siteyi yeniden üret ve yükle.
+  Paket fiyatları KDV hariç (KDV dahili yanında), ek hizmetler KDV dahil.
 
 - `kaynak/sayfalar/`: ana sayfa ve Hakkımızda (elle yazılır). `kaynak/sablon.html`: ortak üst ve alt bilgi.
 - `kaynak/gorseller/`: uygulamanın ekran görüntüleri (yerel ortamda demo veriyle çekildi; kişi ve galeri adları

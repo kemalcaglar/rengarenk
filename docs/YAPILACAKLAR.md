@@ -311,6 +311,10 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
      yeni "Teslimat ve iade şartları"). Sahip onayıyla.
   2. [ ] Tanıtım sitesinin yeni paketini Güzel Hosting'e yükle (`deploy/tanitim/README.md`).
   3. [ ] iyzico başvurusunda site adresi olarak rengarenksite.com'u ver.
+  4. [ ] iyzico'nun incelemesi (12 Aralık 2026): abonelik paketleri, fiyat ve içerikleri sitede satın alınabilir şekilde
+     görünmeli. Tanıtım sitesine `fiyatlar.html` eklendi (paketler, ek hizmetler, "Nasıl satın alınır?"; menüde ve alt
+     bilgide "Fiyatlar"). Yeni paketi Güzel Hosting'e yükle, sonra iyzico'ya https://www.rengarenksite.com/fiyatlar.html
+     adresiyle yanıt ver.
 - [x] **iyzico bağdaştırıcısı (8 Aralık 2026, sahip onayıyla; iade yürütücüsü dahil).** Ödeme formu çerçevede açılır,
   sonuç imzalı sorguyla alınır, dönüş gelmezse işçi sorar; galeri aboneliğinde kart saklama ve saklı karttan yenileme;
   iade iyzico'nun iade ucuna ödeme no'suyla. Gerçek iyzico'yla henüz denenmedi (anahtar bekleniyor). İade kilidi değişmedi.

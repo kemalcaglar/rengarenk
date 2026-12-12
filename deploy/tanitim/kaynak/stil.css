@@ -511,6 +511,99 @@ footer {
   height: 32px;
   width: auto;
 }
+/* Fiyatlar */
+.paketler {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.paket {
+  border: 1px solid var(--cizgi);
+  border-radius: 18px;
+  padding: 22px;
+  background: var(--kart);
+  display: flex;
+  flex-direction: column;
+}
+.paket.one {
+  border: 2px solid var(--pembe);
+}
+.paket h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paket h3 i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.paket h3 .etiket {
+  margin-left: 0;
+  background: var(--a-pembe);
+  color: #a0175c;
+}
+.fiyat {
+  margin: 0;
+  font-size: 15px;
+  color: var(--murekkep2);
+}
+.fiyat b {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--murekkep);
+}
+.fiyat span {
+  font-weight: 700;
+}
+.fiyat-alt {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--soluk);
+}
+.paket ul {
+  margin: 14px 0 18px;
+  padding-left: 18px;
+  color: var(--murekkep2);
+  font-size: 15px;
+  flex: 1;
+}
+.paket li {
+  margin: 5px 0;
+}
+.paket .dugme {
+  justify-content: center;
+}
+.fiyat-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.fiyat-tablo td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--cizgi);
+  color: var(--murekkep2);
+}
+.fiyat-tablo td:last-child {
+  text-align: right;
+  font-weight: 800;
+  color: var(--murekkep);
+  white-space: nowrap;
+}
+.ozellik ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: var(--murekkep2);
+  font-size: 15px;
+}
+.ozellik ol li {
+  margin: 5px 0;
+}
 @media (max-width: 860px) {
   .vitrin-genis {
     grid-template-columns: 1fr 1fr;
