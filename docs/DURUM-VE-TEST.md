@@ -375,6 +375,10 @@ engarenksite-tanitim.zip`)
   orijinal parçalarda "Orijinal" yazıyor. Talep sayfasında bütçe "En çok" olmadan yalnızca tutar ve talep sahibinin adının
   hemen altında; telefonda (web) bu kart başlığın altına çıkıyor, mobil uygulamada da aynı kartta.
   Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-cfdda19`; göç yok).
+- **14 Aralık 2026 (sahip bildirimi):** Bütçe alternatife göre değiştiği için talep sayfasında talep sahibi kartının
+  altında aynı görünümde "Alternatifler" kartı var: sekmeler, seçili alternatifin bütçesi ve kriterleri (web masaüstü,
+  telefon ve mobil uygulama). Beta'da yeni düğmelerin görünmemesi tarayıcının eski sayfayı göstermesindendi (Next
+  önbellek başlığı); Caddy artık sayfalara `no-cache` ekliyor, bir kez Ctrl+F5 gerekir.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

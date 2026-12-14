@@ -258,14 +258,11 @@ export function TalepDetay({
         return v ? { label: etiket(x), value: v } : null;
       }),
   ].filter((x): x is { label: string; value: string } => x !== null);
-  // Bütçe bütün alternatiflerde aynıdır; eski taleplerde farklıysa aralık yazar
-  const butceler = t.data.alternatifler.map((x) => x.butce as { min?: number; max?: number } | undefined);
-  const enAz = butceler.map((b) => b?.min).filter((n): n is number => typeof n === 'number');
-  const enCok = butceler.map((b) => b?.max).filter((n): n is number => typeof n === 'number');
-  // Garajdan takasta "Takas aracı + nakit" (Takas.dc.html); iç bütçe gösterilmez
-  const butceYazi = t.takas
-    ? takasButcesi(t.takas.nakit)
-    : butceAraligi(enAz.length ? Math.min(...enAz) : null, enCok.length ? Math.max(...enCok) : null);
+  // Bütçe alternatife göre değişebilir: seçili alternatifin bütçesi (sahip isteği, 14 Aralık 2026). Garajdan takasta
+  // "Takas aracı + nakit" (Takas.dc.html); iç bütçe gösterilmez
+  const butce = a.butce as { min?: number; max?: number } | undefined;
+  const butceYazi = t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max);
+  const cokAlt = t.data.alternatifler.length > 1;
   const boya = t.data.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
@@ -599,35 +596,6 @@ export function TalepDetay({
             </div>
           </section>
 
-          <section aria-labelledby="kriterler" className={stil.kutu9}>
-            <h2 id="kriterler" className="sr-only">
-              Kriterler
-            </h2>
-            <div role="tablist" className={stil.kutu22}>
-              {t.data.alternatifler.map((_, i) => (
-                <button
-                  // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
-                  key={i}
-                  type="button"
-                  role="tab"
-                  aria-selected={alt === i}
-                  onClick={() => setAlt(i)}
-                  className={cx(alt === i ? stil.dugme12 : stil.dugme13)}
-                >
-                  Alternatif {i + 1}
-                </button>
-              ))}
-            </div>
-            <dl className={stil.liste1}>
-              {satirlar.map((r) => (
-                <div key={r.label} className={stil.kutu23}>
-                  <dt className={stil.metin13}>{r.label}</dt>
-                  <dd className={stil.metin14}>{r.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
           {boya || islem ? (
             <section aria-labelledby="boya" className={stil.kutu15}>
               <div className={stil.kutu25}>
@@ -719,8 +687,8 @@ export function TalepDetay({
         </div>
 
         <aside aria-label="Talep sahibi" className={stil.kutu33}>
-          {/* Telefon genişliğinde bu kart başlığın hemen altına çıkar (detay.module.css, @container) */}
-          <section className={cx(stil.kutu15, stil.sahipKarti)}>
+          {/* Telefon genişliğinde bu kart ve alternatifler kartı başlığın hemen altına çıkar (detay.module.css, @container) */}
+          <section className={cx(stil.kutu15, stil.ustKart)}>
             <div className={stil.kutu34}>
               <span aria-hidden="true" className={stil.metin25}>
                 {bas || '?'}
@@ -730,16 +698,6 @@ export function TalepDetay({
                 <div className={stil.kutu13}>{uyelik(sahip.memberSince)}</div>
               </div>
             </div>
-            {/* Bütçe talep sahibinin adının hemen altında (sahip isteği, 14 Aralık 2026); "En çok" yazılmaz */}
-            {butceYazi ? (
-              <div className={stil.butce}>
-                <span className={stil.butceEtiket}>
-                  Bütçe
-                  {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
-                </span>
-                <strong className={stil.butceTutar}>{butceYazi}</strong>
-              </div>
-            ) : null}
             <div className={stil.kutu36}>
               <svg
                 width="16"
@@ -876,6 +834,54 @@ export function TalepDetay({
                   window.location.href = `/mesajlarim?sohbet=${id}`;
                 }}
               />
+            ) : null}
+          </section>
+          {/*
+           * Alternatifler kartı talep sahibinin kartının hemen altında, aynı kart görünümünde (sahip isteği, 14 Aralık
+           * 2026); bütçe alternatife göre değiştiği için bu kartta. Alternatif seçimi görseli ve teknik sekmeyi de değiştirir.
+           */}
+          <section aria-labelledby="kriterler" className={cx(stil.kutu15, stil.ustKart, stil.altKart)}>
+            <div className={stil.altBaslik}>
+              <h2 id="kriterler" className={stil.altBaslikYazi}>
+                {cokAlt ? 'Alternatifler' : 'Aradığı araç'}
+              </h2>
+              {cokAlt ? <span className={stil.altSayi}>{t.data.alternatifler.length} alternatif</span> : null}
+            </div>
+            {cokAlt ? (
+              <div role="tablist" aria-label="Alternatifler" className={stil.altSekmeler}>
+                {t.data.alternatifler.map((_, i) => (
+                  <button
+                    // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
+                    key={i}
+                    type="button"
+                    role="tab"
+                    aria-selected={alt === i}
+                    onClick={() => setAlt(i)}
+                    className={cx(stil.altSekme, alt === i ? stil.altSekmeOn : undefined)}
+                  >
+                    Alternatif {i + 1}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {butceYazi ? (
+              <div className={stil.butce}>
+                <span className={stil.butceEtiket}>
+                  Bütçe
+                  {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
+                </span>
+                <strong className={stil.butceTutar}>{butceYazi}</strong>
+              </div>
+            ) : null}
+            {satirlar.length ? (
+              <dl className={stil.altListe}>
+                {satirlar.map((r) => (
+                  <div key={r.label} className={stil.altSatir}>
+                    <dt className={stil.altEtiket}>{r.label}</dt>
+                    <dd className={stil.altDeger}>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
             ) : null}
           </section>
           {/* Takas kartı ve garajdan iletme talep sahibinin kartının altında (sahip isteği, 7 Aralık 2026) */}

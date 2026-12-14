@@ -25,7 +25,7 @@ import { Ikon } from '../../components/ikon';
 import { IlkMesaj } from '../../components/ilk-mesaj';
 import { Sikayet } from '../../components/sikayet';
 import { T } from '../../components/t';
-import { AracSemasi, Cip, kartStil } from '../../components/talep/ortak';
+import { AracSemasi, kartStil } from '../../components/talep/ortak';
 import { TeknikTablo } from '../../components/teknik-tablo';
 import { API } from '../../lib/api';
 import { basHarf, useOturum } from '../../lib/oturum';
@@ -228,14 +228,8 @@ export default function TalepDetay() {
         return v ? { label: etiket(x), value: v } : null;
       }),
   ].filter((x): x is { label: string; value: string } => x !== null);
-  // Başlığın altındaki bütçe: bütün alternatiflerin aralığı
-  const butceler = t.data.alternatifler.map((x) => x.butce as { min?: number; max?: number } | undefined);
-  const enAz = butceler.map((b) => b?.min).filter((n): n is number => typeof n === 'number');
-  const enCok = butceler.map((b) => b?.max).filter((n): n is number => typeof n === 'number');
-  const tumButce = butceAraligi(
-    enAz.length ? Math.min(...enAz) : null,
-    enCok.length ? Math.max(...enCok) : null,
-  );
+  // Bütçe alternatife göre değişebilir: seçili alternatifin bütçesi (sahip isteği, 14 Aralık 2026)
+  const butce = a.butce as { min?: number; max?: number } | undefined;
   const boya = t.data.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
@@ -338,7 +332,16 @@ export default function TalepDetay() {
             .filter(Boolean)
             .join(' · ')}
         </T>
-        <SahipSeridi owner={t.owner} butce={tumButce} takas={t.takas ?? null} />
+        <SahipSeridi owner={t.owner} />
+        {/* Alternatifler kartı talep sahibi kartının hemen altında (sahip isteği, 14 Aralık 2026; web ile aynı) */}
+        <AlternatifKarti
+          sayi={t.data.alternatifler.length}
+          alt={alt}
+          setAlt={setAlt}
+          butce={t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max)}
+          takasli={Boolean(t.takas)}
+          satirlar={satirlar}
+        />
         {foto ? (
           <Modal visible={buyuk} animationType="fade" onRequestClose={() => setBuyuk(false)} transparent>
             <View style={{ flex: 1, backgroundColor: 'rgba(14,17,26,0.96)' }}>
@@ -481,34 +484,6 @@ export default function TalepDetay() {
               >
                 <T style={{ fontSize: 12, fontWeight: '600', color: '#4A5064' }}>{x.label}</T>
                 <T style={{ fontSize: 15.5, fontWeight: '800', marginTop: 2 }}>{x.value}</T>
-              </View>
-            ))}
-          </View>
-          {t.data.alternatifler.length > 1 ? (
-            <View style={{ flexDirection: 'row', gap: 6, marginTop: 14 }}>
-              {t.data.alternatifler.map((_, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
-                <Cip key={i} on={alt === i} onPress={() => setAlt(i)}>
-                  {`Alternatif ${i + 1}`}
-                </Cip>
-              ))}
-            </View>
-          ) : null}
-          <View style={{ marginTop: 12 }}>
-            {satirlar.map((r) => (
-              <View
-                key={r.label}
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  paddingVertical: 10,
-                  borderTopWidth: 1,
-                  borderTopColor: '#EEF0F5',
-                }}
-              >
-                <T style={{ fontSize: 13.5, color: colors.muted }}>{r.label}</T>
-                <T style={{ flex: 1, fontSize: 13.5, fontWeight: '700', textAlign: 'right' }}>{r.value}</T>
               </View>
             ))}
           </View>
@@ -824,19 +799,10 @@ function uyelik(iso: string) {
 
 /**
  * İlan sahibi kartı (sahip isteği, 7 Aralık 2026: "ilan açanın bilgileri çok altta kalıyor"): fotoğrafın üstünde,
- * başlığın hemen altında; galeri adına talepte üst satıra dokununca galeri profili açılır. Bütçe adın hemen altında,
- * aynı kartta (sahip isteği, 14 Aralık 2026; "En çok" yazılmaz). Garajdan takaslı talepte sayı yerine "Takas aracı +
- * nakit" (Takas.dc.html; beklenen fiyat gösterilmez). Mesaj ve arama alttaki sabit çubukta.
+ * başlığın hemen altında; galeri adına talepte dokununca galeri profili açılır. Altında alternatifler kartı (bütçe ile).
+ * Mesaj ve arama alttaki sabit çubukta.
  */
-function SahipSeridi({
-  owner,
-  butce,
-  takas,
-}: {
-  owner: Talep['owner'];
-  butce: string;
-  takas: TakasKartVeri | null;
-}) {
+function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
   const galeri = owner.galeri ?? null;
   const alt = [
     galeri ? 'Galeri' : 'Telefon numarası doğrulandı',
@@ -844,61 +810,138 @@ function SahipSeridi({
   ]
     .filter(Boolean)
     .join(' · ');
-  const butceYazi = takas ? takasButcesi(takas.nakit) : butce;
   return (
-    <View
+    <Pressable
+      accessibilityRole={galeri ? 'link' : undefined}
+      accessibilityLabel={galeri ? `${galeri.ad}, galeri profilini aç` : `Talep sahibi ${owner.name}`}
+      disabled={!galeri}
+      onPress={() => (galeri ? router.push(`/galeri/${galeri.slug}`) : undefined)}
       style={{
         ...kartStil,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
         marginTop: 12,
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderRadius: kartOran(14),
       }}
     >
-      <Pressable
-        accessibilityRole={galeri ? 'link' : undefined}
-        accessibilityLabel={galeri ? `${galeri.ad}, galeri profilini aç` : `Talep sahibi ${owner.name}`}
-        disabled={!galeri}
-        onPress={() => (galeri ? router.push(`/galeri/${galeri.slug}`) : undefined)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: '#EEF3FF',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: '#EEF3FF',
-            alignItems: 'center',
-            justifyContent: 'center',
+        <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(owner.name)}</T>
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T style={{ fontSize: 12, color: colors.muted }}>Talep sahibi</T>
+        <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
+          {owner.name}
+        </T>
+        <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 1 }}>
+          {galeri ? '' : '✓ '}
+          {alt}
+        </T>
+      </View>
+      {owner.isYou ? (
+        <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" />
+      ) : galeri ? (
+        <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/**
+ * Alternatifler kartı (sahip isteği, 14 Aralık 2026; web ile aynı): talep sahibi kartının altında, aynı kart
+ * görünümünde. Alternatif seçimi, seçili alternatifin bütçesi ("En çok" yazılmaz; garajdan takasta "Takas aracı +
+ * nakit") ve kriterleri. Seçim fotoğrafı ve teknik sekmeyi de değiştirir.
+ */
+function AlternatifKarti({
+  sayi,
+  alt,
+  setAlt,
+  butce,
+  takasli,
+  satirlar,
+}: {
+  sayi: number;
+  alt: number;
+  setAlt: (i: number) => void;
+  butce: string;
+  takasli: boolean;
+  satirlar: { label: string; value: string }[];
+}) {
+  const cok = sayi > 1;
+  return (
+    <View
+      style={{
+        ...kartStil,
+        marginTop: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 12,
+        borderRadius: kartOran(14),
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <T accessibilityRole="header" style={{ fontSize: 15.5, fontWeight: '800' }}>
+          {cok ? 'Alternatifler' : 'Aradığı araç'}
+        </T>
+        {cok ? (
+          <T style={{ fontSize: 12.5, color: colors.muted, fontWeight: '600' }}>{sayi} alternatif</T>
+        ) : null}
+      </View>
+      {cok ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginTop: 10 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            gap: 4,
+            padding: 4,
+            borderRadius: butonOran(14),
+            backgroundColor: '#ECEEF4',
           }}
         >
-          <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(owner.name)}</T>
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T style={{ fontSize: 12, color: colors.muted }}>Talep sahibi</T>
-          <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
-            {owner.name}
-          </T>
-          <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 1 }}>
-            {galeri ? '' : '✓ '}
-            {alt}
-          </T>
-        </View>
-        {owner.isYou ? (
-          <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" />
-        ) : galeri ? (
-          <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
-        ) : null}
-      </Pressable>
-      {butceYazi ? (
+          {Array.from({ length: sayi }, (_, i) => {
+            const on = alt === i;
+            return (
+              <Pressable
+                // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
+                key={i}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                onPress={() => setAlt(i)}
+                style={{
+                  flexGrow: 1,
+                  alignItems: 'center',
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  borderRadius: butonOran(10),
+                  backgroundColor: on ? colors.surface : 'transparent',
+                }}
+              >
+                <T style={{ fontSize: 13.5, fontWeight: '700', color: on ? colors.link : colors.muted }}>
+                  {`Alternatif ${i + 1}`}
+                </T>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+      {butce ? (
         <View
           accessible
-          accessibilityLabel={`Bütçe ${butceYazi}${takas ? ', takaslı' : ''}`}
+          accessibilityLabel={`Bütçe ${butce}${takasli ? ', takaslı' : ''}`}
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 8,
+            gap: 4,
             marginTop: 10,
             paddingVertical: 10,
             paddingHorizontal: 12,
@@ -908,20 +951,31 @@ function SahipSeridi({
             borderColor: '#D3DEFF',
           }}
         >
-          <T style={{ fontSize: 13.5, fontWeight: '700', color: '#3A4052' }}>Bütçe</T>
-          {takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
-          <T
-            style={{
-              flexGrow: 1,
-              flexShrink: 1,
-              fontSize: 19,
-              fontWeight: '800',
-              color: colors.link,
-              textAlign: 'right',
-            }}
-          >
-            {butceYazi}
-          </T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <T style={{ fontSize: 13.5, fontWeight: '700', color: '#3A4052' }}>Bütçe</T>
+            {takasli ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
+          </View>
+          <T style={{ fontSize: 19, fontWeight: '800', color: colors.link }}>{butce}</T>
+        </View>
+      ) : null}
+      {satirlar.length ? (
+        <View style={{ marginTop: 6 }}>
+          {satirlar.map((r, i) => (
+            <View
+              key={r.label}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                gap: 12,
+                paddingVertical: 10,
+                borderTopWidth: i ? 1 : 0,
+                borderTopColor: '#EEF0F5',
+              }}
+            >
+              <T style={{ fontSize: 13.5, color: colors.muted }}>{r.label}</T>
+              <T style={{ flex: 1, fontSize: 13.5, fontWeight: '700', textAlign: 'right' }}>{r.value}</T>
+            </View>
+          ))}
         </View>
       ) : null}
     </View>

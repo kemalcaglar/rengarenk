@@ -1,6 +1,12 @@
 # Caddy TLS sertifikalarını otomatik alır ve yeniler. WEB_HOSTS compose.prod.yml'den gelir (kapalı test ortamında
 # beta.rengarenksite.com; kök alan adı canlıya geçene kadar tanıtım sayfasında).
 {$WEB_HOSTS} {
+  # Sayfalar tarayıcıda eski haliyle gösterilmesin (sahip bildirimi, 14 Aralık 2026: sürüm kurulduktan sonra talep
+  # oluşturma eski haliyle açıldı). Next.js önceden üretilmiş sayfaya "stale-while-revalidate" (1 yıl) yazar; tarayıcı
+  # da bunu uygulayıp eski sayfayı ve onun önbellekteki eski JS dosyalarını gösterir. Sürüm adlı /_next/static
+  # dosyaları değişmez, onlara dokunulmaz; geri kalanı her açılışta doğrulanır (değişmediyse 304).
+  @sayfa not path /_next/static/*
+  header @sayfa >Cache-Control "no-cache"
   reverse_proxy web:3000
 }
 

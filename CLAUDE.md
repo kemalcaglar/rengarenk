@@ -733,10 +733,12 @@ pnpm format        # Biome ile biçimlendir
   değer 0 (tramer 0 = tramersiz, gösterimde "Tramersiz"; nakit 0 API'de saklanır). "Toplamda en fazla kaç parça" sorusu
   kaldırıldı: boya değerinde `limit` isteğe bağlı (yalnızca eski talepler), `paintFit` sınırsa yalnızca parça başına bakar;
   özet ortak `boyaKabulMetni`. Boya şemasında orijinal parçada "Orijinal" yazar (`boyaYazisi`; yanlarda dik, yeri
-  `BoyaSemaParcasi.orj`); şema çizerken bunu kullan. Talep sayfasında bütçe talep sahibinin adının hemen altında, aynı
-  kartta; tek rakamsa yalnızca tutar (`butceAraligi`, "En çok" yok; süzgeç yazısında "en çok" kalır). Web'de dar ekranda
-  (`@container`, 903 px) sağ sütun `display: contents` olur ve talep sahibi kartı başlığın altına çıkar; mobilde
-  `SahipSeridi` bütçeyi içerir.
+  `BoyaSemaParcasi.orj`); şema çizerken bunu kullan. Talep sayfasında talep sahibi kartının hemen altında aynı görünümde
+  "Alternatifler" kartı: alternatif sekmeleri, o alternatifin bütçesi ve kriterleri (bütçe alternatife göre değişir;
+  web `detay.tsx` `altKart`, mobil `AlternatifKarti`); tek rakamsa yalnızca tutar (`butceAraligi`, "En çok" yok;
+  süzgeç yazısında "en çok" kalır). Web'de dar ekranda (`@container`, 903 px) sağ sütun `display: contents` olur ve
+  iki kart (`ustKart`) başlığın altına çıkar. Caddy web sayfalarına `Cache-Control: no-cache` ekler (`/_next/static`
+  hariç): Next'in `stale-while-revalidate` başlığı yüzünden tarayıcı kurulumdan sonra eski sihirbazı gösteriyordu.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.
