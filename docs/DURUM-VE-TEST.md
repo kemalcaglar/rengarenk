@@ -31,7 +31,7 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-t
 | | |
 | --- | --- |
 | Aşama | Aşama 0–9'un kodu bitti (planda lansman 14 Ocak 2028; kod tarafı plandan çok önde) |
-| Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-4a28c2e`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
+| Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-910ec7c`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
 | Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
 | Testler | API 273, ortak paket 161, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
@@ -353,8 +353,8 @@ engarenksite-tanitim.zip`)
   Katalog › Katalog dosyası). İlk dosya otomobil; diğer kategorilerde dosyası gelene kadar marka ve model elle yazılır.
   Sihirbazda çok sütunlu seçici (Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon › Araç; marka, model, yıl
   zorunlu), sütun sütun ve hız sınırlı istek (veri toplu alınamaz). Araç fotoğrafları konsoldan elle yüklenir; logo ve
-  plaka bulanıklaştırma otomatik (konsol › Katalog › Araç görselleri). Ayrıntı `docs/KATALOG-YENI.md`. Test sunucusuna
-  geçiş (eski katalog tablolarının yedeği, göç, dosyanın yüklenmesi) sahip onayıyla.
+  plaka bulanıklaştırma otomatik (konsol › Katalog › Araç görselleri). Ayrıntı `docs/KATALOG-YENI.md`. Test sunucusu
+  aynı gün sahip onayıyla geçti (`test-910ec7c`; önceki veritabanının yedeği sunucuda).
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

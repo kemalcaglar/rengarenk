@@ -710,8 +710,10 @@ pnpm format        # Biome ile biçimlendir
   plaka bulma `PLAKA_PROVIDER` (`rekognition`: AWS Rekognition Frankfurt, ayrı IAM anahtarı `PLAKA_ACCESS_KEY_ID/SECRET`,
   yalnızca `rekognition:DetectText`; `none`: elle işaretleme), sunum `GET /catalog/foto/:id?v=`. Talep görseli
   `talepFotosu` (kasa → yıl → model geneli). Commons ve galeri fotoğrafı hattı yok. Asistan bulduğu motoru ilk
-  alternatifin `motor`'una yazar. API'de 273, ortak pakette 161, katalogda 5 test. Test sunucusuna geçiş (eski katalog
-  tablolarının yedeği, göç, dosyanın yüklenmesi, SeaweedFS'teki eski görseller) sahip onayıyla.
+  alternatifin `motor`'una yazar. API'de 273, ortak pakette 161, katalogda 5 test. Test sunucusu aynı gün sahip onayıyla
+  geçti (`test-910ec7c`): önceki veritabanı yedeği `~/aktarim/sunucu-oncesi-yeni-katalog-20261214.dump`, dosya
+  `~/katalog-verisi/`, yükleme `run --rm --no-deps -v /home/deploy/katalog-verisi:/veri:ro api node
+  dist/cli/katalog-yukle.js /veri/<dosya>.csv`; eski `katalog/nesil` görselleri silindi.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

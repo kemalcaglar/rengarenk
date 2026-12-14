@@ -44,7 +44,9 @@ marka ve model bilinen araç).
 - [x] 5. Konsol Teknik özellikler düzenleyicisinin yeni kataloğa uyarlanması
 - [x] 6. Portföy ve garaj formlarında seçici
 - [x] 7. Fotoğraflar: Commons'un kaldırılması, elle yükleme, otomatik logo ve plaka bulanıklaştırma
-- [ ] 8. Test sunucusu: yedek, göç, dosyanın yüklenmesi, kontrol (sahip onayıyla)
+- [x] 8. Test sunucusu: yedek, göç, dosyanın yüklenmesi, kontrol (sahip onayıyla; 14 Aralık 2026, sürüm `test-910ec7c`,
+  yedek sunucuda `~/aktarim/sunucu-oncesi-yeni-katalog-20261214.dump`, dosya `~/katalog-verisi/`; 48.761 araç, 82 marka,
+  900 model; SeaweedFS'teki eski `katalog/nesil` görselleri silindi)
 
 ## Nasıl çalışır
 
