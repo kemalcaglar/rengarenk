@@ -385,7 +385,8 @@ engarenksite-tanitim.zip`)
   Açıklama / Teknik özellikler sekmeleri, onun altında Boya ve değişen. Birden çok görsel varsa oklar, sayaç ve küçük
   resimler. Telefonda tek kolon ve altta ekranda sabit Ara / Mesaj at. Mobil uygulamada sabit üst ve alt çubuk,
   kaydırmalı galeri, talep sahibi şeridi, çerçeveli Bilgiler / Açıklama / Teknik sekmeleri. Alternatif 1 / 2 düğmeleri
-  artık iç içe girmiyor. Mobil değişiklik yeni APK ile gelir.
+  artık iç içe girmiyor. Mobil değişiklik yeni APK ile gelir. Test sunucusuna aynı gün sahip onayıyla kuruldu
+  (`test-45924b5`; göç yok).
   **Nasıl denenir:** bir talep sayfasını masaüstünde, telefon genişliğinde ve uygulamada aç; iki alternatifli bir
   talepte alternatif değiştir, sekmelere dokun, sayfayı aşağı kaydır (alt çubuk yerinde kalmalı).
 
