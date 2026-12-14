@@ -1,6 +1,5 @@
 import {
   ASSISTANT_TEXT_MAX,
-  acikSoruSayisi,
   alternatiftenSecim,
   BIREYSEL_FIYATLAR,
   butonOran,
@@ -78,8 +77,8 @@ const KIRALAMA: { ad: string; alt: string; segment?: string }[] = [
 ];
 const ADIMLAR = [
   ['kategori', 'Kategori', 'Ne arıyorsun?', 'Önce ne tür bir araç aradığını seç.'],
-  ['ana_arac', 'Ana araç', 'Aradığın araç hangisi?', 'Marka, model ve yılı seç.'],
-  ['kriterler', 'Kriterler', 'Kriterlerini belirle', 'Seçmediğin kriter “farketmez” sayılır.'],
+  ['ana_arac', 'Araç', 'Hangi aracı arıyorsun?', 'Tek tek soruyoruz. Marka, model ve yıl yeterli.'],
+  ['kriterler', 'Tercihler', 'Birkaç tercih daha', 'Hepsi isteğe bağlı; boş bırakılan “Fark etmez” sayılır.'],
   [
     'boya_hasar',
     'Boya ve hasar',
@@ -88,9 +87,9 @@ const ADIMLAR = [
   ],
   [
     'konum_iletisim',
-    'Konum ve iletişim',
-    'Nerede ve nasıl ulaşılsın?',
-    'Konumunu ve satıcıların sana nasıl ulaşacağını seç.',
+    'Konum ve bütçe',
+    'Konum, bütçe ve iletişim',
+    'Konumunu, bütçeni ve satıcıların sana nasıl ulaşacağını seç.',
   ],
   ['onizleme', 'Önizleme', 'Kontrol et ve yayınla', 'Her şey doğruysa yayınla; satıcılar sana yazsın.'],
 ] as const;
@@ -238,14 +237,6 @@ export default function TalepOlustur() {
   const takasAdaylari = useTakasAdaylari(garajAcik);
   const kirli = useRef(false);
   const kaydirma = useRef<ComponentRef<typeof ScrollView>>(null);
-  // Kaydırma konumu ve görünen yükseklik: yeni açılan soru yalnızca görünmüyorsa, gerektiği kadar kaydırılır
-  const gorunum = useRef({ ust: 0, yukseklik: 0 });
-  const gorunurYap = (y: number, h: number) => {
-    const { ust, yukseklik } = gorunum.current;
-    if (!yukseklik || y + h + 24 <= ust + yukseklik) return;
-    // Kartın altı görünsün, ama üstü ekranın dışına taşmasın
-    kaydirma.current?.scrollTo({ y: Math.max(0, Math.min(y - 16, y + h + 24 - yukseklik)), animated: true });
-  };
 
   useEffect(() => {
     if (durum === 'misafir') router.replace('/giris');
@@ -635,13 +626,6 @@ export default function TalepOlustur() {
 
       <ScrollView
         ref={kaydirma}
-        onLayout={(e) => {
-          gorunum.current.yukseklik = e.nativeEvent.layout.height;
-        }}
-        onScroll={(e) => {
-          gorunum.current.ust = e.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={32}
         style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{ padding: 16, paddingTop: 18, paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
@@ -951,7 +935,6 @@ export default function TalepOlustur() {
               yaz={yaz}
               gorunur={gorunur}
               hataOf={hataOf}
-              kaydir={gorunurYap}
             />
           </>
         ) : null}
@@ -1329,15 +1312,12 @@ function Kriterler({
   yaz,
   gorunur,
   hataOf,
-  kaydir,
   durum,
   durumYaz,
 }: {
   /** Taslaktaki sihirbaz durumu ("Fark etmez") */
   durum: SihirbazDurumu | undefined;
   durumYaz: (fn: (d: SihirbazDurumu | undefined) => SihirbazDurumu | undefined) => void;
-  /** Yeni açılan soruyu görünür yapar (y, h: kartın sayfa içeriğindeki konumu ve yüksekliği) */
-  kaydir: (y: number, h: number) => void;
   alanlar: CategoryField[];
   /** Seçili alternatifin değerleri */
   a: Values;
@@ -1382,110 +1362,104 @@ function Kriterler({
       }
       return true;
     });
-  const gecilenler = new Set(gecilen);
-  const acik = acikSoruSayisi(sorular, (f) => deger(f) !== undefined, gecilenler);
-
-  // Yanıtlanınca açılan soru ekranın altında kalmasın: yeni kart yerleşince ona kaydırılır (sahip isteği, 25 Kasım
-  // 2026). Kart konumu onLayout'tan gelir; etki ondan önce ya da sonra çalışabildiği için ikisi de bekleyeni dener.
-  const konumlar = useRef(new Map<string, { y: number; h: number }>());
-  const onceki = useRef(acik);
-  const bekleyen = useRef<string | null>(null);
-  const bekleyeniKaydir = () => {
-    const key = bekleyen.current;
-    const k = key ? konumlar.current.get(key) : undefined;
-    if (k) {
-      bekleyen.current = null;
-      kaydir(k.y, k.h);
-    }
-  };
-  const yeniSoru = sorular[acik - 1]?.key;
-  useEffect(() => {
-    const o = onceki.current;
-    onceki.current = acik;
-    if (acik > o && yeniSoru) {
-      bekleyen.current = yeniSoru;
-      bekleyeniKaydir();
-    }
-  });
-
   const kart = (children: ReactNode, key: string) => (
-    <View
-      key={key}
-      onLayout={(e) => {
-        konumlar.current.set(key, { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height });
-        bekleyeniKaydir();
-      }}
-      style={{ ...kartStil, marginBottom: 10 }}
-    >
+    <View key={key} style={{ ...kartStil, marginBottom: 10 }}>
       {children}
     </View>
   );
 
-  const yilYazi = secim.yil
-    ? secim.yil.min === secim.yil.max
-      ? `${secim.yil.min}`
-      : `${secim.yil.min}–${secim.yil.max}`
-    : null;
-  const ozet = [
-    yilYazi,
-    secim.yakit
-      ? (alanlar.find((f) => f.key === 'yakit')?.options?.find((o) => o.value === secim.yakit)?.label ??
-        secim.yakit)
-      : null,
-    secim.kasa,
-    adlar.motor,
-    adlar.versiyon,
-    secim.arac,
-  ].filter((x): x is string => Boolean(x));
+  const etiket = (f: CategoryField | undefined, x: unknown) => {
+    const d = typeof x === 'string' ? x : tekDeger(x);
+    return d ? (f?.options?.find((o) => o.value === d)?.label ?? d) : null;
+  };
   const aracAdi = [adlar.marka, adlar.model].filter(Boolean).join(' ');
+  // Seçimden bilinenler: Tercihler adımının başında kilitli gösterilir, tekrar sorulmaz (sahip onayı, 14 Aralık 2026)
+  const bilinen = [
+    { k: 'Araç', v: aracAdi },
+    {
+      k: 'Yıl',
+      v: secim.yil
+        ? secim.yil.min === secim.yil.max
+          ? `${secim.yil.min}`
+          : `${secim.yil.min}–${secim.yil.max}`
+        : null,
+    },
+    {
+      k: 'Yakıt',
+      v: etiket(
+        alanlar.find((f) => f.key === 'yakit'),
+        secim.yakit,
+      ),
+    },
+    { k: 'Kasa', v: secim.kasa },
+    { k: 'Kasa tipi', v: etiket(kasaTipiAlani, a.kasaTipi) },
+    { k: 'Motor', v: adlar.motor },
+    { k: 'Paket', v: adlar.versiyon },
+    { k: 'Vites', v: etiket(vitesAlani, a.vites) },
+  ].filter((x): x is { k: string; v: string } => Boolean(x.v));
   const yilHatasi = yilAlani ? hataOf(yilAlani) : undefined;
 
   return (
     <>
-      {secicili && kategori
-        ? kart(
-            <>
-              <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>Araç</T>
-              {secici || !secim.yil ? (
-                <KatalogSecici
-                  kategori={kategori}
-                  secim={secim}
-                  sutunlar={['yil', 'yakit', 'kasa', 'motor', 'versiyon', 'arac']}
-                  kilitli={aracAdi}
-                  onChange={(s, ek) => secimYaz(alt, s, ek)}
-                />
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <T style={{ flex: 1, fontSize: 14, fontWeight: '700', lineHeight: 19 }}>
-                    {[aracAdi, ...ozet].filter(Boolean).join(' · ')}
-                  </T>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => setSecici(true)}
-                    style={{
-                      borderWidth: 1,
-                      borderColor: colors.line,
-                      borderRadius: butonOran(12),
-                      paddingVertical: 8,
-                      paddingHorizontal: 12,
-                    }}
-                  >
-                    <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Değiştir</T>
-                  </Pressable>
-                </View>
-              )}
-              {yilHatasi ? (
-                <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 12.5, marginTop: 6 }}>
-                  {yilHatasi}
-                </T>
-              ) : null}
-            </>,
+      {secicili && kategori ? (
+        secici || !secim.yil ? (
+          kart(
+            <KatalogSecici
+              kategori={kategori}
+              secim={secim}
+              sutunlar={['yil', 'yakit', 'kasa', 'motor', 'versiyon', 'arac']}
+              kilitli={aracAdi}
+              onChange={(s, ek) => secimYaz(alt, s, ek)}
+            />,
             'katalog',
           )
-        : null}
-      {sorular.slice(0, acik).map((f) => {
-        const gecildi = gecilenler.has(f.key);
-        return kart(
+        ) : (
+          <View
+            key="bilinen"
+            style={{
+              backgroundColor: '#E7FAF0',
+              borderRadius: kartOran(16),
+              padding: 14,
+              gap: 10,
+              marginBottom: 10,
+            }}
+          >
+            <T style={{ fontSize: 13.5, fontWeight: '800', color: '#11683F' }}>
+              Seçiminden bildiklerimiz · tekrar sormuyoruz
+            </T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {bilinen.map((x) => (
+                <View
+                  key={x.k}
+                  style={{
+                    flexDirection: 'row',
+                    gap: 5,
+                    backgroundColor: colors.surface,
+                    borderRadius: Math.min(radii.etiket, 999),
+                    paddingVertical: 5,
+                    paddingHorizontal: 10,
+                  }}
+                >
+                  <T style={{ fontSize: 12.5, color: colors.muted }}>{x.k}</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '800' }}>{x.v}</T>
+                </View>
+              ))}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSecici(true)}
+              style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}
+            >
+              <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}>Araç seçimini değiştir</T>
+            </Pressable>
+          </View>
+        )
+      ) : null}
+      {yilHatasi ? (
+        <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 12.5, marginBottom: 8 }}>{yilHatasi}</T>
+      ) : null}
+      {sorular.map((f) =>
+        kart(
           <>
             <Alan
               f={f}
@@ -1493,31 +1467,17 @@ function Kriterler({
               onChange={yaz(f)}
               hata={hataOf(f)}
               farkEtmez={f.required ? undefined : () => gec(f.key)}
-              gecildi={gecildi}
+              gecildi
             />
-            {!f.required &&
-            (f.type === 'number' || f.type === 'range' || f.type === 'select') &&
-            deger(f) === undefined ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: gecildi }}
-                onPress={() => gec(f.key)}
-                style={{ alignSelf: 'flex-start', marginTop: 8, paddingVertical: 4 }}
-              >
-                <T style={{ fontSize: 13, fontWeight: '700', color: gecildi ? colors.ink : colors.link }}>
-                  {gecildi ? '✓ Fark etmez' : 'Fark etmez'}
-                </T>
-              </Pressable>
+            {!f.required && (f.type === 'number' || f.type === 'range') && deger(f) === undefined ? (
+              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 8 }}>
+                Boş bırakırsan “Fark etmez” sayılır.
+              </T>
             ) : null}
           </>,
           f.key,
-        );
-      })}
-      {acik < sorular.length ? (
-        <T style={{ fontSize: 13, color: colors.muted, marginTop: 2 }}>
-          Bu soruyu yanıtlayınca sıradaki açılır ({acik} / {sorular.length}).
-        </T>
-      ) : null}
+        ),
+      )}
     </>
   );
 }

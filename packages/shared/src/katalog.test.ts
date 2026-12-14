@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kasaDegerleri, katalogKesin } from './katalog.js';
+import { kalanlariGec, kasaDegerleri, katalogKesin, paketDegerleri } from './katalog.js';
 
 describe('kasaDegerleri', () => {
   it('eski katalogun kasa anahtarlarını göstermez (sahip bildirimi, 14 Aralık 2026)', () => {
@@ -40,5 +40,25 @@ describe('katalogKesin', () => {
       { deger: 'b', ad: 'B' },
     ];
     expect(katalogKesin(s, araclar, null)).toEqual({});
+  });
+});
+
+describe('paketDegerleri', () => {
+  it('eski katalogun paket anahtarlarını atar, yenisini tutar', () => {
+    expect(paketDegerleri({ paket: ['renault/megane/paket/touch', 'renault/megane/1.3-tce/touch'] })).toEqual(
+      ['renault/megane/1.3-tce/touch'],
+    );
+    expect(paketDegerleri({})).toEqual([]);
+  });
+});
+
+describe('kalanlariGec', () => {
+  it('seçilmemiş isteğe bağlı sütunlar "Fark etmez" olur, zorunlular ve seçilenler kalır', () => {
+    const s = kalanlariGec(
+      { marka: 'renault', model: 'renault/megane', yil: { min: 2021, max: 2021 }, kasa: 'Sedan' },
+      ['marka', 'model', 'yil', 'yakit', 'kasa', 'motor'],
+    );
+    expect(s.farketmez).toEqual(['yakit', 'motor']);
+    expect(s.kasa).toBe('Sedan');
   });
 });

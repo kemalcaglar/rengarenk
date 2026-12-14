@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  acikSoruSayisi,
   alternatiftenSecim,
   BIREYSEL_FIYATLAR,
   type CategoryField,
@@ -51,15 +50,15 @@ const ADIMLAR = [
   },
   {
     key: 'ana_arac',
-    ad: 'Ana araç',
-    baslik: 'Aradığın araç hangisi?',
-    alt: 'Ana araç talep boyunca sabit kalır; diğer kriterler için alternatif ekleyebilirsin.',
+    ad: 'Araç',
+    baslik: 'Hangi aracı arıyorsun?',
+    alt: 'Sırayla soruyoruz, her seferinde tek soru. Marka, model ve yıl yeterli; gerisini bilmiyorsan “Fark etmez” de.',
   },
   {
     key: 'kriterler',
-    ad: 'Kriterler',
-    baslik: 'Kriterlerini belirle',
-    alt: 'Her alternatif için yıl, kilometre ve diğer tercihlerini ayrı ayrı gir.',
+    ad: 'Tercihler',
+    baslik: 'Birkaç tercih daha',
+    alt: 'Hepsi isteğe bağlı; boş bıraktığın soru “Fark etmez” sayılır. Yalnızca senin için önemli olanı seç.',
   },
   {
     key: 'boya_hasar',
@@ -69,9 +68,9 @@ const ADIMLAR = [
   },
   {
     key: 'konum_iletisim',
-    ad: 'Konum ve iletişim',
-    baslik: 'Nerede ve nasıl ulaşılsın?',
-    alt: 'Konumunu ve satıcıların seninle nasıl iletişime geçeceğini belirle.',
+    ad: 'Konum ve bütçe',
+    baslik: 'Konum, bütçe ve iletişim',
+    alt: 'Konumunu, bütçeni ve satıcıların sana nasıl ulaşacağını belirle.',
   },
   { key: 'onizleme', ad: 'Önizleme', baslik: 'Talebini kontrol et ve yayınla', alt: '' },
 ] as const;
@@ -1183,8 +1182,7 @@ function AnaArac({
       ) : null}
       {katalog && katalogVar ? (
         <p className={stil.metin31}>
-          Marka, model ve yıl zorunlu; diğer sütunlarda "Fark etmez" diyebilirsin. Başka yıl, motor ya da
-          versiyon da olur diyorsan bir sonraki adımda alternatif ekle.
+          Başka bir yıl, motor ya da paket de olur diyorsan bir sonraki adımda alternatif ekleyebilirsin.
         </p>
       ) : null}
     </>
@@ -1249,30 +1247,39 @@ function Kriterler({
       }
       return true;
     });
-  const gecilenler = new Set(gecilen);
-  const acik = acikSoruSayisi(sorular, (f) => deger(f) !== undefined, gecilenler);
-  const yilYazi = secim.yil
-    ? secim.yil.min === secim.yil.max
-      ? `${secim.yil.min}`
-      : `${secim.yil.min}–${secim.yil.max}`
-    : null;
-  const ozet = [
-    yilYazi,
-    secim.yakit
-      ? (alanlar.find((f) => f.key === 'yakit')?.options?.find((o) => o.value === secim.yakit)?.label ??
-        secim.yakit)
-      : null,
-    secim.kasa,
-    adlar.motor,
-    adlar.versiyon,
-    secim.arac,
-  ].filter((x): x is string => Boolean(x));
+  const etiket = (f: CategoryField | undefined, x: unknown) => {
+    const d = typeof x === 'string' ? x : tekDeger(x);
+    return d ? (f?.options?.find((o) => o.value === d)?.label ?? d) : null;
+  };
+  // Seçimden bilinenler: Tercihler adımının başında kilitli gösterilir, tekrar sorulmaz (sahip onayı, 14 Aralık 2026)
+  const bilinen = [
+    { k: 'Araç', v: [adlar.marka, adlar.model].filter(Boolean).join(' ') },
+    {
+      k: 'Yıl',
+      v: secim.yil
+        ? secim.yil.min === secim.yil.max
+          ? `${secim.yil.min}`
+          : `${secim.yil.min}–${secim.yil.max}`
+        : null,
+    },
+    {
+      k: 'Yakıt',
+      v: etiket(
+        alanlar.find((f) => f.key === 'yakit'),
+        secim.yakit,
+      ),
+    },
+    { k: 'Kasa', v: secim.kasa },
+    { k: 'Kasa tipi', v: etiket(kasaTipiAlani, a.kasaTipi) },
+    { k: 'Motor', v: adlar.motor },
+    { k: 'Paket', v: adlar.versiyon },
+    { k: 'Vites', v: etiket(vitesAlani, a.vites) },
+  ].filter((x): x is { k: string; v: string } => Boolean(x.v));
 
   return (
     <div className={stil.kutu25}>
       {secicili && kategori ? (
         <div className={stil.kutu26}>
-          <span className={stil.metin21}>Araç</span>
           {secici || !secim.yil ? (
             <KatalogSecici
               kategori={kategori}
@@ -1282,13 +1289,21 @@ function Kriterler({
               onChange={(s, ek) => secimYaz(alt, s, ek)}
             />
           ) : (
-            <div className={stil.kutu9}>
-              <span className={stil.metin32}>
-                {[adlar.marka, adlar.model].filter(Boolean).join(' ')} · {ozet.join(' · ')}
-              </span>
-              <button type="button" onClick={() => setSecici(true)} className={stil.dugme23}>
-                Değiştir
-              </button>
+            <div className={stil.bilinen}>
+              <div className={stil.bilinenUst}>
+                <span className={stil.bilinenBaslik}>Seçiminden bildiklerimiz · tekrar sormuyoruz</span>
+                <button type="button" onClick={() => setSecici(true)} className={stil.bilinenDegistir}>
+                  Araç seçimini değiştir
+                </button>
+              </div>
+              <div className={stil.bilinenListe}>
+                {bilinen.map((x) => (
+                  <span key={x.k} className={stil.bilinenOge}>
+                    <span className={stil.bilinenAd}>{x.k}</span>
+                    <strong>{x.v}</strong>
+                  </span>
+                ))}
+              </div>
             </div>
           )}
           {yilAlani && hataOf(yilAlani) ? (
@@ -1298,7 +1313,7 @@ function Kriterler({
           ) : null}
         </div>
       ) : null}
-      {sorular.slice(0, acik).map((f) => {
+      {sorular.map((f) => {
         const genis =
           f.key === 'butce' ||
           f.key === 'yil' ||
@@ -1313,32 +1328,14 @@ function Kriterler({
               onChange={yaz(f)}
               hata={hataOf(f)}
               farkEtmez={f.required ? undefined : () => gec(f.key)}
-              gecildi={gecilenler.has(f.key)}
+              gecildi
             />
-            {!f.required &&
-            (f.type === 'number' || f.type === 'range' || f.type === 'select') &&
-            deger(f) === undefined ? (
-              <button
-                type="button"
-                onClick={() => gec(f.key)}
-                className={stil.dugme24}
-                style={{
-                  color: gecilenler.has(f.key)
-                    ? 'var(--rr-murekkep, #1E2333)'
-                    : 'var(--rr-baglanti, #2450C8)',
-                }}
-              >
-                {gecilenler.has(f.key) ? '✓ Fark etmez' : 'Fark etmez'}
-              </button>
+            {!f.required && (f.type === 'number' || f.type === 'range') && deger(f) === undefined ? (
+              <span className={stil.metin34}>Boş bırakırsan “Fark etmez” sayılır.</span>
             ) : null}
           </div>
         );
       })}
-      {acik < sorular.length ? (
-        <p className={stil.metin34}>
-          Bu soruyu yanıtlayınca sıradaki açılır ({acik} / {sorular.length}).
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -1635,7 +1632,7 @@ function Ozet({
       value: taslak ? (ust ? `${ust.name} › ${taslak.category.name}` : taslak.category.name) : '—',
     },
     {
-      label: 'Ana araç',
+      label: 'Araç',
       value: [adlar.marka, adlar.model].filter(Boolean).join(' › ') || '—',
     },
     {

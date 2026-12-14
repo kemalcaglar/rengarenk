@@ -26,12 +26,15 @@ import {
   effectiveFields,
   type FoundViaKey,
   galleryAccess,
+  gecerliKasa,
+  gecerliPaket,
   hideDemandDescription,
   hideDemandText,
   kasaDegerleri,
   maskTrMobile,
   ozetBirlestir,
   PROMOTE_DAYS,
+  paketDegerleri,
   REMINDER_DAYS,
   type TeknikOzet,
 } from '@rengarenk/shared';
@@ -340,7 +343,7 @@ export class DemandService {
         const f = fv ? talepFotosu(fv.fotolar, k, aralik) : undefined;
         return { value: k, label: k, yillar: null, foto: f ? publicFoto(f) : null };
       });
-      const paketKeys = (a.paket as string[] | undefined) ?? [];
+      const paketKeys = paketDegerleri(a);
       const paket = paketKeys.length
         ? (
             await this.db.catalogTrim.findMany({ where: { key: { in: paketKeys } }, select: { name: true } })
@@ -405,12 +408,13 @@ export class DemandService {
       ...(v.fuel ? { yakit: [v.fuel] } : {}),
       ...(v.gearbox ? { vites: [v.gearbox] } : {}),
       ...(v.modelKey ? { motor: v.modelKey } : {}),
-      ...(v.generationKey ? { kasa: [v.generationKey] } : {}),
+      ...(gecerliKasa(v.generationKey) ? { kasa: [v.generationKey as string] } : {}),
     };
     const dene = (paket: string[]) =>
       this.motorlar(series.id, [v.year, v.year], { ...secim, ...(paket.length ? { paket } : {}) });
     // Versiyonla bulunamazsa versiyonsuz
-    const m = v.trimKey ? await dene([v.trimKey]) : [];
+    const trim = gecerliPaket(v.trimKey);
+    const m = trim ? await dene([trim]) : [];
     return m.length ? m : dene([]);
   }
 
@@ -425,7 +429,7 @@ export class DemandService {
     secim: Record<string, unknown>,
   ): Promise<{ ad: string; model: string; ozet: TeknikOzet; donanim?: MotorDonanimi[] }[]> {
     const liste = (k: string) => (Array.isArray(secim[k]) ? (secim[k] as string[]) : []);
-    const paketKeys = liste('paket');
+    const paketKeys = paketDegerleri(secim);
     const tipler = await this.db.catalogVariant.findMany({
       where: {
         seriesId,
@@ -1129,7 +1133,7 @@ export class DemandService {
           if (!m || (series && m.seriesId !== series.id))
             invalid([{ path: ['alternatifler', i, 'motor'], message: 'Motor katalogda bulunamadı' }]);
         }
-        const paket = (a.paket as string[] | undefined) ?? [];
+        const paket = paketDegerleri(a);
         if (paket.length && series) {
           const n = await this.db.catalogTrim.count({ where: { key: { in: paket }, seriesId: series.id } });
           if (n !== paket.length)

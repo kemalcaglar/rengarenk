@@ -825,3 +825,52 @@
 .butceAyrac {
   margin-top: 18px;
 }
+
+/* Tercihler adımı: seçimden bilinenler (sahip onayı, 14 Aralık 2026) */
+.bilinen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: calc(var(--rr-kart-kose, 18px) * 16 / 18);
+  background: color-mix(in srgb, var(--rr-yesil, #3dd68c) 14%, #ffffff);
+}
+.bilinenUst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bilinenBaslik {
+  font-size: 14px;
+  font-weight: 800;
+  color: #11683f;
+}
+.bilinenDegistir {
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rr-baglanti, #2450c8);
+  cursor: pointer;
+}
+.bilinenListe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bilinenOge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: min(var(--rr-etiket-kose, 999px), 999px);
+  background: var(--rr-kart, #ffffff);
+  font-size: 13.5px;
+}
+.bilinenAd {
+  color: var(--rr-soluk, #5a6073);
+}

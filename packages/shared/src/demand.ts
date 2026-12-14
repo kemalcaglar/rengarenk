@@ -33,10 +33,10 @@ export type FoundViaKey = (typeof FOUND_VIA)[number]['key'];
 /** Talep sihirbazının adımları (Sihirbaz.dc.html) */
 export const WIZARD_LABELS = [
   'Kategori',
-  'Ana araç',
-  'Kriterler',
+  'Araç',
+  'Tercihler',
   'Boya ve hasar',
-  'Konum ve iletişim',
+  'Konum ve bütçe',
   'Önizleme',
 ] as const;
 

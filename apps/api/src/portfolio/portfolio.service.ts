@@ -19,6 +19,8 @@ import {
   type GalleryPlanKey,
   GEARBOXES,
   galleryAccess,
+  gecerliKasa,
+  gecerliPaket,
   normalizePlate,
   PAINT_PARTS,
   PAINT_STATES,
@@ -745,8 +747,8 @@ export class PortfolioService {
         marka: v.makeKey ?? undefined,
         seri: v.seriesKey ?? undefined,
         model: v.modelKey ?? undefined,
-        kasa: v.generationKey ?? undefined,
-        paket: v.trimKey ?? undefined,
+        kasa: gecerliKasa(v.generationKey),
+        paket: gecerliPaket(v.trimKey),
         markaAd: v.makeName ?? undefined,
         modelAd: v.modelName ?? undefined,
         yil: v.year,
@@ -898,7 +900,7 @@ export class PortfolioService {
       throw new NotFoundException('Araç bulunamadı');
     const n = (await this.names([v]))(v);
     // Kasa: katalog dosyasındaki adıyla (sahip kararı, 14 Aralık 2026)
-    const gen = v.generationKey ?? null;
+    const gen = gecerliKasa(v.generationKey) ?? null;
     const hasar = v.damage as unknown as Damage;
     const temsilci = await this.contactOf(v);
     return {

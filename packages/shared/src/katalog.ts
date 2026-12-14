@@ -32,6 +32,35 @@ export const KATALOG_SUTUN_ADLARI: Record<KatalogSutunu, string> = {
 /** Zorunlu sütunlar: bunlar seçilmeden talep ilerlemez */
 export const KATALOG_ZORUNLU: readonly KatalogSutunu[] = ['marka', 'model', 'yil'];
 
+/**
+ * Seçicinin soru soru akışında her sütunun sorusu ve kısa ipucu (sahip onayı, 14 Aralık 2026: "Talep oluşturma akışı
+ * – yeni tasarım"). Web ve mobil aynı metni kullanır.
+ */
+export const KATALOG_SORULARI: Record<KatalogSutunu, { soru: string; ipucu: string }> = {
+  marka: { soru: 'Hangi marka?', ipucu: 'Yazmaya başla ya da listeden seç.' },
+  model: { soru: 'Hangi model?', ipucu: 'Bu markanın Türkiye’de satılmış modelleri.' },
+  yil: {
+    soru: 'Hangi model yılı?',
+    ipucu: 'Bir yıl seç. Birkaç yıla açıksan ikinci bir yıla dokunarak aralık yap.',
+  },
+  yakit: { soru: 'Yakıt türü?', ipucu: 'Yalnızca bu model ve yılda satılanlar.' },
+  kasa: { soru: 'Hangi kasa?', ipucu: 'Kasayı seçince kasa tipini ayrıca sormuyoruz.' },
+  motor: { soru: 'Hangi motor?', ipucu: 'Bilmiyorsan “Fark etmez” de; satıcılar sana seçenek sunar.' },
+  versiyon: { soru: 'Donanım paketi?', ipucu: 'Paket adı ilanlarda yazar; emin değilsen geç.' },
+  arac: { soru: 'Tam olarak hangisi?', ipucu: 'Vites bu seçimden gelir, sonra sorulmaz.' },
+};
+
+/** "Kalanları geç": verilen sütunlardan seçilmemiş ve zorunlu olmayanlar "Fark etmez" sayılır */
+export function kalanlariGec(s: KatalogSecimi, sutunlar: readonly KatalogSutunu[]): KatalogSecimi {
+  const fe = new Set(s.farketmez ?? []);
+  for (const k of sutunlar) {
+    if (KATALOG_ZORUNLU.includes(k)) continue;
+    if (k === 'yil' ? s.yil : s[k]) continue;
+    fe.add(k);
+  }
+  return { ...s, farketmez: KATALOG_SUTUNLARI.filter((k) => fe.has(k)) };
+}
+
 export interface KatalogSecenek {
   deger: string;
   ad: string;
@@ -189,6 +218,19 @@ export interface KatalogAlanDegeri {
  */
 export const eskiKasaAnahtari = (v: string) => /\/(nesil|kusak|kuşak)\//.test(v);
 
+/** Eski katalogun versiyon (paket) anahtarı ("renault/megane/paket/touch"); yenisi "marka/model/motor/versiyon" */
+export const eskiPaketAnahtari = (v: string) => /^[^/]+\/[^/]+\/paket\//.test(v);
+
+/** Alternatifin geçerli versiyon (paket) seçimleri; eski katalog anahtarları atılır (talep "Fark etmez" sayılır) */
+export function paketDegerleri(a: Record<string, unknown> | undefined): string[] {
+  const v = a?.paket;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !eskiPaketAnahtari(x)) : [];
+}
+
+/** Araç kaydındaki kasa ya da versiyon anahtarı; eski katalogdan kalmışsa yok sayılır (sayfada ve formda görünmez) */
+export const gecerliKasa = (v: string | null | undefined) => (v && !eskiKasaAnahtari(v) ? v : undefined);
+export const gecerliPaket = (v: string | null | undefined) => (v && !eskiPaketAnahtari(v) ? v : undefined);
+
 /** Alternatifin geçerli kasa seçimleri (dosyadaki adlar); eski katalog anahtarları atılır */
 export function kasaDegerleri(a: Record<string, unknown> | undefined): string[] {
   const v = a?.kasa;
@@ -216,7 +258,7 @@ export function alternatiftenSecim(
   const yakit = ilk(a.yakit);
   const kasa = kasaDegerleri(a)[0];
   const motor = ilk(a.motor);
-  const versiyon = ilk(a.paket);
+  const versiyon = paketDegerleri(a)[0];
   const arac = ilk(a.arac);
   if (yakit) s.yakit = yakit;
   if (kasa) s.kasa = kasa;

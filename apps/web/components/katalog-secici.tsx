@@ -1,18 +1,20 @@
 'use client';
 
 import {
+  KATALOG_SORULARI,
   KATALOG_SUTUN_ADLARI,
   KATALOG_SUTUNLARI,
   KATALOG_ZORUNLU,
   type KatalogSecenek,
   type KatalogSecimi,
   type KatalogSutunu,
+  kalanlariGec,
   katalogKesin,
   katalogSorgusu,
   secimiDegistir,
   yilTikla,
 } from '@rengarenk/shared';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { cx } from '../lib/cx';
 import { API } from '../lib/istemci';
 import stil from './katalog-secici.module.css';
@@ -83,10 +85,11 @@ interface Durum {
 const ARAMA_ESIGI = 12;
 
 /**
- * Çok sütunlu katalog seçici (sahip kararı, 14 Aralık 2026: "Cascading Multi-Column Selector"). Sütunlar soldan sağa
- * Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon › Araç; bir sütunda seçim yapılınca sağında sıradaki açılır.
- * Marka, model ve yıl zorunlu; diğerleri "Fark etmez" denebilir. Yılda iki yıla tıklanınca aralık olur (`tekYil`
- * verilirse tek yıl). Her sütun ayrı istekle gelir; katalog toplu indirilemez.
+ * Katalog seçici, soru soru (sahip onayı, 14 Aralık 2026: "Talep oluşturma akışı – yeni tasarım"; önceki çok sütunlu
+ * seçicinin yerine). Sütunlar sırayla Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon › Araç; her seferinde tek
+ * soru büyük seçeneklerle sorulur. Üstteki kutular seçimi gösterir, birine dokununca o soruya dönülür. Marka, model ve
+ * yıl zorunlu; diğerlerinde "Fark etmez" ya da hepsi için "Kalanları geç". Yılda iki yıla dokunulursa aralık olur
+ * (`tekYil` verilirse tek yıl). Her sütun ayrı istekle gelir; katalog toplu indirilemez.
  */
 export function KatalogSecici({
   kategori,
@@ -99,26 +102,31 @@ export function KatalogSecici({
   kategori: string;
   secim: KatalogSecimi;
   onChange: (s: KatalogSecimi, ek: SecimEki) => void;
-  /** Gösterilen sütunlar (sırayla); önceki sütunların seçimi `secim` içinde gelir */
+  /** Sorulan sütunlar (sırayla); önceki sütunların seçimi `secim` içinde gelir */
   sutunlar?: readonly KatalogSutunu[];
   tekYil?: boolean;
-  /** Gösterilmeyen önceki sütunların adları (üstteki satırda yazılır: "Renault Clio") */
+  /** Sorulmayan önceki sütunların adları (kutuların başında yazılır: "Renault Clio") */
   kilitli?: string;
 }) {
   const [durumlar, setDurumlar] = useState<Partial<Record<KatalogSutunu, Durum>>>({});
-  const [aramalar, setAramalar] = useState<Partial<Record<KatalogSutunu, string>>>({});
-  const kaydirici = useRef<HTMLDivElement>(null);
+  const [arama, setArama] = useState('');
+  /** Kullanıcının döndüğü soru; yoksa sıradaki soru sorulur */
+  const [odak, setOdak] = useState<KatalogSutunu | null>(null);
 
-  // Görünen sütunlar: seçilenler ve sıradaki (seçilmemiş, "Fark etmez" denmemiş ilk sütun)
+  const secildi = (k: KatalogSutunu) => Boolean(k === 'yil' ? secim.yil : secim[k]);
+  const gecildi = (k: KatalogSutunu) => secim.farketmez?.includes(k) ?? false;
+
+  // Ulaşılan sütunlar: seçilenler ve sıradaki (seçilmemiş, "Fark etmez" denmemiş ilk sütun)
   const gorunen = useMemo(() => {
     const out: KatalogSutunu[] = [];
     for (const k of sutunlar) {
       out.push(k);
-      const secildi = k === 'yil' ? secim.yil : secim[k];
-      if (!secildi && !secim.farketmez?.includes(k)) break;
+      if (!(k === 'yil' ? secim.yil : secim[k]) && !secim.farketmez?.includes(k)) break;
     }
     return out;
   }, [sutunlar, secim]);
+  const sonraki = gorunen.find((k) => !secildi(k) && !gecildi(k)) ?? null;
+  const aktif = odak && gorunen.includes(odak) ? odak : sonraki;
 
   const sorgular = gorunen.map((k) => [k, katalogSorgusu(kategori, secim, k)] as const);
   const anahtar = sorgular.map(([k, q]) => `${k}?${q}`).join('|');
@@ -157,12 +165,9 @@ export function KatalogSecici({
     };
   }, [anahtar]);
 
-  // Yeni sütun açılınca sağa kaydır
-  const sayi = gorunen.length;
-  useEffect(() => {
-    const el = kaydirici.current;
-    if (el && sayi > 1) el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
-  }, [sayi]);
+  // Soru değişince arama kutusu temizlenir
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yalnızca soru değişince
+  useEffect(() => setArama(''), [aktif]);
 
   const ekiBul = (s: KatalogSecimi): SecimEki => {
     const kasa = durumlar.kasa?.secenekler.find((x) => x.deger === s.kasa);
@@ -170,6 +175,10 @@ export function KatalogSecici({
     return { ...(kasa?.tip ? { tip: kasa.tip } : {}), ...(arac?.vites ? { vites: arac.vites } : {}) };
   };
   const sec = (sutun: KatalogSutunu, deger: string | null, secenek?: KatalogSecenek) => {
+    setOdak(null);
+    // Aynı seçeneğe yeniden dokunmak sonrakileri silmez, yalnızca sıradaki soruya geçer
+    if (deger !== null && secim[sutun as Exclude<KatalogSutunu, 'yil'>] === deger) return;
+    if (deger === null && gecildi(sutun)) return;
     const s = secimiDegistir(secim, sutun, deger);
     const ek = ekiBul(s);
     if (sutun === 'kasa' && secenek?.tip) ek.tip = secenek.tip;
@@ -184,6 +193,13 @@ export function KatalogSecici({
       : yilTikla(secim.yil, yil);
     const s = secimiDegistir(secim, 'yil', '');
     if (y) s.yil = y;
+    // Aralık seçilebilsin diye yıl sorusunda kalınır ("Sıradaki soru" ile geçilir); tek yılda hemen geçilir
+    setOdak(tekYil || !y ? null : 'yil');
+    onChange(s, ekiBul(s));
+  };
+  const hepsiniGec = () => {
+    const s = kalanlariGec(secim, sutunlar);
+    setOdak(null);
     onChange(s, ekiBul(s));
   };
 
@@ -198,87 +214,199 @@ export function KatalogSecici({
     if (!d) return null;
     return durumlar[sutun]?.secenekler.find((x) => x.deger === d)?.ad ?? d;
   };
-  const yol = [kilitli, ...gorunen.map(adi)].filter((x): x is string => Boolean(x));
+  const hazir = KATALOG_ZORUNLU.every((k) => !sutunlar.includes(k) || secildi(k));
+  const kalanVar = sutunlar.some((k) => !KATALOG_ZORUNLU.includes(k) && !secildi(k) && !gecildi(k));
+  const yol = [kilitli, ...sutunlar.map(adi)].filter((x): x is string => Boolean(x));
+  const sira = aktif ? sutunlar.indexOf(aktif) : -1;
+
+  const d = aktif ? durumlar[aktif] : undefined;
+  const ara = arama.toLocaleLowerCase('tr');
+  const liste = (d?.secenekler ?? []).filter((x) => !ara || x.ad.toLocaleLowerCase('tr').includes(ara));
+  const zorunlu = aktif ? KATALOG_ZORUNLU.includes(aktif) : false;
 
   return (
     <div className={stil.kap}>
-      <p className={stil.yol} aria-live="polite">
-        {yol.length ? yol.join(' › ') : 'Marka seçerek başla'}
-      </p>
-      <div ref={kaydirici} className={stil.sutunlar}>
-        {gorunen.map((sutun) => {
-          const d = durumlar[sutun];
-          const zorunlu = KATALOG_ZORUNLU.includes(sutun);
-          const arama = (aramalar[sutun] ?? '').toLocaleLowerCase('tr');
-          const liste = (d?.secenekler ?? []).filter(
-            (x) => !arama || x.ad.toLocaleLowerCase('tr').includes(arama),
-          );
-          const fe = secim.farketmez?.includes(sutun) ?? false;
+      <fieldset className={stil.kutular} aria-label="Seçimin">
+        {kilitli ? (
+          <span className={cx(stil.kutu, stil.kutuSecili)}>
+            <span className={stil.kutuAd}>Araç</span>
+            <span className={stil.kutuDeger}>{kilitli}</span>
+          </span>
+        ) : null}
+        {sutunlar.map((k) => {
+          const simdi = k === aktif;
+          const ulasildi = gorunen.includes(k);
+          const deger = adi(k);
           return (
-            <section key={sutun} className={stil.sutun} aria-label={KATALOG_SUTUN_ADLARI[sutun]}>
-              <header className={stil.baslik}>
-                <span>{KATALOG_SUTUN_ADLARI[sutun]}</span>
-                <span className={stil.not}>{zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}</span>
-              </header>
-              {(d?.secenekler.length ?? 0) > ARAMA_ESIGI ? (
-                <input
-                  type="search"
-                  value={aramalar[sutun] ?? ''}
-                  onChange={(e) => setAramalar((a) => ({ ...a, [sutun]: e.target.value }))}
-                  placeholder={`${KATALOG_SUTUN_ADLARI[sutun]} ara`}
-                  aria-label={`${KATALOG_SUTUN_ADLARI[sutun]} ara`}
-                  className={stil.arama}
-                />
-              ) : null}
-              <div role="listbox" aria-label={KATALOG_SUTUN_ADLARI[sutun]} className={stil.liste}>
-                {zorunlu ? null : (
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={fe}
-                    onClick={() => sec(sutun, null)}
-                    className={cx(stil.oge, stil.farketmez, fe && stil.secili)}
-                  >
-                    Fark etmez
-                  </button>
-                )}
-                {d?.yukleniyor && !d.secenekler.length ? <p className={stil.bilgi}>Yükleniyor…</p> : null}
-                {d?.hata ? (
-                  <p role="alert" className={stil.hata}>
-                    {d.hata}
-                  </p>
-                ) : null}
-                {d && !d.yukleniyor && !d.hata && d.secenekler.length === 0 ? (
-                  <p className={stil.bilgi}>Bu seçimde kayıt yok.</p>
-                ) : null}
-                {liste.map((x) => {
-                  const y = Number(x.deger);
-                  const on =
-                    sutun === 'yil'
-                      ? Boolean(secim.yil && y >= secim.yil.min && y <= secim.yil.max)
-                      : secim[sutun] === x.deger;
-                  return (
-                    <button
-                      key={x.deger}
-                      type="button"
-                      role="option"
-                      aria-selected={on}
-                      onClick={() => (sutun === 'yil' ? yilSec(y) : sec(sutun, x.deger, x))}
-                      className={cx(stil.oge, on && stil.secili)}
-                    >
-                      <span className={stil.ad}>{x.ad}</span>
-                      {x.alt ? <span className={stil.alt}>{x.alt}</span> : null}
-                    </button>
-                  );
-                })}
-              </div>
-              {sutun === 'yil' && !tekYil ? (
-                <p className={stil.ipucu}>Aralık için ikinci bir yıla tıkla.</p>
-              ) : null}
-            </section>
+            <button
+              key={k}
+              type="button"
+              disabled={!ulasildi}
+              aria-current={simdi ? 'step' : undefined}
+              onClick={() => setOdak(k)}
+              className={cx(
+                stil.kutu,
+                simdi ? stil.kutuSimdi : deger ? stil.kutuSecili : gecildi(k) ? stil.kutuGecildi : undefined,
+              )}
+            >
+              <span className={stil.kutuAd}>{KATALOG_SUTUN_ADLARI[k]}</span>
+              <span className={stil.kutuDeger}>
+                {simdi
+                  ? 'Şimdi soruluyor'
+                  : (deger ??
+                    (gecildi(k) ? 'Fark etmez' : KATALOG_ZORUNLU.includes(k) ? 'Zorunlu' : 'İsteğe bağlı'))}
+              </span>
+            </button>
           );
         })}
-      </div>
+      </fieldset>
+
+      {aktif ? (
+        <section className={stil.soru} aria-label={KATALOG_SORULARI[aktif].soru}>
+          <div className={stil.soruUst}>
+            <div>
+              <div className={stil.soruSatir}>
+                <span className={stil.soruNo}>
+                  Soru {sira + 1} / {sutunlar.length}
+                </span>
+                <span className={cx(stil.rozet, zorunlu ? stil.rozetZorunlu : stil.rozetSerbest)}>
+                  {zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}
+                </span>
+              </div>
+              <h3 className={stil.soruBaslik}>{KATALOG_SORULARI[aktif].soru}</h3>
+              <p className={stil.ipucu}>
+                {aktif === 'yil' && tekYil ? 'Aracın model yılını seç.' : KATALOG_SORULARI[aktif].ipucu}
+              </p>
+            </div>
+            {sira > 0 ? (
+              <button
+                type="button"
+                onClick={() => setOdak(sutunlar[sira - 1] ?? null)}
+                className={stil.ikincil}
+              >
+                ← Önceki soru
+              </button>
+            ) : null}
+          </div>
+
+          {(d?.secenekler.length ?? 0) > ARAMA_ESIGI ? (
+            <input
+              type="search"
+              value={arama}
+              onChange={(e) => setArama(e.target.value)}
+              placeholder={`${KATALOG_SUTUN_ADLARI[aktif]} ara`}
+              aria-label={`${KATALOG_SUTUN_ADLARI[aktif]} ara`}
+              className={stil.arama}
+            />
+          ) : null}
+
+          {d?.yukleniyor && !d.secenekler.length ? <p className={stil.bilgi}>Yükleniyor…</p> : null}
+          {d?.hata ? (
+            <p role="alert" className={stil.hata}>
+              {d.hata}
+            </p>
+          ) : null}
+          {d && !d.yukleniyor && !d.hata && d.secenekler.length === 0 ? (
+            <p className={stil.bilgi}>Bu seçimde kayıt yok. “Fark etmez” diyerek geçebilirsin.</p>
+          ) : null}
+          {ara && d && liste.length === 0 && d.secenekler.length > 0 ? (
+            <p className={stil.bilgi}>“{arama}” ile eşleşen bir seçenek yok.</p>
+          ) : null}
+
+          {aktif === 'arac' ? (
+            <div className={stil.liste}>
+              {liste.map((x) => {
+                const on = secim.arac === x.deger;
+                return (
+                  <button
+                    key={x.deger}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => sec('arac', x.deger, x)}
+                    className={cx(stil.satir, on && stil.secili)}
+                  >
+                    <span className={stil.satirAd}>{x.ad}</span>
+                    {x.alt ? <span className={stil.satirAlt}>{x.alt}</span> : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div
+              className={cx(
+                stil.izgara,
+                aktif === 'yil'
+                  ? stil.izgaraDar
+                  : aktif === 'marka' || aktif === 'model'
+                    ? undefined
+                    : stil.izgaraGenis,
+              )}
+            >
+              {liste.map((x) => {
+                const y = Number(x.deger);
+                const on =
+                  aktif === 'yil'
+                    ? Boolean(secim.yil && y >= secim.yil.min && y <= secim.yil.max)
+                    : secim[aktif] === x.deger;
+                return (
+                  <button
+                    key={x.deger}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => (aktif === 'yil' ? yilSec(y) : sec(aktif, x.deger, x))}
+                    className={cx(stil.secenek, on && stil.secili)}
+                  >
+                    {x.ad}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {aktif === 'yil' && !tekYil && secim.yil ? (
+            <div className={stil.alt}>
+              <button type="button" onClick={() => setOdak(null)} className={stil.birincil}>
+                Sıradaki soru →
+              </button>
+            </div>
+          ) : null}
+          {zorunlu ? null : (
+            <div className={stil.alt}>
+              <button
+                type="button"
+                aria-pressed={gecildi(aktif)}
+                onClick={() => sec(aktif, null)}
+                className={cx(stil.farketmez, gecildi(aktif) && stil.secili)}
+              >
+                Fark etmez
+              </button>
+              <span className={stil.ipucu}>Satıcılar bu konuda sana seçenek sunar.</span>
+            </div>
+          )}
+        </section>
+      ) : (
+        <div className={stil.tamam} aria-live="polite">
+          <span className={stil.tamamIsaret} aria-hidden="true">
+            ✓
+          </span>
+          <div>
+            <p className={stil.tamamBaslik}>Araç seçimi tamam</p>
+            <p className={stil.tamamMetin}>{yol.join(' · ')}</p>
+            <p className={stil.ipucu}>Değiştirmek istersen yukarıdaki kutulara dokun.</p>
+          </div>
+        </div>
+      )}
+
+      {aktif && hazir && kalanVar && !zorunlu ? (
+        <div className={stil.kisaYol}>
+          <p>
+            <strong>Bu kadarı yeterli.</strong> Kalan soruları cevaplarsan sana daha uygun araçlar gelir.
+          </p>
+          <button type="button" onClick={hepsiniGec} className={stil.ikincil}>
+            Kalanları geç
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

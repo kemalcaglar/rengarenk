@@ -34,7 +34,7 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-t
 | Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-910ec7c`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
 | Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
-| Testler | API 273, ortak paket 161, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
+| Testler | API 273, ortak paket 167, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
 | Depo | `main` dalı GitHub'da (kemalcaglar/rengarenk). İmajlar sunucuda derlenir (`deploy.yml` kullanılmaz); her `git push` ve kurulum sahip onayıyla |
 | Plan dosyası | `docs/kapsam/03-gelistirme-plani.md`: 250'den fazla madde işaretli |
 
@@ -355,6 +355,12 @@ engarenksite-tanitim.zip`)
   zorunlu), sütun sütun ve hız sınırlı istek (veri toplu alınamaz). Araç fotoğrafları konsoldan elle yüklenir; logo ve
   plaka bulanıklaştırma otomatik (konsol › Katalog › Araç görselleri). Ayrıntı `docs/KATALOG-YENI.md`. Test sunucusu
   aynı gün sahip onayıyla geçti (`test-910ec7c`; önceki veritabanının yedeği sunucuda).
+- **14 Aralık 2026 (sahip onayı, tasarım "Talep oluşturma akışı – yeni tasarım"):** Talep oluşturma yeniden düzenlendi.
+  Araç seçimi soru soru (her seferinde tek soru, büyük seçenekler, üstte seçim kutuları, "Fark etmez", "Kalanları
+  geç"); bu seçici garaj ve galeri araç formlarında da kullanılır. Adımlar: Kategori, Araç, Tercihler, Boya ve hasar,
+  Konum ve bütçe, Önizleme. Her bilgi bir kez sorulur: yıl, yakıt ve kasa tipi seçiciden; vites araçtan ya da modelin
+  bütün sürümlerinde tekse sorulmaz. Tercihler adımında bütün sorular birden ve varsayılan "Fark etmez". Eski
+  katalogdan kalan kasa ve paket anahtarları talep, galeri aracı ve garaj aracı sayfalarında görünmez.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

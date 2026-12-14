@@ -1,12 +1,14 @@
 import {
   butonOran,
   colors,
+  KATALOG_SORULARI,
   KATALOG_SUTUN_ADLARI,
   KATALOG_SUTUNLARI,
   KATALOG_ZORUNLU,
   type KatalogSecenek,
   type KatalogSecimi,
   type KatalogSutunu,
+  kalanlariGec,
   kartOran,
   katalogKesin,
   katalogSorgusu,
@@ -15,7 +17,7 @@ import {
   yilTikla,
 } from '@rengarenk/shared';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { API } from '../lib/api';
 import { T, TInput } from './t';
 
@@ -88,10 +90,10 @@ const yilYazi = (y: { min: number; max: number } | undefined) =>
   y ? (y.min === y.max ? `${y.min}` : `${y.min}–${y.max}`) : null;
 
 /**
- * Katalog seçici, telefon için adım adım (sahip kararı, 14 Aralık 2026: web'deki çok sütunlu seçicinin mobil hâli).
- * Üstte seçilen sütunlar çip olarak durur; çipe dokununca o sütuna dönülür. Altta sıradaki sütunun listesi.
- * Marka, model ve yıl zorunlu; diğerlerinde ilk seçenek "Fark etmez". Yılda iki yıla dokununca aralık olur (`tekYil`
- * verilirse tek yıl). Her sütun ayrı istekle gelir; katalog toplu indirilemez.
+ * Katalog seçici, soru soru (sahip onayı, 14 Aralık 2026: "Talep oluşturma akışı – yeni tasarım"; web ile aynı akış).
+ * Üstte kayan şeritte her sütunun kutusu (seçilen, "Fark etmez", sıradaki); dokununca o soruya dönülür. Altta tek soru
+ * büyük seçeneklerle. Marka, model ve yıl zorunlu; diğerlerinde "Fark etmez" ya da "Kalanları geç". Yılda iki yıla
+ * dokununca aralık olur (`tekYil` verilirse tek yıl). Her sütun ayrı istekle gelir; katalog toplu indirilemez.
  */
 export function KatalogSecici({
   kategori,
@@ -174,11 +176,14 @@ export function KatalogSecici({
     return { ...(kasa?.tip ? { tip: kasa.tip } : {}), ...(arac?.vites ? { vites: arac.vites } : {}) };
   };
   const sec = (sutun: KatalogSutunu, deger: string | null, secenek?: KatalogSecenek) => {
+    setOdak(null);
+    // Aynı seçeneğe yeniden dokunmak sonrakileri silmez, yalnızca sıradaki soruya geçer
+    if (deger !== null && secim[sutun as Exclude<KatalogSutunu, 'yil'>] === deger) return;
+    if (deger === null && gecildi(sutun)) return;
     const s = secimiDegistir(secim, sutun, deger);
     const ek = ekiBul(s);
     if (sutun === 'kasa' && secenek?.tip) ek.tip = secenek.tip;
     if (sutun === 'arac' && secenek?.vites) ek.vites = secenek.vites;
-    setOdak(null);
     onChange(s, ek);
   };
   const yilSec = (yil: number) => {
@@ -189,14 +194,18 @@ export function KatalogSecici({
       : yilTikla(secim.yil, yil);
     const s = secimiDegistir(secim, 'yil', '');
     if (y) s.yil = y;
-    // Aralıkta ikinci yıl seçilebilsin diye yıl sütununda kalınır ("Devam" ile geçilir)
-    setOdak(tekYil && y ? null : 'yil');
+    // Aralıkta ikinci yıl seçilebilsin diye yıl sorusunda kalınır ("Sıradaki soru" ile geçilir)
+    setOdak(tekYil || !y ? null : 'yil');
+    onChange(s, ekiBul(s));
+  };
+  const hepsiniGec = () => {
+    const s = kalanlariGec(secim, sutunlar);
+    setOdak(null);
     onChange(s, ekiBul(s));
   };
 
   const adi = (sutun: KatalogSutunu) => {
     if (sutun === 'yil') return yilYazi(secim.yil);
-    if (gecildi(sutun)) return 'Fark etmez';
     const d = secim[sutun];
     if (!d) return null;
     return durumlar[sutun]?.secenekler.find((x) => x.deger === d)?.ad ?? d;
@@ -207,78 +216,122 @@ export function KatalogSecici({
   const arama = aktif ? (aramalar[aktif] ?? '') : '';
   const ara = arama.trim().toLocaleLowerCase('tr');
   const liste = (d?.secenekler ?? []).filter((x) => !ara || x.ad.toLocaleLowerCase('tr').includes(ara));
-  const cipler = gorunen.filter((k) => k !== aktif || secildi(k) || gecildi(k)).filter((k) => adi(k));
+  const sira = aktif ? sutunlar.indexOf(aktif) : -1;
+  const hazir = KATALOG_ZORUNLU.every((k) => !sutunlar.includes(k) || secildi(k));
+  const kalanVar = sutunlar.some((k) => !KATALOG_ZORUNLU.includes(k) && !secildi(k) && !gecildi(k));
+  const yol = [kilitli, ...sutunlar.map(adi)].filter((x): x is string => Boolean(x));
+  const sutunSayisi = aktif === 'yil' ? 4 : aktif === 'arac' || aktif === 'kasa' || aktif === 'motor' ? 1 : 2;
+  const mavi = '#EEF3FF';
 
-  const satir = (on: boolean) => ({
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 10,
+  const secenekStil = (on: boolean) => ({
+    width:
+      sutunSayisi === 1 ? ('100%' as const) : sutunSayisi === 2 ? ('48.5%' as const) : ('23.5%' as const),
+    minHeight: 48,
+    justifyContent: 'center' as const,
+    alignItems: sutunSayisi === 1 ? ('flex-start' as const) : ('center' as const),
     borderWidth: on ? 2 : 1,
-    borderColor: on ? colors.blue : colors.line,
-    backgroundColor: on ? '#EEF3FF' : colors.surface,
+    borderColor: on ? colors.blue : '#D5DAE5',
+    backgroundColor: on ? mavi : colors.surface,
     borderRadius: butonOran(12),
-    paddingVertical: on ? 10 : 11,
-    paddingHorizontal: on ? 12 : 13,
+    paddingVertical: 8,
+    paddingHorizontal: on ? 11 : 12,
   });
 
   return (
-    <View style={{ gap: 10 }}>
-      {kilitli || cipler.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {kilitli ? (
-            <View
+    <View style={{ gap: 12 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {kilitli ? (
+          <View
+            style={{
+              minHeight: 44,
+              justifyContent: 'center',
+              backgroundColor: mavi,
+              borderWidth: 1.5,
+              borderColor: colors.blue,
+              borderRadius: butonOran(12),
+              paddingHorizontal: 11,
+            }}
+          >
+            <T style={{ fontSize: 10.5, fontWeight: '700', color: colors.muted }}>Araç</T>
+            <T style={{ fontSize: 13, fontWeight: '800' }}>{kilitli}</T>
+          </View>
+        ) : null}
+        {sutunlar.map((k) => {
+          const simdi = k === aktif;
+          const deger = adi(k);
+          const fe = !deger && gecildi(k);
+          const ulasildi = gorunen.includes(k);
+          return (
+            <Pressable
+              key={k}
+              disabled={!ulasildi}
+              accessibilityRole="button"
+              accessibilityState={{ selected: simdi, disabled: !ulasildi }}
+              accessibilityLabel={`${KATALOG_SUTUN_ADLARI[k]}: ${deger ?? (fe ? 'Fark etmez' : 'seçilmedi')}`}
+              onPress={() => setOdak(k)}
               style={{
-                backgroundColor: '#F3F6FC',
-                borderRadius: Math.min(radii.etiket, 999),
-                paddingVertical: 7,
-                paddingHorizontal: 12,
+                minHeight: 44,
+                justifyContent: 'center',
+                borderWidth: simdi ? 2 : deger || fe ? 1.5 : 1,
+                borderStyle: fe ? 'dashed' : 'solid',
+                borderColor: simdi ? colors.ink : deger ? colors.blue : fe ? '#9AA3B8' : colors.line,
+                backgroundColor: deger && !simdi ? mavi : fe ? '#F6F8FD' : colors.surface,
+                borderRadius: butonOran(12),
+                paddingHorizontal: 11,
               }}
             >
-              <T style={{ fontSize: 13, fontWeight: '700' }}>{kilitli}</T>
-            </View>
-          ) : null}
-          {cipler.map((k) => {
-            const on = k === aktif;
-            return (
-              <Pressable
-                key={k}
-                accessibilityRole="button"
-                accessibilityLabel={`${KATALOG_SUTUN_ADLARI[k]}: ${adi(k)}. Değiştirmek için dokun`}
-                onPress={() => setOdak(on ? null : k)}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 4,
-                  borderWidth: on ? 2 : 1,
-                  borderColor: on ? colors.blue : '#D5DAE5',
-                  backgroundColor: pressed ? '#F3F6FC' : colors.surface,
-                  borderRadius: Math.min(radii.etiket, 999),
-                  paddingVertical: on ? 6 : 7,
-                  paddingHorizontal: on ? 11 : 12,
-                })}
+              <T style={{ fontSize: 10.5, fontWeight: '700', color: colors.muted }}>
+                {KATALOG_SUTUN_ADLARI[k]}
+              </T>
+              <T
+                numberOfLines={1}
+                style={{
+                  fontSize: 13,
+                  maxWidth: 140,
+                  fontWeight: deger ? '800' : simdi ? '700' : '500',
+                  color: deger || simdi ? colors.ink : colors.muted,
+                }}
               >
-                <T style={{ fontSize: 12, color: colors.muted }}>{KATALOG_SUTUN_ADLARI[k]}</T>
-                <T style={{ fontSize: 13, fontWeight: '700' }}>{adi(k)}</T>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : null}
+                {simdi
+                  ? 'Şimdi'
+                  : (deger ?? (fe ? 'Fark etmez' : KATALOG_ZORUNLU.includes(k) ? 'Zorunlu' : 'İsteğe bağlı'))}
+              </T>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       {aktif ? (
         <View
           style={{
             borderWidth: 1,
             borderColor: colors.line,
-            borderRadius: kartOran(14),
-            padding: 12,
-            gap: 8,
+            borderRadius: kartOran(18),
+            padding: 14,
+            gap: 12,
             backgroundColor: colors.surface,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <T style={{ fontSize: 15, fontWeight: '800' }}>{KATALOG_SUTUN_ADLARI[aktif]}</T>
-            <T style={{ fontSize: 12, color: colors.muted }}>{zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}</T>
+          <View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>
+                Soru {sira + 1} / {sutunlar.length}
+              </T>
+              <View
+                style={{
+                  backgroundColor: zorunlu ? '#FFEEF6' : '#E7FAF0',
+                  borderRadius: Math.min(radii.etiket, 999),
+                  paddingVertical: 2,
+                  paddingHorizontal: 8,
+                }}
+              >
+                <T style={{ fontSize: 11.5, fontWeight: '700' }}>{zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}</T>
+              </View>
+            </View>
+            <T style={{ fontSize: 19, fontWeight: '800', marginTop: 6 }}>{KATALOG_SORULARI[aktif].soru}</T>
+            <T style={{ fontSize: 13.5, color: colors.muted, marginTop: 3, lineHeight: 19 }}>
+              {aktif === 'yil' && tekYil ? 'Aracın model yılını seç.' : KATALOG_SORULARI[aktif].ipucu}
+            </T>
           </View>
           {(d?.secenekler.length ?? 0) > ARAMA_ESIGI ? (
             <TInput
@@ -291,22 +344,12 @@ export function KatalogSecici({
                 borderWidth: 1,
                 borderColor: '#D5DAE5',
                 borderRadius: butonOran(12),
-                padding: 10,
+                padding: 12,
                 fontSize: 15,
                 backgroundColor: colors.surface,
               }}
             />
           ) : null}
-          {zorunlu ? null : (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ checked: gecildi(aktif) }}
-              onPress={() => sec(aktif, null)}
-              style={satir(gecildi(aktif))}
-            >
-              <T style={{ fontSize: 15, fontWeight: '700', color: colors.link }}>Fark etmez</T>
-            </Pressable>
-          )}
           {d?.yukleniyor && !d.secenekler.length ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
               <ActivityIndicator size="small" color={colors.blue} />
@@ -319,55 +362,146 @@ export function KatalogSecici({
             </T>
           ) : null}
           {d && !d.yukleniyor && !d.hata && d.secenekler.length === 0 ? (
-            <T style={{ fontSize: 13, color: colors.muted }}>Bu seçimde kayıt yok.</T>
+            <T style={{ fontSize: 13, color: colors.muted }}>
+              Bu seçimde kayıt yok. “Fark etmez” diyerek geç.
+            </T>
           ) : null}
-          {liste.map((x) => {
-            const y = Number(x.deger);
-            const on =
-              aktif === 'yil'
-                ? Boolean(secim.yil && y >= secim.yil.min && y <= secim.yil.max)
-                : secim[aktif] === x.deger;
-            return (
-              <Pressable
-                key={x.deger}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                onPress={() => (aktif === 'yil' ? yilSec(y) : sec(aktif, x.deger, x))}
-                style={satir(on)}
-              >
-                <View style={{ flex: 1 }}>
-                  <T style={{ fontSize: 15, fontWeight: on ? '700' : '500' }}>{x.ad}</T>
-                  {x.alt ? <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{x.alt}</T> : null}
-                </View>
-              </Pressable>
-            );
-          })}
-          {aktif === 'yil' && !tekYil ? (
-            <View style={{ gap: 8 }}>
-              <T style={{ fontSize: 12, color: colors.muted }}>Aralık için ikinci bir yıla dokun.</T>
-              {secim.yil && sutunlar.indexOf('yil') < sutunlar.length - 1 ? (
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }}
+          >
+            {liste.map((x) => {
+              const y = Number(x.deger);
+              const on =
+                aktif === 'yil'
+                  ? Boolean(secim.yil && y >= secim.yil.min && y <= secim.yil.max)
+                  : secim[aktif] === x.deger;
+              return (
                 <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setOdak(null)}
-                  style={{
-                    alignSelf: 'flex-start',
-                    backgroundColor: colors.blue,
-                    borderRadius: butonOran(12),
-                    paddingVertical: 10,
-                    paddingHorizontal: 16,
-                  }}
+                  key={x.deger}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  onPress={() => (aktif === 'yil' ? yilSec(y) : sec(aktif, x.deger, x))}
+                  style={secenekStil(on)}
                 >
-                  <T style={{ color: colors.onBlue, fontWeight: '700' }}>Devam</T>
+                  <T
+                    style={{
+                      fontSize: 14.5,
+                      fontWeight: on ? '800' : '600',
+                      textAlign: sutunSayisi === 1 ? 'left' : 'center',
+                    }}
+                  >
+                    {x.ad}
+                  </T>
+                  {x.alt ? <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{x.alt}</T> : null}
                 </Pressable>
-              ) : null}
-            </View>
-          ) : null}
+              );
+            })}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {sira > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setOdak(sutunlar[sira - 1] ?? null)}
+                style={{
+                  minHeight: 44,
+                  justifyContent: 'center',
+                  borderWidth: 1,
+                  borderColor: colors.line,
+                  borderRadius: butonOran(12),
+                  paddingHorizontal: 14,
+                }}
+              >
+                <T style={{ fontSize: 14, fontWeight: '700' }}>← Önceki</T>
+              </Pressable>
+            ) : null}
+            {zorunlu ? null : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: gecildi(aktif) }}
+                onPress={() => sec(aktif, null)}
+                style={{
+                  flex: 1,
+                  minHeight: 44,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderWidth: 1.5,
+                  borderStyle: 'dashed',
+                  borderColor: '#9AA3B8',
+                  backgroundColor: '#F6F8FD',
+                  borderRadius: butonOran(12),
+                  paddingHorizontal: 14,
+                }}
+              >
+                <T style={{ fontSize: 15, fontWeight: '700' }}>Fark etmez</T>
+              </Pressable>
+            )}
+            {aktif === 'yil' && !tekYil && secim.yil ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setOdak(null)}
+                style={{
+                  flex: 1,
+                  minHeight: 44,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor: colors.yellow,
+                  borderRadius: butonOran(12),
+                  paddingHorizontal: 14,
+                }}
+              >
+                <T style={{ fontSize: 15, fontWeight: '800', color: colors.onYellow }}>Sıradaki soru</T>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       ) : (
-        <T style={{ fontSize: 13, color: colors.muted }}>
-          Seçim tamam. Değiştirmek için yukarıdaki bir seçime dokun.
-        </T>
+        <View
+          style={{
+            borderWidth: 1,
+            borderColor: '#BFEBD3',
+            backgroundColor: '#E7FAF0',
+            borderRadius: kartOran(18),
+            padding: 14,
+            gap: 4,
+          }}
+        >
+          <T style={{ fontSize: 17, fontWeight: '800' }}>Araç seçimi tamam</T>
+          <T style={{ fontSize: 14, color: colors.inkSoft, lineHeight: 20 }}>{yol.join(' · ')}</T>
+          <T style={{ fontSize: 13, color: colors.inkSoft }}>Değiştirmek için yukarıdaki kutulara dokun.</T>
+        </View>
       )}
+
+      {aktif && hazir && kalanVar && !zorunlu ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            backgroundColor: mavi,
+            borderRadius: kartOran(14),
+            padding: 12,
+          }}
+        >
+          <T style={{ flex: 1, fontSize: 13.5, lineHeight: 19 }}>
+            <T style={{ fontWeight: '800' }}>Bu kadarı yeterli.</T> İstersen kalanları geç.
+          </T>
+          <Pressable
+            accessibilityRole="button"
+            onPress={hepsiniGec}
+            style={{
+              minHeight: 44,
+              justifyContent: 'center',
+              borderWidth: 1,
+              borderColor: colors.blue,
+              backgroundColor: colors.surface,
+              borderRadius: butonOran(10),
+              paddingHorizontal: 12,
+            }}
+          >
+            <T style={{ fontSize: 13.5, fontWeight: '700' }}>Kalanları geç</T>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }

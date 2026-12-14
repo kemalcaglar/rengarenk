@@ -714,6 +714,15 @@ pnpm format        # Biome ile biçimlendir
   geçti (`test-910ec7c`): önceki veritabanı yedeği `~/aktarim/sunucu-oncesi-yeni-katalog-20261214.dump`, dosya
   `~/katalog-verisi/`, yükleme `run --rm --no-deps -v /home/deploy/katalog-verisi:/veri:ro api node
   dist/cli/katalog-yukle.js /veri/<dosya>.csv`; eski `katalog/nesil` görselleri silindi.
+- **Talep oluşturma akışı (14 Aralık 2026, sahip onayı; tasarım tuvali "Talep oluşturma akışı – yeni tasarım"):**
+  `KatalogSecici` (web ve mobil `components/katalog-secici.tsx`) soru soru: tek soru, metinler ortak `KATALOG_SORULARI`,
+  üstte seçim kutuları, "Fark etmez", "Kalanları geç" (`kalanlariGec`); yılda aralık için yıl sorusunda kalınır.
+  Adım adları `WIZARD_LABELS` (Kategori, Araç, Tercihler, Boya ve hasar, Konum ve bütçe, Önizleme). Her bilgi bir kez
+  sorulur: Tercihler'de yıl, yakıt, kasa tipi sorulmaz; vites `katalogKesin`/`useKatalogKesin` kesinse sorulmaz ve
+  alternatife yazılır; seçimden bilinenler adımın başında kilitli kartta. Tercihler'de sorular birden ve varsayılan
+  "Fark etmez" (`acikSoruSayisi` artık kullanılmıyor). Eski katalog anahtarları (kasa `…/nesil/…`, paket `…/paket/…`)
+  her yerde `kasaDegerleri`, `paketDegerleri`, `gecerliKasa`, `gecerliPaket` ile atılır; yeni bir yerde alternatifin
+  kasa ya da paketini okurken bunları kullan. Ortak pakette 167 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.
