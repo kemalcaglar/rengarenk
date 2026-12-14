@@ -379,6 +379,7 @@ engarenksite-tanitim.zip`)
   altında aynı görünümde "Alternatifler" kartı var: sekmeler, seçili alternatifin bütçesi ve kriterleri (web masaüstü,
   telefon ve mobil uygulama). Beta'da yeni düğmelerin görünmemesi tarayıcının eski sayfayı göstermesindendi (Next
   önbellek başlığı); Caddy artık sayfalara `no-cache` ekliyor, bir kez Ctrl+F5 gerekir.
+  Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-7f80da9`; göç yok, Caddy ayarı yeniden yüklendi).
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).
