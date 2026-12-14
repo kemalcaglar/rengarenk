@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { type CategoryDefinition, effectiveFields, hideDemandText } from '@rengarenk/shared';
+import { type CategoryDefinition, effectiveFields, hideDemandText, kasaDegerleri } from '@rengarenk/shared';
 import { fotoVerisi, talepFotolari } from '../catalog/talep-foto.js';
 import { ENV, type Env } from '../config/env.js';
 import { type Db, PRISMA } from '../database/prisma.js';
@@ -299,7 +299,7 @@ export class DemandSearchService {
     }
     const kms = alts.map((a) => a.km).filter((x): x is number => typeof x === 'number');
     const ilk = alts[0] ?? {};
-    const ilkKasa = (ilk.kasa as string[] | undefined) ?? [];
+    const ilkKasa = kasaDegerleri(ilk);
     const ilkPaket = paketler
       .filter((p) => ((ilk.paket as string[] | undefined) ?? []).includes(p.key))
       .map((p) => p.name);
@@ -340,7 +340,7 @@ export class DemandSearchService {
       seriAdMetin: series?.name ?? null,
       model: d.modelKey,
       modelAd: model?.name ?? null,
-      kasa: [...new Set(alts.flatMap((a) => (a.kasa as string[] | undefined) ?? []))],
+      kasa: [...new Set(alts.flatMap((a) => kasaDegerleri(a)))],
       paket: paketler.map((p) => p.name),
       secim: [...secim],
       il: d.il,

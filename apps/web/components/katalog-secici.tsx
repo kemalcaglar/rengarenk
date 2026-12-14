@@ -7,6 +7,7 @@ import {
   type KatalogSecenek,
   type KatalogSecimi,
   type KatalogSutunu,
+  katalogKesin,
   katalogSorgusu,
   secimiDegistir,
   yilTikla,
@@ -34,6 +35,36 @@ function secenekleriAl(sutun: KatalogSutunu, sorgu: string): Promise<KatalogSece
     onbellek.set(k, p);
   }
   return p;
+}
+
+/**
+ * Seçimden kesin çıkan vites ve kasa tipi (`katalogKesin`): marka, model ve yıl seçiliyse araç ve kasa sütunlarını
+ * (önbellekten) okur. Kesin olan bilgi sihirbazda yeniden sorulmaz. Yüklenirken null.
+ */
+export function useKatalogKesin(
+  kategori: string | undefined,
+  secim: KatalogSecimi,
+): { vites?: string; tip?: string } | null {
+  const hazir = Boolean(kategori && secim.marka && secim.model && secim.yil);
+  const aracQ = hazir ? katalogSorgusu(kategori as string, secim, 'arac') : '';
+  const kasaQ = hazir ? katalogSorgusu(kategori as string, secim, 'kasa') : '';
+  const [sonuc, setSonuc] = useState<{ anahtar: string; ek: { vites?: string; tip?: string } } | null>(null);
+  const anahtar = `${aracQ}|${kasaQ}|${secim.arac ?? ''}|${secim.kasa ?? ''}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: anahtar seçimi özetler
+  useEffect(() => {
+    if (!hazir) return;
+    let canli = true;
+    Promise.all([secenekleriAl('arac', aracQ), secenekleriAl('kasa', kasaQ)])
+      .then(([araclar, kasalar]) => {
+        if (canli) setSonuc({ anahtar, ek: katalogKesin(secim, araclar, kasalar) });
+      })
+      .catch(() => canli && setSonuc({ anahtar, ek: {} }));
+    return () => {
+      canli = false;
+    };
+  }, [anahtar, hazir]);
+  if (!hazir) return {};
+  return sonuc?.anahtar === anahtar ? sonuc.ek : null;
 }
 
 /** Seçilen kasanın kasa tipi ve aracın vitesi (seçici yazarken talebin ilgili sorularını doldurur) */

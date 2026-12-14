@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { kasaDegerleri, katalogKesin } from './katalog.js';
+
+describe('kasaDegerleri', () => {
+  it('eski katalogun kasa anahtarlarını göstermez (sahip bildirimi, 14 Aralık 2026)', () => {
+    expect(kasaDegerleri({ kasa: ['renault/megane/nesil/vmm/megane-sedan-2016-2016'] })).toEqual([]);
+    expect(kasaDegerleri({ kasa: ['Megane 4 Sedan', 'x/kusak/y'] })).toEqual(['Megane 4 Sedan']);
+    expect(kasaDegerleri(undefined)).toEqual([]);
+    expect(kasaDegerleri({ kasa: 'Sedan' })).toEqual([]);
+  });
+});
+
+describe('katalogKesin', () => {
+  const s = { marka: 'audi', model: 'a5', yil: 2024 } as never;
+  it('seçilen araç vitesi ve kasa tipini verir', () => {
+    const araclar = [
+      { deger: 'a', ad: 'A', vites: 'otomatik' },
+      { deger: 'b', ad: 'B', vites: 'manuel' },
+    ];
+    const kasalar = [{ deger: 'Sedan', ad: 'Sedan', tip: 'sedan' }];
+    expect(katalogKesin({ ...(s as object), arac: 'a' } as never, araclar, kasalar)).toEqual({
+      vites: 'otomatik',
+      tip: 'sedan',
+    });
+  });
+  it('seçilmemişse yalnızca bütün seçeneklerde tek olan değeri verir', () => {
+    const araclar = [
+      { deger: 'a', ad: 'A', vites: 'otomatik' },
+      { deger: 'b', ad: 'B', vites: 'otomatik' },
+    ];
+    const kasalar = [
+      { deger: 'Sedan', ad: 'Sedan', tip: 'sedan' },
+      { deger: 'HB', ad: 'HB', tip: 'hatchback' },
+    ];
+    expect(katalogKesin(s, araclar, kasalar)).toEqual({ vites: 'otomatik' });
+  });
+  it('vitesi bilinmeyen araç varsa vites kesin sayılmaz', () => {
+    const araclar = [
+      { deger: 'a', ad: 'A', vites: 'otomatik' },
+      { deger: 'b', ad: 'B' },
+    ];
+    expect(katalogKesin(s, araclar, null)).toEqual({});
+  });
+});

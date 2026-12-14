@@ -1,3 +1,4 @@
+import { kasaDegerleri } from '@rengarenk/shared';
 import type { Db } from '../database/prisma.js';
 
 /**
@@ -90,7 +91,7 @@ export function talepFotolari(
 ): { alternatifler: (FotoSatiri | undefined)[]; ana: FotoSatiri | undefined } {
   const alts = (alternatifler.length ? alternatifler : [{}]).map((a) => {
     const y = a.yil as { min?: number; max?: number } | undefined;
-    const kasa = ((a.kasa as string[] | undefined) ?? [])[0] ?? null;
+    const kasa = kasaDegerleri(a)[0] ?? null;
     return talepFotosu(v.fotolar, kasa, yilAraligi(y?.min ?? talep.yearMin, y?.max ?? talep.yearMax));
   });
   return { alternatifler: alts, ana: alts.find(Boolean) };

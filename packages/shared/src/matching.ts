@@ -7,6 +7,7 @@ import {
   PAINT_STATES,
 } from './category-schema.js';
 import { ilKomsulari } from './il-komsulari.js';
+import { kasaDegerleri } from './katalog.js';
 
 /**
  * Eşleşme skoru (Teknik tasarım §6): her ölçütün ağırlığı ile uyum değerinin (0–1) çarpımlarının toplamı,
@@ -337,7 +338,9 @@ export function evaluateMatch(
           ? { ...(alanlar[f.key] as CatalogRef | undefined), model: alt.motor }
           : f.scope === 'talep'
             ? alanlar[f.key]
-            : alt[f.key];
+            : f.key === 'kasa'
+              ? kasaDegerleri(alt)
+              : alt[f.key];
       const r = fieldFit(f, f.key === 'butce' && pay ? genislet(deger, pay) : deger, v, opts.trimOrder ?? []);
       if (!r) continue;
       if (f.hard === 'yes' && r.secim && r.fit < 1 && f.key !== 'butce') {

@@ -12,6 +12,7 @@ import {
   gecilenEkle,
   type KatalogSecimi,
   kartOran,
+  kasaDegerleri,
   katalogGecilenYaz,
   kriterSirasi,
   MAX_ALTERNATIVES,
@@ -35,7 +36,7 @@ import {
   useTakasAdaylari,
 } from '../components/garaj';
 import { Ikon } from '../components/ikon';
-import { KatalogSecici, type SecimEki } from '../components/katalog-secici';
+import { KatalogSecici, type SecimEki, useKatalogKesin } from '../components/katalog-secici';
 import { T, TInput } from '../components/t';
 import { AciklamaEditoru } from '../components/talep/aciklama-editoru';
 import {
@@ -150,6 +151,9 @@ const TRAMER_SINIRI = 25_000;
  * Hazır seçim. Tramer alanı kategorinin yayındaki şemasına göre talepte ya da her alternatifte durur (eski şemalarda
  * alternatif alanı); değer alanın kapsamına yazılır, daha düşük bir tutar girildiyse o kalır.
  */
+/** Tek elemanlı seçim dizisinin değeri */
+const tekDeger = (x: unknown) => (Array.isArray(x) && x.length === 1 ? String(x[0]) : undefined);
+
 function hazirUygula(k: string, veri: Veri, f: CategoryField[]): Veri {
   const a = { ...veri.alanlar };
   let alternatifler = veri.alternatifler;
@@ -1356,14 +1360,25 @@ function Kriterler({
   const gec = (key: string) => durumYaz((d) => gecilenEkle(d, alt, key));
   const yilAlani = alanlar.find((f) => f.key === 'yil');
 
+  // Seçimden kesin çıkan vites ve kasa tipi yeniden sorulmaz (sahip bildirimi, 14 Aralık 2026); alternatife yazılır
+  const kesin = useKatalogKesin(secicili ? kategori : undefined, secim);
+  const vitesAlani = alanlar.find((f) => f.key === 'vites');
+  const kasaTipiAlani = alanlar.find((f) => f.key === 'kasaTipi');
+  useEffect(() => {
+    if (!kesin) return;
+    if (kesin.vites && vitesAlani && tekDeger(a.vites) !== kesin.vites) yaz(vitesAlani)([kesin.vites]);
+    if (kesin.tip && kasaTipiAlani && tekDeger(a.kasaTipi) !== kesin.tip) yaz(kasaTipiAlani)([kesin.tip]);
+  }, [kesin, a.vites, a.kasaTipi, vitesAlani, kasaTipiAlani, yaz]);
+
   const sorular = kriterSirasi(alanlar)
     .filter(gorunur)
     .filter((f) => {
       if (f.source === 'katalog') return false;
       if (secicili) {
-        if (f.key === 'yil' || f.key === 'yakit') return false;
-        if (f.key === 'vites' && a.arac && a.vites) return false;
-        if (f.key === 'kasaTipi' && a.kasa && a.kasaTipi) return false;
+        // Yıl ve yakıt seçicide; kasa tipi seçicinin kasa sütununda (dosyadaki kasa zaten kasa tipidir)
+        if (f.key === 'yil' || f.key === 'yakit' || f.key === 'kasaTipi') return false;
+        // Vites: araçtan ya da seçime uyan bütün araçların vitesi tekse kesin (yüklenirken de gösterilmez)
+        if (f.key === 'vites' && (kesin === null || kesin.vites)) return false;
       }
       return true;
     });
@@ -1550,7 +1565,7 @@ function Onizleme({
           v:
             [
               [adlar.marka, adlar.model].filter(Boolean).join(' '),
-              ((a0.kasa as string[] | undefined) ?? [])[0],
+              kasaDegerleri(a0)[0],
               adlar.motor,
               adlar.versiyon,
               typeof a0.arac === 'string' ? a0.arac : null,

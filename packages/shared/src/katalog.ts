@@ -105,6 +105,25 @@ export function katalogSorgusu(kategori: string, s: KatalogSecimi, sutun: Katalo
   return q.toString();
 }
 
+/**
+ * Seçimden kesin çıkan vites ve kasa tipi (sahip bildirimi, 14 Aralık 2026: "ilk adımda aldığın veriyi sonraki
+ * adımlarda isteme"). Araç seçildiyse onun vitesi, seçilmediyse seçime uyan bütün araçların vitesi tekse o; kasa
+ * seçildiyse onun kasa tipi, seçilmediyse uyan bütün kasaların tipi tekse o. Kesin değilse alan yok (soru sorulur).
+ */
+export function katalogKesin(
+  s: KatalogSecimi,
+  araclar: readonly KatalogSecenek[] | null,
+  kasalar: readonly KatalogSecenek[] | null,
+): { vites?: string; tip?: string } {
+  const tek = (xs: (string | undefined)[]) =>
+    xs.length && xs.every(Boolean) && new Set(xs).size === 1 ? xs[0] : undefined;
+  const aracUyan = araclar ? (s.arac ? araclar.filter((a) => a.deger === s.arac) : araclar) : [];
+  const kasaUyan = kasalar ? (s.kasa ? kasalar.filter((k) => k.deger === s.kasa) : kasalar) : [];
+  const vites = tek(aracUyan.map((a) => a.vites));
+  const tip = tek(kasaUyan.map((k) => k.tip));
+  return { ...(vites ? { vites } : {}), ...(tip ? { tip } : {}) };
+}
+
 /** Bir sütun değişince sonraki sütunların seçimleri silinir */
 export function secimiDegistir(s: KatalogSecimi, sutun: KatalogSutunu, deger: string | null): KatalogSecimi {
   const sira = KATALOG_SUTUNLARI.indexOf(sutun);
@@ -164,6 +183,18 @@ export interface KatalogAlanDegeri {
   elle?: true;
 }
 
+/**
+ * Eski katalogun (14 Aralık 2026 öncesi) kasa anahtarları ("renault/megane/nesil/vmm/megane-sedan-2016-2016"): eski
+ * taleplerde kalabilir; hiçbir yerde gösterilmez, seçime ve eşleşmeye alınmaz (talep "Fark etmez" sayılır).
+ */
+export const eskiKasaAnahtari = (v: string) => /\/(nesil|kusak|kuşak)\//.test(v);
+
+/** Alternatifin geçerli kasa seçimleri (dosyadaki adlar); eski katalog anahtarları atılır */
+export function kasaDegerleri(a: Record<string, unknown> | undefined): string[] {
+  const v = a?.kasa;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !eskiKasaAnahtari(x)) : [];
+}
+
 /** Alternatifin verisinden seçici durumu; "Fark etmez" denen alanlar `gecilen` içinde (sihirbaz durumu) */
 export function alternatiftenSecim(
   v: KatalogAlanDegeri | undefined,
@@ -183,7 +214,7 @@ export function alternatiftenSecim(
     s.yil = { min, max: Math.max(min, (y.max ?? y.min) as number) };
   }
   const yakit = ilk(a.yakit);
-  const kasa = ilk(a.kasa);
+  const kasa = kasaDegerleri(a)[0];
   const motor = ilk(a.motor);
   const versiyon = ilk(a.paket);
   const arac = ilk(a.arac);

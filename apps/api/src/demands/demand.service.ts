@@ -28,6 +28,7 @@ import {
   galleryAccess,
   hideDemandDescription,
   hideDemandText,
+  kasaDegerleri,
   maskTrMobile,
   ozetBirlestir,
   PROMOTE_DAYS,
@@ -335,7 +336,7 @@ export class DemandService {
     for (const [ai, a] of (data.alternatifler ?? []).entries()) {
       const y = a.yil as { min?: number; max?: number } | undefined;
       const aralik = yilAraligi(y?.min ?? d.yearMin, y?.max ?? d.yearMax);
-      const kasa = ((a.kasa as string[] | undefined) ?? []).map((k) => {
+      const kasa = kasaDegerleri(a).map((k) => {
         const f = fv ? talepFotosu(fv.fotolar, k, aralik) : undefined;
         return { value: k, label: k, yillar: null, foto: f ? publicFoto(f) : null };
       });
@@ -442,7 +443,7 @@ export class DemandService {
             }
           : {}),
         ...(liste('yakit').length ? { fuel: { in: liste('yakit') } } : {}),
-        ...(liste('kasa').length ? { kasa: { in: liste('kasa') } } : {}),
+        ...(kasaDegerleri(secim).length ? { kasa: { in: kasaDegerleri(secim) } } : {}),
         ...(liste('vites').length ? { gearbox: { in: liste('vites') } } : {}),
         ...(paketKeys.length ? { trim: { key: { in: paketKeys } } } : {}),
         ...(typeof secim.arac === 'string' ? { rawName: secim.arac } : {}),

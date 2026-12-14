@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, uuidv7 } from '@rengarenk/db';
+import { kasaDegerleri } from '@rengarenk/shared';
 import { AuditService } from '../audit/audit.service.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { OutboxService } from '../outbox/outbox.service.js';
@@ -296,7 +297,7 @@ export class CatalogPhotoService {
       }
       g.talepler.push({
         no: Number(d.no),
-        kasa: ((a0.kasa as string[] | undefined) ?? [])[0] ?? null,
+        kasa: kasaDegerleri(a0)[0] ?? null,
         yillar: yilAraligi(y?.min ?? d.yearMin, y?.max ?? d.yearMax),
       });
     }
