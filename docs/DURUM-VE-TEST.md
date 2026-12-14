@@ -361,6 +361,7 @@ engarenksite-tanitim.zip`)
   Konum ve bütçe, Önizleme. Her bilgi bir kez sorulur: yıl, yakıt ve kasa tipi seçiciden; vites araçtan ya da modelin
   bütün sürümlerinde tekse sorulmaz. Tercihler adımında bütün sorular birden ve varsayılan "Fark etmez". Eski
   katalogdan kalan kasa ve paket anahtarları talep, galeri aracı ve garaj aracı sayfalarında görünmez.
+  Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-e47fe7c`; göç yok, arama dizini yenilendi).
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).
