@@ -373,7 +373,7 @@ export default function Home() {
               ))}
             </View>
             <T style={{ marginTop: 6, marginHorizontal: 12, fontSize: 11, color: colors.muted }}>
-              Fotoğraflar temsilîdir · Wikimedia Commons ve galeri portföyleri · sıra her açılışta karışır
+              Fotoğraflar temsilîdir · sıra her açılışta karışır
             </T>
           </View>
         ) : null;

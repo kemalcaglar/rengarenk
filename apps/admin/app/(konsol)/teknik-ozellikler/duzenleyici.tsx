@@ -456,8 +456,8 @@ export function Duzenleyici({
         {veri.arac} {veri.ad}
       </strong>
       <p className={stil.metin2}>
-        Yalnızca değiştirmek ya da eklemek istediğin alanı doldur; boş alan kaynaklardan (ADEME,
-        vehicle-makes-models, TSB) gelmeye devam eder. Aralık için "150–170", liste için virgül kullan.
+        Yalnızca değiştirmek ya da eklemek istediğin alanı doldur; boş alan katalog dosyasındaki değerle
+        gösterilmeye devam eder. Aralık için "150–170", liste için virgül kullan.
       </p>
 
       <div id={`hedef-${modelId}`} className={cx(stil.kutu2, yerine ? stil.kutu3 : stil.kutu4)}>
@@ -557,7 +557,7 @@ export function Duzenleyici({
         <p className={stil.metin7}>
           Kasalar ilan açarken sihirbazda çıkanlarla aynıdır. Talep açan kişi bu kasayı, paketi ve vitesi
           seçtiğinde teknik sekmesinde bu kaydı görür; başka kasa, paket ya da vites seçene başka kayıt
-          girebilirsin. Vitesi TSB adında yazmayan tipler yalnızca "Bütün vitesler" kaydını alır.
+          girebilirsin. Katalog dosyasında vitesi yazmayan araçlar yalnızca "Bütün vitesler" kaydını alır.
         </p>
       </div>
 

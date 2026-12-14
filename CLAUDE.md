@@ -723,6 +723,10 @@ pnpm format        # Biome ile biçimlendir
   "Fark etmez" (`acikSoruSayisi` artık kullanılmıyor). Eski katalog anahtarları (kasa `…/nesil/…`, paket `…/paket/…`)
   her yerde `kasaDegerleri`, `paketDegerleri`, `gecerliKasa`, `gecerliPaket` ile atılır; yeni bir yerde alternatifin
   kasa ya da paketini okurken bunları kullan. Ortak pakette 167 test.
+- **Alt bilgi ve kaynak yazıları (14 Aralık 2026, sahip isteği):** web alt bilgisi (`components/site-footer.tsx`) marka
+  sütunu + Rengarenksite / Galeriler için / Yasal sütunları + alt şerit (telif, Veri kaynakları, Çerez tercihleri, iyzico
+  bandı). VehiclesDB atfı kaldırıldı; Veri kaynakları sayfasında yalnızca komşu il verisi (OSM). Yeni yasal metin
+  eklersen alt bilgideki Yasal sütununa da ekle. Eski katalog kaynaklarını (TSB, VehiclesDB, Commons…) arayüz metninde anma.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

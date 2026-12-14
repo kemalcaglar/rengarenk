@@ -5,7 +5,7 @@ import stil from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'Rengarenksite · Veri kaynakları',
-  description: 'Araç kataloğunun kaynakları, lisansları ve atıfları.',
+  description: 'Sitede kullanılan açık verilerin kaynakları, lisansları ve atıfları.',
 };
 export const dynamic = 'force-dynamic';
 
@@ -33,9 +33,9 @@ async function sources(): Promise<Source[] | null> {
 }
 
 /**
- * Veri kaynakları (Teknik tasarım §5): katalogdaki her kaynağın adı, lisansı ve atfı. Açık lisanslar (CC BY,
- * ODbL) atfı koşul sayar; kaynağın istediği atıf metni olduğu gibi gösterilir. Tasarımda bu sayfa yok; çerçeve
- * ve açılır kartlar Yardım tasarımının (Yardim.dc.html) ölçüleriyle.
+ * Veri kaynakları (Teknik tasarım §5): açık veriden gelen bilgilerin adı, lisansı ve atfı (bugün yalnızca eşleştirmedeki
+ * il komşulukları; CC BY-SA atfı koşul sayar). Araç kataloğu Rengarenksite'nin kendi verisidir (14 Aralık 2026), atıf
+ * gerektirmez. Tasarımda bu sayfa yok; çerçeve ve açılır kartlar Yardım tasarımının (Yardim.dc.html) ölçüleriyle.
  */
 export default async function VeriKaynaklari() {
   const list = await sources();
@@ -44,8 +44,9 @@ export default async function VeriKaynaklari() {
       <div className={stil.kutu2}>
         <h1 className={stil.baslik1}>Veri kaynakları</h1>
         <p className={stil.metin1}>
-          Araç kataloğundaki marka, model, kasa ve yıl bilgileri aşağıdaki kaynaklardan derlenir. Kasko
-          değerleri hiçbir yerde saklanmaz ve gösterilmez.
+          Araç kataloğundaki marka, model, motor ve donanım bilgileri Rengarenksite tarafından derlenir.
+          Aşağıda sitede kullandığımız açık verilerin kaynakları ve lisansları yer alır. Kasko değerleri
+          hiçbir yerde saklanmaz ve gösterilmez.
         </p>
         {list === null ? (
           <p className={stil.metin2}>Kaynak listesi şu an alınamadı; birazdan yeniden dene.</p>

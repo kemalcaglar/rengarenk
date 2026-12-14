@@ -94,9 +94,7 @@ export function VitrinBolumu({ vitrin }: { vitrin: TalepYaniti }) {
           />
         ))}
       </div>
-      <p className={stil.metin9}>
-        Fotoğraflar temsilîdir · Wikimedia Commons ve galeri portföyleri · sıra her açılışta karışır
-      </p>
+      <p className={stil.metin9}>Fotoğraflar temsilîdir · sıra her açılışta karışır</p>
     </section>
   );
 }

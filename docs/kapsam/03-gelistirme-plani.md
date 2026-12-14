@@ -132,7 +132,7 @@ Sahip kararları (7 Kasım 2026): Sahip kendi açtığı isteği onaylayabilir, 
 - [x] Ad eşleme (catalog_aliases): kural önerir (ek, bitişik yazım, noktalama farkı, yazım hatası, elektrikli sürüm), katalog sorumlusu onaylar; onayda tipler hedef seriye taşınır, sonraki dosyalarda da uygulanır; kayıt silinmez. Konsolda Katalog › Ad eşleme. İlk çalıştırmada 177 öneri
 - Kapsam ölçümü (Ekim 2026 TSB otomobil serileri): 966 serinin 571'inde kasa kuşağı (tiplerin %83'ü), 33'ünde nesil kodu (tiplerin %22'si). Wikidata'da nesil kodu ve yılı yaygın Avrupa modellerinde iyi, diğerlerinde eksik
 - [x] VehiclesDB (CC BY 4.0): 7.432 motosiklet ve moped, 1.356 kamyon ve otobüs, 739 van modeli (yılsız). Seri katmanı olmayan türlerde aynı model tek kayıt (444 motosiklet modeli TSB ile birleşti)
-- [x] Veri kaynakları sayfası (web /veri-kaynaklari, mobil ekran, alt bilgide "Vehicle data by VehiclesDB"): her kaynağın lisansı ve zorunlu atıf metni
+- [x] Veri kaynakları sayfası (web /veri-kaynaklari, mobil ekran, alt bilgide "Vehicle data by VehiclesDB"): her kaynağın lisansı ve zorunlu atıf metni (14 Aralık 2026: VehiclesDB ve diğer katalog kaynakları kaldırıldı, alt bilgideki atıf da; sayfada yalnızca komşu il verisi kalır)
 - [x] Nesil fotoğrafları (Karar 34): nesil kodunun Commons kategorisinden aday (yalnızca kamu malı, CC0, CC BY, CC BY-SA; en az 1200 piksel), sıralama, konsolda seçim; seçilen fotoğraf SeaweedFS'e kopyalanır ve atfıyla sunulur. Veritabanı NC/ND lisansı, depoya alınmamış seçimi ve nesil başına ikinci fotoğrafı reddeder. İlk çalıştırmada 79 nesil için aday
 - [x] İçe aktarma tek veritabanı işleminde (katalog, kayıt, işlem kaydı, olay) ve kaynak başına kilitli
 - [ ] EEA teknik değerleri: sahip EEA'dan erişim istiyor (8 Kasım 2026 kararı). 2020 sonrası veri yalnızca Discodata'dan dağıtılıyor ve ağ geçidi sütun seçen, toplulaştıran ya da birden çok koşullu sorguları reddediyor; ayrı toplu dosya yok (ZIP yalnızca 2010–2019). Erişim biçimi netleşince hat yazılacak
@@ -1001,6 +1001,6 @@ tuvaliyle karşılaştırıldı; eksik ve farklı olan her şey düzeltildi.
 - Tasarımda olup ilgili modülü gelince eklenecekler: ana sayfada vitrin, son talepler ve galeri ana sayfası; girişli web
   üst bilgisi; mobil sihirbazın 2. adımdan sonrası ve "Kaydet"; arama kutularının çalışması; Hesabım sayıları;
   Çalışanlar'da Rengarenk Ajanı satırı ve ajan performansı; İşlem kaydında tarayıcı ve şehir (şimdilik IP)
-- Tasarımda olmayıp bilerek eklenenler: alt bilgide "Veri kaynakları" ve VehiclesDB atfı (lisans şartı), çıkış
+- Tasarımda olmayıp bilerek eklenenler: alt bilgide "Veri kaynakları" (VehiclesDB atfı 14 Aralık 2026'da kaldırıldı), çıkış
   bağlantısı, Onay kuyruğunda kendi isteğini "Geri çek", Çalışanlar'da rol seçimi, "Daveti yenile", "2 adımı sıfırla",
   Sistem'de çalışanların kullanıcı hesapları listesi ("Yalnızca çalışanlar" kapsamı için)

@@ -119,7 +119,7 @@ export const categoryFieldSchema = z
     /** Eşleşme skorundaki ağırlık; 0 kullanılmaz demektir */
     weight: z.number().int().min(0).max(MAX_WEIGHT),
     source: z.enum(FIELD_SOURCES),
-    /** Kaynak sütununda kaynağın yanına yazılan not (ör. "TSB ve açık kaynaklar") */
+    /** Kaynak sütununda kaynağın yanına yazılan not (ör. "kullanıcı girdileriyle büyür"); katalog alanında yazılmaz */
     sourceNote: z.string().trim().max(80).optional(),
     /** Eşleştirme ayarında görünen ad (verilmezse alan adı) */
     matchName: z.string().trim().max(60).optional(),
@@ -149,12 +149,16 @@ export const VERIFICATIONS = [
 ] as const;
 export type VerificationKey = (typeof VERIFICATIONS)[number]['key'];
 
+/**
+ * Kategorinin katalog kaynağı. Anahtarlar kayıtlı şemalarda durduğu için değişmez; 14 Aralık 2026'dan beri katalog
+ * yalnızca Rengarenksite'nin katalog dosyasıdır (kategori başına, konsol › Katalog › Katalog dosyası; Karar 33).
+ */
 export const CATALOG_SOURCES = [
-  { key: 'tsb', ad: 'TSB aylık (ana kaynak) + açık veri setleri · otomatik' },
-  { key: 'acik', ad: 'Açık veri setleri + TSB · otomatik' },
-  { key: 'motosiklet', ad: 'TSB + VehiclesDB · otomatik' },
-  { key: 'ticari', ad: 'TSB (hafif ticari) + VehiclesDB + kullanıcı girdileri' },
-  { key: 'klasik', ad: 'Wikidata, vehicle-makes-models ve yerli klasikler + kullanıcı girdileri' },
+  { key: 'tsb', ad: 'Rengarenksite katalog dosyası' },
+  { key: 'acik', ad: 'Rengarenksite katalog dosyası (elektrikli)' },
+  { key: 'motosiklet', ad: 'Rengarenksite katalog dosyası (motosiklet)' },
+  { key: 'ticari', ad: 'Rengarenksite katalog dosyası + kullanıcı girdileri' },
+  { key: 'klasik', ad: 'Rengarenksite katalog dosyası + kullanıcı girdileri (klasik)' },
   { key: 'ana', ad: 'Ana kategorinin kataloğu' },
   { key: 'hava', ad: 'FAA tescil verisi ve ICAO tip kodları + kullanıcı girdileri' },
   { key: 'kullanici', ad: 'Kullanıcı girdileriyle büyüyen liste · ajan onaylar' },
@@ -387,9 +391,13 @@ export function matchHint(f: Pick<CategoryField, 'hard' | 'weight'>): string | u
   return f.hard === 'strict' && f.weight > 0 ? 'Alıcı “kesin” derse sert koşul' : undefined;
 }
 
-/** "Kaynak" sütunu: "Katalog · TSB ve açık kaynaklar", "Alıcı girer" … */
+/**
+ * "Kaynak" sütunu: "Katalog · katalog dosyası", "Alıcı girer" … Katalog alanının eski notu (TSB, VehiclesDB …) kayıtlı
+ * şemalarda kalabilir; 14 Aralık 2026'dan beri katalogun tek kaynağı katalog dosyası olduğu için yazılmaz.
+ */
 export function sourceLabel(f: Pick<CategoryField, 'source' | 'sourceNote'>): string {
   const ad = FIELD_SOURCE_NAMES[f.source];
+  if (f.source === 'katalog') return `${ad} · katalog dosyası`;
   return f.sourceNote ? `${ad} · ${f.sourceNote}` : ad;
 }
 

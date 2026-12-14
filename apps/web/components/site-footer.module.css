@@ -1,37 +1,104 @@
-/* Bu dosya site-footer.tsx içindeki satır içi stillerden üretildi; değerler birebir aynıdır. */
-.kutu1 {
+/* Alt bilgi (sahip isteği, 14 Aralık 2026). Renkler tasarım değerlerinden (var(--rr-*)). */
+.footer {
   border-top: 1px solid var(--rr-cizgi, #e3e6ef);
   background: var(--rr-kart, #ffffff);
-}
-.kutu2 {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13.5px;
   color: var(--rr-soluk, #5a6073);
+  font-size: 14px;
 }
-.metin1 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-}
-.kutu3 {
+.ust {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 0 24px 24px;
+  padding: 36px 24px 28px;
+  display: grid;
+  grid-template-columns: minmax(240px, 1.6fr) repeat(3, minmax(160px, 1fr));
+  gap: 28px 32px;
+}
+.marka {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+}
+.slogan {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rr-murekkep, #1e2333);
+}
+.not {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sutun {
+  min-width: 0;
+}
+.baslik {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: var(--rr-murekkep, #1e2333);
+}
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.liste a,
+.altBaglantilar a {
+  color: var(--rr-soluk, #5a6073);
+  text-decoration: none;
+}
+.liste a:hover,
+.altBaglantilar a:hover {
+  color: var(--rr-baglanti, #2450c8);
+  text-decoration: underline;
+}
+.alt {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--rr-cizgi, #e3e6ef);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  font-size: 13.5px;
-  color: var(--rr-soluk, #5a6073);
+  font-size: 13px;
 }
-.gorsel1 {
+.altBaglantilar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.odeme {
   max-width: 100%;
   height: auto;
+}
+@media (max-width: 900px) {
+  .ust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .marka {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+@media (max-width: 520px) {
+  .ust {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+.altBaglantilar button {
+  color: var(--rr-soluk, #5a6073);
+}
+.altBaglantilar button:hover {
+  color: var(--rr-baglanti, #2450c8);
+  text-decoration: underline;
 }

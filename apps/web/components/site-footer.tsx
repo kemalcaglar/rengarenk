@@ -1,39 +1,77 @@
 import Link from 'next/link';
 import { CerezTercihleri } from './cerez-tercihleri';
+import { Logo } from './logo';
 import stil from './site-footer.module.css';
 
+const SUTUNLAR: { baslik: string; baglantilar: { ad: string; href: string }[] }[] = [
+  {
+    baslik: 'Rengarenksite',
+    baglantilar: [
+      { ad: 'Talep oluştur', href: '/talep-olustur' },
+      { ad: 'Talepler', href: '/talepler' },
+      { ad: 'Hakkımızda', href: '/hakkimizda' },
+      { ad: 'Yardım ve destek', href: '/yardim' },
+      { ad: 'İletişim', href: '/iletisim' },
+    ],
+  },
+  {
+    baslik: 'Galeriler için',
+    baglantilar: [
+      { ad: '30 gün ücretsiz dene', href: '/kurumsal-basvuru' },
+      { ad: 'Galeri sözleşmesi', href: '/galeri-sozlesmesi' },
+    ],
+  },
+  {
+    baslik: 'Yasal',
+    baglantilar: [
+      { ad: 'Kullanım koşulları', href: '/kullanim-kosullari' },
+      { ad: 'Gizlilik politikası ve KVKK', href: '/kvkk' },
+      { ad: 'Çerez aydınlatma metni', href: '/cerez-aydinlatma' },
+      { ad: 'Mesafeli satış sözleşmesi', href: '/mesafeli-sozlesme' },
+      { ad: 'Ön bilgilendirme formu', href: '/on-bilgilendirme' },
+      { ad: 'Teslimat ve iade şartları', href: '/teslimat-ve-iade' },
+      { ad: 'Künye', href: '/kunye' },
+    ],
+  },
+];
+
 /**
- * Alt bilgi (tasarım: Anasayfa.dc.html). "Veri kaynakları" ve VehiclesDB atfı tasarımda yok; açık veri
- * lisansları sitede görünür bir atıf istediği için aynı biçimde eklendi (CC BY 4.0). "Çerez tercihleri" de tasarımda yok;
- * reklam ölçümü izni her zaman geri alınabilsin diye eklendi (Karar 35, 59). "Künye" de tasarımda yok; e-ticaret
- * yönetmeliği md. 5 hizmet sağlayıcı bilgilerinin sitede görünmesini istiyor. İkinci satır (Hakkımızda, Teslimat ve iade,
- * Gizlilik, Mesafeli satış sözleşmesi ve iyzico ile Visa, Mastercard logoları) iyzico'nun web sitesi ölçütleri için
- * (8 Aralık 2026); logo bandı iyzico'nun logo paketinden, değiştirilmeden.
+ * Alt bilgi (sahip isteği, 14 Aralık 2026: yeniden düzenlendi, gereksizler kaldırıldı). Solda logo ve kısa tanıtım,
+ * yanında üç sütun bağlantı, altta telif satırı, "Veri kaynakları" (il komşulukları OpenStreetMap kökenli, CC BY-SA
+ * atıf ister), "Çerez tercihleri" (izin her zaman geri alınabilir; Karar 35, 59) ve iyzico logo bandı (iyzico'nun web
+ * sitesi ölçütleri, 8 Aralık 2026; logo paketinden, değiştirilmeden). "Künye" e-ticaret yönetmeliği md. 5 gereği.
+ * Katalog artık Rengarenksite'nin kendi verisi; VehiclesDB atfı kaldırıldı.
  */
 export function SiteFooter() {
   return (
-    <footer className={stil.kutu1}>
-      <div className={stil.kutu2}>
-        <span>rengarenksite · Aradığın aracı söyle, satıcı seni bulsun.</span>
-        <span className={stil.metin1}>
-          <Link href="/yardim">Yardım ve destek</Link>
-          <Link href="/kullanim-kosullari">Kullanım koşulları</Link>
-          <Link href="/kvkk">KVKK</Link>
-          <Link href="/kunye">Künye</Link>
-          <CerezTercihleri />
-          <Link href="/veri-kaynaklari">Veri kaynakları</Link>
-          <a href="https://vehiclesdb.com" rel="noreferrer">
-            Vehicle data by VehiclesDB
-          </a>
-        </span>
+    <footer className={stil.footer}>
+      <div className={stil.ust}>
+        <div className={stil.marka}>
+          <Logo />
+          <p className={stil.slogan}>Aradığın aracı söyle, satıcı seni bulsun.</p>
+          <p className={stil.not}>
+            Rengarenksite araç satışına aracılık etmez; alıcı ve satıcı doğrudan görüşür. Ücret yalnızca
+            Rengarenksite’nin kendi hizmetleri için alınır.
+          </p>
+        </div>
+        {SUTUNLAR.map((s) => (
+          <nav key={s.baslik} aria-label={s.baslik} className={stil.sutun}>
+            <h2 className={stil.baslik}>{s.baslik}</h2>
+            <ul className={stil.liste}>
+              {s.baglantilar.map((b) => (
+                <li key={b.href}>
+                  <Link href={b.href}>{b.ad}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <div className={stil.kutu3}>
-        <span className={stil.metin1}>
-          <Link href="/hakkimizda">Hakkımızda</Link>
-          <Link href="/teslimat-ve-iade">Teslimat ve iade şartları</Link>
-          <Link href="/gizlilik">Gizlilik politikası</Link>
-          <Link href="/mesafeli-sozlesme">Mesafeli satış sözleşmesi</Link>
-          <Link href="/on-bilgilendirme">Ön bilgilendirme formu</Link>
+      <div className={stil.alt}>
+        <span className={stil.altBaglantilar}>
+          <span>© {new Date().getFullYear()} Rengarenksite</span>
+          <Link href="/veri-kaynaklari">Veri kaynakları</Link>
+          <CerezTercihleri />
         </span>
         {/* biome-ignore lint/performance/noImgElement: durağan SVG logo bandı */}
         <img
@@ -41,7 +79,7 @@ export function SiteFooter() {
           alt="iyzico ile Öde, Mastercard, Visa, American Express, Troy"
           width={429}
           height={32}
-          className={stil.gorsel1}
+          className={stil.odeme}
         />
       </div>
     </footer>

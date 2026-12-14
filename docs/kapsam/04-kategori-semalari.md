@@ -6,6 +6,10 @@
 
 Kara taşıtlarının çoğu motorlu kara taşıtları ticareti yönetmeliğine ve EİDS'e tabidir; deniz, hava ve kiralık kendi mevzuatıyla ayrı işler. TSB kataloğu yalnızca binek ve hafif ticari taşıtlarda güvenilir omurgadır, diğerlerinde katalog otomatik kaynaklar ve kullanıcı girişleriyle kendiliğinden büyür; yönetici onayı gerekmez (Karar 33).
 
+> **14 Aralık 2026 (sahip kararı, Karar 33):** tablodaki "Katalog kaynağı" sütunu ilk plandır. Bugün katalogun tek kaynağı
+> sahibin kategori başına elle derlediği dosyadır (ilki otomobil); dosyası olmayan kategoride marka ve model elle yazılır.
+> TSB, VehiclesDB, motodb, Wikidata ve vehicle-makes-models kullanılmaz (ayrıntı `docs/KATALOG-YENI.md`).
+
 | Kategori | Hiyerarşi | Katalog kaynağı | Yasal çerçeve | Yayın süresi |
 | --- | --- | --- | --- | --- |
 | Otomobil | Marka > Seri > Model | TSB + açık kaynaklar | Ticaret yönetmeliği, EİDS, ekspertiz, 6 ay / 6.000 km | 30 gün |

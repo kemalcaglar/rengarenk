@@ -213,7 +213,7 @@ describe('sürüm farkı ve gösterim', () => {
     expect(matchLabel(by('butce'))).toBe('Sert koşul + ağırlık 20');
     expect(matchLabel(by('vites'))).toBe('Sert koşul (“kesin” ise)');
     expect(matchLabel(by('aciklama'))).toBe('—');
-    expect(sourceLabel(by('model'))).toBe('Katalog · TSB ve açık kaynaklar');
+    expect(sourceLabel(by('model'))).toBe('Katalog · katalog dosyası');
     expect(sourceLabel(by('yil'))).toBe('Alıcı girer');
   });
 

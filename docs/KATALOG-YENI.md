@@ -66,3 +66,8 @@ marka ve model bilinen araç).
   `PLAKA_PROVIDER`: `rekognition` (AWS Rekognition DetectText, Frankfurt; yalnızca `rekognition:DetectText` yetkili
   ayrı IAM anahtarı `PLAKA_ACCESS_KEY_ID/SECRET`) ya da `none` (plaka konsolda elle işaretlenir). Talep, kasası ve
   yılları en iyi uyan fotoğrafı gösterir (`talepFotosu`); yoksa marka ve model kapağı.
+- **Atıf ve metinler (14 Aralık 2026):** eski kaynaklar gidince web alt bilgisindeki "Vehicle data by VehiclesDB" atfı
+  kaldırıldı. Veri kaynakları sayfası (web `/veri-kaynaklari`, mobil `app/veri-kaynaklari.tsx`, uç
+  `GET /catalog/attributions`) yalnızca komşu il verisinin (OpenStreetMap) atfını gösterir; katalogun kendisi
+  Rengarenksite tarafından derlenir. Kategori şemasındaki katalog kaynağı adları (`CATALOG_SOURCES`, anahtarlar
+  değişmedi) "Rengarenksite katalog dosyası" olarak yazılır.

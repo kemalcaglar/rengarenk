@@ -259,9 +259,8 @@ export default function TeknikOzellikler() {
         <>
           <div className={`k-panel ${stil.kutu6}`}>
             <p className={stil.metin1}>
-              Türkiye'de satılan (TSB listesindeki) her araca istediğin zaman teknik özellik ve donanım
-              girebilirsin: marka, model ve motor sürümünü seç; paket, vites ve yılları düzenleyicide
-              seçersin.
+              Katalog dosyasındaki her araca istediğin zaman teknik özellik ve donanım girebilirsin: marka,
+              model ve motor sürümünü seç; paket, vites ve yılları düzenleyicide seçersin.
             </p>
             <div className={stil.kutu7}>
               <label className={`k-field ${stil.etiket1}`}>

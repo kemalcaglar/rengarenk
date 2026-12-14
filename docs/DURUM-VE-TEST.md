@@ -362,6 +362,12 @@ engarenksite-tanitim.zip`)
   bütün sürümlerinde tekse sorulmaz. Tercihler adımında bütün sorular birden ve varsayılan "Fark etmez". Eski
   katalogdan kalan kasa ve paket anahtarları talep, galeri aracı ve garaj aracı sayfalarında görünmez.
   Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-e47fe7c`; göç yok, arama dizini yenilendi).
+- **14 Aralık 2026 (sahip isteği):** Web alt bilgisi yeniden tasarlandı: solda logo, slogan ve "araç satışına aracılık
+  etmez" notu; yanında Rengarenksite, Galeriler için ve Yasal sütunları; altta telif, Veri kaynakları, Çerez tercihleri ve
+  iyzico logo bandı. VehiclesDB atfı kaldırıldı, KVKK ve Gizlilik tek bağlantı (`/gizlilik` zaten `/kvkk`'ya gider).
+  Eski katalog kaynaklarını anan yazılar güncellendi: Veri kaynakları sayfası (web, mobil; yalnızca komşu il verisi),
+  Hesabım'daki alt yazı, ana sayfa vitrin notu ("Fotoğraflar temsilîdir"), konsol teknik özellik açıklamaları ve
+  kategori şemasındaki katalog kaynağı adları ("Rengarenksite katalog dosyası"). Kapsam belgelerine tarihçe notu eklendi.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

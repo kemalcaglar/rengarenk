@@ -189,7 +189,7 @@ const binek = (
   extra: CategoryField[] = [],
   elektrikli = false,
 ): CategoryField[] => [
-  model('Marka, seri, model', elektrikli ? 'açık kaynaklar ve TSB' : 'TSB ve açık kaynaklar'),
+  model('Marka, seri, model'),
   kasa(),
   paket(),
   yil(),
@@ -233,7 +233,7 @@ const ATV_UYARI =
   'Tescilsiz ATV ve UTV trafikte kullanılamaz. Motosiklet olarak tescilliyse A, traktör olarak tescilliyse en az F sınıfı ehliyet gerekir.';
 
 const atvAlanlari = (): CategoryField[] => [
-  model('Marka, model', 'VehiclesDB ve kullanıcı girdileri'),
+  model('Marka, model'),
   yil(),
   liste({
     key: 'tescil',
@@ -272,10 +272,7 @@ export interface DefaultCategory {
   definition: CategoryDefinition;
 }
 
-const ticariTaban = (): CategoryField[] => [
-  model('Marka, model', 'TSB (hafif ticari) ve kullanıcı girdileri'),
-  yil(),
-];
+const ticariTaban = (): CategoryField[] => [model('Marka, model'), yil()];
 
 export const DEFAULT_CATEGORIES: DefaultCategory[] = [
   {
@@ -423,7 +420,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
     enabled: true,
     definition: def(
       [
-        model('Marka, model', 'TSB ve VehiclesDB'),
+        model('Marka, model'),
         liste({
           key: 'tip',
           label: 'Tip (naked, scooter, touring…)',
@@ -836,7 +833,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
             'luks:Lüks',
           ),
         }),
-        model('Marka, model', 'TSB', false),
+        model('Marka, model', undefined, false),
         vites(),
         yakit(),
         field({ key: 'kisi', label: 'Kişi sayısı', type: 'number', weight: 6, min: 1, max: 20 }),
@@ -1103,7 +1100,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           options: opts('o1:750 kg altı (O1)', 'o2:750 kg üstü (O2)'),
           when: { field: 'tip', in: ['cekme'] },
         }),
-        model('Marka, model', 'kullanıcı girdileri; motokaravanın baz aracı TSB', false),
+        model('Marka, model', undefined, false),
         yil(),
         field({ key: 'yatak', label: 'Yatak sayısı (en az)', type: 'number', weight: 10, min: 1, max: 12 }),
         field({ key: 'uzunluk', label: 'Uzunluk', type: 'range', filter: false, unit: 'm', min: 0, max: 15 }),
@@ -1157,7 +1154,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
     enabled: true,
     definition: def(
       [
-        model('Marka, model', 'Wikidata, vehicle-makes-models, yerli klasikler'),
+        model('Marka, model'),
         yil(),
         liste({
           key: 'restorasyon',

@@ -34,8 +34,8 @@ const noticeLines = (text: string) =>
     .filter((l) => l && !/^<.*>$/.test(l));
 
 /**
- * Veri kaynakları (Teknik tasarım §5): katalog kaynaklarının lisansı ve atfı. Uygulamada atıf bu ekrandadır
- * (VehiclesDB ve diğer açık kaynakların koşulu).
+ * Veri kaynakları (Teknik tasarım §5): açık veriden gelen bilgilerin lisansı ve atfı (bugün yalnızca eşleştirmedeki il
+ * komşulukları, OpenStreetMap kökenli; CC BY-SA atıf ister). Araç kataloğu Rengarenksite'nin kendi verisidir.
  */
 export default function VeriKaynaklari() {
   const [list, setList] = useState<Source[] | null | 'hata'>(null);
@@ -83,8 +83,8 @@ export default function VeriKaynaklari() {
         contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 12, paddingBottom: 24 }}
       >
         <T style={{ color: colors.muted, marginHorizontal: 4, fontSize: 13.5 }}>
-          Araç kataloğundaki bilgiler aşağıdaki kaynaklardan derlenir. Kasko değerleri saklanmaz ve
-          gösterilmez.
+          Araç kataloğu Rengarenksite tarafından derlenir. Aşağıda uygulamada kullandığımız açık verilerin
+          kaynakları ve lisansları yer alır. Kasko değerleri saklanmaz ve gösterilmez.
         </T>
         {list === null ? <T style={{ marginTop: 16 }}>Yükleniyor…</T> : null}
         {list === 'hata' ? <T style={{ marginTop: 16 }}>Kaynak listesi şu an alınamadı.</T> : null}

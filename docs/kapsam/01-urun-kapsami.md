@@ -46,8 +46,8 @@ Sürüm 0.64 · 64 karar kesinleşti (60–64 tasarım aşamasında, 7 Aralık 2
 | 30 | Kayıtlı arama ve bildirimler | En fazla 10 arama; anlık, günlük özet veya kapalı; kanal bazında tercih | Kesinleşti |
 | 31 | Ödeme ve hesap kapatma | Sözleşme ve cayma onayı, aracı buldum anketi, telefon koduyla (WhatsApp) onaylı hesap kapatma | Kesinleşti (avukatla gözden geçirilecek) |
 | 32 | Donanım paketi ve makyaj | Katalogda paket ve makyajlı / makyajsız kasa ayrı tutulur; talep, filtre ve eşleştirmede kullanılır | Kesinleşti |
-| 33 | Kendi kendini güncelleyen katalog | TSB ana kaynak, eksikler açık kaynaklardan (VehiclesDB, ADEME, vehicle-makes-models, Wikidata), otomatik; kaynaksız kategoriler kullanıcı girişleriyle büyür; sınırlı istisnalar: yerli klasikler listesi, otomobilde sahibin ana listesi, konsoldan teknik özellik düzeltmesi | Kesinleşti |
-| 34 | Lisanslı araç görseli | Wikimedia Commons'tan açık lisanslı gerçek fotoğraf, nesil ve makyaj başına, atfıyla; ücretsiz | Kesinleşti |
+| 33 | Kendi kendini güncelleyen katalog | TSB ana kaynak, eksikler açık kaynaklardan (VehiclesDB, ADEME, vehicle-makes-models, Wikidata), otomatik; kaynaksız kategoriler kullanıcı girişleriyle büyür; sınırlı istisnalar: yerli klasikler listesi, otomobilde sahibin ana listesi, konsoldan teknik özellik düzeltmesi. **14 Aralık 2026'dan beri:** tek kaynak sahibin elle derlediği katalog dosyası, teknik özellik konsoldan elle | Kesinleşti |
+| 34 | Lisanslı araç görseli | Wikimedia Commons'tan açık lisanslı gerçek fotoğraf, nesil ve makyaj başına, atfıyla; ücretsiz. **14 Aralık 2026'dan beri:** fotoğraflar konsoldan elle yüklenir (plaka bulanık, logolu), Commons kullanılmaz | Kesinleşti |
 | 35 | Büyüme ve reklam ölçümü | Lansman yok; online reklam; Meta Pixel + Conversions API, izinli ölçüm | Kesinleşti |
 | 36 | Maliyet ilkesi | Sabit bütçe, ekip, takvim kuralı yok; önce ücretsiz veya kredili seçenek | Kesinleşti |
 | 37 | Barındırma ve kişisel veri | Sistemin tamamı AWS Frankfurt'ta (Lightsail, Bedrock) kredilerle; yurt dışına aktarım KVKK m.9 standart sözleşmesiyle ve 5 iş günü içinde Kurum'a bildirimle (12 Kasım 2026'da değişti) | Kesinleşti |
@@ -482,6 +482,10 @@ Talepte aralık ve çoklu seçim, portföyde tek değer kullanılması otomatik 
 Talep sayfasında boya ve değişen kriterleri sahibinden'deki gibi üstten görünüm bir araç şeması üzerinde, 13 parçanın her biri kabul düzeyine göre renklendirilerek gösterilir; şasi, podye, airbag ve ağır hasar kriterleri ayrı bir "Hasar geçmişi" bölümünde yer alır. Bu alanlar otomatik eşleşmede kesin koşul olarak kullanılır: ör. şasi işlemini kabul etmeyen talep, şasi işlemli portföy aracıyla eşleşmez.
 
 ### Veri kaynakları
+
+> **Tarihçe (14 Aralık 2026):** aşağıdaki kaynak araştırması ilk katalog içindir. Bugün katalogun tek kaynağı sahibin
+> dosyasıdır (Karar 33); TSB, VehiclesDB, ADEME, vehicle-makes-models, Wikidata ve Commons kullanılmaz. Sitedeki Veri
+> kaynakları sayfasında yalnızca komşu il verisinin (OpenStreetMap) atfı kalır; alt bilgideki VehiclesDB atfı kaldırıldı.
 
 Türkiye için lisansla alınabilecek, motor kodunu da içeren hazır bir katalog bulunamadı; sahibinden ve arabam.com'un katalog kaynağına dair kamuya açık bilgi yok.
 
@@ -1099,7 +1103,7 @@ Sitenin ve uygulamanın görünümü ile pazarlama içerikleri geliştiriciye ge
 - [ ] TSB listesinin motosiklet, ağır ticari ve ATV kapsamının Excel indirilerek doğrulanması
 - [ ] Kiralık Araçlar için kiralama yönetmeliği uyumu (firma yetki belgesi 1 Temmuz 2027, platform yükümlülükleri 1 Ocak 2028)
 
-* [x] Araç görseli kaynağı: Wikimedia Commons, ücretsiz ve açık lisanslı gerçek fotoğraf (Karar 34)
+* [x] Araç görseli kaynağı: Wikimedia Commons, ücretsiz ve açık lisanslı gerçek fotoğraf (Karar 34; 14 Aralık 2026'dan beri konsoldan elle yüklenen fotoğraf)
 * [x] Galeri kullanıcı sayıları: Başlangıç 2, Profesyonel 5, Kurumsal 15 (Karar 20, 12.2)
 * [x] Ödeme ekranındaki onay metinleri, cayma hakkı ve hesap kapatmada iade kuralı için varsayılanlar belirlendi (Karar 39); avukat görüşmesinde gözden geçirilecek
 * [x] TSB'den yazılı ticari kullanım izni: gerekmedi (6 Aralık 2026; sahip TSB ile görüştü, liste herkese açık veri). Kasko bedeli yine saklanmaz ve gösterilmez (Karar 33)

@@ -130,35 +130,24 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
 - Bakım: tüm site (API kullanıcı uçları 503), ödemeler, mesajlaşma, talep. Bir modül yazma işleminden önce
   `assertAvailable('odeme')` çağırır. Web ve mobilde duyuru üst şeritte çıkar.
 
-## Araç kataloğu (Sprint 5)
+## Araç kataloğu (14 Aralık 2026'dan beri; Karar 33, 34)
 
-- `packages/catalog`: veritabanına dokunmayan hat (Excel okuyucu, TSB ayrıştırıcı, kalite kontrolü, imzalı paket).
-  API ve işçide çalışır.
-- TSB dosyası: konsol › Sistem › Entegrasyonlar › TSB kartı › Katalog ayrıntıları'ndan yükleme ya da otomatik çekme (6 saatte bir, konsoldan açılır).
-  Komut satırından: `pnpm --filter @rengarenk/api katalog:yukle <dosya.xlsx>` (dosya verilmezse TSB'den en son dosya).
-- Yıllar: 2006 ve sonrası TSB (güncel liste + arşiv: `katalog:yukle --arsiv`), 1985–2005 vehicle-makes-models
-  (`katalog:yukle --vmm`; ODbL, avukat teyidine kadar yalnızca eski yıllar, konsoldan kapatılabilir).
-  Türkiye'ye özgü eski modeller (Şahin, Toros, Anadol …) kaynaklı listeden: `katalog:yukle --yerli`.
-- Kasko bedelleri okunduğu anda atılır; hiçbir tabloda ve yanıtta yoktur. Kaynaktan düşen tipler silinmez.
-- Okuma uçları: `GET /catalog/makes?kategori=`, `/catalog/makes/:id/series`, `/catalog/series/:id?yil=`.
-
-## Kasa kuşağı ve ad eşleme (Sprint 6)
-
-- **Kasa kuşağı:** vehicle-makes-models kuşakları (kasa ve makyaj dönemine göre) bütün yıllar için saklanır. Wikidata
-  nesil kodlarını (E46, Mk7, W205) ve Commons kategorisini verir; yıl yoksa İngilizce Vikipedi bilgi kutusundan
-  okunur. Kuşak koda bağlanınca makyaj sırası çıkar: 0 makyajsız, 1 ilk makyaj. Seri ayrıntısı (`?yil=`) o yılın
-  kuşaklarını, kodlarını ve makyaj seçeneklerini döndürür; kodsuz yıllarda TSB'nin "LCI/FL" işareti kullanılır.
-  Wikidata haftada bir çekilir: `katalog:yukle --wikidata`.
-- **Ad eşleme:** aynı serinin farklı yazımları (TSB "Touraeg", vehicle-makes-models "Focus CC") kurala göre önerilir;
-  konsol › Sistem › Entegrasyonlar › Açık veri setleri › Ad eşleme'den onaylanınca tipler hedef seriye taşınır. Önerileri yeniden üretmek için
-  `katalog:yukle --oneri`. Kayıtlar silinmez.
-- TSB ayrıştırıcısının sürümü var (`TSB_PARSER`); kurallar değişince sürümü artır, aynı dosya yeniden işlenir.
-- **VehiclesDB** (CC BY 4.0): motosiklet, moped, kamyon, otobüs, van (`katalog:yukle --vehiclesdb`). Atıf zorunlu:
-  sitede `/veri-kaynaklari` ve alt bilgideki bağlantı, mobilde Hesabım › Veri kaynakları. Atıf metni
-  `GET /catalog/attributions`.
-- **Nesil fotoğrafları** (Karar 34): `katalog:yukle --commons` Commons'tan aday toplar; seçim konsol › Sistem › Entegrasyonlar ›
-  Nesil fotoğrafları. Seçilen dosya SeaweedFS'e (`S3_*` ayarları) kopyalanır, `GET /catalog/images/:id` ile sunulur;
-  atfı seri ayrıntısında `photo.caption`.
+- Katalogun tek kaynağı Rengarenksite'nin elle derlediği dosyadır (kategori başına; ilki otomobil). Dosya olduğu gibi
+  kullanılır: düzeltilmez, tahminle tamamlanmaz. Okuyucu `packages/catalog/src/sahip.ts` (`SAHIP_PARSER`), içe aktarma
+  `apps/api/src/catalog/catalog-import.service.ts` (tek işlem; aynı dosya atlanır; dosyadan çıkan araç silinmez,
+  `in_latest = false`). Yükleme konsol › Katalog › Katalog dosyası ya da `pnpm --filter @rengarenk/api katalog:yukle
+  <dosya.csv>`. Dosya depoya girmez. Ayrıntı `docs/KATALOG-YENI.md`.
+- Tablolar: Marka `catalog_makes`, Model `catalog_series`, Motor `catalog_models`, Versiyon `catalog_trims`, Araç
+  `catalog_variants`. Seçici sütun sütun okur: `GET /catalog/secim/:sutun` (Marka › Model › Yıl › Yakıt › Kasa › Motor
+  › Versiyon › Araç; IP başına hız sınırlı, toplu veri veren uç yok); adlar `GET /catalog/adlar`.
+- Araç görselleri konsoldan elle yüklenir (konsol › Katalog › Araç görselleri, `catalog_photos`); logo ve plaka
+  bulanıklaştırma otomatik (`foto-isle.ts`, `PLAKA_PROVIDER`). Sunum `GET /catalog/foto/:id`.
+- Teknik özellikler: dosyadaki değerler ve konsoldan elle girilenler (konsol › Katalog › Teknik özellikler).
+- Kasko bedeli hiçbir tabloda ve yanıtta yoktur.
+- Veri kaynakları sayfası (`/veri-kaynaklari`, mobilde Hesabım › Veri kaynakları, `GET /catalog/attributions`) yalnızca
+  açık veriden gelen bilgilerin atfını gösterir: bugün eşleştirmedeki il komşulukları (OpenStreetMap, CC BY-SA). Eski
+  açık veri kaynakları (TSB, vehicle-makes-models, Wikidata, ADEME, VehiclesDB, Wikimedia Commons) 14 Aralık 2026'da
+  kaldırıldı; alt bilgideki VehiclesDB atfı da kalktı.
 
 ## Kategoriler ve alanlar (Sprint 7)
 
@@ -275,13 +264,6 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
   siparişi; `orders.contract_sent_at`, `contract_note`.
 - Rozet eşikleri (Karar 55, 56): fiyat listesinde `rozetler` (`BadgeThresholds`, `badgeRulesOf`; eski listede başlangıç
   değerleri); `TrustService.kurallar()`, `badgesOf(f, kurallar)`. Konsol Kurallar ve fiyatlar › Rozet eşikleri.
-- Nesil fotoğrafı makyaj ve plaka (Karar 34): `catalog_images.facelift/edited/original_key/blur_areas`, seçim
-  `POST /staff/catalog/images/:id/select { makyaj }`, `.../blur { alanlar }`, `.../unblur`; görüntü işleme `sharp`.
-  Gösterimde `makyajFoto` (`apps/api/src/catalog/photo-pick.ts`).
-- Galeri fotoğrafı temsilî görsel (Karar 34): `catalog_images.origin` (`commons` | `galeri`), `portfolio_photo_id`,
-  `portfolio_vehicle_id`, `gallery_account_id`; adaylar `CatalogImageService.galleryCandidates` (Commons kontrolüyle),
-  seçim `select { makyaj, alanlar | plakaYok }`; izin kalkınca `galeriFotoGeriCek(tx, …)` (`catalog/galeri-foto.ts`).
-  Nesilde fotoğraf yoksa `nesilFoto` en yakın neslin fotoğrafını `nesil: 'onceki' | 'sonraki'` ile döndürür.
 - Araç favorisi: `vehicle_favorites`, `PortfolioService.favoriEkle/favoriCikar/favoriMi/favoriler`; web
   `arac/[no]/arac-istemci.tsx` (`AracFavori`), `favoriler/araclar.tsx`; mobil `app/arac/[no].tsx`, `app/favoriler.tsx`.
 - Fotoğraf kopya tespiti: `portfolio/photo-hash.ts` (`photoHash`, `PHOTO_HASH_DISTANCE`), `portfolio_photos.phash`;

@@ -82,7 +82,7 @@ const MENU: {
         ikon: '📚',
         tint: '#F3F5FA',
         ad: 'Veri kaynakları',
-        alt: 'Vehicle data by VehiclesDB',
+        alt: 'Açık veri lisansları ve atıflar',
         git: () => router.push('/veri-kaynaklari'),
       },
     ],
