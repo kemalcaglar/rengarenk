@@ -5,6 +5,7 @@ import { Pressable, Switch, TextInput, View } from 'react-native';
 import { useOturum } from '../lib/oturum';
 import { FotoGalerisi, KucukFoto, useEkspertiz } from './foto';
 import { T } from './t';
+import { TutarYaDaYok } from './talep/ortak';
 
 const binlik = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
 
@@ -609,26 +610,15 @@ export function TakasSecimi({
             </View>
           )}
           <T style={{ fontSize: 13.5, fontWeight: '700', marginTop: 14, marginBottom: 6 }}>Üstüne nakit</T>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderWidth: 1,
-              borderColor: '#D5DAE5',
-              borderRadius: butonOran(12),
-              paddingHorizontal: 12,
-            }}
-          >
-            <TextInput
-              keyboardType="number-pad"
-              value={sc.nakit ? binlik(sc.nakit) : ''}
-              onChangeText={(x) => onDegis(true, { ...sc, nakit: Number(x.replace(/\D/g, '')) || null })}
-              placeholder="0"
-              placeholderTextColor="#8A90A0"
-              style={{ flex: 1, paddingVertical: 12, fontSize: 16, fontWeight: '800', color: colors.ink }}
-            />
-            <T style={{ fontWeight: '700', color: colors.muted }}>TL</T>
-          </View>
+          {/* "Üstüne nakit vermeyeceğim" işaretliyken tutar girilmez (sahip isteği, 14 Aralık 2026) */}
+          <TutarYaDaYok
+            ad="Üstüne nakit"
+            value={sc.nakit}
+            onChange={(n) => onDegis(true, { ...sc, nakit: n ?? null })}
+            yokAd="Üstüne nakit vermeyeceğim"
+            yokYazi="Nakit yok, yalnızca araç"
+            placeholder="Ör. 250.000"
+          />
           {secili && !secili.beklenenFiyat ? (
             <>
               <T style={{ fontSize: 13.5, fontWeight: '700', marginTop: 14, marginBottom: 6 }}>

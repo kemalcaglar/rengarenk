@@ -22,6 +22,8 @@ describe('sihirbaz 3. adım (sahip isteği, 17 Kasım 2026)', () => {
     expect(s).not.toContain('hasar');
     expect(s).not.toContain('motorHacmi');
     expect(s).not.toContain('motorGucu');
+    // Çekiş seçilen araçtan gelir (sahip isteği, 14 Aralık 2026)
+    expect(s).not.toContain('cekis');
   });
 
   it('adım adım açılır: yanıtlanan sorunun bir sonrasına kadar; "Fark etmez" de yanıttır', () => {

@@ -572,7 +572,8 @@ const locationValue = z
   });
 const paintValue = z
   .object({
-    limit: z.number().int().min(0).max(PAINT_PARTS.length),
+    /** Eski talepler: en fazla kaç parçada işlem (14 Aralık 2026'dan beri sorulmaz; yoksa sınır yok) */
+    limit: z.number().int().min(0).max(PAINT_PARTS.length).optional(),
     parts: z.partialRecord(
       z.enum(PAINT_PARTS.map((p) => p.key) as [string, ...string[]]),
       z.enum(PAINT_STATES.map((s) => s.key) as [string, ...string[]]),

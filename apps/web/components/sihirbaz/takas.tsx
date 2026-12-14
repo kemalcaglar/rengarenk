@@ -7,6 +7,7 @@ import { cx } from '../../lib/cx';
 import { binlik, sayiOku } from '../../lib/istemci';
 import { AracCizimi } from '../garaj';
 import { KucukFoto } from '../garaj-foto';
+import { TutarYaDaYok } from './alan';
 import stil from './takas.module.css';
 
 /**
@@ -67,7 +68,6 @@ export function TakasSecimi({
   hata?: string;
 }) {
   const mod: Mod | null = secim.garaj ? 'garaj' : deger === true ? 'evet' : deger === false ? 'hayir' : null;
-  const [nakitYazi, setNakitYazi] = useState(secim.nakit ? binlik(secim.nakit) : '');
   const [fiyatYazi, setFiyatYazi] = useState(secim.fiyat ? binlik(secim.fiyat) : '');
 
   function sec(k: Mod) {
@@ -159,25 +159,17 @@ export function TakasSecimi({
               {"'dan doğrulayabilirsin."}
             </p>
           ) : null}
-          <div className={stil.nakitSatir}>
-            <label htmlFor="takas-nakit" className={stil.etiketKucuk}>
-              Üstüne nakit
-            </label>
-            <div className={stil.nakit}>
-              <input
-                id="takas-nakit"
-                inputMode="numeric"
-                value={nakitYazi}
-                placeholder="0"
-                onChange={(e) => {
-                  const n = sayiOku(e.target.value);
-                  setNakitYazi(n === undefined ? '' : binlik(n));
-                  degis(true, { ...secim, nakit: n ?? null });
-                }}
-                className={stil.nakitGirdi}
-              />
-              <span className={stil.tl}>TL</span>
-            </div>
+          {/* "Üstüne nakit vermeyeceğim" işaretliyken tutar girilmez (sahip isteği, 14 Aralık 2026) */}
+          <div className={stil.nakitSatirGenis}>
+            <TutarYaDaYok
+              id="takas-nakit"
+              etiket="Üstüne nakit"
+              value={secim.nakit}
+              onChange={(n) => degis(true, { ...secim, nakit: n ?? null })}
+              yokAd="Üstüne nakit vermeyeceğim"
+              yokYazi="Nakit yok, yalnızca araç"
+              placeholder="Ör. 250.000"
+            />
           </div>
           {secili && !secili.beklenenFiyat ? (
             <div className={stil.nakitSatir}>

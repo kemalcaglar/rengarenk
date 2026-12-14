@@ -12,9 +12,12 @@ export function yilAraligi(min?: number | null, max?: number | null) {
   return '';
 }
 
+/**
+ * Bütçe: tek rakamsa yalnızca tutar (sahip isteği, 14 Aralık 2026: "En çok" yazılmaz; bütçe sihirbazda tek rakamdır).
+ */
 export function butceAraligi(min?: number | null, max?: number | null) {
   if (min && max && min !== max) return `${binlik(min)} – ${binlik(max)} TL`;
-  if (max) return `En çok ${binlik(max)} TL`;
+  if (max) return `${binlik(max)} TL`;
   if (min) return `En az ${binlik(min)} TL`;
   return '';
 }
@@ -67,6 +70,8 @@ export function deger(f: CategoryField, v: unknown): string | null {
       return r.max !== undefined ? `En fazla ${binlik(r.max)}${u}` : `En az ${binlik(r.min)}${u}`;
     }
     case 'number': {
+      // Tramerde 0: "Tramersiz olsun" (sahip isteği, 14 Aralık 2026)
+      if (f.key === 'tramer' && v === 0) return 'Tramersiz';
       const u = f.unit ? ` ${f.unit}` : '';
       const n = `${binlik(v as number)}${u}`;
       if (/\(en çok\)/.test(f.label)) return `En fazla ${n}`;

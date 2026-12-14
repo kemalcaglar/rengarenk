@@ -34,7 +34,7 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-t
 | Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-910ec7c`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
 | Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
-| Testler | API 273, ortak paket 167, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
+| Testler | API 273, ortak paket 171, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
 | Depo | `main` dalı GitHub'da (kemalcaglar/rengarenk). İmajlar sunucuda derlenir (`deploy.yml` kullanılmaz); her `git push` ve kurulum sahip onayıyla |
 | Plan dosyası | `docs/kapsam/03-gelistirme-plani.md`: 250'den fazla madde işaretli |
 
@@ -369,6 +369,11 @@ engarenksite-tanitim.zip`)
   Hesabım'daki alt yazı, ana sayfa vitrin notu ("Fotoğraflar temsilîdir"), konsol teknik özellik açıklamaları ve
   kategori şemasındaki katalog kaynağı adları ("Rengarenksite katalog dosyası"). Kapsam belgelerine tarihçe notu eklendi.
   Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-af3612c`; göç yok).
+- **14 Aralık 2026 (sahip isteği):** Talep oluşturmada çekiş sorulmuyor (seçilen araçtan gelir), "Toplamda en fazla kaç
+  parça" sorusu kaldırıldı (eşleşmede yalnızca parça başına kabul; eski taleplerin sınırı geçerli). Tramer kutusunun
+  yanında "Tramersiz olsun", takasta "Üstüne nakit vermeyeceğim" düğmesi; işaretliyken tutar girilmez. Boya şemasında
+  orijinal parçalarda "Orijinal" yazıyor. Talep sayfasında bütçe "En çok" olmadan yalnızca tutar ve talep sahibinin adının
+  hemen altında; telefonda (web) bu kart başlığın altına çıkıyor, mobil uygulamada da aynı kartta.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

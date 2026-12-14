@@ -471,7 +471,7 @@ export default function GarajaEkle() {
           <View style={kartStil}>
             <ParcaSecimi
               beyan
-              value={{ limit: 0, parts: v.hasar.parcalar as Record<string, string> }}
+              value={{ parts: v.hasar.parcalar as Record<string, string> }}
               onChange={(b) => set('hasar', { ...v.hasar, parcalar: b.parts as Damage['parcalar'] })}
             />
             <View style={{ ...ikili, marginTop: 12 }}>

@@ -51,6 +51,67 @@ export function SecimIsareti({ on, tur }: { on: boolean; tur: 'tek' | 'coklu' })
 }
 
 /**
+ * Tutar kutusu ve yanında "yok" düğmesi (sahip isteği, 14 Aralık 2026): tramerde "Tramersiz olsun", takasta "Üstüne
+ * nakit vermeyeceğim". Düğme işaretliyken tutar girilemez ve değer 0 sayılır. Mobilde aynı adla.
+ */
+export function TutarYaDaYok({
+  id,
+  etiket: ad,
+  value,
+  onChange,
+  yokAd,
+  yokYazi,
+  placeholder,
+}: {
+  id: string;
+  etiket: string;
+  /** 0: "yok" seçili; boş: yanıtlanmadı */
+  value: number | null | undefined;
+  onChange: (v: number | undefined) => void;
+  /** Düğmenin yazısı ("Tramersiz olsun") */
+  yokAd: string;
+  /** Düğme işaretliyken kutuda görünen yazı ("Tramersiz") */
+  yokYazi: string;
+  placeholder?: string;
+}) {
+  const yok = value === 0;
+  return (
+    <div>
+      <label htmlFor={id} className={stil.etiket1}>
+        {ad}
+      </label>
+      <div className={stil.tutarSatir}>
+        <div className={cx(stil.tutarKutu, yok ? stil.tutarKapali : undefined)}>
+          <input
+            id={id}
+            inputMode="numeric"
+            disabled={yok}
+            value={yok ? '' : binlik(value ?? undefined)}
+            placeholder={yok ? yokYazi : placeholder}
+            onChange={(e) => {
+              const n = sayiOku(e.target.value);
+              // 0 yazmak da "yok" demektir; düğme işaretlenir
+              onChange(n);
+            }}
+            className={stil.tutarGirdi}
+          />
+          <span className={stil.tutarTl}>TL</span>
+        </div>
+        <button
+          type="button"
+          aria-pressed={yok}
+          onClick={() => onChange(yok ? undefined : 0)}
+          className={cx(stil.yokDugme, yok ? stil.yokDugmeOn : undefined)}
+        >
+          <SecimIsareti on={yok} tur="coklu" />
+          {yokAd}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Yuvarlak seçim çipi (Yakıt, Vites …); `hex` verilirse renk noktası, `alt` verilirse ikinci satır. `tur` verilirse
  * başında seçim işareti durur (sihirbazdaki sorular); verilmezse eylem çipidir.
  */
@@ -355,6 +416,22 @@ export function Alan({
             className={stil.girdi3}
           />
         </div>
+        {alt}
+      </div>
+    );
+  }
+  if (f.type === 'number' && f.key === 'tramer') {
+    return (
+      <div>
+        <TutarYaDaYok
+          id={id}
+          etiket="En fazla tramer tutarı"
+          value={value as number | undefined}
+          onChange={onChange}
+          yokAd="Tramersiz olsun"
+          yokYazi="Tramersiz araç isteniyor"
+          placeholder="Ör. 25.000"
+        />
         {alt}
       </div>
     );

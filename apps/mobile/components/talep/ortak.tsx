@@ -7,9 +7,9 @@ import {
   BOYA_SEMA_SUSLER,
   BOYA_SEMA_TEKERLER,
   BOYA_SEMA_YUKSEKLIK,
-  boyaEtiketYeri,
   boyaGorunum,
   boyaLejanti,
+  boyaYazisi,
   butonOran,
   type CategoryField,
   colors,
@@ -96,6 +96,77 @@ export function SecimIsareti({ on, tur }: { on: boolean; tur: 'tek' | 'coklu' })
       ) : on ? (
         <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: colors.onBlue }} />
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * Tutar kutusu ve altında "yok" düğmesi (sahip isteği, 14 Aralık 2026; web `TutarYaDaYok` ile aynı): tramerde
+ * "Tramersiz olsun", takasta "Üstüne nakit vermeyeceğim". Düğme işaretliyken tutar girilemez ve değer 0 sayılır.
+ */
+export function TutarYaDaYok({
+  ad,
+  value,
+  onChange,
+  yokAd,
+  yokYazi,
+  placeholder,
+}: {
+  /** Erişilebilirlik adı ("Üstüne nakit") */
+  ad: string;
+  /** 0: "yok" seçili; boş: yanıtlanmadı */
+  value: number | null | undefined;
+  onChange: (v: number | undefined) => void;
+  yokAd: string;
+  yokYazi: string;
+  placeholder?: string;
+}) {
+  const yok = value === 0;
+  return (
+    <View style={{ gap: 8 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderWidth: 1,
+          borderStyle: yok ? 'dashed' : 'solid',
+          borderColor: '#D5DAE5',
+          borderRadius: butonOran(12),
+          paddingHorizontal: 12,
+          backgroundColor: yok ? '#F1F3F8' : colors.surface,
+        }}
+      >
+        <TInput
+          accessibilityLabel={ad}
+          keyboardType="number-pad"
+          editable={!yok}
+          value={yok ? '' : binlik(value)}
+          onChangeText={(s) => onChange(sayiOku(s))}
+          placeholder={yok ? yokYazi : placeholder}
+          placeholderTextColor={yok ? colors.muted : '#8A90A0'}
+          style={{ flex: 1, paddingVertical: 12, fontSize: 16, fontWeight: '800' }}
+        />
+        <T style={{ fontWeight: '700', color: colors.muted }}>TL</T>
+      </View>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: yok }}
+        onPress={() => onChange(yok ? undefined : 0)}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          borderWidth: yok ? 1.5 : 1,
+          borderColor: yok ? colors.blue : '#D5DAE5',
+          backgroundColor: yok ? '#EEF3FF' : colors.surface,
+          borderRadius: butonOran(12),
+          paddingVertical: 11,
+          paddingHorizontal: 12,
+        }}
+      >
+        <SecimIsareti on={yok} tur="coklu" />
+        <T style={{ fontSize: 14, fontWeight: '700', color: yok ? colors.link : colors.ink }}>{yokAd}</T>
+      </Pressable>
     </View>
   );
 }
@@ -478,6 +549,21 @@ export function Alan({
         ))}
       </View>
     );
+  } else if (f.type === 'number' && f.key === 'tramer') {
+    return (
+      <View>
+        <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>En fazla tramer tutarı</T>
+        <TutarYaDaYok
+          ad="En fazla tramer tutarı"
+          value={value as number | undefined}
+          onChange={onChange}
+          yokAd="Tramersiz olsun"
+          yokYazi="Tramersiz araç isteniyor"
+          placeholder="Ör. 25.000"
+        />
+        {alt}
+      </View>
+    );
   } else if (f.type === 'number') {
     const v = value as number | undefined;
     govde = (
@@ -567,7 +653,7 @@ export function Alan({
 
 /**
  * Üstten açılmış araç şeması (ortak çizim `boya-semasi.ts`, web ile aynı; sahibin şeması, 7 Aralık 2026): boyalıda B,
- * lokal boyalıda LB, değişende D yazar. `onParca` verilirse parçaya dokununca durumu değişir. Değeri olmayan parça
+ * lokal boyalıda LB, değişende D, orijinalde "Orijinal" yazar (`boyaYazisi`). `onParca` verilirse parçaya dokununca durumu değişir. Değeri olmayan parça
  * orijinaldir. Lejant şemanın üstünde.
  */
 export function AracSemasi({
@@ -631,21 +717,19 @@ export function AracSemasi({
             />
           ))}
           {BOYA_SEMA_PARCALARI.map((p) => {
-            const harf = boyaGorunum(parts[p.key]).harf;
-            if (!harf) return null;
-            const [x, y] = boyaEtiketYeri(p);
-            const boy = p.kucuk ? 12 : 15;
+            const y = boyaYazisi(p, parts[p.key]);
             return (
               <SvgText
                 key={p.key}
-                x={x}
-                y={y + boy * 0.36}
+                x={y.x}
+                y={y.y + y.boy * 0.36}
                 textAnchor="middle"
-                fontSize={boy}
-                fontWeight="800"
-                fill="#FFFFFF"
+                fontSize={y.boy}
+                fontWeight={y.kalin ? '800' : '600'}
+                transform={y.dik ? `rotate(90 ${y.x} ${y.y})` : undefined}
+                fill={y.renk}
               >
-                {harf}
+                {y.yazi}
               </SvgText>
             );
           })}
@@ -682,14 +766,15 @@ export function ParcaSecimi({
   onChange,
   beyan,
 }: {
-  value?: { limit: number; parts: Record<string, string> };
-  onChange: (v: { limit: number; parts: Record<string, string> }) => void;
-  /** Portföy aracı: her parçanın gerçek durumu girilir; "kabul" düğmeleri ve parça sınırı yoktur */
+  /** `limit` yalnızca eski taleplerde; yeni seçimde atılır */
+  value?: { limit?: number; parts: Record<string, string> };
+  onChange: (v: { parts: Record<string, string> }) => void;
+  /** Portföy aracı: her parçanın gerçek durumu girilir; "kabul" düğmeleri yoktur */
   beyan?: boolean;
 }) {
-  const v = value ?? { limit: 0, parts: {} };
-  const hepsi = (k: string) =>
-    onChange({ ...v, parts: Object.fromEntries(PAINT_PARTS.map((p) => [p.key, k])) });
+  // "Toplamda en fazla kaç parça" sorusu yok (sahip isteği, 14 Aralık 2026); eşleşmede parça başına kabul bakılır
+  const v = { parts: value?.parts ?? {} };
+  const hepsi = (k: string) => onChange({ parts: Object.fromEntries(PAINT_PARTS.map((p) => [p.key, k])) });
   return (
     <View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -710,7 +795,7 @@ export function ParcaSecimi({
         <AracSemasi
           parts={v.parts}
           lejant
-          onParca={(k) => onChange({ ...v, parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
+          onParca={(k) => onChange({ parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
         />
         <T style={{ fontSize: 12, color: colors.muted }}>Parçaya dokunarak da değiştirebilirsin.</T>
       </View>
@@ -727,7 +812,7 @@ export function ParcaSecimi({
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
                     accessibilityLabel={`${p.ad}: ${s.ad}`}
-                    onPress={() => onChange({ ...v, parts: { ...v.parts, [p.key]: s.key } })}
+                    onPress={() => onChange({ parts: { ...v.parts, [p.key]: s.key } })}
                     style={{
                       borderWidth: on ? 1.5 : 1,
                       borderColor: on ? '#4A5064' : '#D5DAE5',
@@ -753,54 +838,6 @@ export function ParcaSecimi({
           </View>
         ))}
       </View>
-      {beyan ? null : (
-        <>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              marginTop: 12,
-              backgroundColor: '#F3F5FA',
-              borderRadius: butonOran(12),
-              padding: 12,
-            }}
-          >
-            <T style={{ flex: 1, fontSize: 14, fontWeight: '600' }}>
-              Toplamda en fazla kaç parça işlem görmüş olabilir?
-            </T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {(['−', '+'] as const).map((x) => (
-                <Pressable
-                  key={x}
-                  accessibilityRole="button"
-                  accessibilityLabel={x === '+' ? 'Artır' : 'Azalt'}
-                  onPress={() =>
-                    onChange({
-                      ...v,
-                      limit: Math.max(0, Math.min(PAINT_PARTS.length, v.limit + (x === '+' ? 1 : -1))),
-                    })
-                  }
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderWidth: 1,
-                    borderColor: '#D5DAE5',
-                    backgroundColor: colors.surface,
-                    borderRadius: butonOran(10),
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <T style={{ fontSize: 18, fontWeight: '700' }}>{x}</T>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-          <T style={{ textAlign: 'right', fontSize: 15, fontWeight: '800', marginTop: 6 }}>{v.limit} parça</T>
-        </>
-      )}
     </View>
   );
 }

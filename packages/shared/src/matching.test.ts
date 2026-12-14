@@ -103,6 +103,11 @@ describe('eşleşme skoru (Teknik tasarım §6)', () => {
     expect(paintFit({ limit: 1, parts: { tavan: 'lokal' } }, { tavan: 'boya' })).toBe(0);
     expect(paintFit({ limit: 0, parts: { tavan: 'lokal' } }, { tavan: 'lokal' })).toBe(0);
     expect(paintFit({ limit: 2, parts: {} }, { onTampon: 'boya' })).toBe(0);
+    // Sınırsız (14 Aralık 2026'dan beri sorulmaz): yalnızca parça başına kabul
+    expect(
+      paintFit({ parts: { tavan: 'lokal', onTampon: 'boya' } }, { tavan: 'lokal', onTampon: 'boya' }),
+    ).toBe(1);
+    expect(paintFit({ parts: { tavan: 'lokal' } }, { tavan: 'boya' })).toBe(0);
   });
 
   it('metinler: liste, iyelik, kriter sayısı', () => {

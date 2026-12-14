@@ -138,7 +138,12 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
       ? `Model yılı ${yilAraligi(Number(tek(q.yilMin)) || null, Number(tek(q.yilMax)) || null)}`
       : null,
     tek(q.butceMin) || tek(q.butceMax)
-      ? `Bütçe ${butceAraligi(Number(tek(q.butceMin)) || null, Number(tek(q.butceMax)) || null)}`
+      ? // Süzgeçte üst sınır olduğu "en çok" ile yazılır
+        `Bütçe ${
+          !Number(tek(q.butceMin)) && Number(tek(q.butceMax))
+            ? `en çok ${binlik(Number(tek(q.butceMax)))} TL`
+            : butceAraligi(Number(tek(q.butceMin)) || null, Number(tek(q.butceMax)) || null)
+        }`
       : null,
     tek(q.telefon) ? 'Telefonla ulaşılabilir' : null,
     tek(q.takas) ? 'Takaslı' : null,

@@ -207,3 +207,85 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+
+/* Tutar ve "yok" düğmesi (TutarYaDaYok; tramer, takasta üstüne nakit) */
+.tutarSatir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.tutarKutu {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  border: 1px solid #d5dae5;
+  border-radius: calc(var(--rr-buton-kose) * 12 / 14);
+  padding: 0 12px;
+  background: var(--rr-kart, #ffffff);
+}
+.tutarKapali {
+  background: color-mix(in srgb, var(--rr-zemin, #f6f7fb) 70%, #e3e6ef);
+  border-style: dashed;
+}
+.tutarGirdi {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rr-murekkep, #1e2333);
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+}
+.tutarGirdi::placeholder {
+  font-weight: 500;
+  color: #8a91a3;
+}
+.tutarGirdi:disabled {
+  cursor: not-allowed;
+}
+.tutarGirdi:disabled::placeholder {
+  color: var(--rr-soluk, #5a6073);
+  font-weight: 700;
+}
+.tutarKutu:focus-within {
+  border-color: var(--rr-mavi, #3d6bff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rr-mavi, #3d6bff) 18%, transparent);
+}
+.tutarTl {
+  font-weight: 700;
+  color: var(--rr-soluk, #5a6073);
+}
+.yokDugme {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #d5dae5;
+  border-radius: calc(var(--rr-buton-kose) * 12 / 14);
+  background: var(--rr-kart, #ffffff);
+  color: var(--rr-murekkep, #1e2333);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yokDugme:hover {
+  border-color: var(--rr-mavi, #3d6bff);
+}
+.yokDugmeOn {
+  border-color: var(--rr-mavi, #3d6bff);
+  background: color-mix(in srgb, var(--rr-mavi, #3d6bff) 10%, var(--rr-kart, #ffffff));
+  color: var(--rr-baglanti, #2450c8);
+}
+@media (max-width: 520px) {
+  .yokDugme {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

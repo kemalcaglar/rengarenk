@@ -1,9 +1,10 @@
-import { PAINT_STATES } from './category-schema.js';
+import { PAINT_PARTS, PAINT_STATES } from './category-schema.js';
 
 /**
  * Boya ve değişen şeması (sahibin gönderdiği şema, 7 Aralık 2026): üstten açılmış araç. Ortada ön tampon, motor kaputu,
  * ön cam, tavan, arka cam, bagaj kapağı ve arka tampon; iki yanda çamurluk ve kapılar yandan görünüşle açılmış, tekerler
- * gövdenin dış kenarında. Boyalı, lokal boyalı ve değişen parçanın üstünde B, LB, D yazar; orijinalde (değeri olmayan parça da orijinaldir) yazı yoktur.
+ * gövdenin dış kenarında. Boyalı, lokal boyalı ve değişen parçanın üstünde B, LB, D yazar; orijinal parçada (değeri
+ * olmayan parça da orijinaldir) "Orijinal" yazar (sahip isteği, 14 Aralık 2026; yanlarda dar olduğu için dik).
  * Web (`components/arac-semasi.tsx`) ve mobil (`components/talep/ortak.tsx`) aynı yolları çizer. Sağ yan, sol yanın
  * aynası olarak çizilir (`BOYA_AYNA`); yazılar aynalanmaz (`boyaEtiketYeri`).
  */
@@ -21,6 +22,8 @@ export interface BoyaSemaParcasi {
   etiket: [number, number];
   /** Dar parçada daha küçük harf */
   kucuk?: boolean;
+  /** "Orijinal" yazısının yeri ve boyu (aynalanmamış koordinatla); dik: yanlarda yukarıdan aşağı okunur */
+  orj?: { yer: [number, number]; boy: number; dik?: boolean };
 }
 
 const SOL_ON_CAMURLUK = 'M40 44H66L91 122H36V48C36 46 38 44 40 44Z';
@@ -29,10 +32,10 @@ const SOL_ARKA_KAPI = 'M36 208H118V286H36Z';
 const SOL_ARKA_CAMURLUK = 'M36 290H118L98 342H40C38 342 36 340 36 338Z';
 
 const SOL_YAN: Omit<BoyaSemaParcasi, 'key'>[] = [
-  { d: SOL_ON_CAMURLUK, etiket: [54, 62] },
-  { d: SOL_ON_KAPI, etiket: [54, 170] },
-  { d: SOL_ARKA_KAPI, etiket: [54, 240] },
-  { d: SOL_ARKA_CAMURLUK, etiket: [72, 326] },
+  { d: SOL_ON_CAMURLUK, etiket: [54, 62], orj: { yer: [72, 100], boy: 9.5, dik: true } },
+  { d: SOL_ON_KAPI, etiket: [54, 170], orj: { yer: [54, 165], boy: 11, dik: true } },
+  { d: SOL_ARKA_KAPI, etiket: [54, 240], orj: { yer: [54, 247], boy: 11, dik: true } },
+  { d: SOL_ARKA_CAMURLUK, etiket: [72, 326], orj: { yer: [70, 324], boy: 10 } },
 ];
 
 export const BOYA_SEMA_PARCALARI: BoyaSemaParcasi[] = [
@@ -120,8 +123,11 @@ export const BOYA_SEMA_RENK = { govde: '#E9E9E9', cam: '#FFFFFF', teker: '#DCDCD
 /** Orijinal parçanın şemadaki dolgusu: lejanttaki #999999'un açığı (sahibin şemasında orijinal parça açık gri) */
 export const BOYA_ORIJINAL_SEMA = '#D1D1D1';
 
-/** Parçanın üstündeki kısaltma; orijinalde yazı yok */
+/** Parçanın üstündeki kısaltma; orijinalde "Orijinal" (`boyaYazisi`) */
 export const BOYA_HARF: Record<string, string> = { lokal: 'LB', boya: 'B', degisen: 'D' };
+/** Orijinal parçanın yazısı ve rengi (açık gri dolguda okunur koyu gri) */
+export const BOYA_ORIJINAL_YAZI = 'Orijinal';
+const BOYA_ORIJINAL_YAZI_RENK = '#4F4F4F';
 
 /**
  * Parçanın şemadaki görünüşü. Değeri olmayan parça her yerde orijinaldir (sahip kararı, 7 Aralık 2026: parçalar
@@ -135,6 +141,33 @@ export function boyaGorunum(durum: string | undefined): { dolgu: string; harf: s
 /** Harfin çizileceği yer (sağ yanda aynalanmış x) */
 export function boyaEtiketYeri(p: BoyaSemaParcasi): [number, number] {
   return p.ayna ? [BOYA_SEMA_GENISLIK - p.etiket[0], p.etiket[1]] : p.etiket;
+}
+
+/**
+ * Parçanın üstündeki yazı (web ve mobil aynı yazıyı çizer): işlemli parçada B, LB, D (beyaz, kalın); orijinal parçada
+ * "Orijinal" (koyu gri, küçük; yanlarda dik, sağ yanda da aşağıdan yukarı değil yukarıdan aşağı okunur). `y` yazının
+ * ortasıdır; çizerken taban çizgisi `y + boy * 0.36`.
+ */
+export function boyaYazisi(
+  p: BoyaSemaParcasi,
+  durum: string | undefined,
+): { yazi: string; x: number; y: number; boy: number; renk: string; dik: boolean; kalin: boolean } {
+  const harf = BOYA_HARF[durum ?? 'orijinal'];
+  if (harf) {
+    const [x, y] = boyaEtiketYeri(p);
+    return { yazi: harf, x, y, boy: p.kucuk ? 12 : 15, renk: '#FFFFFF', dik: false, kalin: true };
+  }
+  const o = p.orj ?? { yer: p.etiket, boy: p.kucuk ? 10 : 11 };
+  const x = p.ayna ? BOYA_SEMA_GENISLIK - o.yer[0] : o.yer[0];
+  return {
+    yazi: BOYA_ORIJINAL_YAZI,
+    x,
+    y: o.yer[1],
+    boy: o.boy,
+    renk: BOYA_ORIJINAL_YAZI_RENK,
+    dik: Boolean(o.dik),
+    kalin: false,
+  };
 }
 
 /** Durumun rengi (lejant ve düğmeler); değer yoksa orijinal */
@@ -159,4 +192,16 @@ export function sonrakiBoya(durum: string | undefined): string {
   const keys = PAINT_STATES.map((s) => s.key) as string[];
   const i = keys.indexOf(durum ?? 'orijinal');
   return keys[(i + 1) % keys.length] as string;
+}
+
+/**
+ * Talebin boya ve değişen kabulünün özeti (talep sayfası, önizleme): "3 parçada işlem kabul; değişen parça kabul
+ * edilmez." Eski taleplerde parça sınırı da yazar (sahip isteği, 14 Aralık 2026: sınır artık sorulmaz).
+ */
+export function boyaKabulMetni(v: { limit?: number; parts: Partial<Record<string, string>> }): string {
+  const islemli = PAINT_PARTS.filter((p) => (v.parts[p.key] ?? 'orijinal') !== 'orijinal').length;
+  if (!islemli) return 'Bütün parçalar orijinal olmalı.';
+  const degisen = Object.values(v.parts).includes('degisen');
+  const sinir = v.limit !== undefined && v.limit < islemli ? ` (toplamda en fazla ${v.limit} parça)` : '';
+  return `${islemli} parçada işlem kabul${sinir}; ${degisen ? 'bazı parçalarda değişen kabul.' : 'değişen parça kabul edilmez.'}`;
 }

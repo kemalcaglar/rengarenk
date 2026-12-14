@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  boyaKabulMetni,
   type CategoryField,
   type CategoryRules,
   PAINT_PARTS,
@@ -257,8 +258,15 @@ export function TalepDetay({
         return v ? { label: etiket(x), value: v } : null;
       }),
   ].filter((x): x is { label: string; value: string } => x !== null);
-  const butce = a.butce as { min?: number; max?: number } | undefined;
-  const boya = t.data.alanlar.boya as { limit: number; parts: Record<string, string> } | undefined;
+  // Bütçe bütün alternatiflerde aynıdır; eski taleplerde farklıysa aralık yazar
+  const butceler = t.data.alternatifler.map((x) => x.butce as { min?: number; max?: number } | undefined);
+  const enAz = butceler.map((b) => b?.min).filter((n): n is number => typeof n === 'number');
+  const enCok = butceler.map((b) => b?.max).filter((n): n is number => typeof n === 'number');
+  // Garajdan takasta "Takas aracı + nakit" (Takas.dc.html); iç bütçe gösterilmez
+  const butceYazi = t.takas
+    ? takasButcesi(t.takas.nakit)
+    : butceAraligi(enAz.length ? Math.min(...enAz) : null, enCok.length ? Math.max(...enCok) : null);
+  const boya = t.data.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
   const tramer = t.data.alanlar.tramer as number | undefined;
@@ -618,13 +626,6 @@ export function TalepDetay({
                 </div>
               ))}
             </dl>
-            <div className={stil.kutu24}>
-              <span className={stil.metin15}>{t.takas ? 'Bütçe · Takaslı' : 'Bütçe'}</span>
-              {/* Garajdan takasta "Takas aracı + nakit" (Takas.dc.html); iç bütçe gösterilmez */}
-              <span className={stil.metin16}>
-                {t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max) || '—'}
-              </span>
-            </div>
           </section>
 
           {boya || islem ? (
@@ -636,12 +637,7 @@ export function TalepDetay({
               </div>
               {boya ? (
                 <>
-                  <p className={stil.metin17}>
-                    Toplamda en fazla {boya.limit} parçada işlem;{' '}
-                    {Object.values(boya.parts).includes('degisen')
-                      ? 'bazı parçalarda değişen kabul.'
-                      : 'değişen parça kabul edilmez.'}
-                  </p>
+                  <p className={stil.metin17}>{boyaKabulMetni(boya)}</p>
                   <BoyaGorunumu boya={boya} />
                 </>
               ) : null}
@@ -679,9 +675,11 @@ export function TalepDetay({
                     <div className={stil.kutu31}>
                       <span className={stil.metin15}>Tramer (hasar kaydı tutarı)</span>
                       <span className={stil.metin21}>
-                        {tramer !== undefined
-                          ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
-                          : 'Belirtilmedi'}
+                        {tramer === 0
+                          ? 'Tramersiz'
+                          : tramer !== undefined
+                            ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
+                            : 'Belirtilmedi'}
                       </span>
                     </div>
                   ) : null}
@@ -721,7 +719,8 @@ export function TalepDetay({
         </div>
 
         <aside aria-label="Talep sahibi" className={stil.kutu33}>
-          <section className={stil.kutu15}>
+          {/* Telefon genişliğinde bu kart başlığın hemen altına çıkar (detay.module.css, @container) */}
+          <section className={cx(stil.kutu15, stil.sahipKarti)}>
             <div className={stil.kutu34}>
               <span aria-hidden="true" className={stil.metin25}>
                 {bas || '?'}
@@ -731,6 +730,16 @@ export function TalepDetay({
                 <div className={stil.kutu13}>{uyelik(sahip.memberSince)}</div>
               </div>
             </div>
+            {/* Bütçe talep sahibinin adının hemen altında (sahip isteği, 14 Aralık 2026); "En çok" yazılmaz */}
+            {butceYazi ? (
+              <div className={stil.butce}>
+                <span className={stil.butceEtiket}>
+                  Bütçe
+                  {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
+                </span>
+                <strong className={stil.butceTutar}>{butceYazi}</strong>
+              </div>
+            ) : null}
             <div className={stil.kutu36}>
               <svg
                 width="16"
@@ -918,7 +927,7 @@ export function TalepDetay({
 }
 
 /** Boya şeması ve parça grupları (Main.dc.html) */
-function BoyaGorunumu({ boya }: { boya: { limit: number; parts: Record<string, string> } }) {
+function BoyaGorunumu({ boya }: { boya: { limit?: number; parts: Record<string, string> } }) {
   return (
     <div className={stil.kutu39}>
       <AracSemasiGorunum

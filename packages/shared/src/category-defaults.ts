@@ -169,7 +169,7 @@ const boya = () =>
     filter: false,
     step: 'boya_hasar',
     scope: 'talep',
-    help: 'Her parça için kabul ettiğin en fazla işlemi seç; en çok kaç parçada işlem olabileceğini belirle.',
+    help: 'Her parça için kabul ettiğin en fazla işlemi seç.',
   });
 const islemKabul = () =>
   liste({

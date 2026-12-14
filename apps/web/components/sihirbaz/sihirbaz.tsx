@@ -3,6 +3,7 @@
 import {
   alternatiftenSecim,
   BIREYSEL_FIYATLAR,
+  boyaKabulMetni,
   type CategoryField,
   type CategoryRules,
   DOTS,
@@ -1639,7 +1640,7 @@ function Ozet({
       label: 'Alternatifler',
       value: altlar.length ? altlar.join('; ') : `${veri.alternatifler.length} alternatif`,
     },
-    { label: 'Boya ve hasar', value: boya ? `En fazla ${boya.limit} parça` : '—' },
+    { label: 'Boya ve hasar', value: boya ? boyaKabulMetni(boya) : '—' },
     { label: 'Konum', value: [konum?.il, konum?.ilce].filter(Boolean).join(', ') || '—' },
     { label: 'İletişim', value: iletisimOzeti(iletisim, true) },
   ];

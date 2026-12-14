@@ -189,9 +189,12 @@ const asRange = (v: unknown): Range | undefined => {
   return r.min === undefined && r.max === undefined ? undefined : r;
 };
 
-/** Boya ve değişen: her parça alıcının kabul ettiği en kötü durumu aşmamalı, işlemli parça sayısı sınırı geçmemeli */
+/**
+ * Boya ve değişen: her parça alıcının kabul ettiği en kötü durumu aşmamalı. İşlemli parça sayısı sınırı yalnızca eski
+ * taleplerde vardır (sahip isteği, 14 Aralık 2026: "toplamda en fazla kaç parça" sorusu kaldırıldı).
+ */
 export function paintFit(
-  want: { limit: number; parts: Partial<Record<string, string>> },
+  want: { limit?: number; parts: Partial<Record<string, string>> },
   have: Partial<Record<string, string>>,
 ): number {
   let islemli = 0;
@@ -200,7 +203,7 @@ export function paintFit(
     if (h > 0) islemli++;
     if (h > (RANK[want.parts[p.key] ?? 'orijinal'] ?? 0)) return 0;
   }
-  return islemli <= want.limit ? 1 : 0;
+  return want.limit === undefined || islemli <= want.limit ? 1 : 0;
 }
 
 /** Bir alanın uyumu; araçta karşılığı yoksa `undefined` (ölçüt hesaba katılmaz) */
@@ -257,7 +260,7 @@ function fieldFit(
         ? { fit: (v.damage.tramer ?? 0) <= value ? 1 : 0, secim: true }
         : { fit: 1, secim: false };
     case 'boya': {
-      const w = value as { limit: number; parts: Partial<Record<string, string>> } | undefined;
+      const w = value as { limit?: number; parts: Partial<Record<string, string>> } | undefined;
       return w ? { fit: paintFit(w, v.damage.parcalar ?? {}), secim: true } : { fit: 1, secim: false };
     }
     case 'takas':

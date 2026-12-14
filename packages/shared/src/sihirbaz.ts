@@ -6,7 +6,8 @@ import { SUTUN_ALANI } from './katalog.js';
  * kullanır:
  * - Yıl, yakıt, kasa, motor, versiyon ve araç katalog seçicisinden gelir (sahip kararı, 14 Aralık 2026; `katalog.ts`);
  *   birden çok seçenek için alternatif eklenir.
- * - Hasar kaydı (tramer tutarı yeterli), motor hacmi ve motor gücü (teknik özelliklerden gelir) sorulmaz.
+ * - Hasar kaydı (tramer tutarı yeterli), motor hacmi, motor gücü ve çekiş (araçtan ve teknik özelliklerden gelir)
+ *   sorulmaz.
  * - Bütçe tek rakamdır (üst sınır; eşleşmede %5 pay).
  * - Alanlar yukarıdan aşağı adım adım açılır: bir alan yanıtlanınca (değer ya da "Fark etmez") sıradaki görünür.
  */
@@ -16,6 +17,7 @@ export const SIHIRBAZDA_SORULMAZ: Readonly<Record<string, string>> = {
   hasar: 'Hasar durumu boya ve hasar adımındaki tramer tutarıyla belirlenir',
   motorHacmi: 'Teknik özelliklerden gelir',
   motorGucu: 'Teknik özelliklerden gelir',
+  cekis: 'Seçilen araçtan gelir (sahip isteği, 14 Aralık 2026)',
 };
 
 const ONDE = ['kasa', 'paket', 'yil'];

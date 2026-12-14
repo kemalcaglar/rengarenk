@@ -1,17 +1,19 @@
 'use client';
 
-import { PAINT_PARTS, PAINT_STATES, sonrakiBoya } from '@rengarenk/shared';
+import { boyaKabulMetni, PAINT_PARTS, PAINT_STATES, sonrakiBoya } from '@rengarenk/shared';
 import { cx } from '../../lib/cx';
 import { AracSemasiGorunum } from '../arac-semasi';
 import stil from './boya.module.css';
 
-export type BoyaDegeri = { limit: number; parts: Partial<Record<string, string>> };
+/** `limit`: yalnızca eski taleplerde ("en fazla kaç parça" sorusu 14 Aralık 2026'da kaldırıldı, sahip isteği) */
+export type BoyaDegeri = { limit?: number; parts: Partial<Record<string, string>> };
 type Durum = (typeof PAINT_STATES)[number]['key'];
 
 /**
  * Boya ve değişen tercihi (Sihirbaz.dc.html 4. adım): şema (ortak `AracSemasiGorunum`) seçimlere göre renklenir, parçaya
  * tıklanınca durum sırayla değişir. Portföy aracında (`beyan`) her
- * parçanın gerçek durumu girilir; "en fazla kaç parça" sorusu yoktur.
+ * parçanın gerçek durumu girilir. "Toplamda en fazla kaç parça" sorusu yoktur (sahip isteği, 14 Aralık 2026); eşleşmede
+ * yalnızca parça başına kabul bakılır.
  */
 export function BoyaSemasi({
   value,
@@ -22,9 +24,9 @@ export function BoyaSemasi({
   onChange: (v: BoyaDegeri) => void;
   beyan?: boolean;
 }) {
-  const v: BoyaDegeri = value ?? { limit: 0, parts: {} };
-  const hepsi = (k: Durum) =>
-    onChange({ ...v, parts: Object.fromEntries(PAINT_PARTS.map((p) => [p.key, k])) });
+  // Eski taslaktaki parça sınırı yeni seçimde atılır
+  const v: BoyaDegeri = { parts: value?.parts ?? {} };
+  const hepsi = (k: Durum) => onChange({ parts: Object.fromEntries(PAINT_PARTS.map((p) => [p.key, k])) });
   return (
     <>
       <div className={stil.kutu1}>
@@ -53,7 +55,7 @@ export function BoyaSemasi({
                 ? 'Üstten araç şeması: parçaya dokununca durumu değişir'
                 : 'Seçimlerine göre renklenen üstten araç şeması: parçaya dokununca kabul ettiğin durum değişir'
             }
-            onParca={(k) => onChange({ ...v, parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
+            onParca={(k) => onChange({ parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
           />
           <span className={stil.ipucu}>Parçaya tıklayarak da değiştirebilirsin.</span>
         </div>
@@ -70,7 +72,7 @@ export function BoyaSemasi({
                         key={s.key}
                         type="button"
                         aria-pressed={on}
-                        onClick={() => onChange({ ...v, parts: { ...v.parts, [p.key]: s.key } })}
+                        onClick={() => onChange({ parts: { ...v.parts, [p.key]: s.key } })}
                         className={cx(stil.dugme2, on ? stil.dugme3 : stil.dugme4)}
                         style={
                           on
@@ -86,39 +88,14 @@ export function BoyaSemasi({
               </div>
             ))}
           </div>
-          {beyan ? null : (
-            <div className={stil.kutu9}>
-              <span className={stil.metin3}>Toplamda en fazla kaç parça işlem görmüş olabilir?</span>
-              <span className={stil.metin4}>
-                <button
-                  type="button"
-                  aria-label="Azalt"
-                  onClick={() => onChange({ ...v, limit: Math.max(0, v.limit - 1) })}
-                  className={stil.dugme5}
-                >
-                  −
-                </button>
-                <span className={stil.metin5}>{v.limit}</span>
-                <button
-                  type="button"
-                  aria-label="Artır"
-                  onClick={() => onChange({ ...v, limit: Math.min(PAINT_PARTS.length, v.limit + 1) })}
-                  className={stil.dugme5}
-                >
-                  +
-                </button>
-              </span>
-            </div>
-          )}
         </div>
       </div>
     </>
   );
 }
 
-/** "En fazla 2 parçada işlem; değişen kabul edilmiyor" */
+/** "3 parçada boya kabul; değişen kabul edilmiyor" (eski talepte parça sınırı da yazar) */
 export function boyaOzeti(v?: BoyaDegeri) {
   if (!v) return 'Belirtilmedi';
-  const degisen = Object.values(v.parts).some((x) => x === 'degisen');
-  return `En fazla ${v.limit} parçada işlem; ${degisen ? 'bazı parçalarda değişen kabul' : 'değişen kabul edilmiyor'}`;
+  return boyaKabulMetni(v);
 }

@@ -9,9 +9,9 @@ import {
   BOYA_SEMA_SUSLER,
   BOYA_SEMA_TEKERLER,
   BOYA_SEMA_YUKSEKLIK,
-  boyaEtiketYeri,
   boyaGorunum,
   boyaLejanti,
+  boyaYazisi,
   PAINT_PARTS,
   PAINT_STATES,
 } from '@rengarenk/shared';
@@ -20,7 +20,7 @@ import stil from './arac-semasi.module.css';
 
 /**
  * Üstten açılmış araç şeması (ortak çizim `boya-semasi.ts`; sahibin şeması, 7 Aralık 2026): parçalar durum rengine
- * boyanır, boyalıda B, lokal boyalıda LB, değişende D yazar. `onParca` verilirse parçaya tıklanınca durumu değişir.
+ * boyanır, boyalıda B, lokal boyalıda LB, değişende D, orijinalde "Orijinal" yazar (`boyaYazisi`). `onParca` verilirse parçaya tıklanınca durumu değişir.
  * Değeri olmayan parça orijinaldir. Lejant şemanın üstündedir.
  */
 export function AracSemasiGorunum({
@@ -94,21 +94,19 @@ export function AracSemasiGorunum({
             />
           ))}
           {BOYA_SEMA_PARCALARI.map((p) => {
-            const harf = boyaGorunum(parts[p.key]).harf;
-            if (!harf) return null;
-            const [x, y] = boyaEtiketYeri(p);
-            const boy = p.kucuk ? 12 : 15;
+            const y = boyaYazisi(p, parts[p.key]);
             return (
               <text
                 key={p.key}
-                x={x}
-                y={y + boy * 0.36}
+                x={y.x}
+                y={y.y + y.boy * 0.36}
                 textAnchor="middle"
-                fontSize={boy}
-                fontWeight="800"
-                style={{ fill: '#FFFFFF' }}
+                fontSize={y.boy}
+                fontWeight={y.kalin ? 800 : 600}
+                transform={y.dik ? `rotate(90 ${y.x} ${y.y})` : undefined}
+                style={{ fill: y.renk }}
               >
-                {harf}
+                {y.yazi}
               </text>
             );
           })}

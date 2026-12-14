@@ -727,6 +727,16 @@ pnpm format        # Biome ile biçimlendir
   sütunu + Rengarenksite / Galeriler için / Yasal sütunları + alt şerit (telif, Veri kaynakları, Çerez tercihleri, iyzico
   bandı). VehiclesDB atfı kaldırıldı; Veri kaynakları sayfasında yalnızca komşu il verisi (OSM). Yeni yasal metin
   eklersen alt bilgideki Yasal sütununa da ekle. Eski katalog kaynaklarını (TSB, VehiclesDB, Commons…) arayüz metninde anma.
+- **Talep oluşturma ve talep sayfası düzeltmeleri (14 Aralık 2026, sahip isteği):** çekiş sihirbazda sorulmaz
+  (`SIHIRBAZDA_SORULMAZ.cekis`; araçtan gelir). Tramer alanının yanında "Tramersiz olsun", takasta "Üstüne nakit
+  vermeyeceğim" düğmesi (web `sihirbaz/alan.tsx`, mobil `talep/ortak.tsx` `TutarYaDaYok`): işaretliyken tutar girilmez,
+  değer 0 (tramer 0 = tramersiz, gösterimde "Tramersiz"; nakit 0 API'de saklanır). "Toplamda en fazla kaç parça" sorusu
+  kaldırıldı: boya değerinde `limit` isteğe bağlı (yalnızca eski talepler), `paintFit` sınırsa yalnızca parça başına bakar;
+  özet ortak `boyaKabulMetni`. Boya şemasında orijinal parçada "Orijinal" yazar (`boyaYazisi`; yanlarda dik, yeri
+  `BoyaSemaParcasi.orj`); şema çizerken bunu kullan. Talep sayfasında bütçe talep sahibinin adının hemen altında, aynı
+  kartta; tek rakamsa yalnızca tutar (`butceAraligi`, "En çok" yok; süzgeç yazısında "en çok" kalır). Web'de dar ekranda
+  (`@container`, 903 px) sağ sütun `display: contents` olur ve talep sahibi kartı başlığın altına çıkar; mobilde
+  `SahipSeridi` bütçeyi içerir.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

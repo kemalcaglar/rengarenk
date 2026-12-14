@@ -926,7 +926,8 @@ export class GarageService {
     await this.db.$transaction(async (tx) => {
       if (b.aracId && fiyat && b.fiyat && fiyat === b.fiyat)
         await tx.garageVehicle.update({ where: { id: b.aracId }, data: { expectedPriceTl: BigInt(fiyat) } });
-      const nakit = b.aracId && b.nakit ? b.nakit : null;
+      // 0: "Üstüne nakit vermeyeceğim" (sahip isteği, 14 Aralık 2026); boş: yanıtlanmadı
+      const nakit = b.aracId && typeof b.nakit === 'number' ? b.nakit : null;
       await tx.demand.update({
         where: { id: demandId },
         data: {

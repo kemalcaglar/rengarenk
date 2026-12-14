@@ -1,4 +1,5 @@
 import {
+  boyaKabulMetni,
   butonOran,
   type CategoryField,
   type CategoryRules,
@@ -227,7 +228,6 @@ export default function TalepDetay() {
         return v ? { label: etiket(x), value: v } : null;
       }),
   ].filter((x): x is { label: string; value: string } => x !== null);
-  const butce = a.butce as { min?: number; max?: number } | undefined;
   // Başlığın altındaki bütçe: bütün alternatiflerin aralığı
   const butceler = t.data.alternatifler.map((x) => x.butce as { min?: number; max?: number } | undefined);
   const enAz = butceler.map((b) => b?.min).filter((n): n is number => typeof n === 'number');
@@ -236,9 +236,10 @@ export default function TalepDetay() {
     enAz.length ? Math.min(...enAz) : null,
     enCok.length ? Math.max(...enCok) : null,
   );
-  const boya = t.data.alanlar.boya as { limit: number; parts: Record<string, string> } | undefined;
+  const boya = t.data.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
+  const tramer = t.data.alanlar.tramer as number | undefined;
   const bolum = { ...kartStil, borderRadius: radii.kart, padding: 16, marginTop: 12 } as const;
 
   return (
@@ -337,8 +338,7 @@ export default function TalepDetay() {
             .filter(Boolean)
             .join(' · ')}
         </T>
-        <SahipSeridi owner={t.owner} />
-        <ButceSatiri butce={tumButce} takas={t.takas ?? null} />
+        <SahipSeridi owner={t.owner} butce={tumButce} takas={t.takas ?? null} />
         {foto ? (
           <Modal visible={buyuk} animationType="fade" onRequestClose={() => setBuyuk(false)} transparent>
             <View style={{ flex: 1, backgroundColor: 'rgba(14,17,26,0.96)' }}>
@@ -511,33 +511,6 @@ export default function TalepDetay() {
                 <T style={{ flex: 1, fontSize: 13.5, fontWeight: '700', textAlign: 'right' }}>{r.value}</T>
               </View>
             ))}
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginTop: 4,
-                backgroundColor: '#EEF3FF',
-                borderRadius: butonOran(12),
-                padding: 12,
-              }}
-            >
-              <View style={{ gap: 4 }}>
-                <T style={{ fontSize: 13.5, fontWeight: '600', color: '#3A4052' }}>Bütçe</T>
-                {t.takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
-              </View>
-              <T
-                style={{
-                  flexShrink: 1,
-                  fontSize: 17,
-                  fontWeight: '800',
-                  color: colors.link,
-                  textAlign: 'right',
-                }}
-              >
-                {t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max) || '—'}
-              </T>
-            </View>
           </View>
         </View>
 
@@ -611,12 +584,7 @@ export default function TalepDetay() {
             </T>
             {boya ? (
               <>
-                <T style={{ fontSize: 13.5, color: '#3A4052', marginBottom: 10 }}>
-                  Toplamda en fazla {boya.limit} parçada işlem;{' '}
-                  {Object.values(boya.parts).includes('degisen')
-                    ? 'bazı parçalarda değişen kabul.'
-                    : 'değişen parça kabul edilmez.'}
-                </T>
+                <T style={{ fontSize: 13.5, color: '#3A4052', marginBottom: 10 }}>{boyaKabulMetni(boya)}</T>
                 <View style={{ alignItems: 'center' }}>
                   <AracSemasi parts={boya.parts} width={260} />
                 </View>
@@ -669,6 +637,31 @@ export default function TalepDetay() {
                     </T>
                   );
                 })}
+              </View>
+            ) : null}
+            {f.some((x) => x.key === 'tramer') ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 10,
+                  marginTop: 12,
+                  paddingTop: 12,
+                  borderTopWidth: 1,
+                  borderTopColor: '#EEF0F5',
+                }}
+              >
+                <T style={{ flex: 1, fontSize: 13.5, fontWeight: '600', color: '#3A4052' }}>
+                  Tramer (hasar kaydı)
+                </T>
+                <T style={{ fontSize: 14.5, fontWeight: '800' }}>
+                  {tramer === 0
+                    ? 'Tramersiz'
+                    : tramer !== undefined
+                      ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
+                      : 'Belirtilmedi'}
+                </T>
               </View>
             ) : null}
           </View>
@@ -830,26 +823,20 @@ function uyelik(iso: string) {
 }
 
 /**
- * Başlığın altındaki bütçe (sahip isteği, 7 Aralık 2026: ilan sahibi ve bütçe sayfanın üstünde). Garajdan takaslı
- * talepte sayı yerine "Takas aracı + nakit" (Takas.dc.html; beklenen fiyat gösterilmez).
+ * İlan sahibi kartı (sahip isteği, 7 Aralık 2026: "ilan açanın bilgileri çok altta kalıyor"): fotoğrafın üstünde,
+ * başlığın hemen altında; galeri adına talepte üst satıra dokununca galeri profili açılır. Bütçe adın hemen altında,
+ * aynı kartta (sahip isteği, 14 Aralık 2026; "En çok" yazılmaz). Garajdan takaslı talepte sayı yerine "Takas aracı +
+ * nakit" (Takas.dc.html; beklenen fiyat gösterilmez). Mesaj ve arama alttaki sabit çubukta.
  */
-function ButceSatiri({ butce, takas }: { butce: string; takas: TakasKartVeri | null }) {
-  const yazi = takas ? takasButcesi(takas.nakit) : butce;
-  if (!yazi) return null;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-      <T style={{ fontSize: 13, color: colors.muted }}>Bütçe</T>
-      <T style={{ fontSize: 18, fontWeight: '800', color: colors.link }}>{yazi}</T>
-      {takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
-    </View>
-  );
-}
-
-/**
- * İlan sahibi şeridi (sahip isteği, 7 Aralık 2026: "ilan açanın bilgileri çok altta kalıyor"): fotoğrafın üstünde,
- * başlığın hemen altında, bütçe satırı onun altında (sahip isteği); galeri adına talepte dokununca galeri profili açılır. Mesaj ve arama alttaki sabit çubukta.
- */
-function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
+function SahipSeridi({
+  owner,
+  butce,
+  takas,
+}: {
+  owner: Talep['owner'];
+  butce: string;
+  takas: TakasKartVeri | null;
+}) {
   const galeri = owner.galeri ?? null;
   const alt = [
     galeri ? 'Galeri' : 'Telefon numarası doğrulandı',
@@ -857,50 +844,86 @@ function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
   ]
     .filter(Boolean)
     .join(' · ');
+  const butceYazi = takas ? takasButcesi(takas.nakit) : butce;
   return (
-    <Pressable
-      accessibilityRole={galeri ? 'link' : undefined}
-      accessibilityLabel={galeri ? `${galeri.ad}, galeri profilini aç` : `Talep sahibi ${owner.name}`}
-      disabled={!galeri}
-      onPress={() => (galeri ? router.push(`/galeri/${galeri.slug}`) : undefined)}
+    <View
       style={{
         ...kartStil,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
         marginTop: 12,
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderRadius: kartOran(14),
       }}
     >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: '#EEF3FF',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+      <Pressable
+        accessibilityRole={galeri ? 'link' : undefined}
+        accessibilityLabel={galeri ? `${galeri.ad}, galeri profilini aç` : `Talep sahibi ${owner.name}`}
+        disabled={!galeri}
+        onPress={() => (galeri ? router.push(`/galeri/${galeri.slug}`) : undefined)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
       >
-        <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(owner.name)}</T>
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T style={{ fontSize: 12, color: colors.muted }}>Talep sahibi</T>
-        <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
-          {owner.name}
-        </T>
-        <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 1 }}>
-          {galeri ? '' : '✓ '}
-          {alt}
-        </T>
-      </View>
-      {owner.isYou ? (
-        <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" />
-      ) : galeri ? (
-        <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
+        <View
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: '#EEF3FF',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(owner.name)}</T>
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T style={{ fontSize: 12, color: colors.muted }}>Talep sahibi</T>
+          <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
+            {owner.name}
+          </T>
+          <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 1 }}>
+            {galeri ? '' : '✓ '}
+            {alt}
+          </T>
+        </View>
+        {owner.isYou ? (
+          <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" />
+        ) : galeri ? (
+          <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
+        ) : null}
+      </Pressable>
+      {butceYazi ? (
+        <View
+          accessible
+          accessibilityLabel={`Bütçe ${butceYazi}${takas ? ', takaslı' : ''}`}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginTop: 10,
+            paddingVertical: 10,
+            paddingHorizontal: 12,
+            borderRadius: kartOran(12),
+            backgroundColor: '#EEF3FF',
+            borderWidth: 1,
+            borderColor: '#D3DEFF',
+          }}
+        >
+          <T style={{ fontSize: 13.5, fontWeight: '700', color: '#3A4052' }}>Bütçe</T>
+          {takas ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
+          <T
+            style={{
+              flexGrow: 1,
+              flexShrink: 1,
+              fontSize: 19,
+              fontWeight: '800',
+              color: colors.link,
+              textAlign: 'right',
+            }}
+          >
+            {butceYazi}
+          </T>
+        </View>
       ) : null}
-    </Pressable>
+    </View>
   );
 }

@@ -2,6 +2,7 @@ import {
   ASSISTANT_TEXT_MAX,
   alternatiftenSecim,
   BIREYSEL_FIYATLAR,
+  boyaKabulMetni,
   butonOran,
   type CategoryField,
   type CategoryRules,
@@ -158,17 +159,17 @@ function hazirUygula(k: string, veri: Veri, f: CategoryField[]): Veri {
   let alternatifler = veri.alternatifler;
   const tum = (s: string) => Object.fromEntries(PAINT_PARTS.map((p) => [p.key, s]));
   if (k === 'orijinal') {
-    a.boya = { limit: 0, parts: tum('orijinal') };
+    a.boya = { parts: tum('orijinal') };
     delete a.islemKabul;
     const tramer = f.find((x) => x.key === 'tramer');
     const sinirla = (v: unknown) => Math.min(typeof v === 'number' ? v : TRAMER_SINIRI, TRAMER_SINIRI);
     if (tramer?.scope === 'talep') a.tramer = sinirla(a.tramer);
     else if (tramer) alternatifler = alternatifler.map((x) => ({ ...x, tramer: sinirla(x.tramer) }));
   } else if (k === 'lokal') {
-    a.boya = { limit: PAINT_PARTS.length, parts: tum('lokal') };
+    a.boya = { parts: tum('lokal') };
     delete a.islemKabul;
   } else {
-    a.boya = { limit: PAINT_PARTS.length, parts: tum('degisen') };
+    a.boya = { parts: tum('degisen') };
     a.islemKabul = ['podye', 'airbag'];
   }
   return { alanlar: a, alternatifler };
@@ -989,7 +990,7 @@ export default function TalepOlustur() {
                   <View style={{ marginTop: 12 }}>
                     <ParcaSecimi
                       value={
-                        veri.alanlar.boya as { limit: number; parts: Record<string, string> } | undefined
+                        veri.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined
                       }
                       onChange={(v) => yaz(alanlar.find((f) => f.type === 'paint') as CategoryField)(v)}
                     />
@@ -1517,7 +1518,7 @@ function Onizleme({
     ((v as string[] | undefined) ?? [])
       .map((x) => f?.options?.find((o) => o.value === x)?.label ?? x)
       .join(', ');
-  const boya = veri.alanlar.boya as { limit: number; parts: Record<string, string> } | undefined;
+  const boya = veri.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const satirlar = [
     katalogDeg
       ? {
@@ -1550,7 +1551,7 @@ function Onizleme({
           v: `${ad(yakit, a0.yakit) || 'Farketmez'} · ${ad(vites, a0.vites) || 'farketmez'}`,
         }
       : null,
-    boya ? { k: 'Boya / hasar', v: `En fazla ${boya.limit} parçada işlem` } : null,
+    boya ? { k: 'Boya / hasar', v: boyaKabulMetni(boya) } : null,
     {
       k: 'İletişim',
       v: iletisim.phoneVisible
