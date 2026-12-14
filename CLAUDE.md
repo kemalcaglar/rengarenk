@@ -739,6 +739,17 @@ pnpm format        # Biome ile biçimlendir
   süzgeç yazısında "en çok" kalır). Web'de dar ekranda (`@container`, 903 px) sağ sütun `display: contents` olur ve
   iki kart (`ustKart`) başlığın altına çıkar. Caddy web sayfalarına `Cache-Control: no-cache` ekler (`/_next/static`
   hariç): Next'in `stale-while-revalidate` başlığı yüzünden tarayıcı kurulumdan sonra eski sihirbazı gösteriyordu.
+- **Talep sayfası üç kolon (15 Aralık 2026, sahip onayı; tasarım tuvali "Talep sayfası – üç kolonlu yeni tasarım"):**
+  yukarıdaki "Alternatifler kartı" düzeninin yerine geçti. Web `detay.tsx`: `.ilan3` ızgarasında görsel (`Galeri`:
+  alternatifin bütün görselleri, oklar, sayaç, küçük resim şeridi, `GorselBuyut` önceki/sonraki), araç bilgileri
+  (alternatif sekmeleri, bütçe, satırlar) ve talep sahibi + güvenlik; kolonlar eşit boyda (görsel alanı ve güvenlik
+  kartı esner). Altında çerçeveli Açıklama | Teknik özellikler sekmeleri (seçili sarı), sonra Boya ve değişen. Sol
+  kategori menüsü yok. Dar ekranda 2, telefonda 1 kolon (görsel, kişi, bilgi) ve altta sabit Ara / Mesaj at çubuğu
+  (`.altCubuk`). Mobil `app/talep/[no].tsx`: sabit üst çubuk (geri, paylaş, favori) ve alt çubuk (Ara, WhatsApp, Mesaj
+  at), kaydırmalı galeri (sayaç, tam ekranda önceki/sonraki), talep sahibi şeridi, yol ve konum, çerçeveli Bilgiler |
+  Açıklama | Teknik sekmeleri; bütçe satırların en üstünde. Alternatif düğmeleri en az 112 birim, sığmazsa yana kayar.
+  Sahip kuralı: dar ekranda öğe alt satıra kaymaz, kolonların altında boşluk kalmaz, görsel ya da sahip bilgisi
+  artınca düzen bozulmaz.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

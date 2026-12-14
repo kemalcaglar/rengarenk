@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { cx } from '../../../../lib/cx';
 import { getCategories } from '../../../../lib/kategoriler';
 import { TalepDetay, type TalepVeri } from './detay';
 import stil from './page.module.css';
@@ -23,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ no: strin
 }
 
 /**
- * Talep detayı (onaylı referans tasarım: Main.dc.html; Karar 08, 11.4, 24, 29). Sunucuda çizilir; telefon
+ * Talep detayı (üç kolonlu tasarım, sahip onayı 15 Aralık 2026; Karar 08, 11.4, 24, 29). Sunucuda çizilir; telefon
  * numarası yalnızca izin verildiyse ve giriş yapmış kullanıcıya görünür.
  */
 export default async function TalepSayfasi({ params }: { params: Promise<{ no: string }> }) {
@@ -48,53 +46,7 @@ export default async function TalepSayfasi({ params }: { params: Promise<{ no: s
   );
   return (
     <main className={`rr-sayfa ${stil.kutu1}`}>
-      {/* Telefonda kategoriler üst çubuktaki ☰ menüsünde; kenar çubuğu yalnızca geniş ekranda (ana sayfadaki gibi) */}
-      <aside aria-label="Kategoriler" className={`rr-kenar ${stil.kutu2}`}>
-        <h2 className={stil.baslik1}>Kategoriler</h2>
-        <Link href="/talepler" className={stil.bag1}>
-          Vasıta
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </Link>
-        <ul className={stil.liste1}>
-          {kategoriler
-            .filter((c) => c.vertical === 'vasita')
-            .map((c) => {
-              const on = c.slug === kat?.slug;
-              return (
-                <li key={c.slug}>
-                  <Link
-                    href={`/talepler?kategori=${c.slug}`}
-                    aria-current={on ? 'page' : undefined}
-                    className={cx(stil.bag2, on ? stil.bag3 : stil.bag4)}
-                  >
-                    <span aria-hidden="true" className={stil.metin1} style={{ background: c.color }} />
-                    {c.name}
-                  </Link>
-                </li>
-              );
-            })}
-        </ul>
-        <div className={stil.kutu3}>
-          {['Emlak', 'İkinci el alışveriş'].map((ad) => (
-            <span key={ad} className={stil.metin2}>
-              {ad}
-              <span className={stil.metin3}>Yakında</span>
-            </span>
-          ))}
-        </div>
-      </aside>
+      {/* Kategoriler kenar menüsü yok: üç kolonlu tasarım sayfanın tamamını kullanır (sahip onayı, 15 Aralık 2026) */}
       <TalepDetay
         t={t}
         ustKategori={kat && kat.slug !== t.category.slug ? { slug: kat.slug, name: kat.name } : null}

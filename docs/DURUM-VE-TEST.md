@@ -380,6 +380,14 @@ engarenksite-tanitim.zip`)
   telefon ve mobil uygulama). Beta'da yeni düğmelerin görünmemesi tarayıcının eski sayfayı göstermesindendi (Next
   önbellek başlığı); Caddy artık sayfalara `no-cache` ekliyor, bir kez Ctrl+F5 gerekir.
   Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-7f80da9`; göç yok, Caddy ayarı yeniden yüklendi).
+- **15 Aralık 2026 (sahip onayı, tasarım "Talep sayfası – üç kolonlu yeni tasarım"):** Talep sayfası yeniden düzenlendi.
+  Web masaüstünde üç kolon yan yana (görsel, araç bilgileri, talep sahibi), kolonlar eşit boyda; altında çerçeveli
+  Açıklama / Teknik özellikler sekmeleri, onun altında Boya ve değişen. Birden çok görsel varsa oklar, sayaç ve küçük
+  resimler. Telefonda tek kolon ve altta ekranda sabit Ara / Mesaj at. Mobil uygulamada sabit üst ve alt çubuk,
+  kaydırmalı galeri, talep sahibi şeridi, çerçeveli Bilgiler / Açıklama / Teknik sekmeleri. Alternatif 1 / 2 düğmeleri
+  artık iç içe girmiyor. Mobil değişiklik yeni APK ile gelir.
+  **Nasıl denenir:** bir talep sayfasını masaüstünde, telefon genişliğinde ve uygulamada aç; iki alternatifli bir
+  talepte alternatif değiştir, sekmelere dokun, sayfayı aşağı kaydır (alt çubuk yerinde kalmalı).
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

@@ -11,7 +11,7 @@ import {
   takasButcesi,
 } from '@rengarenk/shared';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { AciklamaGoster } from '../../../../components/aciklama';
 import { AracKapak } from '../../../../components/arac-kapak';
 import { AracSemasiGorunum } from '../../../../components/arac-semasi';
@@ -91,7 +91,6 @@ export interface TalepVeri {
   };
 }
 
-const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0'];
 const BOYA_AD: Record<string, string> = {
   orijinal: 'Orijinal olmalı',
   lokal: 'Lokal boya kabul',
@@ -156,8 +155,6 @@ export function TalepDetay({
   const garaj = useBayrak('garaj');
   const [alt, setAlt] = useState(0);
   const [sekme, setSekme] = useState<'aciklama' | 'teknik'>('aciklama');
-  /** Fotoğraf büyütüldü (tam ekran) */
-  const [buyuk, setBuyuk] = useState(false);
   const [sahip, setSahip] = useState(t.owner);
   const [goster, setGoster] = useState(false);
   const [paylasildi, setPaylasildi] = useState(false);
@@ -213,19 +210,28 @@ export function TalepDetay({
   const f = t.schema.fields;
   const a = t.data.alternatifler[alt] ?? {};
   const g = t.gorunum.alternatifler[alt];
+  const cokAlt = t.data.alternatifler.length > 1;
   const altAd = `Alternatif ${alt + 1}`;
-  const foto = g?.kasa.find((k) => k.foto)?.foto ?? g?.foto ?? null;
-  const renkAlani = f.find((x) => x.key === 'renk');
-  const renkler = ((a.renk as string[] | undefined) ?? [])
-    .map((v) => renkAlani?.options?.find((o) => o.value === v))
-    .filter(Boolean);
+  // Galeri: alternatifin bütün görselleri (kasa görselleri, sonra alternatifin görseli); aynı görsel bir kez. Talebe
+  // ileride eklenecek görseller de bu listeye girer (sahip isteği, 15 Aralık 2026: tasarım çok görselde bozulmamalı)
+  const fotolar = [...(g?.kasa ?? []).map((x) => x.foto), g?.foto].filter(
+    (x, i, l): x is Foto => Boolean(x) && l.findIndex((y) => y?.url === x?.url) === i,
+  );
   const gunKaldi = Math.max(
     0,
     Math.ceil(((t.expiresAt ? new Date(t.expiresAt).getTime() : 0) - Date.now()) / 86_400_000),
   );
   const yayinda = t.status === 'PUBLISHED';
   const k = t.gorunum.katalog;
-  const anaArac = [
+  const aracAdi = [k.marka, k.seri].filter(Boolean).join(' ') || t.category.name;
+  // Aradığı araç kartının satırları (üç kolonlu tasarım, sahip onayı 15 Aralık 2026): talep bilgisi, ana araç,
+  // alternatifin kriterleri (kasa, motor, versiyon ve araç katalogdan; seçilmemişse "Fark etmez"), hasar ve takas
+  const katalogda = f.some((x) => x.key === 'kasa');
+  const tramer = t.data.alanlar.tramer as number | undefined;
+  const kim = t.data.alanlar.kimden as string[] | undefined;
+  const satirlar = [
+    { label: 'Talep no', value: String(t.no), vurgu: true },
+    t.publishedAt ? { label: 'Yayın tarihi', value: uzunTarih(t.publishedAt) } : null,
     { label: 'Kategori', value: t.category.name },
     k.marka ? { label: 'Marka', value: k.marka } : null,
     k.seri ? { label: 'Model', value: k.seri } : null,
@@ -235,11 +241,6 @@ export function TalepDetay({
         const v = deger(x, t.data.alanlar[x.key]);
         return v ? { label: etiket(x), value: v } : null;
       }),
-  ].filter((x): x is { label: string; value: string } => x !== null);
-  // Kriter satırları: alternatif alanları (bütçe ayrı); kasa, motor, versiyon ve araç katalogdan okunur, seçilmemişse
-  // "Fark etmez" yazar (sahip isteği)
-  const katalogda = f.some((x) => x.key === 'kasa');
-  const satirlar = [
     ...(katalogda
       ? [
           { label: 'Kasa', value: g?.kasa.length ? g.kasa.map((x) => x.label).join(' veya ') : 'Fark etmez' },
@@ -257,40 +258,86 @@ export function TalepDetay({
         const v = deger(x, a[x.key]);
         return v ? { label: etiket(x), value: v } : null;
       }),
-  ].filter((x): x is { label: string; value: string } => x !== null);
+    f.some((x) => x.key === 'tramer')
+      ? {
+          label: 'Tramer',
+          value:
+            tramer === 0
+              ? 'Tramersiz'
+              : tramer !== undefined
+                ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
+                : 'Belirtilmedi',
+        }
+      : null,
+    f.some((x) => x.key === 'kimden')
+      ? {
+          label: 'Kimden',
+          value:
+            !kim?.length || kim.length > 1
+              ? 'Galeri veya sahibinden'
+              : kim[0] === 'galeri'
+                ? 'Galeriden'
+                : 'Sahibinden',
+        }
+      : null,
+    t.takas
+      ? { label: 'Takas', value: 'Garajındaki aracını veriyor' }
+      : f.some((x) => x.key === 'takas')
+        ? { label: 'Takas', value: t.data.alanlar.takas ? 'Düşünüyor' : 'Yok' }
+        : null,
+  ].filter((x): x is { label: string; value: string; vurgu?: boolean } => x !== null);
   // Bütçe alternatife göre değişebilir: seçili alternatifin bütçesi (sahip isteği, 14 Aralık 2026). Garajdan takasta
   // "Takas aracı + nakit" (Takas.dc.html); iç bütçe gösterilmez
   const butce = a.butce as { min?: number; max?: number } | undefined;
   const butceYazi = t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max);
-  const cokAlt = t.data.alternatifler.length > 1;
   const boya = t.data.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
-  const tramer = t.data.alanlar.tramer as number | undefined;
-  const genel = [
-    [t.il, t.ilce].filter(Boolean).join(', '),
-    t.takas
-      ? 'Takas: garajındaki aracını veriyor'
-      : f.some((x) => x.key === 'takas')
-        ? `Takas: ${t.data.alanlar.takas ? 'düşünüyor' : 'düşünmüyor'}`
-        : null,
-    (() => {
-      const kim = t.data.alanlar.kimden as string[] | undefined;
-      if (!f.some((x) => x.key === 'kimden')) return null;
-      if (!kim?.length || kim.length > 1) return 'Kimden: sahibinden veya galeriden';
-      return kim[0] === 'galeri' ? 'Kimden: galeriden' : 'Kimden: sahibinden';
-    })(),
-  ].filter((x): x is string => Boolean(x));
   const bas = sahip.name
     .split(/\s+/)
     .filter((p) => /^\p{L}/u.test(p))
     .slice(0, 2)
     .map((p) => p.charAt(0).toLocaleUpperCase('tr-TR'))
     .join('');
+  const mesajKapali = Boolean(giris && (!yayinda || !mesaj) && !mesaj?.yazildi);
+  function mesajAt() {
+    if (!giris) window.location.href = `/giris?sonra=/talep/${t.no}`;
+    else if (mesaj?.yazildi) window.location.href = `/mesajlarim?sohbet=${mesaj.yazildi}`;
+    else setPencere(true);
+  }
+  const mesajIkonu = (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
+  );
+  const telefonIkonu = (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" />
+    </svg>
+  );
+
   return (
-    <div className={stil.kutu1}>
+    <div className={stil.sayfa}>
       <Banner yer="talep_detay" className={stil.banner} />
-      <nav aria-label="Konum" className={stil.kutu2}>
+      <nav aria-label="Konum" className={stil.yol}>
         <Link href="/talepler">Vasıta</Link>
         {ustKategori ? (
           <>
@@ -324,16 +371,17 @@ export function TalepDetay({
         ) : null}
       </nav>
 
-      <div className={stil.kutu3}>
-        <div className={stil.kutu4}>
-          <div className={stil.kutu5}>
+      <div className={stil.baslikSatir}>
+        <div className={stil.baslikSol}>
+          <div className={stil.baslikUst}>
+            <h1 className={stil.baslik}>{t.baslik}</h1>
             {yayinda ? (
-              <span className={stil.metin1}>
-                <span aria-hidden="true" className={stil.metin2} />
+              <span className={stil.durumYayinda}>
+                <span aria-hidden="true" className={stil.durumNokta} />
                 Yayında · {gunKaldi} gün kaldı
               </span>
             ) : (
-              <span className={stil.metin3}>
+              <span className={stil.durumDiger}>
                 {t.status === 'PASSIVE'
                   ? 'Pasif · satıcılar şu an yazamaz'
                   : t.status === 'COMPLETED'
@@ -342,20 +390,23 @@ export function TalepDetay({
               </span>
             )}
           </div>
-          <h1 className={stil.baslik1}>{t.baslik}</h1>
-          <p className={stil.metin4}>
-            Talep no {t.no} · Yayın tarihi {uzunTarih(t.publishedAt)}
-            {t.il ? ` · ${[t.il, t.ilce].filter(Boolean).join(', ')}` : ''}
+          <p className={stil.baslikAlt}>
+            {[
+              [t.il, t.ilce].filter(Boolean).join(', '),
+              'Alıcı bu aracı arıyor; uygun aracın varsa mesaj at.',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
-        <div className={stil.kutu6}>
+        <div className={stil.baslikDugmeler}>
           {sahip.isYou ? null : (
             <button
               type="button"
               onClick={favori}
               disabled={favBusy}
               aria-pressed={sahip.favori}
-              className={stil.dugme1}
+              className={stil.favori}
             >
               <svg
                 width="18"
@@ -384,7 +435,7 @@ export function TalepDetay({
                 setPaylasildi(true);
               }
             }}
-            className={stil.dugme2}
+            className={stil.paylas}
           >
             <svg
               width="18"
@@ -405,300 +456,105 @@ export function TalepDetay({
         </div>
       </div>
 
-      <div className={stil.kutu7}>
-        <div className={stil.kutu8}>
-          <section aria-labelledby="gorsel" className={stil.kutu9}>
-            <h2 id="gorsel" className="sr-only">
-              Araç görseli
-            </h2>
-            {/* Görsel alanı kartın üst kısmını kaplar; fotoğraf kırpılmadan sığar ve tıklanınca büyür (sahip isteği) */}
-            <div className={stil.kutu10}>
-              <span className={stil.metin5}>Temsili görsel</span>
-              {t.data.alternatifler.length > 1 ? <span className={stil.metin6}>{altAd}</span> : null}
-              {foto ? (
-                <button
-                  type="button"
-                  onClick={() => setBuyuk(true)}
-                  aria-label="Fotoğrafı büyüt"
-                  className={stil.dugme3}
-                >
-                  {/* Kenar boşlukları fotoğrafın bulanık kopyasıyla dolar: alan hiç boş görünmez */}
-                  {/* biome-ignore lint/performance/noImgElement: katalog görseli API'den akar */}
-                  <img src={`${API}${foto.url}`} alt="" aria-hidden="true" className={stil.gorsel1} />
-                  {/* biome-ignore lint/performance/noImgElement: katalog görseli API'den akar */}
-                  <img
-                    src={`${API}${foto.url}`}
-                    alt={`${[k.marka, k.seri].filter(Boolean).join(' ')} temsilî fotoğraf`}
-                    className={stil.gorsel2}
-                  />
-                  <span aria-hidden="true" className={stil.metin7}>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                    </svg>
-                    Büyüt
-                  </span>
-                </button>
-              ) : (
-                <span className={stil.metin8}>
-                  <AracKapak
-                    boyut="buyuk"
-                    marka={k.marka}
-                    seri={[k.seri, k.model].filter(Boolean).join(' ') || t.category.name}
-                    bilgi={[
-                      kapakYil(a.yil as { min?: number; max?: number } | undefined),
-                      // Kasa ve versiyon her zaman yazar (sahip isteği): seçilmemişse "fark etmez"
-                      katalogda
-                        ? `Kasa: ${g?.kasa.length ? g.kasa.map((x) => x.label).join(' ya da ') : 'fark etmez'}`
-                        : null,
-                      katalogda ? `Motor: ${g?.motor ?? 'fark etmez'}` : null,
-                      katalogda
-                        ? `Versiyon: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}`
-                        : null,
-                    ]}
-                  />
-                </span>
-              )}
-            </div>
-            {buyuk && foto ? (
-              <GorselBuyut
-                src={`${API}${foto.url}`}
-                alt={`${[k.marka, k.seri].filter(Boolean).join(' ')} temsilî fotoğraf`}
-                altyazi="Temsilî fotoğraf; satıcının aracı değildir."
-                kapat={() => setBuyuk(false)}
+      {/*
+       * Üç kolon (sahip onayı, 15 Aralık 2026): görsel, aradığı araç, talep sahibi. Kolonlar aynı yükseklikte: görsel
+       * alanı ve güvenlik kutusu esner, kolonların altında boşluk kalmaz. Telefonda sıra görsel, talep sahibi, araç.
+       */}
+      <div className={stil.ilan3}>
+        <section aria-labelledby="gorsel" className={cx(stil.kart, stil.gorselKol)}>
+          <h2 id="gorsel" className="sr-only">
+            Araç görseli
+          </h2>
+          <Galeri
+            key={alt}
+            fotolar={fotolar}
+            aciklama={`${aracAdi} temsilî fotoğraf`}
+            sag={cokAlt ? altAd : null}
+            kapak={
+              <AracKapak
+                boyut="buyuk"
+                marka={k.marka}
+                seri={[k.seri, k.model].filter(Boolean).join(' ') || t.category.name}
+                bilgi={[
+                  kapakYil(a.yil as { min?: number; max?: number } | undefined),
+                  // Kasa ve versiyon her zaman yazar (sahip isteği): seçilmemişse "fark etmez"
+                  katalogda
+                    ? `Kasa: ${g?.kasa.length ? g.kasa.map((x) => x.label).join(' ya da ') : 'fark etmez'}`
+                    : null,
+                  katalogda ? `Motor: ${g?.motor ?? 'fark etmez'}` : null,
+                  katalogda ? `Versiyon: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}` : null,
+                ]}
               />
-            ) : null}
-            <div className={stil.kutu11}>
-              <div>
-                <div className={stil.kutu12}>
-                  {[k.marka, k.seri].filter(Boolean).join(' ') || t.category.name}
-                  {g?.kasa.length ? ` · ${g.kasa.map((x) => x.label).join(' ve ')}` : ''}
-                  {g?.motor ? ` · ${g.motor}` : ''}
-                </div>
-                <div className={stil.kutu13}>
-                  Temsilî {foto ? 'fotoğraf' : 'görsel'}
-                  {foto ? ', modele, kasaya ve yıllara göre seçildi' : ''}; satıcının aracı değildir.
-                </div>
-              </div>
-              {renkler.length ? (
-                <div className={stil.kutu14}>
-                  <span>İstenen renkler:</span>
-                  {renkler.map((r) => (
-                    <span key={r?.value} className={stil.metin9}>
-                      <span aria-hidden="true" className={stil.metin10} style={{ background: r?.hex }} />
-                      {r?.label}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </section>
+            }
+          />
+          <p className={stil.gorselNot}>
+            Temsilî {fotolar.length ? 'fotoğraf' : 'görsel'}; satıcının aracı değildir.
+          </p>
+        </section>
 
-          <section aria-labelledby="ana-arac" className={stil.kutu15}>
-            <h2 id="ana-arac" className={stil.baslik2}>
-              Aranan araç
+        <section aria-labelledby="kriterler" className={cx(stil.kart, stil.bilgi)}>
+          <div className={stil.bilgiBaslik}>
+            <h2 id="kriterler" className={stil.bilgiBaslikYazi}>
+              Aradığı araç
             </h2>
-            <p className={stil.metin11}>
-              Ana araç sabit;{' '}
-              {t.data.alternatifler.length > 1
-                ? `diğer kriterler ${t.data.alternatifler.length} alternatif halinde.`
-                : 'diğer kriterler aşağıda.'}
-            </p>
-            <div className={stil.kutu16}>
-              {anaArac.map((x, i) => (
-                <div key={x.label} className={stil.kutu17} style={{ background: TINTS[i % TINTS.length] }}>
-                  <div className={stil.kutu18}>{x.label}</div>
-                  <div className={stil.kutu19}>{x.value}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section aria-label="Açıklama ve teknik özellikler" className={stil.kutu15}>
-            {/* Açıklama ve teknik özellikler yan yana sekme (sahip isteği, 17 Kasım 2026) */}
-            <div role="tablist" aria-label="Talep ayrıntısı" className={stil.kutu20}>
-              {(
-                [
-                  ['aciklama', 'Açıklama'],
-                  ['teknik', 'Teknik özellikler'],
-                ] as const
-              ).map(([k, ad]) => (
+            {cokAlt ? <span className={stil.bilgiSayi}>{t.data.alternatifler.length} alternatif</span> : null}
+          </div>
+          {cokAlt ? (
+            <div role="tablist" aria-label="Alternatifler" className={stil.altSekmeler}>
+              {t.data.alternatifler.map((_, i) => (
                 <button
-                  key={k}
+                  // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
+                  key={i}
                   type="button"
                   role="tab"
-                  id={`sekme-${k}`}
-                  aria-selected={sekme === k}
-                  aria-controls={`panel-${k}`}
-                  onClick={() => setSekme(k)}
-                  className={cx(stil.dugme4, sekme === k ? stil.dugme5 : stil.dugme6)}
-                  style={{
-                    border: 0,
-                    borderBottom: `3px solid ${sekme === k ? 'var(--rr-mavi, #5B8CFF)' : 'transparent'}`,
-                  }}
+                  aria-selected={alt === i}
+                  onClick={() => setAlt(i)}
+                  className={cx(stil.altSekme, alt === i ? stil.altSekmeOn : undefined)}
                 >
-                  {ad}
+                  Alternatif {i + 1}
                 </button>
               ))}
             </div>
-            {sekme === 'aciklama' ? (
-              <div role="tabpanel" id="panel-aciklama" aria-labelledby="sekme-aciklama">
-                {/* Biçimli açıklama; uzayabileceği için yükseklik sabit, fazlası kaydırılır */}
-                <AciklamaGoster
-                  metin={(t.data.alanlar.aciklama as string | undefined) || 'Talep sahibi açıklama yazmadı.'}
-                  sabit
-                />
-              </div>
-            ) : (
-              <div role="tabpanel" id="panel-teknik" aria-labelledby="sekme-teknik">
-                <TeknikTablo
-                  talepNo={t.no}
-                  motorlar={g?.motorlar ?? []}
-                  not={[
-                    t.data.alternatifler.length > 1 ? altAd : null,
-                    g?.kasa[0] ? `${g.kasa[0].label} kasa` : null,
-                    g?.paket.length ? g.paket.join(', ') : null,
-                    g?.arac ?? null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                />
-              </div>
-            )}
-            <div className={stil.kutu21}>
-              {genel.map((x, i) => (
-                <span key={x} className={stil.metin12}>
-                  {i === 0 ? (
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" />
-                      <circle cx="12" cy="10" r="2.2" />
-                    </svg>
-                  ) : null}
-                  {x}
-                </span>
-              ))}
+          ) : null}
+          {butceYazi ? (
+            <div className={stil.butce}>
+              <span className={stil.butceEtiket}>
+                Bütçe
+                {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
+              </span>
+              <strong className={stil.butceTutar}>{butceYazi}</strong>
             </div>
-          </section>
-
-          {boya || islem ? (
-            <section aria-labelledby="boya" className={stil.kutu15}>
-              <div className={stil.kutu25}>
-                <h2 id="boya" className={stil.baslik3}>
-                  Boya, değişen ve hasar kriterleri
-                </h2>
-              </div>
-              {boya ? (
-                <>
-                  <p className={stil.metin17}>{boyaKabulMetni(boya)}</p>
-                  <BoyaGorunumu boya={boya} />
-                </>
-              ) : null}
-              {islem ? (
-                <div className={cx(boya ? stil.kutu26 : stil.kutu27)}>
-                  <h3 className={stil.baslik4}>Hasar geçmişi</h3>
-                  <div className={stil.kutu28}>
-                    {(islem.options ?? []).map((o) => {
-                      const ok = kabul.includes(o.value);
-                      return (
-                        <div key={o.value} className={stil.kutu29}>
-                          <svg
-                            width="22"
-                            height="22"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke={ok ? '#11683F' : '#A3271F'}
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <circle cx="12" cy="12" r="9" />
-                            {ok ? <path d="M8 12l3 3 5-6" /> : <path d="M6.5 6.5l11 11" />}
-                          </svg>
-                          <div className={stil.kutu30}>{o.label}</div>
-                          <span className={cx(stil.metin18, ok ? stil.metin19 : stil.metin20)}>
-                            {ok ? 'Kabul ediyor' : 'Kabul etmiyor'}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {f.some((x) => x.key === 'tramer') ? (
-                    <div className={stil.kutu31}>
-                      <span className={stil.metin15}>Tramer (hasar kaydı tutarı)</span>
-                      <span className={stil.metin21}>
-                        {tramer === 0
-                          ? 'Tramersiz'
-                          : tramer !== undefined
-                            ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
-                            : 'Belirtilmedi'}
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </section>
           ) : null}
-
-          {benzer.length ? (
-            <section aria-labelledby="benzer">
-              <h2 id="benzer" className={stil.baslik5}>
-                Benzer talepler
-              </h2>
-              <div className={stil.kutu32}>
-                {benzer.map((b, i) => (
-                  <Link key={b.no} href={`/talep/${b.no}`} className={stil.bag1}>
-                    <span
-                      aria-hidden="true"
-                      className={stil.metin22}
-                      style={{
-                        background: [
-                          'var(--rr-pembe, #FF6FB5)',
-                          'var(--rr-sari, #FFC84A)',
-                          'var(--rr-yesil, #3DD68C)',
-                        ][i % 3],
-                      }}
-                    />
-                    <span className={stil.metin23}>{b.baslik}</span>
-                    <span className={stil.metin24}>
-                      {[b.il, b.yilMin ? `${b.yilMin} ve sonrası` : null].filter(Boolean).join(' · ')}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
+          {t.il ? (
+            <p className={stil.konum}>
+              <Link href={`/talepler?kategori=${t.category.slug}&il=${encodeURIComponent(t.il)}`}>
+                {t.il}
+              </Link>
+              {t.ilce ? ` / ${t.ilce}` : ''}
+            </p>
           ) : null}
-        </div>
+          <dl className={stil.satirlar}>
+            {satirlar.map((r) => (
+              <div key={r.label} className={stil.satir}>
+                <dt className={stil.satirEtiket}>{r.label}</dt>
+                <dd className={cx(stil.satirDeger, r.vurgu ? stil.satirVurgu : undefined)}>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-        <aside aria-label="Talep sahibi" className={stil.kutu33}>
-          {/* Telefon genişliğinde bu kart ve alternatifler kartı başlığın hemen altına çıkar (detay.module.css, @container) */}
-          <section className={cx(stil.kutu15, stil.ustKart)}>
-            <div className={stil.kutu34}>
-              <span aria-hidden="true" className={stil.metin25}>
+        <aside aria-label="Talep sahibi" className={stil.kisi}>
+          <section className={stil.kart}>
+            <div className={stil.sahip}>
+              <span aria-hidden="true" className={stil.sahipHarf}>
                 {bas || '?'}
               </span>
               <div>
-                <div className={stil.kutu35}>{sahip.name}</div>
-                <div className={stil.kutu13}>{uyelik(sahip.memberSince)}</div>
+                <div className={stil.sahipAd}>{sahip.name}</div>
+                <div className={stil.soluk}>{uyelik(sahip.memberSince)}</div>
               </div>
             </div>
-            <div className={stil.kutu36}>
+            <div className={stil.dogrulandi}>
               <svg
                 width="16"
                 height="16"
@@ -716,70 +572,42 @@ export function TalepDetay({
               Telefon numarası doğrulandı
             </div>
             {sahip.isYou ? (
-              <Link href="/taleplerim" className={stil.bag2}>
+              <Link href="/taleplerim" className={stil.kendi}>
                 Bu senin talebin · Taleplerim
               </Link>
             ) : (
+              // Telefonda mesaj düğmesi alttaki sabit çubukta (detay.module.css)
               <button
                 type="button"
-                disabled={giris && (!yayinda || !mesaj) ? true : undefined}
-                onClick={() => {
-                  if (!giris) window.location.href = `/giris?sonra=/talep/${t.no}`;
-                  else if (mesaj?.yazildi) window.location.href = `/mesajlarim?sohbet=${mesaj.yazildi}`;
-                  else setPencere(true);
-                }}
-                className={cx(
-                  stil.dugme7,
-                  giris && (!yayinda || !mesaj) && !mesaj?.yazildi ? stil.dugme8 : stil.dugme9,
-                )}
+                disabled={mesajKapali || undefined}
+                onClick={mesajAt}
+                className={cx(stil.mesajAt, stil.genisteGoster, mesajKapali ? stil.kapali : undefined)}
               >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 5h16v11H9l-5 4z" />
-                </svg>
+                {mesajIkonu}
                 {mesaj?.yazildi ? 'Sohbete git' : 'Mesaj at'}
               </button>
             )}
             {yayinda && (sahip.phone || sahip.phoneHidden) ? (
-              <div className={stil.kutu37}>
-                <span className={stil.metin26}>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" />
-                  </svg>
+              <div className={stil.telefon}>
+                <span className={stil.telefonNo}>
+                  {telefonIkonu}
                   {sahip.phone && goster
                     ? telefon(sahip.phone)
                     : `0 (5XX) XXX XX ${sahip.phone ? sahip.phone.slice(-2) : '••'}`}
                 </span>
                 {sahip.phone ? (
-                  <button type="button" onClick={() => setGoster(!goster)} className={stil.dugme10}>
+                  <button type="button" onClick={() => setGoster(!goster)} className={stil.telefonGoster}>
                     {goster ? 'Gizle' : 'Numarayı göster'}
                   </button>
                 ) : (
-                  <Link href={`/giris?sonra=/talep/${t.no}`} className={stil.bag3}>
+                  <Link href={`/giris?sonra=/talep/${t.no}`} className={stil.telefonGoster}>
                     Görmek için giriş yap
                   </Link>
                 )}
               </div>
             ) : null}
             {yayinda && sahip.aramaSaati?.simdiGizli ? (
-              <p className={stil.metin27}>
+              <p className={stil.aramaSaati}>
                 Telefon ve WhatsApp {saatYaz(sahip.aramaSaati.bas)}–
                 {sahip.aramaSaati.bit === 24 ? '24.00' : saatYaz(sahip.aramaSaati.bit)} arasında görünür.
                 Mesaj her zaman açık.
@@ -790,7 +618,7 @@ export function TalepDetay({
                 href={`https://wa.me/${sahip.phone.replace(/\D/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={stil.bag4}
+                className={stil.whatsapp}
               >
                 <svg
                   width="18"
@@ -807,7 +635,7 @@ export function TalepDetay({
                 WhatsApp'tan yaz
               </a>
             ) : null}
-            <p className={stil.metin28}>
+            <p className={stil.mesajNot}>
               {yayinda
                 ? 'Bu talebe yalnızca bir ilk mesaj atabilirsiniz.'
                 : 'Bu talep şu an yayında değil; satıcılar mesaj atamaz.'}
@@ -817,102 +645,24 @@ export function TalepDetay({
                   {mesaj.hesaplar.length === 1 && !mesaj.hesaplar[0]?.galeri
                     ? 'Bugün kalan ücretsiz mesaj hakkınız: '
                     : 'Bugün kalan mesaj hakkınız: '}
-                  <strong className={stil.dugme5}>
+                  <strong className={stil.koyu}>
                     {mesaj.gunluk.kalan} / {mesaj.gunluk.toplam}
                   </strong>
                 </>
               ) : null}
             </p>
-            {pencere ? (
-              <IlkMesaj
-                talepNo={t.no}
-                talepBaslik={t.baslik}
-                sahip={sahip.name}
-                yasalUyari={t.schema.rules.legalNotice}
-                kapat={() => setPencere(false)}
-                gonderildi={(id) => {
-                  window.location.href = `/mesajlarim?sohbet=${id}`;
-                }}
-              />
-            ) : null}
-          </section>
-          {/*
-           * Alternatifler kartı talep sahibinin kartının hemen altında, aynı kart görünümünde (sahip isteği, 14 Aralık
-           * 2026); bütçe alternatife göre değiştiği için bu kartta. Alternatif seçimi görseli ve teknik sekmeyi de değiştirir.
-           */}
-          <section aria-labelledby="kriterler" className={cx(stil.kutu15, stil.ustKart, stil.altKart)}>
-            <div className={stil.altBaslik}>
-              <h2 id="kriterler" className={stil.altBaslikYazi}>
-                {cokAlt ? 'Alternatifler' : 'Aradığı araç'}
-              </h2>
-              {cokAlt ? <span className={stil.altSayi}>{t.data.alternatifler.length} alternatif</span> : null}
-            </div>
-            {cokAlt ? (
-              <div role="tablist" aria-label="Alternatifler" className={stil.altSekmeler}>
-                {t.data.alternatifler.map((_, i) => (
-                  <button
-                    // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
-                    key={i}
-                    type="button"
-                    role="tab"
-                    aria-selected={alt === i}
-                    onClick={() => setAlt(i)}
-                    className={cx(stil.altSekme, alt === i ? stil.altSekmeOn : undefined)}
-                  >
-                    Alternatif {i + 1}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            {butceYazi ? (
-              <div className={stil.butce}>
-                <span className={stil.butceEtiket}>
-                  Bütçe
-                  {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
-                </span>
-                <strong className={stil.butceTutar}>{butceYazi}</strong>
-              </div>
-            ) : null}
-            {satirlar.length ? (
-              <dl className={stil.altListe}>
-                {satirlar.map((r) => (
-                  <div key={r.label} className={stil.altSatir}>
-                    <dt className={stil.altEtiket}>{r.label}</dt>
-                    <dd className={stil.altDeger}>{r.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
           </section>
           {/* Takas kartı ve garajdan iletme talep sahibinin kartının altında (sahip isteği, 7 Aralık 2026) */}
           {t.takas ? <TakasKarti k={t.takas} sahibi={sahip.isYou} /> : null}
           {garaj && giris && yayinda && !sahip.isYou ? (
             <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
           ) : null}
-
-          <section aria-labelledby="guvenlik" className={stil.kutu38}>
-            <h2 id="guvenlik" className={stil.baslik6}>
-              Güvenliğiniz için
-            </h2>
-            <ul className={stil.liste2}>
-              <li>Aracı görmeden kapora ödemeyin.</li>
-              <li>Ödemeyi noterde Güvenli Ödeme Sistemi ile yapın.</li>
-              <li>Platform dışı bağlantılara tıklamayın.</li>
-            </ul>
-          </section>
-          {t.schema.rules.legalNotice ? <p className={stil.metin29}>{t.schema.rules.legalNotice}</p> : null}
-          {sahip.isYou ? null : (
-            <button
-              type="button"
-              onClick={() => {
-                if (!giris) window.location.href = `/giris?sonra=/talep/${t.no}`;
-                else setSikayet(true);
-              }}
-              className={stil.dugme11}
-            >
+          {/* Kolonun kalan yerini güvenlik kutusu doldurur; şikâyet bağlantısı en altta */}
+          <section aria-labelledby="guvenlik" className={cx(stil.kart, stil.guvenlik)}>
+            <h2 id="guvenlik" className={stil.guvenlikBaslik}>
               <svg
-                width="16"
-                height="16"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -920,14 +670,293 @@ export function TalepDetay({
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <path d="M5 21V4h11l-2 4 2 4H5" />
+                <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />
               </svg>
-              Bu talebi şikayet et
-            </button>
-          )}
-          {sikayet ? <Sikayet hedef="talep" id={String(t.no)} kapat={() => setSikayet(false)} /> : null}
+              Güvenlik ipuçları
+            </h2>
+            <ul className={stil.guvenlikListe}>
+              <li>Aracı görmeden kapora ödemeyin, para göndermeyin.</li>
+              <li>Ödemeyi noterde Güvenli Ödeme Sistemi ile yapın.</li>
+              <li>Platform dışı bağlantılara tıklamayın.</li>
+            </ul>
+            {t.schema.rules.legalNotice ? <p className={stil.yasal}>{t.schema.rules.legalNotice}</p> : null}
+            {sahip.isYou ? null : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!giris) window.location.href = `/giris?sonra=/talep/${t.no}`;
+                  else setSikayet(true);
+                }}
+                className={stil.sikayet}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 21V4h11l-2 4 2 4H5" />
+                </svg>
+                Bu talebi şikayet et
+              </button>
+            )}
+          </section>
         </aside>
       </div>
+
+      <section aria-label="Açıklama ve teknik özellikler" className={cx(stil.kart, stil.detay)}>
+        {/* Çerçeveli sekmeler: seçili olan sarı dolgulu (sahip isteği, 15 Aralık 2026) */}
+        <div role="tablist" aria-label="Talep ayrıntısı" className={stil.sekmeler}>
+          {(
+            [
+              ['aciklama', 'Açıklama'],
+              ['teknik', 'Teknik özellikler'],
+            ] as const
+          ).map(([s, ad]) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              id={`sekme-${s}`}
+              aria-selected={sekme === s}
+              aria-controls={`panel-${s}`}
+              onClick={() => setSekme(s)}
+              className={cx(stil.sekme, sekme === s ? stil.sekmeOn : undefined)}
+            >
+              {ad}
+            </button>
+          ))}
+        </div>
+        <div className={stil.sekmeIcerik}>
+          {sekme === 'aciklama' ? (
+            <div role="tabpanel" id="panel-aciklama" aria-labelledby="sekme-aciklama">
+              {/* Biçimli açıklama; uzayabileceği için yükseklik sabit, fazlası kaydırılır */}
+              <AciklamaGoster
+                metin={(t.data.alanlar.aciklama as string | undefined) || 'Talep sahibi açıklama yazmadı.'}
+                sabit
+              />
+            </div>
+          ) : (
+            <div role="tabpanel" id="panel-teknik" aria-labelledby="sekme-teknik">
+              <TeknikTablo
+                talepNo={t.no}
+                motorlar={g?.motorlar ?? []}
+                not={[
+                  cokAlt ? altAd : null,
+                  g?.kasa[0] ? `${g.kasa[0].label} kasa` : null,
+                  g?.paket.length ? g.paket.join(', ') : null,
+                  g?.arac ?? null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {boya || islem ? (
+        <section aria-labelledby="boya" className={stil.kart}>
+          <h2 id="boya" className={stil.bolumBaslik}>
+            Boya ve değişen
+          </h2>
+          <p className={stil.bolumAlt}>
+            {boya ? boyaKabulMetni(boya) : 'Alıcının hasar geçmişi tercihleri.'} Belirtilmeyen parçalar
+            orijinal olmalı.
+          </p>
+          {boya ? <BoyaGorunumu boya={boya} /> : null}
+          {islem ? (
+            <div className={boya ? stil.hasarAyrik : undefined}>
+              <h3 className={stil.hasarBaslik}>Hasar geçmişi</h3>
+              <div className={stil.hasarIzgara}>
+                {(islem.options ?? []).map((o) => {
+                  const ok = kabul.includes(o.value);
+                  return (
+                    <div key={o.value} className={stil.hasar}>
+                      <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke={ok ? '#11683F' : '#A3271F'}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        {ok ? <path d="M8 12l3 3 5-6" /> : <path d="M6.5 6.5l11 11" />}
+                      </svg>
+                      <div className={stil.hasarAd}>{o.label}</div>
+                      <span className={cx(stil.hasarDurum, ok ? stil.hasarEvet : stil.hasarHayir)}>
+                        {ok ? 'Kabul ediyor' : 'Kabul etmiyor'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {benzer.length ? (
+        <section aria-labelledby="benzer">
+          <h2 id="benzer" className={stil.bolumBaslik}>
+            Benzer talepler
+          </h2>
+          <div className={stil.benzerIzgara}>
+            {benzer.map((b, i) => (
+              <Link key={b.no} href={`/talep/${b.no}`} className={stil.benzer}>
+                <span
+                  aria-hidden="true"
+                  className={stil.benzerSerit}
+                  style={{
+                    background: [
+                      'var(--rr-pembe, #FF6FB5)',
+                      'var(--rr-sari, #FFC84A)',
+                      'var(--rr-yesil, #3DD68C)',
+                    ][i % 3],
+                  }}
+                />
+                <span className={stil.benzerAd}>{b.baslik}</span>
+                <span className={stil.soluk}>
+                  {[b.il, b.yilMin ? `${b.yilMin} ve sonrası` : null].filter(Boolean).join(' · ')}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Telefonda alt çubuk ekranda sabit: Ara (numara açıksa) ve Mesaj at (sahip isteği, 15 Aralık 2026) */}
+      {sahip.isYou ? null : (
+        <div className={stil.altCubuk}>
+          {yayinda && (sahip.phone || sahip.phoneHidden) ? (
+            <a
+              href={sahip.phone ? `tel:${sahip.phone}` : `/giris?sonra=/talep/${t.no}`}
+              className={stil.altAra}
+            >
+              {telefonIkonu}
+              Ara
+            </a>
+          ) : null}
+          <button
+            type="button"
+            disabled={mesajKapali || undefined}
+            onClick={mesajAt}
+            className={cx(stil.altMesaj, mesajKapali ? stil.kapali : undefined)}
+          >
+            {mesajIkonu}
+            {mesaj?.yazildi ? 'Sohbete git' : 'Mesaj at'}
+          </button>
+        </div>
+      )}
+
+      {pencere ? (
+        <IlkMesaj
+          talepNo={t.no}
+          talepBaslik={t.baslik}
+          sahip={sahip.name}
+          yasalUyari={t.schema.rules.legalNotice}
+          kapat={() => setPencere(false)}
+          gonderildi={(id) => {
+            window.location.href = `/mesajlarim?sohbet=${id}`;
+          }}
+        />
+      ) : null}
+      {sikayet ? <Sikayet hedef="talep" id={String(t.no)} kapat={() => setSikayet(false)} /> : null}
+    </div>
+  );
+}
+
+/**
+ * Görsel galerisi: kolonun boyunu doldurur, fotoğraf kırpılmadan sığar (kenarlar bulanık kopya), birden çok görselde
+ * oklar, sayaç ve küçük resim şeridi; tıklanınca aynı sayfada büyür. Görsel yoksa marka ve model kapağı.
+ */
+function Galeri({
+  fotolar,
+  aciklama,
+  sag,
+  kapak,
+}: {
+  fotolar: Foto[];
+  aciklama: string;
+  sag: string | null;
+  kapak: ReactNode;
+}) {
+  const [i, setI] = useState(0);
+  const [buyuk, setBuyuk] = useState(false);
+  const n = fotolar.length;
+  const foto = fotolar[Math.min(i, n - 1)];
+  const git = (d: number) => setI((x) => (x + d + n) % n);
+  return (
+    <div className={stil.galeri}>
+      <div className={stil.gorselAlan}>
+        <span className={stil.gorselEtiket}>Temsilî görsel</span>
+        {sag ? <span className={stil.gorselEtiketSag}>{sag}</span> : null}
+        {foto ? (
+          <button
+            type="button"
+            onClick={() => setBuyuk(true)}
+            aria-label="Fotoğrafı büyüt"
+            className={stil.gorselDugme}
+          >
+            {/* biome-ignore lint/performance/noImgElement: katalog görseli API'den akar */}
+            <img src={`${API}${foto.url}`} alt="" aria-hidden="true" className={stil.gorselBulanik} />
+            {/* biome-ignore lint/performance/noImgElement: katalog görseli API'den akar */}
+            <img src={`${API}${foto.url}`} alt={aciklama} className={stil.gorselAsil} />
+          </button>
+        ) : (
+          <span className={stil.gorselKapak}>{kapak}</span>
+        )}
+        {n > 1 ? (
+          <>
+            <button type="button" aria-label="Önceki görsel" onClick={() => git(-1)} className={stil.okSol}>
+              ‹
+            </button>
+            <button type="button" aria-label="Sonraki görsel" onClick={() => git(1)} className={stil.okSag}>
+              ›
+            </button>
+            <span className={stil.sayac}>
+              {i + 1} / {n}
+            </span>
+          </>
+        ) : null}
+      </div>
+      {n > 1 ? (
+        <div className={stil.seritler} role="tablist" aria-label="Görseller">
+          {fotolar.map((x, j) => (
+            <button
+              key={x.url}
+              type="button"
+              role="tab"
+              aria-selected={j === i}
+              aria-label={`Görsel ${j + 1}`}
+              onClick={() => setI(j)}
+              className={cx(stil.serit, j === i ? stil.seritOn : undefined)}
+            >
+              {/* biome-ignore lint/performance/noImgElement: katalog görseli API'den akar */}
+              <img src={`${API}${x.url}`} alt="" className={stil.seritGorsel} />
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {buyuk && foto ? (
+        <GorselBuyut
+          src={`${API}${foto.url}`}
+          alt={aciklama}
+          altyazi="Temsilî fotoğraf; satıcının aracı değildir."
+          kapat={() => setBuyuk(false)}
+          onceki={n > 1 ? () => git(-1) : undefined}
+          sonraki={n > 1 ? () => git(1) : undefined}
+          sayac={n > 1 ? `${i + 1} / ${n}` : undefined}
+        />
+      ) : null}
     </div>
   );
 }
@@ -935,22 +964,25 @@ export function TalepDetay({
 /** Boya şeması ve parça grupları (Main.dc.html) */
 function BoyaGorunumu({ boya }: { boya: { limit?: number; parts: Record<string, string> } }) {
   return (
-    <div className={stil.kutu39}>
+    <div className={stil.boyaKutu}>
       <AracSemasiGorunum
         parts={boya.parts}
         etiket="Parça bazında boya ve değişen kriterleri, üstten araç şeması"
+        lejant
       />
-      <ul className={stil.liste3}>
+      <ul className={stil.boyaListe}>
         {PAINT_STATES.map((s) => {
           const parcalar = PAINT_PARTS.filter((p) => (boya.parts[p.key] ?? 'orijinal') === s.key).map(
             (p) => p.ad,
           );
           return (
-            <li key={s.key} className={stil.oge1}>
-              <span aria-hidden="true" className={stil.metin30} style={{ background: s.renk }} />
+            <li key={s.key} className={stil.boyaOge}>
+              <span aria-hidden="true" className={stil.boyaRenk} style={{ background: s.renk }} />
               <span>
-                <span className={stil.metin31}>{BOYA_AD[s.key]}</span>
-                <span className={stil.metin32}>{parcalar.length ? parcalar.join(', ') : 'Hiçbir parça'}</span>
+                <span className={stil.boyaAd}>{BOYA_AD[s.key]}</span>
+                <span className={stil.boyaParca}>
+                  {parcalar.length ? parcalar.join(', ') : 'Hiçbir parça'}
+                </span>
               </span>
             </li>
           );

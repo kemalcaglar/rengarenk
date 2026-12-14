@@ -14,6 +14,9 @@ export const IKON = {
   geri: 'M15 5l-7 7 7 7',
   onay: 'M5 12l5 5 9-10',
   kalp: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  paylas: 'M12 15V3M7 8l5-5 5 5M5 12v8h14v-8',
+  telefon: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  kalkan: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
 } as const;
 
 export function Ikon({

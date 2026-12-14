@@ -15,7 +15,7 @@ import {
 } from '@rengarenk/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Linking, Modal, Pressable, ScrollView, Share, View } from 'react-native';
+import { Image, Linking, Modal, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AciklamaGoster } from '../../components/aciklama';
 import { AracKapak } from '../../components/arac-kapak';
@@ -25,10 +25,10 @@ import { Ikon } from '../../components/ikon';
 import { IlkMesaj } from '../../components/ilk-mesaj';
 import { Sikayet } from '../../components/sikayet';
 import { T } from '../../components/t';
-import { AracSemasi, kartStil } from '../../components/talep/ortak';
+import { AracSemasi } from '../../components/talep/ortak';
 import { TeknikTablo } from '../../components/teknik-tablo';
 import { API } from '../../lib/api';
-import { basHarf, useOturum } from '../../lib/oturum';
+import { useOturum } from '../../lib/oturum';
 import { butceAraligi, deger, etiket, uzunTarih } from '../../lib/talep-bicim';
 
 type Values = Record<string, unknown>;
@@ -103,7 +103,13 @@ interface Talep {
   };
 }
 
-const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0'];
+/** Bilgiler sekmesinin bir satırı; bütçe mavi ve kalın, talep no vurgulu */
+interface Satir {
+  label: string;
+  value: string;
+  tur?: 'butce' | 'vurgu';
+}
+
 const BOYA_AD: Record<string, string> = {
   orijinal: 'Orijinal olmalı',
   lokal: 'Lokal boya kabul',
@@ -112,17 +118,20 @@ const BOYA_AD: Record<string, string> = {
 };
 
 /**
- * Talep detayı (tasarım: Mobil.dc.html; Karar 08, 11.4, 24). İlan sahibi ve bütçe başlığın hemen altında (sahip isteği,
- * 7 Aralık 2026); altta sabit çubukta Mesaj at, izin verildiyse Ara ve WhatsApp.
+ * Talep detayı (Karar 08, 11.4, 24; tasarım tuvali "Talep sayfası – üç kolonlu yeni tasarım", Uygulama, sahip onayı
+ * 15 Aralık 2026). Üst ve alt çubuk ekranda sabit; arada başlık şeridi, kaydırmalı galeri, talep sahibi şeridi, yol ve
+ * konum, çerçeveli sekmeler (Bilgiler | Açıklama | Teknik). Görsel sayısı ve sahibin bilgileri artsa da düzen bozulmaz.
  */
 export default function TalepDetay() {
   const { no } = useLocalSearchParams<{ no: string }>();
   const { durum, istek } = useOturum();
+  const { width: genislik } = useWindowDimensions();
   const [t, setT] = useState<Talep | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const [alt, setAlt] = useState(0);
-  const [sekme, setSekme] = useState<'aciklama' | 'teknik'>('aciklama');
-  /** Fotoğraf tam ekran */
+  const [sekme, setSekme] = useState<'bilgi' | 'aciklama' | 'teknik'>('bilgi');
+  /** Galeride görünen görsel ve tam ekran */
+  const [gorsel, setGorsel] = useState(0);
   const [buyuk, setBuyuk] = useState(false);
   const [sikayet, setSikayet] = useState(false);
   // İlk mesaj (Karar 08, 11): yazıldıysa sohbete gider
@@ -189,14 +198,30 @@ export default function TalepDetay() {
   const f = t.schema.fields;
   const a = t.data.alternatifler[alt] ?? {};
   const g = t.gorunum.alternatifler[alt];
-  const foto = g?.kasa.find((x) => x.foto)?.foto ?? g?.foto ?? null;
+  const cokAlt = t.data.alternatifler.length > 1;
+  // Galeri: alternatifin bütün görselleri, her biri bir kez. İleride talebe eklenecek görseller de buraya girer
+  // (sahip isteği, 15 Aralık 2026: görsel sayısı artınca tasarım bozulmamalı)
+  const fotolar = [...(g?.kasa ?? []).map((x) => x.foto), g?.foto].filter(
+    (x, i, l): x is Foto => Boolean(x) && l.findIndex((y) => y?.url === x?.url) === i,
+  );
+  const sira = Math.min(gorsel, Math.max(0, fotolar.length - 1));
+  const foto = fotolar[sira] ?? null;
   const k = t.gorunum.katalog;
   const yayinda = t.status === 'PUBLISHED';
   const gun = Math.max(
     0,
     Math.ceil(((t.expiresAt ? new Date(t.expiresAt).getTime() : 0) - Date.now()) / 86_400_000),
   );
-  const anaArac = [
+  const katalogda = f.some((x) => x.key === 'kasa');
+  // Bütçe alternatife göre değişebilir: seçili alternatifin bütçesi, satırların en üstünde
+  const butce = a.butce as { min?: number; max?: number } | undefined;
+  const butceYazi = t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max);
+  const tramer = t.data.alanlar.tramer as number | undefined;
+  const kim = t.data.alanlar.kimden as string[] | undefined;
+  const satirlar = [
+    butceYazi ? { label: t.takas ? 'Bütçe (takaslı)' : 'Bütçe', value: butceYazi, tur: 'butce' } : null,
+    { label: 'Talep no', value: String(t.no), tur: 'vurgu' },
+    t.publishedAt ? { label: 'Yayın tarihi', value: uzunTarih(t.publishedAt) } : null,
     { label: 'Kategori', value: t.category.name },
     k.marka ? { label: 'Marka', value: k.marka } : null,
     k.seri ? { label: 'Model', value: k.seri } : null,
@@ -206,10 +231,7 @@ export default function TalepDetay() {
         const v = deger(x, t.data.alanlar[x.key]);
         return v ? { label: etiket(x), value: v } : null;
       }),
-  ].filter((x): x is { label: string; value: string } => x !== null);
-  // Kriter satırları: kasa, motor, versiyon ve araç katalogdan okunur, seçilmemişse "Fark etmez" yazar (sahip isteği)
-  const katalogda = f.some((x) => x.key === 'kasa');
-  const satirlar = [
+    // Kasa, motor, versiyon ve araç katalogdan; seçilmemişse "Fark etmez" yazar (sahip isteği)
     ...(katalogda
       ? [
           { label: 'Kasa', value: g?.kasa.length ? g.kasa.map((x) => x.label).join(' veya ') : 'Fark etmez' },
@@ -227,24 +249,44 @@ export default function TalepDetay() {
         const v = deger(x, a[x.key]);
         return v ? { label: etiket(x), value: v } : null;
       }),
-  ].filter((x): x is { label: string; value: string } => x !== null);
-  // Bütçe alternatife göre değişebilir: seçili alternatifin bütçesi (sahip isteği, 14 Aralık 2026)
-  const butce = a.butce as { min?: number; max?: number } | undefined;
+    f.some((x) => x.key === 'tramer')
+      ? {
+          label: 'Tramer',
+          value:
+            tramer === 0
+              ? 'Tramersiz'
+              : tramer !== undefined
+                ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
+                : 'Belirtilmedi',
+        }
+      : null,
+    f.some((x) => x.key === 'kimden') && kim?.length === 1
+      ? { label: 'Kimden', value: kim[0] === 'galeri' ? 'Galeriden' : 'Sahibinden' }
+      : null,
+    t.takas ? { label: 'Takas', value: 'Garajındaki aracını veriyor' } : null,
+  ].filter((x): x is Satir => x !== null);
   const boya = t.data.alanlar.boya as { limit?: number; parts: Record<string, string> } | undefined;
   const islem = f.find((x) => x.key === 'islemKabul');
   const kabul = (t.data.alanlar.islemKabul as string[] | undefined) ?? [];
-  const tramer = t.data.alanlar.tramer as number | undefined;
-  const bolum = { ...kartStil, borderRadius: radii.kart, padding: 16, marginTop: 12 } as const;
+  const yol = [t.category.name, k.marka, k.seri].filter(Boolean).join(' › ');
+  const konum = [t.il, t.ilce].filter(Boolean).join(', ');
+  const galeriYuksek = Math.round(genislik * 0.75);
+  const altSec = (i: number) => {
+    setAlt(i);
+    setGorsel(0);
+  };
+  const mesajKapali = durum === 'uye' && !yayinda && !mesaj?.yazildi;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
+      {/* Üst çubuk ekranda sabit (sahip isteği, 15 Aralık 2026) */}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingHorizontal: 8,
-          paddingVertical: 6,
+          paddingHorizontal: 4,
+          paddingVertical: 4,
           backgroundColor: colors.surface,
           borderBottomWidth: 1,
           borderBottomColor: colors.line,
@@ -258,21 +300,35 @@ export default function TalepDetay() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T style={{ fontSize: 15, fontWeight: '800' }}>Talep No {t.no}</T>
+        <T
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={{ flex: 1, textAlign: 'center', fontSize: 16.5, fontWeight: '800' }}
+        >
+          Talep detayı
+        </T>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {t.owner.isYou ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Paylaş"
+            onPress={() =>
+              Share.share({ message: `${t.baslik} · https://rengarenksite.com/talep/${t.no}` }).catch(
+                () => undefined,
+              )
+            }
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Ikon d="paylas" size={21} width={2} />
+          </Pressable>
+          {t.owner.isYou ? (
+            <View style={{ width: 44 }} />
+          ) : (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t.owner.favori ? 'Favorilerden çıkar' : 'Favorilere ekle'}
               accessibilityState={{ selected: t.owner.favori }}
               onPress={favori}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: butonOran(12),
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
               <Ikon
                 d="kalp"
@@ -283,35 +339,24 @@ export default function TalepDetay() {
               />
             </Pressable>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Paylaş"
-            onPress={() =>
-              Share.share({ message: `${t.baslik} · https://rengarenksite.com/talep/${t.no}` }).catch(
-                () => undefined,
-              )
-            }
-            style={{ height: 44, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Paylaş</T>
-          </Pressable>
         </View>
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
-        <Banner yer="talep_detay" style={{ marginBottom: 12 }} />
-        <View style={{ flexDirection: 'row' }}>
-          <T
-            style={{
-              backgroundColor: yayinda ? '#E7FAF0' : '#F3F5FA',
-              color: yayinda ? '#11683F' : '#3A4052',
-              fontSize: 12.5,
-              fontWeight: '700',
-              paddingVertical: 5,
-              paddingHorizontal: 11,
-              borderRadius: radii.etiket,
-              overflow: 'hidden',
-            }}
-          >
+
+      <ScrollView style={{ backgroundColor: colors.surface }} contentContainerStyle={{ paddingBottom: 16 }}>
+        <Banner yer="talep_detay" style={{ marginHorizontal: 12, marginTop: 12 }} />
+        <View
+          style={{
+            paddingVertical: 10,
+            paddingHorizontal: 16,
+            backgroundColor: colors.background,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.line,
+            alignItems: 'center',
+            gap: 4,
+          }}
+        >
+          <T style={{ fontSize: 16.5, fontWeight: '800', textAlign: 'center', lineHeight: 22 }}>{t.baslik}</T>
+          <T style={{ fontSize: 12.5, fontWeight: '700', color: yayinda ? '#11683F' : '#3A4052' }}>
             {yayinda
               ? `Yayında · ${gun} gün kaldı`
               : t.status === 'PASSIVE'
@@ -321,99 +366,42 @@ export default function TalepDetay() {
                   : 'Kapatıldı'}
           </T>
         </View>
-        <T
-          accessibilityRole="header"
-          style={{ fontSize: 21, fontWeight: '800', lineHeight: 27, marginTop: 10 }}
-        >
-          {t.baslik}
-        </T>
-        <T style={{ fontSize: 13, color: colors.muted, marginTop: 6 }}>
-          {[`Yayın ${uzunTarih(t.publishedAt)}`, [t.il, t.ilce].filter(Boolean).join(', ')]
-            .filter(Boolean)
-            .join(' · ')}
-        </T>
-        <SahipSeridi owner={t.owner} />
-        {/* Alternatifler kartı talep sahibi kartının hemen altında (sahip isteği, 14 Aralık 2026; web ile aynı) */}
-        <AlternatifKarti
-          sayi={t.data.alternatifler.length}
-          alt={alt}
-          setAlt={setAlt}
-          butce={t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max)}
-          takasli={Boolean(t.takas)}
-          satirlar={satirlar}
-        />
-        {foto ? (
-          <Modal visible={buyuk} animationType="fade" onRequestClose={() => setBuyuk(false)} transparent>
-            <View style={{ flex: 1, backgroundColor: 'rgba(14,17,26,0.96)' }}>
-              {/* iOS'ta iki parmakla yakınlaştırılır; Android'de tam ekran sığdırır */}
-              <ScrollView
-                maximumZoomScale={4}
-                minimumZoomScale={1}
-                centerContent
-                contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-              >
-                <Image
-                  source={{ uri: `${API}${foto.url}` }}
-                  style={{ width: '100%', aspectRatio: 3 / 2 }}
-                  resizeMode="contain"
-                  accessibilityLabel="Temsilî fotoğraf"
-                />
-              </ScrollView>
-              <T style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, textAlign: 'center', padding: 16 }}>
-                Temsilî fotoğraf; satıcının aracı değildir. {foto.caption.replace(' · temsilî görsel', '')}
-              </T>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Kapat"
-                onPress={() => setBuyuk(false)}
-                hitSlop={10}
-                style={{
-                  position: 'absolute',
-                  top: 48,
-                  right: 16,
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: 'rgba(255,255,255,0.16)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <T style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 24 }}>×</T>
-              </Pressable>
-            </View>
-          </Modal>
-        ) : null}
-        {/* Fotoğraf kırpılmadan sığar (kenarlar bulanık kopyayla dolar), dokununca tam ekran büyür (sahip isteği) */}
-        <View
-          style={{
-            marginTop: 12,
-            aspectRatio: 16 / 9,
-            borderRadius: kartOran(16),
-            overflow: 'hidden',
-            backgroundColor: '#DCE3F0',
-            justifyContent: 'space-between',
-          }}
-        >
-          {foto ? (
-            <Pressable
-              accessibilityRole="imagebutton"
-              accessibilityLabel="Temsilî fotoğraf, büyütmek için dokun"
-              onPress={() => setBuyuk(true)}
-              style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+
+        {/* Galeri: ekran genişliğinde, sağa sola kaydırılır; fotoğraf kırpılmadan sığar, dokununca tam ekran */}
+        <View style={{ width: genislik, height: galeriYuksek, backgroundColor: '#DCE3F0' }}>
+          {fotolar.length ? (
+            <ScrollView
+              key={alt}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => setGorsel(Math.round(e.nativeEvent.contentOffset.x / genislik))}
             >
-              <Image
-                source={{ uri: `${API}${foto.url}` }}
-                style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.6 }}
-                resizeMode="cover"
-                blurRadius={18}
-              />
-              <Image
-                source={{ uri: `${API}${foto.url}` }}
-                style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                resizeMode="contain"
-              />
-            </Pressable>
+              {fotolar.map((x, i) => (
+                <Pressable
+                  key={x.url}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={`Temsilî fotoğraf ${i + 1} / ${fotolar.length}, büyütmek için dokun`}
+                  onPress={() => {
+                    setGorsel(i);
+                    setBuyuk(true);
+                  }}
+                  style={{ width: genislik, height: galeriYuksek }}
+                >
+                  <Image
+                    source={{ uri: `${API}${x.url}` }}
+                    style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.6 }}
+                    resizeMode="cover"
+                    blurRadius={18}
+                  />
+                  <Image
+                    source={{ uri: `${API}${x.url}` }}
+                    style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+                    resizeMode="contain"
+                  />
+                </Pressable>
+              ))}
+            </ScrollView>
           ) : (
             <AracKapak
               boyut="buyuk"
@@ -430,118 +418,346 @@ export default function TalepDetay() {
               ]}
             />
           )}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 10 }}>
-            <T
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 10,
+              left: 10,
+              right: 10,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Etiket bg={colors.surface} renk="#3A4052" yazi="Temsilî görsel" />
+            {cokAlt ? <Etiket bg={colors.surface} renk="#3A4052" yazi={`Alternatif ${alt + 1}`} /> : null}
+          </View>
+          {fotolar.length > 1 ? (
+            <View
+              pointerEvents="none"
               style={{
-                backgroundColor: colors.surface,
-                fontSize: 11.5,
-                fontWeight: '700',
+                position: 'absolute',
+                bottom: 10,
+                alignSelf: 'center',
+                backgroundColor: 'rgba(30,35,51,0.72)',
+                borderRadius: 14,
                 paddingVertical: 4,
-                paddingHorizontal: 9,
-                borderRadius: radii.etiket,
-                overflow: 'hidden',
+                paddingHorizontal: 12,
               }}
             >
-              Temsili görsel
-            </T>
-            {t.data.alternatifler.length > 1 ? (
-              <T
-                style={{
-                  backgroundColor: colors.surface,
-                  fontSize: 11.5,
-                  fontWeight: '700',
-                  paddingVertical: 4,
-                  paddingHorizontal: 9,
-                  borderRadius: radii.etiket,
-                  overflow: 'hidden',
-                }}
-              >{`Alternatif ${alt + 1}`}</T>
-            ) : null}
-          </View>
-          {foto ? (
-            <T
-              style={{ fontSize: 10.5, color: '#FFFFFF', padding: 8, backgroundColor: 'rgba(30,35,51,0.45)' }}
-            >
-              {foto.caption}
+              <T style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
+                {sira + 1} / {fotolar.length}
+              </T>
+            </View>
+          ) : null}
+        </View>
+        {foto ? (
+          <Modal visible={buyuk} animationType="fade" onRequestClose={() => setBuyuk(false)} transparent>
+            <View style={{ flex: 1, backgroundColor: 'rgba(14,17,26,0.96)' }}>
+              {/* iOS'ta iki parmakla yakınlaştırılır; Android'de tam ekran sığdırır */}
+              <ScrollView
+                key={foto.url}
+                maximumZoomScale={4}
+                minimumZoomScale={1}
+                centerContent
+                contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+              >
+                <Image
+                  source={{ uri: `${API}${foto.url}` }}
+                  style={{ width: '100%', aspectRatio: 3 / 2 }}
+                  resizeMode="contain"
+                  accessibilityLabel="Temsilî fotoğraf"
+                />
+              </ScrollView>
+              {fotolar.length > 1 ? (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 18,
+                  }}
+                >
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Önceki fotoğraf"
+                    onPress={() => setGorsel((sira - 1 + fotolar.length) % fotolar.length)}
+                    style={ok}
+                  >
+                    <T style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 26 }}>‹</T>
+                  </Pressable>
+                  <T style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>
+                    {sira + 1} / {fotolar.length}
+                  </T>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Sonraki fotoğraf"
+                    onPress={() => setGorsel((sira + 1) % fotolar.length)}
+                    style={ok}
+                  >
+                    <T style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 26 }}>›</T>
+                  </Pressable>
+                </View>
+              ) : null}
+              <T style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, textAlign: 'center', padding: 16 }}>
+                Temsilî fotoğraf; satıcının aracı değildir. {foto.caption.replace(' · temsilî görsel', '')}
+              </T>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Kapat"
+                onPress={() => setBuyuk(false)}
+                hitSlop={10}
+                style={{ ...ok, position: 'absolute', top: 48, right: 16 }}
+              >
+                <T style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 24 }}>×</T>
+              </Pressable>
+            </View>
+          </Modal>
+        ) : null}
+
+        <SahipSeridi owner={t.owner} />
+
+        <View
+          style={{
+            paddingVertical: 10,
+            paddingHorizontal: 16,
+            alignItems: 'center',
+            borderBottomWidth: 1,
+            borderBottomColor: colors.line,
+          }}
+        >
+          <T numberOfLines={1} ellipsizeMode="head" style={{ fontSize: 14, color: colors.link }}>
+            {yol}
+          </T>
+          {konum ? (
+            <T numberOfLines={1} style={{ fontSize: 13.5, color: colors.muted, marginTop: 2 }}>
+              {konum}
             </T>
           ) : null}
         </View>
 
-        <View style={bolum}>
-          <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '800', marginBottom: 10 }}>
-            Aranan araç
-          </T>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {anaArac.map((x, i) => (
-              <View
-                key={x.label}
-                style={{
-                  width: '48.5%',
-                  backgroundColor: TINTS[i % TINTS.length],
-                  borderRadius: butonOran(12),
-                  padding: 10,
-                }}
-              >
-                <T style={{ fontSize: 12, fontWeight: '600', color: '#4A5064' }}>{x.label}</T>
-                <T style={{ fontSize: 15.5, fontWeight: '800', marginTop: 2 }}>{x.value}</T>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View style={bolum}>
-          {/* Açıklama ve teknik özellikler yan yana sekme (sahip isteği, 17 Kasım 2026; web ile aynı) */}
-          <View
-            accessibilityRole="tablist"
-            accessibilityLabel="Talep ayrıntısı"
-            style={{
-              flexDirection: 'row',
-              gap: 18,
-              borderBottomWidth: 1,
-              borderBottomColor: colors.line,
-              marginBottom: 14,
-            }}
-          >
-            {(
-              [
-                ['aciklama', 'Açıklama'],
-                ['teknik', 'Teknik özellikler'],
-              ] as const
-            ).map(([s, ad]) => (
+        {/* Çerçeveli sekmeler: seçili olan sarı (sahip isteği, 15 Aralık 2026: tıklanabilir olduğu belli olsun) */}
+        <View
+          accessibilityRole="tablist"
+          accessibilityLabel="Talep ayrıntısı"
+          style={{
+            flexDirection: 'row',
+            gap: 6,
+            paddingTop: 10,
+            paddingHorizontal: 8,
+            backgroundColor: colors.background,
+            borderBottomWidth: 3,
+            borderBottomColor: colors.yellow,
+          }}
+        >
+          {(
+            [
+              ['bilgi', 'Bilgiler'],
+              ['aciklama', 'Açıklama'],
+              ['teknik', 'Teknik'],
+            ] as const
+          ).map(([s, ad]) => {
+            const on = sekme === s;
+            return (
               <Pressable
                 key={s}
                 accessibilityRole="tab"
-                accessibilityState={{ selected: sekme === s }}
+                accessibilityState={{ selected: on }}
                 onPress={() => setSekme(s)}
                 style={{
-                  paddingTop: 4,
-                  paddingBottom: 10,
-                  paddingHorizontal: 2,
-                  marginBottom: -1,
-                  borderBottomWidth: 3,
-                  borderBottomColor: sekme === s ? colors.blue : 'transparent',
+                  flex: 1,
+                  minHeight: 44,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 4,
+                  borderWidth: 1,
+                  borderBottomWidth: 0,
+                  borderColor: on ? colors.yellow : '#C9D0DE',
+                  borderTopLeftRadius: butonOran(8),
+                  borderTopRightRadius: butonOran(8),
+                  backgroundColor: on ? colors.yellow : colors.surface,
                 }}
               >
                 <T
-                  style={{ fontSize: 16, fontWeight: '800', color: sekme === s ? colors.ink : colors.muted }}
+                  numberOfLines={1}
+                  style={{ fontSize: 14.5, fontWeight: '800', color: on ? colors.onYellow : colors.link }}
                 >
                   {ad}
                 </T>
               </Pressable>
+            );
+          })}
+        </View>
+
+        {sekme === 'bilgi' ? (
+          <View>
+            {/* Alternatif seçimi: her düğme en az 112 birim, sığmazsa yana kayar; yazılar iç içe girmez */}
+            {cokAlt ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginHorizontal: 12, marginTop: 12 }}
+                contentContainerStyle={{
+                  flexGrow: 1,
+                  gap: 4,
+                  padding: 4,
+                  borderRadius: butonOran(14),
+                  backgroundColor: '#ECEEF4',
+                }}
+              >
+                {t.data.alternatifler.map((_, i) => {
+                  const on = alt === i;
+                  return (
+                    <Pressable
+                      // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
+                      key={i}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      onPress={() => altSec(i)}
+                      style={{
+                        flexGrow: 1,
+                        minWidth: 112,
+                        minHeight: 40,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        paddingHorizontal: 12,
+                        borderRadius: butonOran(10),
+                        backgroundColor: on ? colors.surface : 'transparent',
+                      }}
+                    >
+                      <T
+                        numberOfLines={1}
+                        style={{ fontSize: 14, fontWeight: '800', color: on ? colors.link : '#3A4052' }}
+                      >
+                        {`Alternatif ${i + 1}`}
+                      </T>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+            {satirlar.map((r) => (
+              <View
+                key={r.label}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingVertical: 11,
+                  paddingHorizontal: 16,
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.line,
+                }}
+              >
+                <T style={{ fontSize: 14.5, color: colors.muted }}>{r.label}</T>
+                <T
+                  style={{
+                    flex: 1,
+                    textAlign: 'right',
+                    fontSize: r.tur === 'butce' ? 16.5 : 14.5,
+                    fontWeight: r.tur === 'butce' ? '800' : '700',
+                    color: r.tur === 'butce' ? colors.link : r.tur === 'vurgu' ? '#B83A1D' : colors.ink,
+                  }}
+                >
+                  {r.value}
+                </T>
+              </View>
             ))}
+
+            {boya || islem ? (
+              <>
+                <T
+                  accessibilityRole="header"
+                  style={{
+                    paddingVertical: 10,
+                    paddingHorizontal: 16,
+                    fontSize: 15,
+                    fontWeight: '800',
+                    backgroundColor: colors.background,
+                    borderBottomWidth: 1,
+                    borderBottomColor: colors.line,
+                  }}
+                >
+                  Boya ve değişen
+                </T>
+                <View style={{ padding: 16 }}>
+                  {boya ? (
+                    <>
+                      <T style={{ fontSize: 13.5, color: '#3A4052', marginBottom: 10, lineHeight: 19 }}>
+                        {boyaKabulMetni(boya)} Belirtilmeyen parçalar orijinal olmalı.
+                      </T>
+                      <View style={{ alignItems: 'center' }}>
+                        <AracSemasi parts={boya.parts} width={Math.min(300, genislik - 48)} lejant />
+                      </View>
+                      {PAINT_STATES.map((s) => {
+                        const p = PAINT_PARTS.filter((x) => (boya.parts[x.key] ?? 'orijinal') === s.key).map(
+                          (x) => x.ad,
+                        );
+                        return (
+                          <View key={s.key} style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+                            <View
+                              style={{
+                                width: 18,
+                                height: 18,
+                                borderRadius: butonOran(5),
+                                backgroundColor: s.renk,
+                                borderWidth: 1,
+                                borderColor: '#AEB5C4',
+                              }}
+                            />
+                            <View style={{ flex: 1 }}>
+                              <T style={{ fontSize: 13.5, fontWeight: '700' }}>{BOYA_AD[s.key]}</T>
+                              <T style={{ fontSize: 12.5, color: colors.muted }}>
+                                {p.length ? p.join(', ') : 'Hiçbir parça'}
+                              </T>
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </>
+                  ) : null}
+                  {islem ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
+                      {(islem.options ?? []).map((o) => {
+                        const evet = kabul.includes(o.value);
+                        return (
+                          <T
+                            key={o.value}
+                            style={{
+                              fontSize: 12.5,
+                              fontWeight: '700',
+                              paddingVertical: 4,
+                              paddingHorizontal: 9,
+                              borderRadius: radii.etiket,
+                              overflow: 'hidden',
+                              backgroundColor: evet ? '#E7FAF0' : '#FDECEC',
+                              color: evet ? '#11683F' : '#A3271F',
+                            }}
+                          >
+                            {o.label} · {evet ? 'kabul' : 'kabul etmiyor'}
+                          </T>
+                        );
+                      })}
+                    </View>
+                  ) : null}
+                </View>
+              </>
+            ) : null}
           </View>
-          {sekme === 'aciklama' ? (
-            // Biçimli açıklama; uzayabileceği için yükseklik sabit, fazlası kaydırılır
+        ) : sekme === 'aciklama' ? (
+          <View style={{ padding: 16 }}>
             <AciklamaGoster
               metin={(t.data.alanlar.aciklama as string | undefined) || 'Talep sahibi açıklama yazmadı.'}
-              sabit
             />
-          ) : (
+          </View>
+        ) : (
+          <View style={{ padding: 16 }}>
             <TeknikTablo
               talepNo={t.no}
               motorlar={g?.motorlar ?? []}
               not={[
-                t.data.alternatifler.length > 1 ? `Alternatif ${alt + 1}` : null,
+                cokAlt ? `Alternatif ${alt + 1}` : null,
                 g?.kasa[0] ? `${g.kasa[0].label} kasa` : null,
                 g?.paket.length ? g.paket.join(', ') : null,
                 g?.arac ?? null,
@@ -549,135 +765,66 @@ export default function TalepDetay() {
                 .filter(Boolean)
                 .join(' · ')}
             />
+          </View>
+        )}
+
+        <View style={{ paddingHorizontal: 12 }}>
+          {t.takas ? <TakasKarti k={t.takas} /> : null}
+          {durum === 'uye' && !t.owner.isYou ? <GarajIletKutusu talepNo={t.no} yayinda={yayinda} /> : null}
+          <View
+            style={{
+              marginTop: 12,
+              backgroundColor: '#FFF6DF',
+              borderRadius: kartOran(14),
+              padding: 14,
+              flexDirection: 'row',
+              gap: 10,
+            }}
+          >
+            <Ikon d="kalkan" size={20} width={2} color="#5C3F00" />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontSize: 14, fontWeight: '800', color: '#5C3F00', marginBottom: 2 }}>
+                Güvenliğiniz için
+              </T>
+              <T style={{ fontSize: 13, lineHeight: 19, color: '#4A3500' }}>
+                Aracı görmeden kapora ödemeyin; ödemeyi noterde Güvenli Ödeme Sistemi ile yapın.
+              </T>
+            </View>
+          </View>
+          {t.schema.rules.legalNotice ? (
+            <T style={{ marginTop: 12, fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
+              {t.schema.rules.legalNotice}
+            </T>
+          ) : null}
+          {t.owner.isYou ? null : (
+            <T
+              accessibilityRole="button"
+              onPress={() => (durum === 'uye' ? setSikayet(true) : router.push('/giris'))}
+              style={{
+                marginTop: 6,
+                fontSize: 13.5,
+                fontWeight: '600',
+                color: '#5A6073',
+                paddingVertical: 12,
+              }}
+            >
+              Bu talebi şikayet et
+            </T>
           )}
         </View>
-
-        {boya || islem ? (
-          <View style={bolum}>
-            <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '800', marginBottom: 8 }}>
-              Boya, değişen ve hasar
-            </T>
-            {boya ? (
-              <>
-                <T style={{ fontSize: 13.5, color: '#3A4052', marginBottom: 10 }}>{boyaKabulMetni(boya)}</T>
-                <View style={{ alignItems: 'center' }}>
-                  <AracSemasi parts={boya.parts} width={260} />
-                </View>
-                {PAINT_STATES.map((s) => {
-                  const p = PAINT_PARTS.filter((x) => (boya.parts[x.key] ?? 'orijinal') === s.key).map(
-                    (x) => x.ad,
-                  );
-                  return (
-                    <View key={s.key} style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                      <View
-                        style={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: butonOran(5),
-                          backgroundColor: s.renk,
-                          borderWidth: 1,
-                          borderColor: '#AEB5C4',
-                        }}
-                      />
-                      <View style={{ flex: 1 }}>
-                        <T style={{ fontSize: 13.5, fontWeight: '700' }}>{BOYA_AD[s.key]}</T>
-                        <T style={{ fontSize: 12.5, color: colors.muted }}>
-                          {p.length ? p.join(', ') : 'Hiçbir parça'}
-                        </T>
-                      </View>
-                    </View>
-                  );
-                })}
-              </>
-            ) : null}
-            {islem ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
-                {(islem.options ?? []).map((o) => {
-                  const ok = kabul.includes(o.value);
-                  return (
-                    <T
-                      key={o.value}
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: '700',
-                        paddingVertical: 4,
-                        paddingHorizontal: 9,
-                        borderRadius: radii.etiket,
-                        overflow: 'hidden',
-                        backgroundColor: ok ? '#E7FAF0' : '#FDECEC',
-                        color: ok ? '#11683F' : '#A3271F',
-                      }}
-                    >
-                      {o.label} · {ok ? 'kabul' : 'kabul etmiyor'}
-                    </T>
-                  );
-                })}
-              </View>
-            ) : null}
-            {f.some((x) => x.key === 'tramer') ? (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                  marginTop: 12,
-                  paddingTop: 12,
-                  borderTopWidth: 1,
-                  borderTopColor: '#EEF0F5',
-                }}
-              >
-                <T style={{ flex: 1, fontSize: 13.5, fontWeight: '600', color: '#3A4052' }}>
-                  Tramer (hasar kaydı)
-                </T>
-                <T style={{ fontSize: 14.5, fontWeight: '800' }}>
-                  {tramer === 0
-                    ? 'Tramersiz'
-                    : tramer !== undefined
-                      ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
-                      : 'Belirtilmedi'}
-                </T>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-
-        {t.takas ? <TakasKarti k={t.takas} /> : null}
-        {durum === 'uye' && !t.owner.isYou ? <GarajIletKutusu talepNo={t.no} yayinda={yayinda} /> : null}
-
-        <View style={{ marginTop: 12, backgroundColor: '#FFF6DF', borderRadius: kartOran(16), padding: 14 }}>
-          <T style={{ fontSize: 14.5, fontWeight: '800', color: '#5C3F00', marginBottom: 4 }}>
-            Güvenliğiniz için
-          </T>
-          <T style={{ fontSize: 13, lineHeight: 20, color: '#4A3500' }}>
-            Aracı görmeden kapora ödemeyin; ödemeyi noterde Güvenli Ödeme Sistemi ile yapın.
-          </T>
-        </View>
-        {t.schema.rules.legalNotice ? (
-          <T style={{ marginTop: 12, fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
-            {t.schema.rules.legalNotice}
-          </T>
-        ) : null}
-        {t.owner.isYou ? null : (
-          <T
-            accessibilityRole="button"
-            onPress={() => (durum === 'uye' ? setSikayet(true) : router.push('/giris'))}
-            style={{ marginTop: 14, fontSize: 13.5, fontWeight: '600', color: '#5A6073', paddingVertical: 6 }}
-          >
-            Bu talebi şikayet et
-          </T>
-        )}
       </ScrollView>
       <Sikayet acik={sikayet} hedef="talep" id={String(t.no)} kapat={() => setSikayet(false)} />
 
+      {/* Alt çubuk ekranda sabit: Ara (numara açıksa), WhatsApp ve Mesaj at (sahip isteği, 15 Aralık 2026) */}
       <View
         style={{
           backgroundColor: colors.surface,
           borderTopWidth: 1,
           borderTopColor: colors.line,
-          padding: 12,
-          paddingHorizontal: 16,
-          gap: 8,
+          paddingTop: 10,
+          paddingBottom: 10,
+          paddingHorizontal: 12,
+          gap: 6,
         }}
       >
         {t.owner.isYou ? (
@@ -688,44 +835,16 @@ export default function TalepDetay() {
               borderWidth: 1,
               borderColor: '#D5DAE5',
               borderRadius: radii.buton,
-              paddingVertical: 14,
+              minHeight: 50,
               alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <T style={{ fontSize: 15, fontWeight: '800' }}>Bu senin talebin · Taleplerim</T>
           </Pressable>
         ) : (
           <>
-            <T style={{ fontSize: 12, color: colors.muted, textAlign: 'center' }}>
-              {yayinda
-                ? 'Bu talebe yalnızca bir ilk mesaj atabilirsiniz.'
-                : 'Talep yayında değil; satıcılar yazamaz.'}
-              {yayinda && mesaj?.gunluk && !mesaj.yazildi
-                ? ` Bugün kalan hakkın: ${mesaj.gunluk.kalan} / ${mesaj.gunluk.toplam}`
-                : ''}
-            </T>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable
-                accessibilityRole="button"
-                disabled={durum === 'uye' && !yayinda && !mesaj?.yazildi}
-                onPress={() => {
-                  if (durum !== 'uye') router.push('/giris');
-                  else if (mesaj?.yazildi) router.push(`/sohbet/${mesaj.yazildi}`);
-                  else setPencere(true);
-                }}
-                style={{
-                  flex: 2,
-                  backgroundColor: colors.blue,
-                  borderRadius: radii.buton,
-                  paddingVertical: 14,
-                  alignItems: 'center',
-                  opacity: durum === 'uye' && !yayinda && !mesaj?.yazildi ? 0.55 : 1,
-                }}
-              >
-                <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>
-                  {mesaj?.yazildi ? 'Sohbete git' : 'Mesaj at'}
-                </T>
-              </Pressable>
               {yayinda && (t.owner.phone || t.owner.phoneHidden) ? (
                 <Pressable
                   accessibilityRole="button"
@@ -735,14 +854,20 @@ export default function TalepDetay() {
                   }
                   style={{
                     flex: 1,
+                    minHeight: 50,
+                    flexDirection: 'row',
+                    gap: 6,
                     borderWidth: 1.5,
-                    borderColor: '#25A35A',
+                    borderColor: colors.blue,
                     borderRadius: radii.buton,
-                    paddingVertical: 13,
                     alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 14.5, fontWeight: '700', color: '#11683F' }}>Ara</T>
+                  <Ikon d="telefon" size={18} width={2} color={colors.link} />
+                  <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800', color: colors.link }}>
+                    Ara
+                  </T>
                 </Pressable>
               ) : null}
               {yayinda && t.owner.whatsapp && t.owner.phone ? (
@@ -752,16 +877,52 @@ export default function TalepDetay() {
                   onPress={() => Linking.openURL(`https://wa.me/${t.owner.phone?.replace(/\D/g, '')}`)}
                   style={{
                     flex: 1,
+                    minHeight: 50,
                     backgroundColor: '#E7FAF0',
                     borderRadius: radii.buton,
-                    paddingVertical: 14,
                     alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 14.5, fontWeight: '700', color: '#11683F' }}>WhatsApp</T>
+                  <T numberOfLines={1} style={{ fontSize: 14.5, fontWeight: '800', color: '#11683F' }}>
+                    WhatsApp
+                  </T>
                 </Pressable>
               ) : null}
+              <Pressable
+                accessibilityRole="button"
+                disabled={mesajKapali}
+                onPress={() => {
+                  if (durum !== 'uye') router.push('/giris');
+                  else if (mesaj?.yazildi) router.push(`/sohbet/${mesaj.yazildi}`);
+                  else setPencere(true);
+                }}
+                style={{
+                  flex: 1.6,
+                  minHeight: 50,
+                  flexDirection: 'row',
+                  gap: 8,
+                  backgroundColor: colors.blue,
+                  borderRadius: radii.buton,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: mesajKapali ? 0.55 : 1,
+                }}
+              >
+                <Ikon d="mesaj" size={19} width={2.2} color={colors.onBlue} />
+                <T numberOfLines={1} style={{ color: colors.onBlue, fontSize: 16, fontWeight: '800' }}>
+                  {mesaj?.yazildi ? 'Sohbete git' : 'Mesaj at'}
+                </T>
+              </Pressable>
             </View>
+            <T style={{ fontSize: 12, color: colors.muted, textAlign: 'center' }}>
+              {yayinda
+                ? 'Bu talebe yalnızca bir ilk mesaj atabilirsiniz.'
+                : 'Talep yayında değil; satıcılar yazamaz.'}
+              {yayinda && mesaj?.gunluk && !mesaj.yazildi
+                ? ` Bugün kalan hakkın: ${mesaj.gunluk.kalan} / ${mesaj.gunluk.toplam}`
+                : ''}
+            </T>
             {yayinda && t.owner.aramaSaati?.simdiGizli ? (
               <T style={{ textAlign: 'center', fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
                 Telefon ve WhatsApp {saatYaz(t.owner.aramaSaati.bas)}–
@@ -772,22 +933,30 @@ export default function TalepDetay() {
           </>
         )}
       </View>
-      {t ? (
-        <IlkMesaj
-          acik={pencere}
-          talepNo={t.no}
-          talepBaslik={t.baslik}
-          sahip={t.owner.name}
-          kapat={() => setPencere(false)}
-          gonderildi={(id) => {
-            setPencere(false);
-            router.push(`/sohbet/${id}`);
-          }}
-        />
-      ) : null}
+      <IlkMesaj
+        acik={pencere}
+        talepNo={t.no}
+        talepBaslik={t.baslik}
+        sahip={t.owner.name}
+        kapat={() => setPencere(false)}
+        gonderildi={(id) => {
+          setPencere(false);
+          router.push(`/sohbet/${id}`);
+        }}
+      />
     </SafeAreaView>
   );
 }
+
+/** Tam ekran görseldeki yuvarlak düğme */
+const ok = {
+  width: 44,
+  height: 44,
+  borderRadius: 22,
+  backgroundColor: 'rgba(255,255,255,0.16)',
+  alignItems: 'center',
+  justifyContent: 'center',
+} as const;
 
 /** "Kasım 2025'ten beri üye" */
 function uyelik(iso: string) {
@@ -798,14 +967,13 @@ function uyelik(iso: string) {
 }
 
 /**
- * İlan sahibi kartı (sahip isteği, 7 Aralık 2026: "ilan açanın bilgileri çok altta kalıyor"): fotoğrafın üstünde,
- * başlığın hemen altında; galeri adına talepte dokununca galeri profili açılır. Altında alternatifler kartı (bütçe ile).
- * Mesaj ve arama alttaki sabit çubukta.
+ * Talep sahibi şeridi (sahip isteği, 15 Aralık 2026): galerinin hemen altında, üstte mavi çizgi, ortada ad. Galeri adına
+ * talepte dokununca galeri profili açılır. Uzun ad tek satırda kısalır; mesaj ve arama alttaki sabit çubukta.
  */
 function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
   const galeri = owner.galeri ?? null;
   const alt = [
-    galeri ? 'Galeri' : 'Telefon numarası doğrulandı',
+    galeri ? 'Galeri' : '✓ Telefon numarası doğrulandı',
     owner.memberSince ? uyelik(owner.memberSince) : null,
   ]
     .filter(Boolean)
@@ -817,167 +985,30 @@ function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
       disabled={!galeri}
       onPress={() => (galeri ? router.push(`/galeri/${galeri.slug}`) : undefined)}
       style={{
-        ...kartStil,
-        flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
-        marginTop: 12,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        borderRadius: kartOran(14),
+        gap: 3,
+        paddingTop: 10,
+        paddingBottom: 12,
+        paddingHorizontal: 16,
+        borderTopWidth: 4,
+        borderTopColor: colors.blue,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.line,
+        backgroundColor: colors.surface,
       }}
     >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: '#EEF3FF',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <T style={{ fontWeight: '800', color: colors.link }}>{basHarf(owner.name)}</T>
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T style={{ fontSize: 12, color: colors.muted }}>Talep sahibi</T>
-        <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
+        <T numberOfLines={1} style={{ flexShrink: 1, fontSize: 17, fontWeight: '800', color: colors.link }}>
           {owner.name}
         </T>
-        <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600', marginTop: 1 }}>
-          {galeri ? '' : '✓ '}
-          {alt}
-        </T>
-      </View>
-      {owner.isYou ? (
-        <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" />
-      ) : galeri ? (
-        <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
-      ) : null}
-    </Pressable>
-  );
-}
-
-/**
- * Alternatifler kartı (sahip isteği, 14 Aralık 2026; web ile aynı): talep sahibi kartının altında, aynı kart
- * görünümünde. Alternatif seçimi, seçili alternatifin bütçesi ("En çok" yazılmaz; garajdan takasta "Takas aracı +
- * nakit") ve kriterleri. Seçim fotoğrafı ve teknik sekmeyi de değiştirir.
- */
-function AlternatifKarti({
-  sayi,
-  alt,
-  setAlt,
-  butce,
-  takasli,
-  satirlar,
-}: {
-  sayi: number;
-  alt: number;
-  setAlt: (i: number) => void;
-  butce: string;
-  takasli: boolean;
-  satirlar: { label: string; value: string }[];
-}) {
-  const cok = sayi > 1;
-  return (
-    <View
-      style={{
-        ...kartStil,
-        marginTop: 10,
-        paddingVertical: 12,
-        paddingHorizontal: 12,
-        borderRadius: kartOran(14),
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-        <T accessibilityRole="header" style={{ fontSize: 15.5, fontWeight: '800' }}>
-          {cok ? 'Alternatifler' : 'Aradığı araç'}
-        </T>
-        {cok ? (
-          <T style={{ fontSize: 12.5, color: colors.muted, fontWeight: '600' }}>{sayi} alternatif</T>
+        {owner.isYou ? <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" /> : null}
+        {galeri && !owner.isYou ? (
+          <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
         ) : null}
       </View>
-      {cok ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ marginTop: 10 }}
-          contentContainerStyle={{
-            flexGrow: 1,
-            gap: 4,
-            padding: 4,
-            borderRadius: butonOran(14),
-            backgroundColor: '#ECEEF4',
-          }}
-        >
-          {Array.from({ length: sayi }, (_, i) => {
-            const on = alt === i;
-            return (
-              <Pressable
-                // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
-                key={i}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                onPress={() => setAlt(i)}
-                style={{
-                  flexGrow: 1,
-                  alignItems: 'center',
-                  paddingVertical: 8,
-                  paddingHorizontal: 12,
-                  borderRadius: butonOran(10),
-                  backgroundColor: on ? colors.surface : 'transparent',
-                }}
-              >
-                <T style={{ fontSize: 13.5, fontWeight: '700', color: on ? colors.link : colors.muted }}>
-                  {`Alternatif ${i + 1}`}
-                </T>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      ) : null}
-      {butce ? (
-        <View
-          accessible
-          accessibilityLabel={`Bütçe ${butce}${takasli ? ', takaslı' : ''}`}
-          style={{
-            gap: 4,
-            marginTop: 10,
-            paddingVertical: 10,
-            paddingHorizontal: 12,
-            borderRadius: kartOran(12),
-            backgroundColor: '#EEF3FF',
-            borderWidth: 1,
-            borderColor: '#D3DEFF',
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <T style={{ fontSize: 13.5, fontWeight: '700', color: '#3A4052' }}>Bütçe</T>
-            {takasli ? <Etiket bg="#FFEEF6" renk="#A3236A" yazi="Takaslı" /> : null}
-          </View>
-          <T style={{ fontSize: 19, fontWeight: '800', color: colors.link }}>{butce}</T>
-        </View>
-      ) : null}
-      {satirlar.length ? (
-        <View style={{ marginTop: 6 }}>
-          {satirlar.map((r, i) => (
-            <View
-              key={r.label}
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                gap: 12,
-                paddingVertical: 10,
-                borderTopWidth: i ? 1 : 0,
-                borderTopColor: '#EEF0F5',
-              }}
-            >
-              <T style={{ fontSize: 13.5, color: colors.muted }}>{r.label}</T>
-              <T style={{ flex: 1, fontSize: 13.5, fontWeight: '700', textAlign: 'right' }}>{r.value}</T>
-            </View>
-          ))}
-        </View>
-      ) : null}
-    </View>
+      <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600' }}>
+        {alt}
+      </T>
+    </Pressable>
   );
 }
