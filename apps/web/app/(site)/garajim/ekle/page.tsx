@@ -9,14 +9,16 @@ import {
   garageVehicleSchema,
   ILLER,
   ilBul,
+  type KatalogSutunu,
 } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Anahtar, tl, YerPenceresi } from '../../../../components/garaj';
 import { FotoBuyutucu, FotoCerceve, KucukFoto } from '../../../../components/garaj-foto';
+import { KatalogSecici } from '../../../../components/katalog-secici';
 import { BoyaSemasi } from '../../../../components/sihirbaz/boya';
-import { katalogKategorisi, useKatalog } from '../../../../components/sihirbaz/katalog';
+import { katalogKategorisi, useKatalogAdlari, useKatalogVar } from '../../../../components/sihirbaz/katalog';
 import { cx } from '../../../../lib/cx';
 import { ApiHatasi, binlik, dosyaYukle, istek, sayiOku, useGiris } from '../../../../lib/istemci';
 import type { GarajArac, GarajOzet, GarajVeri, Talipler } from '../tipler';
@@ -170,11 +172,14 @@ export default function AracEkle() {
 
   const set = <K extends keyof Veri>(k: K, x: Veri[K]) => setV((e) => ({ ...e, [k]: x }));
   const kok = v.kategori as (typeof GARAGE_CATEGORIES)[number];
-  const k = useKatalog(
-    katalogKategorisi(kok, null),
-    v.marka ? { make: v.marka, series: v.seri, model: v.model } : undefined,
+  const katKod = katalogKategorisi(kok, null);
+  const katalogVar = useKatalogVar(katKod);
+  const secicili = Boolean(katalogVar);
+  // "Fark etmez" denen sütunlar (araçta değer yazılmaz; seçici sıradaki sütuna geçer)
+  const [farketmez, setFarketmez] = useState<KatalogSutunu[]>([]);
+  const adlar = useKatalogAdlari(
+    v.marka ? { make: v.marka, ...(v.seri ? { series: v.seri } : {}) } : undefined,
   );
-  const katalogsuz = k.hazir && (k.makes ?? []).length === 0;
   const il = ilBul(v.il);
 
   async function kaydet(): Promise<GarajArac | null> {
@@ -261,10 +266,7 @@ export default function AracEkle() {
   const fotoSinir = o?.fotoSinir ?? { min: 4, max: 20 };
   const fotolar = d?.fotolar ?? [];
   const parcaSay = Object.values(v.hasar.parcalar).filter((x) => x && x !== 'orijinal').length;
-  const ad = [k.adlar.make ?? v.markaAd, k.adlar.series ?? k.adlar.model ?? v.modelAd, v.yil]
-    .filter(Boolean)
-    .join(' ');
-  const kusaklar = k.kusaklar.filter((x) => !v.yil || (Number(v.yil) >= x.min && Number(v.yil) <= x.max));
+  const ad = [adlar.marka ?? v.markaAd, adlar.model ?? v.modelAd, v.yil].filter(Boolean).join(' ');
   const ucretsizYer = o
     ? o.kapasite.etkin < o.kapasite.ucretsiz || (id !== null && o.kapasite.ekler.length === 0)
     : true;
@@ -368,136 +370,80 @@ export default function AracEkle() {
                 Garaja plakalı kara taşıtları eklenir. Deniz ve hava araçlarının e-Devlet doğrulaması olmadığı
                 için eklenemez.
               </p>
-              <div className={stil.izgara}>
-                {katalogsuz ? (
-                  <>
-                    <Alan id="g-marka" ad="Marka">
-                      <input
-                        id="g-marka"
-                        value={v.markaAd ?? ''}
-                        onChange={(x) => set('markaAd', x.target.value)}
-                        className={stil.girdi}
-                      />
-                    </Alan>
-                    <Alan id="g-model" ad="Model">
-                      <input
-                        id="g-model"
-                        value={v.modelAd ?? ''}
-                        onChange={(x) => set('modelAd', x.target.value)}
-                        className={stil.girdi}
-                      />
-                    </Alan>
-                  </>
-                ) : (
-                  <>
-                    <Alan id="g-marka" ad="Marka">
-                      <select
-                        id="g-marka"
-                        value={v.marka ?? ''}
-                        onChange={(x) =>
-                          setV((y) => ({
-                            ...y,
-                            marka: x.target.value || undefined,
-                            seri: undefined,
-                            model: undefined,
-                            kasa: undefined,
-                            paket: undefined,
-                          }))
-                        }
-                        className={stil.girdi}
-                      >
-                        <option value="">{k.hazir ? 'Marka seç' : 'Yükleniyor…'}</option>
-                        {(k.makes ?? []).map((m) => (
-                          <option key={m.key} value={m.key}>
-                            {m.name}
-                          </option>
-                        ))}
-                      </select>
-                    </Alan>
-                    <Alan id="g-seri" ad="Seri">
-                      <select
-                        id="g-seri"
-                        value={v.seri ?? ''}
-                        disabled={!k.series?.length}
-                        onChange={(x) =>
-                          setV((y) => ({
-                            ...y,
-                            seri: x.target.value || undefined,
-                            model: undefined,
-                            kasa: undefined,
-                            paket: undefined,
-                          }))
-                        }
-                        className={stil.girdi}
-                      >
-                        <option value="">Seri seç</option>
-                        {(k.series ?? []).map((m) => (
-                          <option key={m.key} value={m.key}>
-                            {m.name}
-                          </option>
-                        ))}
-                      </select>
-                    </Alan>
-                  </>
-                )}
-                <Alan id="g-yil" ad="Model yılı">
-                  <select
-                    id="g-yil"
-                    value={String(v.yil ?? '')}
-                    onChange={(x) => set('yil', Number(x.target.value))}
-                    className={stil.girdi}
-                  >
-                    {Array.from({ length: YIL + 2 - 1950 }, (_, i) => YIL + 1 - i).map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-                </Alan>
-                {katalogsuz ? null : (
-                  <Alan id="g-motor" ad="Motor">
+              {secicili ? (
+                <KatalogSecici
+                  kategori={katKod ?? kok}
+                  tekYil
+                  secim={{
+                    ...(v.marka ? { marka: v.marka } : {}),
+                    ...(v.seri ? { model: v.seri } : {}),
+                    ...(v.marka && v.seri && v.yil
+                      ? { yil: { min: Number(v.yil), max: Number(v.yil) } }
+                      : {}),
+                    ...(v.yakit ? { yakit: v.yakit } : {}),
+                    ...(v.kasa ? { kasa: v.kasa } : {}),
+                    ...(v.model ? { motor: v.model } : {}),
+                    ...(v.paket ? { versiyon: v.paket } : {}),
+                    ...(farketmez.length ? { farketmez } : {}),
+                  }}
+                  onChange={(s, ek) => {
+                    setFarketmez(s.farketmez ?? []);
+                    setV((y) => ({
+                      ...y,
+                      marka: s.marka,
+                      seri: s.model,
+                      yil: s.yil?.min ?? y.yil,
+                      yakit: s.yakit,
+                      kasa: s.kasa,
+                      model: s.motor,
+                      paket: s.versiyon,
+                      ...(s.arac && ek.vites ? { vites: ek.vites } : {}),
+                    }));
+                  }}
+                />
+              ) : (
+                <div className={stil.izgara}>
+                  <Alan id="g-marka" ad="Marka">
+                    <input
+                      id="g-marka"
+                      value={v.markaAd ?? ''}
+                      onChange={(x) => set('markaAd', x.target.value)}
+                      className={stil.girdi}
+                    />
+                  </Alan>
+                  <Alan id="g-model" ad="Model">
+                    <input
+                      id="g-model"
+                      value={v.modelAd ?? ''}
+                      onChange={(x) => set('modelAd', x.target.value)}
+                      className={stil.girdi}
+                    />
+                  </Alan>
+                  <Alan id="g-yil" ad="Model yılı">
                     <select
-                      id="g-motor"
-                      value={v.model ?? ''}
-                      disabled={!k.models?.length}
-                      onChange={(x) =>
-                        setV((y) => ({ ...y, model: x.target.value || undefined, paket: undefined }))
-                      }
+                      id="g-yil"
+                      value={String(v.yil ?? '')}
+                      onChange={(x) => set('yil', Number(x.target.value))}
                       className={stil.girdi}
                     >
-                      <option value="">Motor seç</option>
-                      {(k.models ?? []).map((m) => (
-                        <option key={m.key} value={m.key}>
-                          {m.name}
+                      {Array.from({ length: YIL + 2 - 1950 }, (_, i) => YIL + 1 - i).map((y) => (
+                        <option key={y} value={y}>
+                          {y}
                         </option>
                       ))}
                     </select>
                   </Alan>
-                )}
-              </div>
-              {kusaklar.length ? (
-                <Secenekler
-                  ad="Kasa ve makyaj"
-                  secenekler={kusaklar.map((x) => ({ key: x.value, ad: x.label, alt: x.alt }))}
-                  deger={v.kasa}
-                  sec={(x) => set('kasa', x)}
-                />
-              ) : null}
+                </div>
+              )}
               <div className={stil.ucSutun}>
-                {k.paketler.length ? (
+                {secicili ? null : (
                   <Secenekler
-                    ad="Paket"
-                    secenekler={k.paketler.map((p) => ({ key: p.key, ad: p.name }))}
-                    deger={v.paket}
-                    sec={(x) => set('paket', x)}
+                    ad="Yakıt"
+                    secenekler={FUELS.map((f) => ({ key: f.key, ad: f.ad }))}
+                    deger={v.yakit}
+                    sec={(x) => set('yakit', x)}
                   />
-                ) : null}
-                <Secenekler
-                  ad="Yakıt"
-                  secenekler={FUELS.map((f) => ({ key: f.key, ad: f.ad }))}
-                  deger={v.yakit}
-                  sec={(x) => set('yakit', x)}
-                />
+                )}
                 <Secenekler
                   ad="Vites"
                   secenekler={GEARBOXES.map((f) => ({ key: f.key, ad: f.ad }))}
@@ -507,9 +453,8 @@ export default function AracEkle() {
               </div>
               {v.marka && v.model ? (
                 <div className={stil.eslesti}>
-                  <strong>Katalogda eşleşti:</strong>{' '}
-                  {[k.adlar.make, k.adlar.series, k.adlar.model].join(' ')} · {v.yil}. Teknik özellikler
-                  kartında kendiliğinden görünür, ayrıca yazman gerekmez.
+                  <strong>Katalogda eşleşti:</strong> {ad}. Teknik özellikler kartında kendiliğinden görünür,
+                  ayrıca yazman gerekmez.
                 </div>
               ) : null}
             </>

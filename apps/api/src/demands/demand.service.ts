@@ -7,7 +7,6 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import { ozetBirlestir, type TeknikOzet, tipTeknik } from '@rengarenk/catalog';
 import { type Demand, type DemandStatus, type Prisma, uuidv7 } from '@rengarenk/db';
 import {
   aciklamaDuz,
@@ -21,6 +20,7 @@ import {
   type DemandTextFlag,
   demandOwnerName,
   demandSchema,
+  dosyaOzeti,
   duzeltmeUygula,
   EXTEND_WINDOW_DAYS,
   effectiveFields,
@@ -28,18 +28,17 @@ import {
   galleryAccess,
   hideDemandDescription,
   hideDemandText,
-  kasaTipiOf,
   maskTrMobile,
+  ozetBirlestir,
   PROMOTE_DAYS,
   REMINDER_DAYS,
-  tipSecimeUyar,
+  type TeknikOzet,
 } from '@rengarenk/shared';
 import type { Redis } from 'ioredis';
 import { AdsService, olayPlatformu } from '../ads/ads.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { sha256 } from '../auth/tokens.js';
-import { CatalogImageService } from '../catalog/catalog-image.service.js';
-import { fotoVerisi, talepFotolari } from '../catalog/talep-foto.js';
+import { fotoVerisi, publicFoto, talepFotolari, talepFotosu, yilAraligi } from '../catalog/talep-foto.js';
 import { elleKayitlari, kayitlariSec, type MotorDonanimi } from '../catalog/teknik-duzeltme.js';
 import { ENV, type Env } from '../config/env.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
@@ -50,7 +49,6 @@ import { ModerationService } from '../moderation/moderation.service.js';
 import { type EventType, OutboxService } from '../outbox/outbox.service.js';
 import { REDIS, ready } from '../redis/redis.module.js';
 import { SecretBox } from '../staff/secret-box.js';
-import { alternatifAraligi, grupAraligi, kasaGrubu } from './teknik-aralik.js';
 
 const DAY = 86_400_000;
 
@@ -315,8 +313,9 @@ export class DemandService {
   }
 
   /**
-   * Talep sayfasının katalog görünümü (Main.dc.html; Karar 24, 32): marka/seri/model adları; her alternatif için
-   * kasa kuşakları (yıllarıyla ve nesil fotoğrafıyla), paket adları ve katalogdaki örnek teknik değerler.
+   * Talep sayfasının katalog görünümü (Karar 24; sahip kararı, 14 Aralık 2026): marka ve model adları; her alternatif
+   * için seçilen kasa, motor, versiyon ve araç, görseli ve teknik özellikleri (katalog dosyasındaki değerler ve
+   * konsoldan elle girilenler).
    */
   private async gorunum(d: Demand, data: DemandData) {
     const [make, series, model] = await Promise.all([
@@ -330,51 +329,15 @@ export class DemandService {
         ? this.db.catalogModel.findUnique({ where: { key: d.modelKey }, select: { id: true, name: true } })
         : null,
     ]);
-    const sources = (
-      await this.db.catalogSource.findMany({ where: { active: true }, select: { key: true } })
-    ).map((x) => x.key);
-    const gens = series
-      ? await this.db.catalogGeneration.findMany({
-          where: { seriesId: series.id, source: { in: sources } },
-          select: {
-            id: true,
-            key: true,
-            code: true,
-            facelift: true,
-            body: true,
-            startYear: true,
-            endYear: true,
-            source: true,
-            wikidataId: true,
-          },
-        })
-      : [];
-    // Talep görseli (sahip isteği, 17 Kasım 2026; Karar 34): kasa, kuşak, yıl ya da model geneli
     const fv = d.seriesKey ? await fotoVerisi(this.db, d.seriesKey) : null;
     const fotoSecim = fv ? talepFotolari(fv, d, data.alternatifler ?? []) : null;
-    const yil = new Date().getFullYear();
-    const teknikAcik = new Set(sources.filter((k) => k === 'ademe' || k === 'vmm'));
-    const AD: Record<string, Record<string, string>> = {
-      fuel: { benzin: 'Benzin', dizel: 'Dizel', hibrit: 'Hibrit', elektrik: 'Elektrik', lpg: 'LPG & Benzin' },
-      gearbox: { manuel: 'Manuel', otomatik: 'Otomatik', yari_otomatik: 'Yarı otomatik' },
-      drive: { onden: 'Önden çekiş', arkadan: 'Arkadan itiş', '4x4': '4x4' },
-    };
     const alternatifler = [];
     for (const [ai, a] of (data.alternatifler ?? []).entries()) {
-      const fs = fotoSecim?.alternatifler[ai];
-      const kasa = ((a.kasa as string[] | undefined) ?? []).map((v) => {
-        const m = /^([^:/]+):(\d+)$/.exec(v);
-        const grup = kasaGrubu(gens, v);
-        const ar = grupAraligi(grup, yil);
-        const bas = ar?.[0] ?? null;
-        const son = ar?.[1] ?? null;
-        const secim = fs?.kasa.get(v);
-        return {
-          value: v,
-          label: m ? `${m[1]} ${m[2] === '0' ? 'makyajsız' : 'makyajlı'}` : (grup[0]?.body ?? 'Kasa'),
-          yillar: bas === null ? null : son !== null && son >= yil ? `${bas} ve sonrası` : `${bas}–${son}`,
-          foto: secim?.foto ? CatalogImageService.publicPhoto(secim.foto, secim.yakin) : null,
-        };
+      const y = a.yil as { min?: number; max?: number } | undefined;
+      const aralik = yilAraligi(y?.min ?? d.yearMin, y?.max ?? d.yearMax);
+      const kasa = ((a.kasa as string[] | undefined) ?? []).map((k) => {
+        const f = fv ? talepFotosu(fv.fotolar, k, aralik) : undefined;
+        return { value: k, label: k, yillar: null, foto: f ? publicFoto(f) : null };
       });
       const paketKeys = (a.paket as string[] | undefined) ?? [];
       const paket = paketKeys.length
@@ -382,65 +345,34 @@ export class DemandService {
             await this.db.catalogTrim.findMany({ where: { key: { in: paketKeys } }, select: { name: true } })
           ).map((t) => t.name)
         : [];
-      const y = a.yil as { min?: number; max?: number } | undefined;
-      const variants = model
-        ? await this.db.catalogVariant.findMany({
-            where: {
-              modelId: model.id,
-              source: { in: sources },
-              ...(y?.min || y?.max
-                ? {
-                    years: {
-                      hasSome: Array.from(
-                        { length: (y.max ?? yil) - (y.min ?? 1950) + 1 },
-                        (_, i) => (y.min ?? 1950) + i,
-                      ).slice(-60),
-                    },
-                  }
-                : {}),
-            },
-            select: { engineL: true, powerHp: true, fuel: true, gearbox: true, drive: true, body: true },
-            take: 400,
+      const motorKey = typeof a.motor === 'string' ? a.motor : null;
+      const motor = motorKey
+        ? await this.db.catalogModel.findUnique({
+            where: { key: motorKey },
+            select: { id: true, name: true },
           })
-        : [];
-      // Talepte seçilen yakıt, vites, kasa tipi ve çekişe uymayan tipler örnek olmaz (bilinmeyen değer elenmez)
-      const uyanTipler = variants.filter((v) => tipSecimeUyar(v, a));
-      // Katalogdaki en yaygın donanım (talepteki yıl aralığında)
-      const say = new Map<string, { n: number; v: (typeof variants)[number] }>();
-      for (const v of uyanTipler) {
-        const k = JSON.stringify([v.engineL, v.powerHp, v.fuel, v.gearbox]);
-        say.set(k, { n: (say.get(k)?.n ?? 0) + 1, v });
-      }
-      const ornek = [...say.values()].sort((p, q) => q.n - p.n)[0]?.v;
+        : model;
+      const motorlar = series ? await this.motorlar(series.id, aralik, a) : [];
+      // Kısa teknik satırı (seçime uyan araçların en yaygın değerleri)
+      const ornek = motorlar[0]?.ozet;
       const teknik = ornek
         ? [
-            ornek.engineL
-              ? {
-                  label: 'Motor hacmi',
-                  value: `${new Intl.NumberFormat('tr-TR').format(Math.round(ornek.engineL * 1000))} cm³`,
-                }
-              : null,
-            ornek.powerHp ? { label: 'Güç', value: `${ornek.powerHp} hp` } : null,
-            ornek.fuel ? { label: 'Yakıt', value: AD.fuel?.[ornek.fuel] ?? ornek.fuel } : null,
-            ornek.gearbox ? { label: 'Şanzıman', value: AD.gearbox?.[ornek.gearbox] ?? ornek.gearbox } : null,
-            ornek.drive ? { label: 'Çekiş', value: AD.drive?.[ornek.drive] ?? ornek.drive } : null,
-            ornek.body ? { label: 'Kasa', value: ornek.body } : null,
+            ornek.hacimCc ? { label: 'Motor hacmi', value: `${ornek.hacimCc[0]} cc` } : null,
+            ornek.hp ? { label: 'Güç', value: `${ornek.hp[0]} hp` } : null,
+            ornek.govdeler?.[0] ? { label: 'Kasa', value: ornek.govdeler[0] } : null,
           ].filter((x): x is { label: string; value: string } => x !== null)
         : [];
-      // Ayrıntılı teknik özellikler (sahip isteği, 17 Kasım 2026): seçilen kasanın (yoksa yılların) ve paketin
-      // Türkiye'de satılan tiplerinden, motor sürümü başına; açık kaynakların değerleri (ADEME, vehicle-makes-models)
-      const aralik = alternatifAraligi(gens, a, yil);
-      const motorlar = series
-        ? await this.motorlar(series.id, model?.id ?? null, aralik, paketKeys, teknikAcik, a)
-        : [];
+      const fs = fotoSecim?.alternatifler[ai];
       alternatifler.push({
         kasa,
-        // Alternatifin görseli (kasa yoksa yıllardan ya da model genelinden); yoksa arayüz marka ve model kapağı gösterir
-        foto: fs?.ilk.foto ? CatalogImageService.publicPhoto(fs.ilk.foto, fs.ilk.yakin) : null,
+        // Alternatifin görseli; yoksa arayüz marka ve model kapağı gösterir
+        foto: fs ? publicFoto(fs) : null,
         paket,
+        motor: motor?.name ?? null,
+        arac: typeof a.arac === 'string' ? a.arac : null,
         teknik,
         motorlar,
-        teknikOrnek: ornek && model ? `${model.name}${ornek.powerHp ? ` (${ornek.powerHp} hp)` : ''}` : null,
+        teknikOrnek: motorlar[0]?.ad ?? null,
       });
     }
     return {
@@ -450,74 +382,82 @@ export class DemandService {
   }
 
   /**
-   * Tek bir aracın teknik özellikleri (Garajım araç sayfası): seri, model (motor), yıl, paket, yakıt ve vitese uyan
-   * Türkiye tipleri; talep sayfasının teknik tablosuyla aynı kaynak ve düzeltmeler.
+   * Tek bir aracın teknik özellikleri (Garajım araç sayfası): model, motor, yıl, versiyon, yakıt, vites ve kasaya uyan
+   * araçlar; talep sayfasının teknik tablosuyla aynı kaynak ve elle girilenler.
    */
   async aracTeknigi(v: {
     seriesKey: string | null;
     modelKey: string | null;
     trimKey: string | null;
+    generationKey?: string | null;
     year: number;
     fuel: string | null;
     gearbox: string | null;
   }) {
     if (!v.seriesKey) return [];
-    const [series, model, sources] = await Promise.all([
-      this.db.catalogSeries.findUnique({ where: { key: v.seriesKey }, select: { id: true } }),
-      v.modelKey
-        ? this.db.catalogModel.findUnique({ where: { key: v.modelKey }, select: { id: true } })
-        : null,
-      this.db.catalogSource.findMany({ where: { active: true }, select: { key: true } }),
-    ]);
+    const series = await this.db.catalogSeries.findUnique({
+      where: { key: v.seriesKey },
+      select: { id: true },
+    });
     if (!series) return [];
-    const acik = new Set(sources.map((x) => x.key).filter((k) => k === 'ademe' || k === 'vmm'));
-    const secim = { ...(v.fuel ? { yakit: [v.fuel] } : {}), ...(v.gearbox ? { vites: [v.gearbox] } : {}) };
+    const secim = {
+      ...(v.fuel ? { yakit: [v.fuel] } : {}),
+      ...(v.gearbox ? { vites: [v.gearbox] } : {}),
+      ...(v.modelKey ? { motor: v.modelKey } : {}),
+      ...(v.generationKey ? { kasa: [v.generationKey] } : {}),
+    };
     const dene = (paket: string[]) =>
-      this.motorlar(series.id, model?.id ?? null, [v.year, v.year], paket, acik, secim);
-    // Paketle bulunamazsa paketsiz (pakete özel kayıt yoksa değerler aynıdır)
+      this.motorlar(series.id, [v.year, v.year], { ...secim, ...(paket.length ? { paket } : {}) });
+    // Versiyonla bulunamazsa versiyonsuz
     const m = v.trimKey ? await dene([v.trimKey]) : [];
     return m.length ? m : dene([]);
   }
 
   /**
-   * Talebin aracının motor sürümleri ve teknik özetleri: serinin Türkiye'de satılan tipleri (TSB, yerli liste),
-   * motor seçildiyse yalnızca o, yıl aralığında ve paket seçildiyse o paketlerde. Talepte yakıt, vites, kasa tipi ya da
-   * çekiş seçildiyse yalnızca uyan tipler (sahip bildirimi, 18 Kasım 2026); vites türü tipin TSB adından (`tipTeknik`).
-   * Özeti olmayan sürüm gelmez.
+   * Seçime uyan araçların motor sürümü ve vites başına teknik özeti (sahip isteği, 18 Kasım 2026: aynı versiyonun manuel
+   * ve otomatik aracı ayrı bilgi taşır). Seçim: alternatifin yakıt, kasa, motor, versiyon, araç ve vites alanları; boş
+   * alan süzmez. Taban katalog dosyasındaki değerlerdir (`dosyaOzeti`), üstüne konsoldan elle girilenler.
    */
   private async motorlar(
     seriesId: string,
-    modelId: string | null,
     aralik: [number, number] | null,
-    paketKeys: string[],
-    acik: ReadonlySet<string>,
     secim: Record<string, unknown>,
   ): Promise<{ ad: string; model: string; ozet: TeknikOzet; donanim?: MotorDonanimi[] }[]> {
-    const yillar = aralik
-      ? Array.from({ length: Math.min(aralik[1] - aralik[0] + 1, 80) }, (_, i) => aralik[0] + i)
-      : null;
+    const liste = (k: string) => (Array.isArray(secim[k]) ? (secim[k] as string[]) : []);
+    const paketKeys = liste('paket');
     const tipler = await this.db.catalogVariant.findMany({
       where: {
         seriesId,
-        source: { in: ['tsb', 'yerli'] },
-        ...(modelId ? { modelId } : {}),
-        ...(yillar ? { years: { hasSome: yillar } } : {}),
+        inLatest: true,
+        modelId: { not: null },
+        ...(typeof secim.motor === 'string' ? { model: { key: secim.motor } } : {}),
+        ...(aralik
+          ? {
+              years: {
+                hasSome: Array.from(
+                  { length: Math.min(aralik[1] - aralik[0] + 1, 80) },
+                  (_, i) => aralik[0] + i,
+                ),
+              },
+            }
+          : {}),
+        ...(liste('yakit').length ? { fuel: { in: liste('yakit') } } : {}),
+        ...(liste('kasa').length ? { kasa: { in: liste('kasa') } } : {}),
+        ...(liste('vites').length ? { gearbox: { in: liste('vites') } } : {}),
         ...(paketKeys.length ? { trim: { key: { in: paketKeys } } } : {}),
+        ...(typeof secim.arac === 'string' ? { rawName: secim.arac } : {}),
       },
       select: {
-        fuel: true,
         gearbox: true,
-        body: true,
-        drive: true,
+        kasa: true,
+        bodyName: true,
         powerHp: true,
+        engineCc: true,
+        production: true,
         model: { select: { id: true, key: true, name: true } },
-        specs: { select: { source: true, summary: true } },
       },
       take: 2000,
     });
-    const vites = Array.isArray(secim.vites) ? (secim.vites as string[]) : null;
-    // Motor sürümü ve vites başına grup (sahip isteği, 18 Kasım 2026: aynı paketin manuel ve otomatik tipi ayrı bilgi
-    // taşır); vitesi TSB adında yazmayan tipler ayrı grupta
     const grup = new Map<
       string,
       {
@@ -526,11 +466,11 @@ export class DemandService {
         key: string;
         gearbox: string | null;
         ozetler: TeknikOzet[];
-        govdeler: Set<string | null>;
+        kasalar: Set<string | null>;
       }
     >();
     for (const t of tipler) {
-      if (!tipSecimeUyar(t, secim)) continue;
+      if (!t.model) continue;
       const k = `${t.model.id}|${t.gearbox ?? ''}`;
       const g = grup.get(k) ?? {
         modelId: t.model.id,
@@ -538,15 +478,14 @@ export class DemandService {
         key: t.model.key,
         gearbox: t.gearbox,
         ozetler: [],
-        govdeler: new Set(),
+        kasalar: new Set(),
       };
-      g.govdeler.add(kasaTipiOf(t.body));
-      const o = tipTeknik(t.specs, acik, t, vites);
-      if (o) g.ozetler.push(o);
+      g.kasalar.add(t.kasa);
+      g.ozetler.push(dosyaOzeti(t));
       grup.set(k, g);
     }
-    // Elle girilenler (sahip isteği, 17 ve 18 Kasım 2026): kaynaktaki değerin yerine geçer; kaynakta bilgisi olmayan
-    // sürüme de değer eklenebilir. Pakete ve vitese özel kayıtlar yalnızca uyan tipe.
+    // Elle girilenler: dosyadaki değerin yerine geçer ya da eksiği tamamlar. Versiyona, vitese ve kasaya özel kayıtlar
+    // yalnızca uyan araca.
     const kayitlar = await elleKayitlari(
       this.db,
       [...new Set([...grup.values()].map((g) => g.modelId))],
@@ -557,15 +496,10 @@ export class DemandService {
     for (const g of grup.values()) vitesSayisi.set(g.modelId, (vitesSayisi.get(g.modelId) ?? 0) + 1);
     return [...grup.values()]
       .flatMap((g) => {
-        // Vitesi bilinmeyen tipte talepte seçilen vites (tek ise) geçerli sayılır
-        const gv = g.gearbox ? [g.gearbox] : vites?.length === 1 ? vites : null;
-        const elle = kayitlariSec(kayitlar, g.modelId, gv, [...g.govdeler]);
+        const elle = kayitlariSec(kayitlar, g.modelId, g.gearbox ? [g.gearbox] : null, [...g.kasalar]);
         const ozet =
-          duzeltmeUygula(
-            g.ozetler.length ? (ozetBirlestir(g.ozetler) as TeknikOzet) : null,
-            elle.degerler,
-            elle.duzen,
-          ) ?? (elle.donanim.length ? bosOzet() : null);
+          duzeltmeUygula(ozetBirlestir(g.ozetler), elle.degerler, elle.duzen) ??
+          (elle.donanim.length ? bosOzet() : null);
         const ad =
           (vitesSayisi.get(g.modelId) ?? 0) > 1
             ? `${g.ad} · ${g.gearbox ? (VITES_AD[g.gearbox] ?? g.gearbox) : 'vites belirtilmemiş'}`
@@ -1161,8 +1095,11 @@ export class DemandService {
     if (!r.success) invalid(r.error.issues);
     const data = r.data as DemandData;
     for (const f of effectiveFields(def).filter((x) => x.type === 'catalog')) {
-      const v = data.alanlar[f.key] as { make: string; series?: string; model?: string } | undefined;
-      if (!v) continue;
+      const v = data.alanlar[f.key] as
+        | { make: string; series?: string; model?: string; elle?: true }
+        | undefined;
+      // Elle yazılan marka ve model (katalog dosyası olmayan kategori) katalogda aranmaz
+      if (!v || v.elle) continue;
       const make = await this.db.catalogMake.findUnique({ where: { key: v.make }, select: { id: true } });
       const series = v.series
         ? await this.db.catalogSeries.findUnique({
@@ -1181,6 +1118,23 @@ export class DemandService {
         (!v.series || series?.makeId === make.id) &&
         (!v.model || (model?.makeId === make.id && (!v.series || model.seriesId === series?.id)));
       if (!ok) invalid([{ path: ['alanlar', f.key], message: `${f.label}: katalogda bulunamadı` }]);
+      // Alternatiflerdeki motor ve versiyon aynı modelin olmalı
+      for (const [i, a] of data.alternatifler.entries()) {
+        if (typeof a.motor === 'string') {
+          const m = await this.db.catalogModel.findUnique({
+            where: { key: a.motor },
+            select: { seriesId: true },
+          });
+          if (!m || (series && m.seriesId !== series.id))
+            invalid([{ path: ['alternatifler', i, 'motor'], message: 'Motor katalogda bulunamadı' }]);
+        }
+        const paket = (a.paket as string[] | undefined) ?? [];
+        if (paket.length && series) {
+          const n = await this.db.catalogTrim.count({ where: { key: { in: paket }, seriesId: series.id } });
+          if (n !== paket.length)
+            invalid([{ path: ['alternatifler', i, 'paket'], message: 'Versiyon katalogda bulunamadı' }]);
+        }
+      }
     }
     return data;
   }
@@ -1189,15 +1143,27 @@ export class DemandService {
   private async columns(tx: Tx, def: CategoryDefinition, data: DemandData) {
     const fields = effectiveFields(def);
     const cat = fields.find((f) => f.type === 'catalog' && data.alanlar[f.key]);
-    const v = cat ? (data.alanlar[cat.key] as { make: string; series?: string; model?: string }) : undefined;
+    const v = cat
+      ? (data.alanlar[cat.key] as { make: string; series?: string; model?: string; elle?: true })
+      : undefined;
+    // Motor alternatif başına seçilir (sahip kararı, 14 Aralık 2026); bütün alternatiflerde aynıysa talebin motorudur
+    const motorlar = [
+      ...new Set(data.alternatifler.map((a) => (typeof a.motor === 'string' ? a.motor : null))),
+    ];
+    const motor = v?.model ?? (motorlar.length === 1 ? motorlar[0] : null) ?? null;
     const konum = data.alanlar.konum as { il?: string; ilce?: string } | undefined;
     const budget = span(data.alternatifler, 'butce');
     const year = span(data.alternatifler, 'yil');
     return {
-      title: await this.title(tx, fields, data, v),
-      makeKey: v?.make ?? null,
-      seriesKey: v?.series ?? null,
-      modelKey: v?.model ?? null,
+      title: await this.title(
+        tx,
+        fields,
+        data,
+        v ? { ...v, ...(motor && !v.elle ? { model: motor } : {}) } : v,
+      ),
+      makeKey: v && !v.elle ? v.make : null,
+      seriesKey: v && !v.elle ? (v.series ?? null) : null,
+      modelKey: v && !v.elle ? motor : null,
       il: konum?.il ?? null,
       ilce: konum?.ilce ?? null,
       budgetMin: budget.min === null ? null : BigInt(Math.round(budget.min)),
@@ -1212,7 +1178,7 @@ export class DemandService {
     tx: Tx,
     fields: CategoryField[],
     data: DemandData,
-    v?: { make: string; series?: string; model?: string },
+    v?: { make: string; series?: string; model?: string; elle?: true },
   ) {
     const parts: string[] = [];
     const lead = fields.find(
@@ -1222,7 +1188,8 @@ export class DemandService {
       const label = lead.options?.find((o) => o.value === data.alanlar[lead.key])?.label;
       if (label) parts.push(label);
     }
-    if (v) {
+    if (v?.elle) parts.push([v.make, v.series].filter(Boolean).join(' '));
+    else if (v) {
       const make = await tx.catalogMake.findUnique({ where: { key: v.make }, select: { name: true } });
       const series = v.series
         ? await tx.catalogSeries.findUnique({ where: { key: v.series }, select: { name: true } })

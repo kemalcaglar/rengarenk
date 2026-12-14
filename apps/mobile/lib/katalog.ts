@@ -1,53 +1,12 @@
-import { type KasaKusagi, type KatalogTipi, kasaKusaklari, type TeknikOzet } from '@rengarenk/shared';
+import type { KatalogAlanDegeri } from '@rengarenk/shared';
 import { useEffect, useState } from 'react';
 import { API } from './api';
 
-export interface KatalogDegeri {
-  make: string;
-  series?: string;
-  model?: string;
-}
-interface Satir {
-  id: string;
-  key: string;
-  name: string;
-}
-interface SeriDetay {
-  id: string;
-  key: string;
-  name: string;
-  make: Satir;
-  /** Motor sürümleri; `teknik`: Türkiye'de satılan tiplerin Avrupa onay değerleri (yoksa null) */
-  models: (Satir & { years: number[]; teknik?: TeknikOzet | null })[];
-  generations: {
-    key: string;
-    name: string;
-    code: string | null;
-    body: string | null;
-    facelift: number | null;
-    startYear: number;
-    endYear: number | null;
-  }[];
-  trims: (Satir & { years: number[]; modelIds: string[] })[];
-  /**
-   * Tip başına motor sürümü, paket (`trimId`), yakıt, vites, çekiş (`drive`) ve kasa tipi (`body`: talep şemasındaki
-   * değer, sedan, station_wagon …); çekiş ve kasa tipi yalnızca kesinse dolu (kasa ve pakete göre seçenek daraltma)
-   */
-  tipler?: (KatalogTipi & { modelId: string; trimId: string | null; drive: string | null })[];
-}
-
-/** Kasa kuşağı grubu: "G20 · makyajlı", 2022 ve sonrası (ortak `kasaKusaklari`) */
-export type Kusak = KasaKusagi;
-
-const al = async <T>(path: string): Promise<T> => {
-  const r = await fetch(`${API}${path}`);
-  if (!r.ok) throw new Error('Katalog okunamadı');
-  return (await r.json()) as T;
-};
+export type KatalogDegeri = KatalogAlanDegeri;
 
 /**
  * Talep kategorisinin katalog kategorisi. Ticari alt kategoriler ticari kataloğu, hasarlı talep seçilen araç
- * türünün kataloğunu kullanır; katalogda kayıt yoksa bütün markalar gösterilir.
+ * türünün kataloğunu kullanır.
  */
 export function katalogKategorisi(slug: string, ust: string | null, aracTuru?: unknown): string | undefined {
   if (ust === 'ticari') return 'ticari';
@@ -66,83 +25,78 @@ export function katalogKategorisi(slug: string, ust: string | null, aracTuru?: u
   return slug;
 }
 
-const yil = new Date().getFullYear();
+const varOnbellek = new Map<string, Promise<boolean>>();
 
-/** Katalog seçimini adım adım yükler; seçilen anahtarların adlarını da verir. */
-export function useKatalog(kategori: string | undefined, v: KatalogDegeri | undefined) {
-  const [makes, setMakes] = useState<Satir[] | null>(null);
-  const [series, setSeries] = useState<Satir[] | null>(null);
-  const [models, setModels] = useState<(Satir & { years?: number[] })[] | null>(null);
-  const [detail, setDetail] = useState<SeriDetay | null>(null);
-
+/**
+ * Kategorinin katalog dosyası yüklendi mi (sahip kararı, 14 Aralık 2026). Yüklenmediyse marka ve model elle yazılır.
+ * Yüklenirken null.
+ */
+export function useKatalogVar(kategori: string | undefined): boolean | null {
+  const [v, setV] = useState<boolean | null>(null);
   useEffect(() => {
-    let alive = true;
-    setMakes(null);
-    (async () => {
-      let m = kategori ? await al<Satir[]>(`/catalog/makes?kategori=${kategori}`).catch(() => []) : [];
-      if (m.length === 0) m = await al<Satir[]>('/catalog/makes');
-      if (alive) setMakes(m);
-    })().catch(() => alive && setMakes([]));
+    if (!kategori) {
+      setV(false);
+      return;
+    }
+    let canli = true;
+    setV(null);
+    let p = varOnbellek.get(kategori);
+    if (!p) {
+      p = fetch(`${API}/catalog/var/${kategori}`)
+        .then((r) => (r.ok ? r.json() : { katalog: false }))
+        .then((r: { katalog: boolean }) => r.katalog)
+        .catch(() => false);
+      varOnbellek.set(kategori, p);
+    }
+    p.then((x) => canli && setV(x));
     return () => {
-      alive = false;
+      canli = false;
     };
   }, [kategori]);
+  return v;
+}
 
-  const make = makes?.find((m) => m.key === v?.make);
+export interface KatalogAdlari {
+  marka: string | null;
+  model: string | null;
+  motor: string | null;
+  versiyon: string | null;
+}
+
+const adOnbellek = new Map<string, Promise<KatalogAdlari>>();
+
+/** Seçilen anahtarların adları (özet ve önizleme); elle yazılmış değerde adlar zaten değerin kendisi */
+export function useKatalogAdlari(
+  v: KatalogDegeri | undefined,
+  ek: { motor?: string; versiyon?: string } = {},
+): KatalogAdlari {
+  const bos: KatalogAdlari = { marka: null, model: null, motor: null, versiyon: null };
+  const q = new URLSearchParams();
+  if (v && !v.elle) {
+    q.set('marka', v.make);
+    if (v.series) q.set('model', v.series);
+    if (ek.motor) q.set('motor', ek.motor);
+    if (ek.versiyon) q.set('versiyon', ek.versiyon);
+  }
+  const sorgu = q.toString();
+  const [adlar, setAdlar] = useState<KatalogAdlari>(bos);
   useEffect(() => {
-    let alive = true;
-    setSeries(null);
-    setModels(null);
-    if (!make) return;
-    const q = kategori ? `?kategori=${kategori}` : '';
-    (async () => {
-      const s = await al<Satir[]>(`/catalog/makes/${make.id}/series${q}`);
-      if (!alive) return;
-      setSeries(s);
-      // Seri katmanı olmayan kategoriler (motosiklet, ATV): markanın modelleri
-      if (s.length === 0) setModels(await al<Satir[]>(`/catalog/makes/${make.id}/models${q}`));
-    })().catch(() => undefined);
+    if (!sorgu) return;
+    let canli = true;
+    let p = adOnbellek.get(sorgu);
+    if (!p) {
+      p = fetch(`${API}/catalog/adlar?${sorgu}`).then((r) => {
+        if (!r.ok) throw new Error('Katalog okunamadı');
+        return r.json() as Promise<KatalogAdlari>;
+      });
+      p.catch(() => adOnbellek.delete(sorgu));
+      adOnbellek.set(sorgu, p);
+    }
+    p.then((x) => canli && setAdlar(x)).catch(() => undefined);
     return () => {
-      alive = false;
+      canli = false;
     };
-  }, [make, kategori]);
-
-  const seri = series?.find((s) => s.key === v?.series);
-  useEffect(() => {
-    let alive = true;
-    setDetail(null);
-    if (!seri) return;
-    al<SeriDetay>(`/catalog/series/${seri.id}`)
-      .then((d) => {
-        if (!alive) return;
-        setDetail(d);
-        setModels(d.models);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [seri]);
-
-  const model = models?.find((m) => m.key === v?.model);
-  const modelYillari = (model as { years?: number[] } | undefined)?.years;
-
-  // Kasa kuşakları: nesil kodu ve makyaj sırasına göre gruplanır (gövde tipleri tek seçenekte)
-  const kusaklar = kasaKusaklari(detail?.generations ?? [], modelYillari, yil);
-
-  return {
-    makes,
-    series,
-    models,
-    detail,
-    kusaklar,
-    /** Seçilen modelin (ya da serinin) paketleri */
-    paketler: (detail?.trims ?? []).filter((t) => !model || t.modelIds.includes(model.id)),
-    adlar: { make: make?.name, series: seri?.name, model: model?.name },
-    /** Seçilen motor sürümünün (yoksa serinin) tipleri: paket, yakıt, vites, çekiş, kasa tipi ve yılları */
-    tipler: (detail?.tipler ?? []).filter((t) => !model || t.modelId === model.id),
-    /** Seçilen motor sürümünün teknik özeti */
-    teknik: (model as { teknik?: TeknikOzet | null } | undefined)?.teknik ?? null,
-    hazir: makes !== null,
-  };
+  }, [sorgu]);
+  if (v?.elle) return { ...bos, marka: v.make, model: v.series ?? null };
+  return sorgu ? adlar : bos;
 }

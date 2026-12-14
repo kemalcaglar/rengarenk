@@ -33,16 +33,6 @@ export class IntegrationsController {
         attribution: true,
       },
     });
-    const [aliasPending, photoGenerations] = await Promise.all([
-      this.db.catalogAlias.count({ where: { status: 'onerildi' } }),
-      this.db.catalogGeneration.count({
-        where: {
-          source: 'wikidata',
-          images: { some: { status: 'aday' } },
-          NOT: { images: { some: { status: 'secildi' } } },
-        },
-      }),
-    ]);
     return {
       sms: {
         // console ve test yalnızca geliştirmede; gerçek sağlayıcı hesabı açılınca değişir
@@ -56,7 +46,6 @@ export class IntegrationsController {
         dogrulamada: this.env.VERIFY_CHANNELS.includes('whatsapp'),
       },
       sources,
-      bekleyen: { adEsleme: aliasPending, fotograf: photoGenerations },
       reklam: (await this.reklam?.durum()) ?? null,
     };
   }

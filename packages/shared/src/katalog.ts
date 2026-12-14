@@ -1,0 +1,223 @@
+import { z } from 'zod';
+
+/**
+ * Çok sütunlu katalog seçicisi (Cascading Multi-Column Selector; sahip kararı, 14 Aralık 2026; docs/KATALOG-YENI.md).
+ * Sütunlar soldan sağa: Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon › Araç. Marka, model ve yıl zorunlu;
+ * sonrakiler "Fark etmez" bırakılabilir. Yılda aralık seçilir (ilk ve son tıklanan yıl). Her sütunun seçenekleri ayrı
+ * istekle gelir (`GET /catalog/secim/:sutun`); katalog toplu verilmez.
+ */
+export const KATALOG_SUTUNLARI = [
+  'marka',
+  'model',
+  'yil',
+  'yakit',
+  'kasa',
+  'motor',
+  'versiyon',
+  'arac',
+] as const;
+export type KatalogSutunu = (typeof KATALOG_SUTUNLARI)[number];
+
+export const KATALOG_SUTUN_ADLARI: Record<KatalogSutunu, string> = {
+  marka: 'Marka',
+  model: 'Model',
+  yil: 'Yıl',
+  yakit: 'Yakıt',
+  kasa: 'Kasa',
+  motor: 'Motor',
+  versiyon: 'Versiyon',
+  arac: 'Araç',
+};
+
+/** Zorunlu sütunlar: bunlar seçilmeden talep ilerlemez */
+export const KATALOG_ZORUNLU: readonly KatalogSutunu[] = ['marka', 'model', 'yil'];
+
+export interface KatalogSecenek {
+  deger: string;
+  ad: string;
+  /** Araç sütununda dosyadaki ayrıntı: "2016 - 2020 • Otomatik • Sedan • 90hp, 999cc" */
+  alt?: string;
+  /** Araç sütununda vites (tek değerse) */
+  vites?: string;
+  /** Kasa sütununda kasa tipi anahtarı (sedan, hatchback…; şemanın `kasaTipi` seçeneği) */
+  tip?: string;
+}
+
+/**
+ * Bir alternatifin seçimi. Sütun boşsa ya seçilmedi ya "Fark etmez" denildi (`farketmez`). Yıl aralıktır.
+ * Talep verisinde: marka ve model talebin `model` alanında; yıl `yil`, yakıt `yakit`, kasa `kasa`, motor `motor`,
+ * versiyon `paket`, araç `arac` ve vitesi `vites` alanında (alternatif başına).
+ */
+export interface KatalogSecimi {
+  marka?: string;
+  model?: string;
+  yil?: { min: number; max: number };
+  yakit?: string;
+  kasa?: string;
+  motor?: string;
+  versiyon?: string;
+  arac?: string;
+  farketmez?: KatalogSutunu[];
+}
+
+const yilAraligi = z
+  .string()
+  .regex(/^\d{4}(-\d{4})?$/)
+  .transform((s, ctx) => {
+    const [a, b] = s.split('-').map(Number) as [number, number?];
+    const r: [number, number] = [a, b ?? a];
+    if (r[0] > r[1]) {
+      ctx.addIssue({ code: 'custom', message: 'Yıl aralığı ters' });
+      return z.NEVER;
+    }
+    return r;
+  });
+const kisa = z.string().trim().min(1).max(200);
+
+/** `GET /catalog/secim/:sutun` sorgusu */
+export const katalogSecimSorgusu = z
+  .object({
+    kategori: z.string().trim().min(1).max(60),
+    marka: kisa.optional(),
+    model: kisa.optional(),
+    yil: yilAraligi.optional(),
+    yakit: kisa.optional(),
+    kasa: kisa.optional(),
+    motor: kisa.optional(),
+    versiyon: kisa.optional(),
+  })
+  .strip();
+
+/** Sorgu metni: istemcinin seçimi ve istenen sütun; sütundan sonraki seçimler gönderilmez */
+export function katalogSorgusu(kategori: string, s: KatalogSecimi, sutun: KatalogSutunu): string {
+  const sira = KATALOG_SUTUNLARI.indexOf(sutun);
+  const q = new URLSearchParams({ kategori });
+  const ekle = (k: KatalogSutunu, v: string | undefined) => {
+    if (v && KATALOG_SUTUNLARI.indexOf(k) < sira) q.set(k, v);
+  };
+  ekle('marka', s.marka);
+  ekle('model', s.model);
+  ekle('yil', s.yil ? (s.yil.min === s.yil.max ? `${s.yil.min}` : `${s.yil.min}-${s.yil.max}`) : undefined);
+  ekle('yakit', s.yakit);
+  ekle('kasa', s.kasa);
+  ekle('motor', s.motor);
+  ekle('versiyon', s.versiyon);
+  return q.toString();
+}
+
+/** Bir sütun değişince sonraki sütunların seçimleri silinir */
+export function secimiDegistir(s: KatalogSecimi, sutun: KatalogSutunu, deger: string | null): KatalogSecimi {
+  const sira = KATALOG_SUTUNLARI.indexOf(sutun);
+  const out: KatalogSecimi = {};
+  for (const k of KATALOG_SUTUNLARI.slice(0, sira)) {
+    if (k === 'yil') {
+      if (s.yil) out.yil = s.yil;
+    } else if (s[k]) out[k] = s[k];
+  }
+  const fe = (s.farketmez ?? []).filter((k) => KATALOG_SUTUNLARI.indexOf(k) < sira);
+  if (deger === null) fe.push(sutun);
+  else if (sutun !== 'yil') out[sutun] = deger;
+  if (fe.length) out.farketmez = fe;
+  return out;
+}
+
+/**
+ * Yıl sütununda tıklama: seçim yoksa ya da zaten aralık seçiliyse tıklanan yıl tek başına seçilir; tek yıl seçiliyken
+ * başka bir yıl tıklanınca aralık olur.
+ */
+export function yilTikla(y: { min: number; max: number } | undefined, yil: number) {
+  if (!y || y.min !== y.max) return { min: yil, max: yil };
+  if (y.min === yil) return undefined;
+  return { min: Math.min(y.min, yil), max: Math.max(y.max, yil) };
+}
+
+/** Seçimin sıradaki sütunu (seçilmemiş ve "Fark etmez" denmemiş ilk sütun); hepsi tamamsa null */
+export function siradakiSutun(s: KatalogSecimi): KatalogSutunu | null {
+  for (const k of KATALOG_SUTUNLARI) {
+    if (k === 'yil' ? s.yil : s[k]) continue;
+    if (s.farketmez?.includes(k)) continue;
+    return k;
+  }
+  return null;
+}
+
+/** Zorunlu sütunlar seçildi mi */
+export const secimTamam = (s: KatalogSecimi) => Boolean(s.marka && s.model && s.yil);
+
+/** Türkçe sıralama (veritabanı Ş'yi S'nin önüne koyar) */
+export const trCompare = (a: string, b: string) => a.localeCompare(b, 'tr', { numeric: true });
+
+/** Seçicinin sütunu ile talep alternatifindeki alan (yıl, marka ve model ayrı yazılır) */
+export const SUTUN_ALANI: Partial<Record<KatalogSutunu, string>> = {
+  yakit: 'yakit',
+  kasa: 'kasa',
+  motor: 'motor',
+  versiyon: 'paket',
+  arac: 'arac',
+};
+
+/** Talebin katalog değeri (`model` alanı): marka ve model anahtarları; dosyası olmayan kategoride elle yazılan adlar */
+export interface KatalogAlanDegeri {
+  make: string;
+  series?: string;
+  model?: string;
+  elle?: true;
+}
+
+/** Alternatifin verisinden seçici durumu; "Fark etmez" denen alanlar `gecilen` içinde (sihirbaz durumu) */
+export function alternatiftenSecim(
+  v: KatalogAlanDegeri | undefined,
+  a: Record<string, unknown>,
+  gecilen: readonly string[] = [],
+): KatalogSecimi {
+  const ilk = (x: unknown) =>
+    Array.isArray(x) ? (x[0] as string | undefined) : typeof x === 'string' ? x : undefined;
+  const y = a.yil as { min?: number; max?: number } | undefined;
+  const s: KatalogSecimi = {};
+  if (v && !v.elle) {
+    s.marka = v.make;
+    if (v.series) s.model = v.series;
+  }
+  if (y && (y.min !== undefined || y.max !== undefined)) {
+    const min = (y.min ?? y.max) as number;
+    s.yil = { min, max: Math.max(min, (y.max ?? y.min) as number) };
+  }
+  const yakit = ilk(a.yakit);
+  const kasa = ilk(a.kasa);
+  const motor = ilk(a.motor);
+  const versiyon = ilk(a.paket);
+  const arac = ilk(a.arac);
+  if (yakit) s.yakit = yakit;
+  if (kasa) s.kasa = kasa;
+  if (motor) s.motor = motor;
+  if (versiyon) s.versiyon = versiyon;
+  if (arac) s.arac = arac;
+  const fe = (Object.entries(SUTUN_ALANI) as [KatalogSutunu, string][])
+    .filter(([sutun, alan]) => gecilen.includes(alan) && !s[sutun as keyof KatalogSecimi])
+    .map(([sutun]) => sutun);
+  if (fe.length) s.farketmez = fe;
+  return s;
+}
+
+/**
+ * Seçimi alternatife yazar: yıl, yakıt, kasa, motor, versiyon (`paket`), araç; araç seçildiyse vitesi, kasa seçildiyse
+ * kasa tipi. Seçilmeyen sütunun alanı silinir. Dönen `gecilen`: "Fark etmez" denen alanlar.
+ */
+export function secimiAlternatifeYaz(
+  a: Record<string, unknown>,
+  s: KatalogSecimi,
+  ek: { vites?: string; tip?: string } = {},
+): { alternatif: Record<string, unknown>; gecilen: string[] } {
+  const out: Record<string, unknown> = { ...a };
+  for (const k of ['yil', 'yakit', 'kasa', 'motor', 'paket', 'arac']) delete out[k];
+  if (s.yil) out.yil = { min: s.yil.min, max: s.yil.max };
+  if (s.yakit) out.yakit = [s.yakit];
+  if (s.kasa) out.kasa = [s.kasa];
+  if (s.motor) out.motor = s.motor;
+  if (s.versiyon) out.paket = [s.versiyon];
+  if (s.arac) out.arac = s.arac;
+  if (s.arac && ek.vites) out.vites = [ek.vites];
+  if (s.kasa && ek.tip) out.kasaTipi = [ek.tip];
+  const gecilen = (s.farketmez ?? []).map((k) => SUTUN_ALANI[k]).filter((x): x is string => Boolean(x));
+  return { alternatif: out, gecilen };
+}

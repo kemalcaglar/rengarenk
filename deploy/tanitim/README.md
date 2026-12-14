@@ -9,7 +9,7 @@ Renkler ve logo `docs/tasarim/Anasayfa.dc.html` ve `packages/shared/src/tokens.t
 | Ölçüt                                         | Nerede                                                                                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Hakkımızda sayfası                            | `hakkimizda.html`                                                                                            |
-| Abonelik paketleri, fiyat ve içerikleri       | `fiyatlar.html` (12 Aralık 2026, iyzico'nun isteği): paketler, ek hizmetler, "Nasıl satın alınır?"            |
+| Abonelik paketleri, fiyat ve içerikleri       | `fiyatlar.html` (12 Aralık 2026, iyzico'nun isteği): paketler, ek hizmetler, "Nasıl satın alınır?"           |
 | SSL sertifikası                               | cPanel › SSL/TLS Status (AutoSSL)                                                                            |
 | Teslimat ve iade şartları                     | `teslimat-ve-iade.html` (yasal metinlerin 10. bölümü)                                                        |
 | Gizlilik sözleşmesi                           | `gizlilik.html` (KVKK aydınlatma metni ve çerez politikası)                                                  |

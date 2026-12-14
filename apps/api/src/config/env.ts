@@ -250,21 +250,21 @@ const schema = z.object({
    * Google Workspace hesabı şartı (Google'ın `hd` bilgisi). Yalnızca geliştirmede, kişisel Google
    * hesabıyla gerçek giriş denemek için `false` yapılabilir; canlıda kapatılamaz.
    */
-  /**
-   * Katalog paketlerinin imza anahtarları (Ed25519, Teknik tasarım §5). Hat paketi imzalar, API doğrular.
-   * PEM ya da base64 DER. Geliştirmede verilmezse JWT_SECRET'ten sabit bir çift türetilir; canlıda zorunlu.
-   * Üretmek için: pnpm --filter @rengarenk/api katalog:anahtar
-   */
-  CATALOG_SIGNING_KEY: z.string().optional(),
-  CATALOG_VERIFY_KEY: z.string().optional(),
   /** Dosya deposu: SeaweedFS (S3 uyumlu). Yerelde kimlik doğrulama kapalı; canlıda anahtarlar zorunlu. */
   S3_ENDPOINT: z.string().default('http://localhost:8333'),
   S3_ACCESS_KEY: z.string().default('rengarenk'),
   S3_SECRET_KEY: z.string().default('rengarenk-dev-secret'),
   S3_BUCKET: z.string().default('rengarenk'),
   S3_REGION: z.string().default('us-east-1'),
-  /** TSB sitesinin adresi (testte sahte sunucu) */
-  TSB_BASE_URL: z.string().default('https://www.tsb.org.tr'),
+  /**
+   * Katalog fotoğrafında plakayı otomatik bulma (Karar 34; sahip kararı, 14 Aralık 2026): `rekognition` (AWS
+   * Rekognition DetectText, Frankfurt; yalnızca rekognition:DetectText yetkili ayrı IAM kullanıcısı) ya da `none`
+   * (plaka konsolda elle işaretlenir).
+   */
+  PLAKA_PROVIDER: z.enum(['none', 'rekognition']).default('none'),
+  PLAKA_REGION: z.string().default('eu-central-1'),
+  PLAKA_ACCESS_KEY_ID: z.string().optional(),
+  PLAKA_SECRET_ACCESS_KEY: z.string().optional(),
   STAFF_REQUIRE_WORKSPACE: z
     .enum(['true', 'false'])
     .default('true')
@@ -332,9 +332,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     if (e.S3_SECRET_KEY === 'rengarenk-dev-secret' || e.S3_SECRET_KEY === 'CHANGE_ME') {
       throw new Error('Canlıda S3_SECRET_KEY geliştirme değeri olamaz');
     }
-    if (!e.CATALOG_SIGNING_KEY || !e.CATALOG_VERIFY_KEY) {
-      throw new Error('Canlıda CATALOG_SIGNING_KEY ve CATALOG_VERIFY_KEY gerekli');
-    }
   }
   if (e.STAFF_AUTH_PROVIDER === 'google' && !(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET)) {
     throw new Error('Google Workspace girişi için GOOGLE_CLIENT_ID ve GOOGLE_CLIENT_SECRET gerekli');
@@ -359,6 +356,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error('Meta Conversions API için META_PIXEL_ID ve META_CAPI_TOKEN gerekli');
   if (e.AI_PROVIDER === 'bedrock' && !(e.BEDROCK_ACCESS_KEY_ID && e.BEDROCK_SECRET_ACCESS_KEY))
     throw new Error('Bedrock için BEDROCK_ACCESS_KEY_ID ve BEDROCK_SECRET_ACCESS_KEY gerekli');
+  if (e.PLAKA_PROVIDER === 'rekognition' && !(e.PLAKA_ACCESS_KEY_ID && e.PLAKA_SECRET_ACCESS_KEY))
+    throw new Error('Plaka bulma için PLAKA_ACCESS_KEY_ID ve PLAKA_SECRET_ACCESS_KEY gerekli');
   if (e.AI_PROVIDER === 'vertex' && !e.VERTEX_SERVICE_ACCOUNT)
     throw new Error('Vertex AI için VERTEX_SERVICE_ACCOUNT gerekli');
   if (e.PUSH_PROVIDER === 'fcm' && !e.FCM_SERVICE_ACCOUNT)

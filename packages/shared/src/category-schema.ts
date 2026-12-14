@@ -249,6 +249,32 @@ export const BASE_FIELDS: readonly CategoryField[] = [
     scope: 'talep',
     help: 'Telefon numarası, IBAN veya bağlantı yazma; iletişim bilgilerin yalnızca izin ayarlarınla paylaşılır.',
   },
+  // Çok sütunlu katalog seçicisinin alternatif başına seçimleri (sahip kararı, 14 Aralık 2026; katalog.ts): motor
+  // (katalog anahtarı) ve araç (dosyadaki adı). Sihirbazda seçicide sorulur, ayrı soru olarak gösterilmez.
+  {
+    key: 'motor',
+    label: 'Motor',
+    type: 'select',
+    required: false,
+    filter: false,
+    hard: 'no',
+    weight: 0,
+    source: 'katalog',
+    step: 'ana_arac',
+    scope: 'alternatif',
+  },
+  {
+    key: 'arac',
+    label: 'Araç',
+    type: 'select',
+    required: false,
+    filter: false,
+    hard: 'no',
+    weight: 0,
+    source: 'katalog',
+    step: 'ana_arac',
+    scope: 'alternatif',
+  },
 ];
 export const BASE_FIELD_KEYS = BASE_FIELDS.map((f) => f.key);
 /** Taban alanlarda ağırlığı değişebilenler (Eşleştirme ayarı) */
@@ -514,11 +540,16 @@ export function diffDefinitions(
 
 // ── Talep doğrulayıcı ─────────────────────────────────────────
 
+/**
+ * Katalog alanı: marka ve model anahtarları (motor eski taleplerde). Katalog dosyası henüz yüklenmemiş kategoride
+ * marka ve model elle yazılır (`elle`; sahip kararı, 14 Aralık 2026): o zaman `make` ve `series` yazılan adlardır.
+ */
 const catalogValue = z
   .object({
     make: z.string().trim().min(1).max(200),
     series: z.string().trim().min(1).max(200).optional(),
     model: z.string().trim().min(1).max(200).optional(),
+    elle: z.literal(true).optional(),
   })
   .strict();
 const locationValue = z

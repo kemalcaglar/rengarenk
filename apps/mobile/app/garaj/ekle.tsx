@@ -12,6 +12,7 @@ import {
   garageVehicleSchema,
   ILLER,
   ilBul,
+  type KatalogSutunu,
   radii,
 } from '@rengarenk/shared';
 import * as DocumentPicker from 'expo-document-picker';
@@ -22,10 +23,11 @@ import { Alert, Image, Pressable, ScrollView, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FotoGoruntuleyici } from '../../components/foto';
 import { Ikon } from '../../components/ikon';
+import { KatalogSecici } from '../../components/katalog-secici';
 import { T, TInput } from '../../components/t';
 import { girdiStil, kartStil, ParcaSecimi, Secici } from '../../components/talep/ortak';
 import { API } from '../../lib/api';
-import { useKatalog } from '../../lib/katalog';
+import { useKatalogVar } from '../../lib/katalog';
 import { useKategoriler } from '../../lib/kategoriler';
 import { IstekHatasi, useOturum } from '../../lib/oturum';
 
@@ -149,7 +151,10 @@ export default function GarajaEkle() {
   }, [p.id, istek]);
 
   const set = <K extends keyof Veri>(k: K, x: Veri[K]) => setV((o) => ({ ...o, [k]: x }));
-  const k = useKatalog(v.kategori, v.marka ? { make: v.marka, series: v.seri, model: v.model } : undefined);
+  const katalogVar = useKatalogVar(v.kategori);
+  // "Fark etmez" denen sütunlar ve seçilen araç (araçta saklanmaz; seçici sıradaki sütuna geçer)
+  const [farketmez, setFarketmez] = useState<KatalogSutunu[]>([]);
+  const [arac, setArac] = useState<string | undefined>();
   const il = ilBul(v.il);
 
   async function calis(ad: string, fn: () => Promise<unknown>) {
@@ -342,8 +347,10 @@ export default function GarajaEkle() {
                   etiket="Araç türü"
                   deger={v.kategori}
                   secenekler={kategoriler.map((c) => ({ key: c.slug, ad: c.name }))}
-                  onSec={(x) =>
-                    x &&
+                  onSec={(x) => {
+                    if (!x) return;
+                    setFarketmez([]);
+                    setArac(undefined);
                     setV((o) => ({
                       ...o,
                       kategori: x,
@@ -352,87 +359,89 @@ export default function GarajaEkle() {
                       model: undefined,
                       kasa: undefined,
                       paket: undefined,
-                    }))
-                  }
+                    }));
+                  }}
                 />
               </Etiketli>
-              <Etiketli ad="Marka">
-                <Secici
-                  etiket="Marka"
-                  deger={v.marka}
-                  secenekler={(k.makes ?? []).map((m) => ({ key: m.key, ad: m.name }))}
-                  onSec={(x) =>
-                    setV((o) => ({
-                      ...o,
-                      marka: x,
-                      seri: undefined,
-                      model: undefined,
-                      kasa: undefined,
-                      paket: undefined,
-                    }))
-                  }
-                />
-              </Etiketli>
-              <Etiketli ad="Seri">
-                <Secici
-                  etiket="Seri"
-                  deger={v.seri}
-                  disabled={!k.series?.length}
-                  secenekler={(k.series ?? []).map((m) => ({ key: m.key, ad: m.name }))}
-                  onSec={(x) =>
-                    setV((o) => ({ ...o, seri: x, model: undefined, kasa: undefined, paket: undefined }))
-                  }
-                />
-              </Etiketli>
-              <Etiketli ad="Motor">
-                <Secici
-                  etiket="Motor"
-                  deger={v.model}
-                  disabled={!k.models?.length}
-                  secenekler={(k.models ?? []).map((m) => ({ key: m.key, ad: m.name }))}
-                  onSec={(x) => set('model', x)}
-                />
-              </Etiketli>
-              <Etiketli ad="Kasa">
-                <Secici
-                  etiket="Kasa"
-                  deger={v.kasa}
-                  disabled={!k.kusaklar.length}
-                  secenekler={k.kusaklar.map((x) => ({ key: x.value, ad: `${x.label} (${x.alt})` }))}
-                  onSec={(x) => set('kasa', x)}
-                />
-              </Etiketli>
-              <Etiketli ad="Paket">
-                <Secici
-                  etiket="Paket"
-                  deger={v.paket}
-                  disabled={!k.paketler.length}
-                  secenekler={k.paketler.map((x) => ({ key: x.key, ad: x.name }))}
-                  onSec={(x) => set('paket', x)}
-                />
-              </Etiketli>
-              <Etiketli ad="Model yılı">
-                <TInput
-                  keyboardType="number-pad"
-                  value={v.yil ? String(v.yil) : ''}
-                  onChangeText={(x) => set('yil', sayi(x))}
-                  style={girdiStil}
-                />
-              </Etiketli>
+              {katalogVar === false ? (
+                <>
+                  <Etiketli ad="Marka">
+                    <TInput
+                      value={v.markaAd ?? ''}
+                      onChangeText={(x) => set('markaAd', x)}
+                      style={girdiStil}
+                    />
+                  </Etiketli>
+                  <Etiketli ad="Model">
+                    <TInput
+                      value={v.modelAd ?? ''}
+                      onChangeText={(x) => set('modelAd', x)}
+                      style={girdiStil}
+                    />
+                  </Etiketli>
+                  <Etiketli ad="Model yılı">
+                    <TInput
+                      keyboardType="number-pad"
+                      value={v.yil ? String(v.yil) : ''}
+                      onChangeText={(x) => set('yil', sayi(x))}
+                      style={girdiStil}
+                    />
+                  </Etiketli>
+                  <Etiketli ad="Yakıt">
+                    <Secici
+                      etiket="Yakıt"
+                      deger={v.yakit}
+                      secenekler={[...FUELS]}
+                      onSec={(x) => set('yakit', x as Veri['yakit'])}
+                    />
+                  </Etiketli>
+                </>
+              ) : (
+                <Etiketli ad="Araç" tam>
+                  {katalogVar === null ? (
+                    <T style={{ fontSize: 13, color: colors.muted }}>Yükleniyor…</T>
+                  ) : (
+                    <KatalogSecici
+                      kategori={v.kategori}
+                      tekYil
+                      secim={{
+                        ...(v.marka ? { marka: v.marka } : {}),
+                        ...(v.seri ? { model: v.seri } : {}),
+                        ...(v.marka && v.seri && v.yil
+                          ? { yil: { min: Number(v.yil), max: Number(v.yil) } }
+                          : {}),
+                        ...(v.yakit ? { yakit: v.yakit } : {}),
+                        ...(v.kasa ? { kasa: v.kasa } : {}),
+                        ...(v.model ? { motor: v.model } : {}),
+                        ...(v.paket ? { versiyon: v.paket } : {}),
+                        ...(arac ? { arac } : {}),
+                        ...(farketmez.length ? { farketmez } : {}),
+                      }}
+                      onChange={(s, ek) => {
+                        setFarketmez(s.farketmez ?? []);
+                        setArac(s.arac);
+                        setV((o) => ({
+                          ...o,
+                          marka: s.marka,
+                          seri: s.model,
+                          yil: s.yil?.min ?? 0,
+                          yakit: s.yakit as Veri['yakit'],
+                          kasa: s.kasa,
+                          model: s.motor,
+                          paket: s.versiyon,
+                          ...(s.arac && ek.vites ? { vites: ek.vites as Veri['vites'] } : {}),
+                        }));
+                      }}
+                    />
+                  )}
+                </Etiketli>
+              )}
               <Etiketli ad="Kilometre">
                 <TInput
                   keyboardType="number-pad"
                   value={binlik(Number(v.km))}
                   onChangeText={(x) => set('km', sayi(x))}
                   style={girdiStil}
-                />
-              </Etiketli>
-              <Etiketli ad="Yakıt">
-                <Secici
-                  etiket="Yakıt"
-                  deger={v.yakit}
-                  secenekler={[...FUELS]}
-                  onSec={(x) => set('yakit', x as Veri['yakit'])}
                 />
               </Etiketli>
               <Etiketli ad="Vites">

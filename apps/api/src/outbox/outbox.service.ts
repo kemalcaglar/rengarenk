@@ -66,11 +66,8 @@ export type EventType =
   | 'onay.suresi_doldu'
   // Ayarlar (T13): özellik anahtarı veya bakım modu değişti
   | 'ayar.degisti'
-  // Katalog hattı (Teknik tasarım §5, Karar 33)
+  // Katalog (sahip kararı, 14 Aralık 2026: sahibin dosyası; docs/KATALOG-YENI.md)
   | 'katalog.guncellendi'
-  | 'katalog.reddedildi'
-  | 'katalog.kaynak_gecikti'
-  | 'katalog.ad_esleme'
   | 'katalog.fotograf_degisti'
   | 'katalog.teknik_bildirildi'
   /** Ajanın teknik özellik kontrolü sırada (sahip kararı, 7 Aralık 2026) */

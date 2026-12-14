@@ -54,7 +54,7 @@ interface Yanit {
   filtreler: {
     marka: { key: string; ad: string; n: number }[];
     seri: { key: string; ad: string; n: number }[];
-    makyaj: { key: string; n: number }[];
+    kasa: { ad: string; n: number }[];
     paket: { ad: string; n: number }[];
     il: { ad: string; n: number }[];
   };
@@ -121,7 +121,7 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
   const marka = tek(q.marka);
   const markaAd = y?.filtreler.marka.find((m) => m.key === marka)?.ad;
   const seriler = dizi(q.seri);
-  const makyaj = dizi(q.makyaj);
+  const kasa = dizi(q.kasa);
   const paket = dizi(q.paket);
   const metin = tek(q.q);
   const baslik = metin
@@ -131,7 +131,7 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
       : 'Tüm talepler';
   const aktif = [
     ...seriler.map((s) => y?.filtreler.seri.find((x) => x.key === s)?.ad ?? s),
-    ...makyaj.map((m) => (m === 'makyajsiz' ? 'Makyajsız' : 'Makyajlı')),
+    ...kasa,
     ...paket,
     tek(q.il),
     tek(q.yilMin) || tek(q.yilMax)
@@ -262,18 +262,22 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
               </>
             ) : null}
 
-            <h2 className={css.baslik}>Kasa ve makyaj</h2>
-            <div className={css.isaretler}>
-              {(['makyajsiz', 'makyajli'] as const).map((k) => (
-                <Isaret key={k} name="makyaj" value={k} on={makyaj.includes(k)}>
-                  {k === 'makyajsiz' ? 'Makyajsız' : 'Makyajlı'}
-                </Isaret>
-              ))}
-            </div>
+            {(y?.filtreler.kasa.length ?? 0) > 0 ? (
+              <>
+                <h2 className={css.baslik}>Kasa</h2>
+                <div className={css.isaretler}>
+                  {y?.filtreler.kasa.map((k) => (
+                    <Isaret key={k.ad} name="kasa" value={k.ad} on={kasa.includes(k.ad)}>
+                      {k.ad} <span className={css.soluk}>({k.n})</span>
+                    </Isaret>
+                  ))}
+                </div>
+              </>
+            ) : null}
 
             {(y?.filtreler.paket.length ?? 0) > 0 ? (
               <>
-                <h2 className={css.baslik}>Donanım paketi</h2>
+                <h2 className={css.baslik}>Versiyon</h2>
                 <div className={css.isaretler}>
                   {y?.filtreler.paket.slice(0, 12).map((p) => (
                     <Isaret key={p.ad} name="paket" value={p.ad} on={paket.includes(p.ad)}>

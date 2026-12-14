@@ -271,8 +271,6 @@ describe('yönetim girişi ayarları', () => {
     GOOGLE_CLIENT_SECRET: 's',
     STAFF_SECRET_KEY: 'y'.repeat(32),
     MESSAGE_SECRET_KEY: 'm'.repeat(32),
-    CATALOG_SIGNING_KEY: 'imza',
-    CATALOG_VERIFY_KEY: 'dogrulama',
     S3_ACCESS_KEY: 'canli-erisim',
     S3_SECRET_KEY: 'z'.repeat(40),
     USER_AUTH_PROVIDER: 'none',
@@ -285,7 +283,6 @@ describe('yönetim girişi ayarları', () => {
     expect(() => loadEnv({ ...prod, STAFF_SECRET_KEY: '' })).toThrow('STAFF_SECRET_KEY');
     expect(() => loadEnv({ ...prod, MESSAGE_SECRET_KEY: '' })).toThrow('MESSAGE_SECRET_KEY');
     expect(() => loadEnv({ ...prod, STAFF_REQUIRE_WORKSPACE: 'false' })).toThrow('Workspace şartı');
-    expect(() => loadEnv({ ...prod, CATALOG_VERIFY_KEY: '' })).toThrow('CATALOG_');
     expect(() => loadEnv({ ...prod, S3_SECRET_KEY: '' })).toThrow('S3_SECRET_KEY');
     // Üye girişi (Karar 18): canlıda sahte Google ve Apple yok; Google için istemci, WhatsApp için jeton gerekir
     expect(() => loadEnv({ ...prod, USER_AUTH_PROVIDER: 'fake' })).toThrow('sahte Google girişi');

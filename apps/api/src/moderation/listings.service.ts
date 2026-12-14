@@ -27,7 +27,6 @@ import {
   type VehicleAction,
 } from '@rengarenk/shared';
 import { AuditService } from '../audit/audit.service.js';
-import { galeriFotoGeriCek } from '../catalog/galeri-foto.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { GarageService } from '../garage/garage.service.js';
 import { OutboxService } from '../outbox/outbox.service.js';
@@ -571,8 +570,6 @@ export class ListingsService {
             data: { status: 'PASSIVE', passiveAt: now, staffRemovedAt: now, staffRemovedNote: b.gerekce },
           });
           await this.outbox.add(tx, 'portfoy.kalkti', { vehicleId: v.id });
-          // Kaldırılan aracın fotoğrafı katalogda temsilî görsel olarak kalmaz (Karar 34)
-          await galeriFotoGeriCek(tx, { vehicleId: v.id });
           if (bildir)
             await this.outbox.add(tx, 'ilan.kaldirildi', { tur: 'arac', id: v.id, gerekce: b.gerekce });
           await this.kaydet(
@@ -896,8 +893,6 @@ export class ListingsService {
       if (!p) throw new NotFoundException('Fotoğraf bulunamadı');
       await this.db.$transaction(async (tx) => {
         await tx.portfolioPhoto.delete({ where: { id: photoId } });
-        // Silinen fotoğraf katalogda temsilî görselse geri çekilir (Karar 34)
-        await galeriFotoGeriCek(tx, { photoId });
         const kalan = await tx.portfolioPhoto.findMany({
           where: { vehicleId: p.vehicleId },
           orderBy: { sort: 'asc' },

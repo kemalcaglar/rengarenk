@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ApiHatasi, istek, useGiris } from '../../../lib/istemci';
 import css from './talepler.module.css';
 
-const COKLU = new Set(['seri', 'makyaj', 'paket']);
+const COKLU = new Set(['seri', 'kasa', 'paket']);
 const DISARIDA = new Set(['sayfa', 'sira', 'boyut']);
 
 /** Aramayı kaydet (Liste.dc.html, Karar 30): kayıtlıysa yeşil "Arama kaydedildi"; ikinci basış kaydı siler. */

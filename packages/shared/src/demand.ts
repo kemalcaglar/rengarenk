@@ -164,7 +164,7 @@ export const demandSearchQuerySchema = z
     marka: z.string().max(200).optional(),
     seri: liste,
     model: z.string().max(200).optional(),
-    makyaj: liste,
+    kasa: liste,
     paket: liste,
     yilMin: sayi,
     yilMax: sayi,

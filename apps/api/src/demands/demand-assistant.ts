@@ -216,6 +216,19 @@ export class DemandAssistant {
       { alanlar: veri.alanlar ?? {}, alternatifler: veri.alternatifler?.length ? veri.alternatifler : [{}] },
       oneri,
     );
+    // Yeni katalogda (sahip kararı, 14 Aralık 2026) talep alanında yalnızca marka ve model durur; bulunan motor
+    // ilk alternatifin `motor` seçimidir (seçici yılı sorduktan sonra daraltır)
+    const anaModel = yeni.alanlar.model as Model | undefined;
+    let tasinanMotor: string | null = null;
+    if (anaModel?.model) {
+      const { model: motor, ...markaModel } = anaModel;
+      yeni.alanlar.model = markaModel;
+      const a0 = yeni.alternatifler[0] ?? {};
+      if (!a0.motor) {
+        yeni.alternatifler[0] = { ...a0, motor };
+        tasinanMotor = motor;
+      }
+    }
     if (yazilan.length)
       await this.demands.update(userId, id, {
         data: yeni as unknown as Parameters<DemandService['update']>[2]['data'],
@@ -230,6 +243,13 @@ export class DemandAssistant {
         ),
       })),
     );
+    if (tasinanMotor) {
+      const m = await this.db.catalogModel.findUnique({
+        where: { key: tasinanMotor },
+        select: { name: true },
+      });
+      if (m) doldurulan.push({ alan: 'Motor', deger: m.name });
+    }
     const dolu = (f: CategoryField) => {
       const v = f.scope === 'talep' ? yeni.alanlar[f.key] : yeni.alternatifler[0]?.[f.key];
       return v !== undefined && v !== null && v !== '';

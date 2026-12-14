@@ -77,7 +77,9 @@ describe('kullanıcı tarafı yapay zekâ (Karar 42)', () => {
     const harita = Object.fromEntries(
       r.body.doldurulan.map((x: { alan: string; deger: string }) => [x.alan, x.deger]),
     );
-    expect(harita['Marka, seri, model']).toBe('BMW 3 Serisi 320i');
+    // Yeni katalogda (14 Aralık 2026) motor ilk alternatifin seçimidir
+    expect(harita['Marka, seri, model']).toBe('BMW 3 Serisi');
+    expect(harita.Motor).toBe('320i');
     expect(harita['Model yılı']).toBe('en az 2019');
     expect(harita.Bütçe).toBe('en çok 1.500.000 TL');
     expect(harita.Yakıt).toBe('Dizel');
@@ -89,9 +91,9 @@ describe('kullanıcı tarafı yapay zekâ (Karar 42)', () => {
     expect(taslak.body.data.alanlar.model).toEqual({
       make: 'bmw',
       series: 'bmw/3-serisi',
-      model: 'bmw/3-serisi/320i',
     });
     expect(taslak.body.data.alternatifler[0]).toMatchObject({
+      motor: 'bmw/3-serisi/320i',
       yil: { min: 2019 },
       butce: { max: 1_500_000 },
       km: 100_000,

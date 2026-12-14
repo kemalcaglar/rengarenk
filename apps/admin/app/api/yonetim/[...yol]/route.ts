@@ -19,6 +19,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ yol: string[] }
   const body = req.method === 'GET' ? undefined : await req.arrayBuffer();
   const hasBody = body !== undefined && body.byteLength > 0;
   const fileName = req.headers.get('x-dosya-adi');
+  const fileSize = req.headers.get('x-dosya-boyut');
   const res = await fetch(`${API}/staff/${yol.map(encodeURIComponent).join('/')}${req.nextUrl.search}`, {
     method: req.method,
     headers: {
@@ -26,6 +27,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ yol: string[] }
       authorization: `Bearer ${token}`,
       ...(hasBody ? { 'content-type': req.headers.get('content-type') ?? 'application/json' } : {}),
       ...(fileName ? { 'x-dosya-adi': fileName } : {}),
+      ...(fileSize ? { 'x-dosya-boyut': fileSize } : {}),
     },
     body: hasBody ? body : undefined,
     cache: 'no-store',

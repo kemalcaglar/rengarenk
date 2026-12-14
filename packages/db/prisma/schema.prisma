@@ -644,7 +644,7 @@ model FeatureTester {
 // Her kaydın doğal bir anahtarı vardır ("bmw", "bmw/3-serisi", "bmw/3-serisi/320i"); aylık içe aktarma bu
 // anahtarlarla günceller. Kaynaktan düşen hiçbir kayıt silinmez (Karar 33). Kasko bedeli hiçbir tabloda tutulmaz.
 
-/// Katalog veri kaynağı: TSB, açık veri setleri, Commons. Konsoldaki "Katalog kaynakları" ekranı bunu izler.
+/// Katalog veri kaynağı. 14 Aralık 2026'dan beri tek kaynak `sahip` (sahibin elle derlediği dosyalar; docs/KATALOG-YENI.md).
 model CatalogSource {
   key           String    @id
   name          String
@@ -710,116 +710,31 @@ model CatalogMake {
   models   CatalogModel[]
   trims    CatalogTrim[]
   variants CatalogVariant[]
-  lineup   CatalogLineup[]
 
   @@map("catalog_makes")
 }
 
-/// Seri (BMW 3 Serisi, VW Golf). Motosiklet ve ATV'de seri katmanı yoktur.
+/// Dosyadaki Model (Renault Clio, BMW 3 Serisi).
 model CatalogSeries {
-  id               String    @id @db.Uuid
-  key              String    @unique
-  makeId           String    @map("make_id") @db.Uuid
-  name             String
+  id         String   @id @db.Uuid
+  key        String   @unique
+  makeId     String   @map("make_id") @db.Uuid
+  name       String
   /// Bu serinin tiplerinin girdiği kategoriler (Karar 19 sözlüğü)
-  categories       String[]
-  /// Wikimedia Commons kategorisi (model geneli fotoğraf adayları; sahip isteği, 17 Kasım 2026) ve son bakılma
-  commonsCategory  String?   @map("commons_category")
-  commonsCheckedAt DateTime? @map("commons_checked_at") @db.Timestamptz(3)
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  categories String[]
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  make        CatalogMake         @relation(fields: [makeId], references: [id])
-  models      CatalogModel[]
-  trims       CatalogTrim[]
-  variants    CatalogVariant[]
-  generations CatalogGeneration[]
-  lineup      CatalogLineup?
-  images      CatalogImage[]
+  make          CatalogMake      @relation(fields: [makeId], references: [id])
+  models        CatalogModel[]
+  trims         CatalogTrim[]
+  variants      CatalogVariant[]
+  catalogPhotos CatalogPhoto[]
 
   @@index([makeId])
   @@map("catalog_series")
 }
 
-/// Rengarenk ana listesi (sahip kararı, 16 Kasım 2026): Türkiye'de otomobil ve SUV olarak bulunan seriler ve
-/// model yılları. Kaynak `ana` (packages/catalog/src/ana-liste). Bu kategorilerde seri seçeneklerini ve yıllarını
-/// belirler; vehicle-makes-models kayıtları yalnızca listedeki serilerde görünür. Liste sürümü değişince yeniden yazılır.
-model CatalogLineup {
-  seriesId   String   @id @map("series_id") @db.Uuid
-  makeId     String   @map("make_id") @db.Uuid
-  categories String[]
-  years      Int[]
-  version    String
-  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  series CatalogSeries @relation(fields: [seriesId], references: [id])
-  make   CatalogMake   @relation(fields: [makeId], references: [id])
-
-  @@index([makeId])
-  @@map("catalog_lineup")
-}
-
-/// ADEME araç onay sürümü (Fransa; Karar 33, sahip isteği 16 Kasım 2026): güç, vites, tüketim, CO2, ağırlık. Türkiye'de
-/// hangi sürümün satıldığını TSB belirler; bu kayıtlar yalnızca eşleşen tipin teknik değerlerini verir. Silinmez, güncellenir.
-model CatalogSpec {
-  id             String   @id @db.Uuid
-  source         String
-  sourceKey      String   @map("source_key")
-  /// Dosyanın yayın yılı (o yıl satışta olan sürümler)
-  year           Int
-  makeName       String   @map("make_name")
-  seriesName     String?  @map("series_name")
-  /// teknikAnahtar(marka, seri): eşleştirmede aranan anahtar
-  matchKey       String   @map("match_key")
-  description    String
-  fuel           String?
-  powerKw        Int?     @map("power_kw")
-  powerHp        Int?     @map("power_hp")
-  engineL        Float?   @map("engine_l")
-  gearbox        String?
-  gears          Int?
-  consumptionMin Float?   @map("consumption_min")
-  consumptionMax Float?   @map("consumption_max")
-  co2Min         Int?     @map("co2_min")
-  co2Max         Int?     @map("co2_max")
-  weightMin      Int?     @map("weight_min")
-  weightMax      Int?     @map("weight_max")
-  euro           String?
-  /// Birleşen onay satırı (CNIT) sayısı
-  rowCount       Int      @map("row_count")
-  /// Motor kaydında (vehicle-makes-models) neslin bitiş yılı; ADEME'de boş (tek yıl)
-  yearEnd        Int?     @map("year_end")
-  /// Çekiş (onden, arkadan, 4x4) ve kasa tipi (sedan, station_wagon …); motor kayıtlarında
-  drive          String?
-  body           String?
-  /// Ayrıntı (0-100, azami hız, tork, ölçüler, depo, bagaj, lastik, fren …); motor kayıtlarında
-  details        Json     @default("{}")
-  version        String
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  @@unique([source, sourceKey])
-  @@index([matchKey])
-  @@map("catalog_specs")
-}
-
-/// Tipin teknik özeti, kaynak başına (ademe, vmm, tsb: adındaki çekiş ve kasa); catalog_specs eşleşmesinden türetilir,
-/// her eşleştirmede yeniden yazılır. Gösterimde açık kaynakların satırları birleşir (kapatılan kaynağınki düşer).
-model CatalogVariantSpec {
-  variantId String   @map("variant_id") @db.Uuid
-  source    String
-  /// TeknikOzet (packages/catalog/src/ademe.ts)
-  summary   Json
-  /// Eşleştirme imzası: hangi sürümle üretildi
-  signature String
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  variant CatalogVariant @relation(fields: [variantId], references: [id])
-
-  @@id([variantId, source])
-  @@map("catalog_variant_specs")
-}
-
-/// Model: motor sürümü (BMW 320i, VW 1.0 TSI, Mercedes C 200 d)
+/// Dosyadaki Motor (Clio 1.0 TCe, BMW 320i); anahtar modelin altında
 model CatalogModel {
   id        String   @id @db.Uuid
   key       String   @unique
@@ -880,40 +795,6 @@ model CatalogSpecOverride {
   @@map("catalog_spec_overrides")
 }
 
-/// Ajanın teknik özellik kontrolü (sahip kararı, 7 Aralık 2026): yayına giren talebin aracı (motor sürümü, paket, vites,
-/// yıllar) bir kez web araştırmasıyla kontrol edilir; yanlış ya da eksik değer elle düzeltme kaydı olarak yazılır
-/// (`override_id`). Aynı araç ikinci kez kontrol edilmez (`key`). Kişisel veri yoktur. Araştırma 7 Aralık 2026'da
-/// kaldırıldı (sahip kararı: teknik özellik ve donanım elle girilir); tablo eski kayıtlar ve geri alma için durur.
-model CatalogSpecCheck {
-  id         String    @id @db.Uuid
-  /// model|paket|vites|yılBaş-yılSon
-  key        String    @unique
-  modelId    String    @map("model_id") @db.Uuid
-  trimId     String?   @map("trim_id") @db.Uuid
-  gearbox    String?
-  yearFrom   Int?      @map("year_from")
-  yearTo     Int?      @map("year_to")
-  /// Konsolda gösterilen araç adı ("Renault Megane 1.3 TCe 140 · Touch · Otomatik · 2016–2020")
-  title      String
-  /// Kontrolü başlatan ilk talep
-  demandId   String?   @map("demand_id") @db.Uuid
-  /// bekliyor | dogru | duzeltildi | bulunamadi | yapilamadi | geri_alindi
-  status     String    @default("bekliyor")
-  /// Değişen alanlar: [{ alan, ad, once, sonra }] ve gizlenen satırlar
-  changes    Json?
-  /// Kaynak bağlantıları: [{ url, alan }]
-  sources    Json?
-  note       String?
-  overrideId String?   @map("override_id") @db.Uuid
-  attempts   Int       @default(0)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  checkedAt  DateTime? @map("checked_at") @db.Timestamptz(3)
-
-  @@index([status, createdAt])
-  @@index([modelId])
-  @@map("catalog_spec_checks")
-}
-
 /// Kullanıcının "Teknik özellik yanlış" bildirimi (sahip isteği, 17 Kasım 2026): talep sayfasının teknik sekmesinden;
 /// konsolda Katalog › Teknik özellikler kuyruğuna düşer. Bir kullanıcının aynı talepte aynı sürüm için tek açık bildirimi.
 model CatalogSpecReport {
@@ -941,7 +822,7 @@ model CatalogSpecReport {
   @@map("catalog_spec_reports")
 }
 
-/// Donanım paketi (Karar 32): BMW M Sport, VW Highline, Renault Joy. Seri düzeyinde tutulur.
+/// Dosyadaki Versiyon (Joy, Touch, M Sport); anahtar motorun altında, `seriesId` modeli gösterir
 model CatalogTrim {
   id        String   @id @db.Uuid
   key       String   @unique
@@ -959,175 +840,91 @@ model CatalogTrim {
   @@map("catalog_trims")
 }
 
-/// Kasa kuşağı (nesil): ör. BMW 3 Serisi Sedan 1998–2002. Kaynağıyla tutulur; açık kaynaklardan gelir (Karar 32–33).
-model CatalogGeneration {
-  id              String   @id @db.Uuid
-  key             String   @unique
-  seriesId        String   @map("series_id") @db.Uuid
-  source          String
-  name            String
-  /// Nesil kodu (ör. E46, G20); açık kaynaklardan (Wikidata) gelince dolar
-  code            String?
-  startYear       Int      @map("start_year")
-  endYear         Int?     @map("end_year")
-  /// Kasa tipi (Sedan, Station wagon …); vehicle-makes-models kuşağı kasa başına ayrı verir. Kod satırında boş.
-  body            String?
-  /// 0: makyajsız, 1: ilk makyaj, 2: ikinci makyaj; bilinmiyorsa boş (Wikidata kodu eşleşince dolar)
-  facelift        Int?
-  /// Kod satırının Wikidata kimliği (Q…); kuşak satırına eşleşince kopyalanır
-  wikidataId      String?  @map("wikidata_id")
-  /// Wikimedia Commons kategorisi (Karar 34: fotoğraf adayları buradan aranır)
-  commonsCategory String?  @map("commons_category")
-  /// Yılların alındığı yer (ör. İngilizce Vikipedi maddesi ve sürüm numarası)
-  yearsSource     String?  @map("years_source")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+/// Araç fotoğrafı (sahip kararı, 14 Aralık 2026; Karar 34): konsoldan elle yüklenir, modele (isteğe bağlı yıl aralığı ve
+/// kasa) bağlanır. Yüklenince logo otomatik basılır, plaka otomatik bulanıklaşır (`storage_key`); özgün dosya ayrıca
+/// saklanır (`original_key`), bulanık alan elle düzeltilebilir. Kaldırılan fotoğraf silinmez, durumu değişir.
+model CatalogPhoto {
+  id          String    @id @db.Uuid
+  seriesId    String    @map("series_id") @db.Uuid
+  yearFrom    Int?      @map("year_from")
+  yearTo      Int?      @map("year_to")
+  /// Dosyadaki kasa ("Hatchback/5"); boşsa bütün kasalar
+  kasa        String?
+  storageKey  String    @map("storage_key")
+  originalKey String    @map("original_key")
+  width       Int
+  height      Int
+  sha256      String
+  /// Bulanıklaştırılan alanlar (0–1 oranlarıyla x, y, w, h)
+  blurAreas   Json?     @map("blur_areas")
+  /// Otomatik plaka bulma: bulundu | bulunamadi | kapali (yazı tanıma kapalı ya da hata)
+  plateAuto   String    @map("plate_auto")
+  /// aktif | kaldirildi
+  status      String    @default("aktif")
+  createdBy   String    @map("created_by") @db.Uuid
+  removedBy   String?   @map("removed_by") @db.Uuid
+  removedAt   DateTime? @map("removed_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  series   CatalogSeries    @relation(fields: [seriesId], references: [id])
-  variants CatalogVariant[]
-  images   CatalogImage[]
+  series CatalogSeries @relation(fields: [seriesId], references: [id])
 
-  @@index([seriesId])
-  @@map("catalog_generations")
+  @@index([seriesId, status])
+  @@map("catalog_photos")
 }
 
-/// Nesil fotoğrafı (Karar 34): Wikimedia Commons'tan açık lisanslı gerçek fotoğraf. Sistem nesil kodunun Commons
-/// kategorisinden aday bulur, katalog sorumlusu seçer; seçilen fotoğrafın kopyası atfıyla SeaweedFS'e alınır.
-/// Yalnızca ticari kullanıma izin veren lisanslar (kamu malı, CC0, CC BY, CC BY-SA); NC ve ND alınmaz.
-model CatalogImage {
-  id                 String    @id @db.Uuid
-  /// Nesil kodu satırı (Wikidata kaynağı; kasa kuşakları kodla bu fotoğrafı paylaşır) ya da kodsuz kasa kuşağı.
-  /// Seri fotoğrafında boş (ikisinden biri dolu)
-  generationId       String?   @map("generation_id") @db.Uuid
-  /// Model geneli fotoğraf (sahip isteği, 17 Kasım 2026): nesil ya da kasa bilinmeyen talepler için; isteğe bağlı yıl
-  /// aralığıyla (talebin yıllarına en yakın olan gösterilir)
-  seriesId           String?   @map("series_id") @db.Uuid
-  yearFrom           Int?      @map("year_from")
-  yearTo             Int?      @map("year_to")
-  /// Commons dosya adı (File:… olmadan)
-  commonsFile        String    @map("commons_file")
-  /// Commons dosya sayfası
-  pageUrl            String    @map("page_url")
-  /// Özgün dosya adresi ve ölçüleri
-  sourceUrl          String    @map("source_url")
-  width              Int
-  height             Int
-  mime               String
-  /// Yazar (düz metin, HTML ayıklanmış) ve lisans
-  author             String
-  license            String
-  licenseUrl         String?   @map("license_url")
-  /// Sıralama puanı: büyüklük, yatay kadraj, dosya adındaki ipuçları (ön, iç mekân, motor …)
-  score              Int       @default(0)
-  /// aday | secildi | reddedildi | geri_alindi (galeri izni kalktı) | kaldirildi (seçili fotoğraf konsoldan kaldırıldı)
-  status             String    @default("aday")
-  /// Seçilince depodaki kopyanın anahtarı ve özeti (plaka bulanıklaştırıldıysa düzenlenmiş kopya)
-  storageKey         String?   @map("storage_key")
-  sha256             String?
-  /// Fotoğrafın temsil ettiği makyaj (Karar 34: nesil ve makyaj başına): 0 makyaj öncesi, 1 ilk makyaj, 2 ikinci;
-  /// boşsa nesil geneli. Nesil ve makyaj başına tek seçili fotoğraf
-  facelift           Int?
-  /// Plaka bulanıklaştırıldı (Karar 34): atıfta "düzenlendi" yazar, aynı lisansla yayınlanır
-  edited             Boolean   @default(false)
-  /// Düzenlemeden önceki kopya (geri almak için) ve bulanıklaştırılan alanlar (0–1 oranlarıyla x, y, w, h)
-  originalKey        String?   @map("original_key")
-  blurAreas          Json?     @map("blur_areas")
-  /// Kaynak (Karar 34): commons; yukleme (katalog sorumlusunun elle eklediği, kaynak/yazar/lisans zorunlu);
-  /// Commons'ta fotoğraf yoksa galeri (izin verilen portföy fotoğrafı, galeri adı atfıyla).
-  /// Galeri fotoğrafında commonsFile "galeri:<foto id>", author galeri adı, pageUrl galeri profili
-  origin             String    @default("commons")
-  /// Galeri fotoğrafı: kaynak portföy fotoğrafı, aracı ve galeri hesabı (izin kalkınca fotoğraf geri çekilir)
-  portfolioPhotoId   String?   @map("portfolio_photo_id") @db.Uuid
-  portfolioVehicleId String?   @map("portfolio_vehicle_id") @db.Uuid
-  galleryAccountId   String?   @map("gallery_account_id") @db.Uuid
-  decidedBy          String?   @map("decided_by") @db.Uuid
-  decidedAt          DateTime? @map("decided_at") @db.Timestamptz(3)
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  generation CatalogGeneration? @relation(fields: [generationId], references: [id])
-  series     CatalogSeries?     @relation(fields: [seriesId], references: [id])
-
-  @@unique([generationId, commonsFile])
-  @@unique([seriesId, commonsFile])
-  @@index([status])
-  @@index([seriesId])
-  @@index([portfolioVehicleId])
-  @@map("catalog_images")
-}
-
-/// Ad eşleme (Teknik tasarım §5, Karar 33): bir kaynaktaki seri yazımı katalogdaki seriye bağlanır
-/// (vehicle-makes-models "Focus CC" → Ford Focus, TSB "Touraeg" → Touareg). Kural önerir, katalog sorumlusu onaylar.
-/// Onaylanan eşleme içe aktarmada uygulanır ve var olan tipler hedef seriye taşınır. Kayıtlar silinmez.
-model CatalogAlias {
-  id        String    @id @db.Uuid
-  /// Kaynak anahtarı (tsb, vmm, wikidata); "*" bütün kaynaklar
-  source    String
-  /// Kaynaktaki seri anahtarı (ör. ford/focus-cc)
-  fromKey   String    @map("from_key")
-  /// Kaynaktaki yazım, olduğu gibi
-  fromName  String    @map("from_name")
-  /// Hedef seri anahtarı (ör. ford/focus)
-  toKey     String    @map("to_key")
-  /// onerildi | onaylandi | reddedildi
-  status    String    @default("onerildi")
-  /// kural (sistem önerdi) | elle (çalışan ekledi) | ajan
-  method    String
-  /// Önerinin gerekçesi: "önek", "yazım farkı", "bitişik yazım" …
-  reason    String?
-  /// Kaynak seride kaç tip var (önceliklendirme için)
-  variants  Int       @default(0)
-  createdBy String?   @map("created_by") @db.Uuid
-  decidedBy String?   @map("decided_by") @db.Uuid
-  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  @@unique([source, fromKey])
-  @@index([status])
-  @@map("catalog_aliases")
-}
-
-/// Kaynaktaki bir araç tipi (TSB'de bir satır). Kaynağı ve kimliği saklanır; TSB kayıtları ayrılabilir (Karar 33).
+/// Katalog dosyasındaki bir araç (sahip kararı, 14 Aralık 2026; docs/KATALOG-YENI.md): yıl hariç bütün sütunları aynı
+/// olan satırlar tek tiptir, yılları `years`'ta. Değerler dosyadaki gibidir; dosyadan düşen tip silinmez, `in_latest`
+/// false olur ve seçicide görünmez.
 model CatalogVariant {
-  id           String   @id @db.Uuid
-  source       String
-  sourceKey    String   @map("source_key")
-  makeId       String   @map("make_id") @db.Uuid
-  seriesId     String?  @map("series_id") @db.Uuid
-  modelId      String   @map("model_id") @db.Uuid
-  trimId       String?  @map("trim_id") @db.Uuid
-  generationId String?  @map("generation_id") @db.Uuid
-  categories   String[]
-  body         String?
-  engineL      Float?   @map("engine_l")
-  powerHp      Int?     @map("power_hp")
-  powerKw      Int?     @map("power_kw")
-  fuel         String?
-  gearbox      String?
-  drive        String?
-  /// Makyajlı kasa (TSB tip adında BMW "LCI", Mercedes "FL")
-  facelift     Boolean  @default(false)
-  /// Tipin var olduğu model yılları
-  years        Int[]
-  /// Kaynaktaki yazımı, olduğu gibi
-  rawName      String   @map("raw_name")
-  confidence   String
-  /// Kaynağın son sürümünde var mı; düşenler silinmez, işaretlenir
-  inLatest     Boolean  @default(true) @map("in_latest")
-  firstVersion String   @map("first_version")
-  lastVersion  String   @map("last_version")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id              String   @id @db.Uuid
+  /// Kaynak: sahip (sahibin dosyası)
+  source          String
+  /// Yıl hariç sütunların özeti (packages/catalog `SahipTipi.kimlik`)
+  sourceKey       String   @map("source_key")
+  makeId          String   @map("make_id") @db.Uuid
+  /// Dosyadaki Model
+  seriesId        String?  @map("series_id") @db.Uuid
+  /// Dosyadaki Motor; boş olabilir (yalnızca marka ve modeli bilinen araç)
+  modelId         String?  @map("model_id") @db.Uuid
+  /// Dosyadaki Versiyon
+  trimId          String?  @map("trim_id") @db.Uuid
+  categories      String[]
+  /// Dosyadaki Kasa, olduğu gibi
+  kasa            String?
+  /// Talep şemasındaki kasa tipi (sedan, hatchback …); karşılığı yoksa boş
+  body            String?
+  bodyName        String?  @map("body_name")
+  fuel            String?
+  fuelName        String   @map("fuel_name")
+  gearbox         String?
+  gearboxName     String?  @map("gearbox_name")
+  powerHp         Int?     @map("power_hp")
+  engineCc        Int?     @map("engine_cc")
+  /// Üretim yılları, dosyadaki yazımla ("1979 - 1985") ve sayı olarak
+  production      String?
+  productionStart Int?     @map("production_start")
+  productionEnd   Int?     @map("production_end")
+  detail          String?
+  /// Model yılları (dosyadaki Yıl sütunu)
+  years           Int[]
+  /// Dosyadaki Araç
+  rawName         String?  @map("raw_name")
+  /// Son yüklenen dosyada var mı; düşenler silinmez, işaretlenir
+  inLatest        Boolean  @default(true) @map("in_latest")
+  firstVersion    String   @map("first_version")
+  lastVersion     String   @map("last_version")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  make       CatalogMake          @relation(fields: [makeId], references: [id])
-  series     CatalogSeries?       @relation(fields: [seriesId], references: [id])
-  model      CatalogModel         @relation(fields: [modelId], references: [id])
-  trim       CatalogTrim?         @relation(fields: [trimId], references: [id])
-  generation CatalogGeneration?   @relation(fields: [generationId], references: [id])
-  specs      CatalogVariantSpec[]
+  make   CatalogMake    @relation(fields: [makeId], references: [id])
+  series CatalogSeries? @relation(fields: [seriesId], references: [id])
+  model  CatalogModel?  @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  trim   CatalogTrim?   @relation(fields: [trimId], references: [id])
 
   @@unique([source, sourceKey])
   @@index([seriesId])
   @@index([modelId])
+  @@index([makeId])
   @@map("catalog_variants")
 }
 

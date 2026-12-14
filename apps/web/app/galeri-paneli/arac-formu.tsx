@@ -5,6 +5,7 @@ import {
   type Damage,
   FUELS,
   GEARBOXES,
+  type KatalogSutunu,
   PHOTO_MAX,
   PHOTO_MIN,
   type PortfolioVehicleInput,
@@ -14,8 +15,9 @@ import {
   type RuleResult,
 } from '@rengarenk/shared';
 import { useEffect, useRef, useState } from 'react';
+import { KatalogSecici } from '../../components/katalog-secici';
 import { type BoyaDegeri, BoyaSemasi } from '../../components/sihirbaz/boya';
-import { useKatalog } from '../../components/sihirbaz/katalog';
+import { useKatalogVar } from '../../components/sihirbaz/katalog';
 import { cx } from '../../lib/cx';
 import { API, dosyaYukle, istek } from '../../lib/istemci';
 import stil from './arac-formu.module.css';
@@ -101,10 +103,10 @@ export function AracFormu({
   const kat = kategoriler.find((c) => c.slug === v.kategori || c.children.some((x) => x.slug === v.kategori));
   const kok = kat?.slug ?? v.kategori;
   const katalogsuz = ['deniz', 'hava'].includes(kok);
-  const k = useKatalog(
-    katalogsuz ? undefined : kok,
-    v.marka ? { make: v.marka, series: v.seri, model: v.model } : undefined,
-  );
+  const katalogVar = useKatalogVar(katalogsuz ? undefined : kok);
+  const secicili = Boolean(katalogVar);
+  // "Fark etmez" denen sütunlar (araçta değer yazılmaz; seçici sıradaki sütuna geçer)
+  const [farketmez, setFarketmez] = useState<KatalogSutunu[]>([]);
   const kurallar = (() => {
     const r = portfolioVehicleSchema.safeParse(v);
     return r.success
@@ -198,7 +200,7 @@ export function AracFormu({
                 ))}
               </select>
             </Alan>
-            {katalogsuz ? (
+            {secicili ? null : (
               <>
                 <Alan id="k-marka" ad="Marka">
                   <input
@@ -216,146 +218,70 @@ export function AracFormu({
                     className={stil.girdi1}
                   />
                 </Alan>
-              </>
-            ) : (
-              <>
-                <Alan id="k-marka" ad="Marka">
-                  <select
-                    id="k-marka"
-                    value={v.marka ?? ''}
-                    onChange={(e) =>
-                      setV((o) => ({
-                        ...o,
-                        marka: e.target.value || undefined,
-                        seri: undefined,
-                        model: undefined,
-                        kasa: undefined,
-                        paket: undefined,
-                      }))
-                    }
+                <Alan id="k-yil" ad="Model yılı">
+                  <input
+                    id="k-yil"
+                    inputMode="numeric"
+                    value={v.yil ? String(v.yil) : ''}
+                    onChange={(e) => set('yil', Number(e.target.value.replace(/\D/g, '')) || 0)}
                     className={stil.girdi1}
-                  >
-                    <option value="">{k.hazir ? 'Marka seç' : 'Yükleniyor…'}</option>
-                    {(k.makes ?? []).map((m) => (
-                      <option key={m.key} value={m.key}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </Alan>
-                <Alan id="k-seri" ad="Seri">
+                <Alan id="k-yakit" ad="Yakıt">
                   <select
-                    id="k-seri"
-                    value={v.seri ?? ''}
-                    disabled={!k.series?.length}
-                    onChange={(e) =>
-                      setV((o) => ({
-                        ...o,
-                        seri: e.target.value || undefined,
-                        model: undefined,
-                        kasa: undefined,
-                        paket: undefined,
-                      }))
-                    }
+                    id="k-yakit"
+                    value={v.yakit ?? ''}
+                    onChange={(e) => set('yakit', e.target.value || undefined)}
                     className={stil.girdi1}
                   >
-                    <option value="">Seri seç</option>
-                    {(k.series ?? []).map((m) => (
-                      <option key={m.key} value={m.key}>
-                        {m.name}
+                    <option value="">Seç</option>
+                    {FUELS.map((f) => (
+                      <option key={f.key} value={f.key}>
+                        {f.ad}
                       </option>
                     ))}
                   </select>
                 </Alan>
               </>
             )}
-            {katalogsuz ? null : (
-              <Alan id="k-model" ad="Model">
-                <select
-                  id="k-model"
-                  value={v.model ?? ''}
-                  disabled={!k.models?.length}
-                  onChange={(e) => set('model', e.target.value || undefined)}
-                  className={stil.girdi1}
-                >
-                  <option value="">Model seç</option>
-                  {(k.models ?? []).map((m) => (
-                    <option key={m.key} value={m.key}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </Alan>
-            )}
-            <Alan id="k-yil" ad="Model yılı">
-              <input
-                id="k-yil"
-                inputMode="numeric"
-                value={v.yil ? String(v.yil) : ''}
-                onChange={(e) => set('yil', Number(e.target.value.replace(/\D/g, '')) || 0)}
-                className={stil.girdi1}
-              />
-            </Alan>
-            {katalogsuz ? null : (
-              <>
-                <Alan id="k-kasa" ad="Kasa ve makyaj">
-                  <select
-                    id="k-kasa"
-                    value={v.kasa ?? ''}
-                    disabled={!k.kusaklar.length}
-                    onChange={(e) => set('kasa', e.target.value || undefined)}
-                    className={stil.girdi1}
-                  >
-                    <option value="">Kasa seç</option>
-                    {k.kusaklar
-                      .filter((x) => !v.yil || (Number(v.yil) >= x.min && Number(v.yil) <= x.max))
-                      .map((x) => (
-                        <option key={x.value} value={x.value}>
-                          {x.label} ({x.alt})
-                        </option>
-                      ))}
-                  </select>
-                </Alan>
-                <Alan id="k-paket" ad="Donanım paketi">
-                  <select
-                    id="k-paket"
-                    value={v.paket ?? ''}
-                    disabled={!k.paketler.length}
-                    onChange={(e) => set('paket', e.target.value || undefined)}
-                    className={stil.girdi1}
-                  >
-                    <option value="">Paket seç</option>
-                    {k.paketler.map((p) => (
-                      <option key={p.key} value={p.key}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </Alan>
-              </>
-            )}
-            <Alan id="k-yakit" ad="Yakıt">
-              <select
-                id="k-yakit"
-                value={v.yakit ?? ''}
-                onChange={(e) => set('yakit', e.target.value || undefined)}
-                className={stil.girdi1}
-              >
-                <option value="">Seç</option>
-                {FUELS.map((f) => (
-                  <option key={f.key} value={f.key}>
-                    {f.ad}
-                  </option>
-                ))}
-              </select>
-            </Alan>
           </div>
-          {katalogsuz ? null : (
+          {secicili ? (
+            <KatalogSecici
+              kategori={kok}
+              tekYil
+              secim={{
+                ...(v.marka ? { marka: v.marka } : {}),
+                ...(v.seri ? { model: v.seri } : {}),
+                ...(v.marka && v.seri && v.yil ? { yil: { min: Number(v.yil), max: Number(v.yil) } } : {}),
+                ...(v.yakit ? { yakit: v.yakit } : {}),
+                ...(v.kasa ? { kasa: v.kasa } : {}),
+                ...(v.model ? { motor: v.model } : {}),
+                ...(v.paket ? { versiyon: v.paket } : {}),
+                ...(farketmez.length ? { farketmez } : {}),
+              }}
+              sutunlar={['marka', 'model', 'yil', 'yakit', 'kasa', 'motor', 'versiyon', 'arac']}
+              onChange={(s, ek) => {
+                setFarketmez(s.farketmez ?? []);
+                setV((o) => ({
+                  ...o,
+                  marka: s.marka,
+                  seri: s.model,
+                  yil: s.yil?.min ?? 0,
+                  yakit: s.yakit,
+                  kasa: s.kasa,
+                  model: s.motor,
+                  paket: s.versiyon,
+                  ...(s.arac && ek.vites ? { vites: ek.vites } : {}),
+                }));
+              }}
+            />
+          ) : null}
+          {secicili ? (
             <p className={stil.metin3}>
-              Model yılından kasa ve makyaj otomatik bulunur; paket listesi bu kasa için katalogdan gelir.
-              Temsilî fotoğraf, açık lisanslı kaynaktan (Wikimedia Commons) atfıyla otomatik eklenir.
+              Aracını katalogdan seç: marka, model ve yıl zorunlu; yakıt, kasa, motor ve versiyonu bilmiyorsan
+              "Fark etmez" diyebilirsin. Araç seçilince vitesi kendiliğinden yazılır.
             </p>
-          )}
+          ) : null}
         </section>
 
         <section className={stil.kutu2} aria-labelledby="e2">
@@ -628,19 +554,6 @@ export function AracFormu({
               </span>
             </div>
           </div>
-          {/* GaleriMobil.dc.html'deki izin; web tasarımında yok, aynı biçimle eklendi */}
-          <label className={stil.etiket3}>
-            <input
-              type="checkbox"
-              className="rr-isaret"
-              checked={Boolean(v.fotoKatalogIzni)}
-              onChange={(e) => set('fotoKatalogIzni', e.target.checked)}
-            />
-            <span>
-              Fotoğraflarım katalogda bu kasa ve paket için temsilî görsel olarak kullanılabilir (galeri
-              adıyla gösterilir).
-            </span>
-          </label>
           {d?.fotolar.length ? (
             <div className={stil.kutu3}>
               {d.fotolar.map((f, i) => (

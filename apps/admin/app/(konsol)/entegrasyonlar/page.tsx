@@ -29,7 +29,6 @@ interface Durum {
   whatsapp: { bildirim: string; dogrulamada: boolean };
   reklam: { meta: ReklamAgi; google: ReklamAgi } | null;
   sources: Source[];
-  bekleyen: { adEsleme: number; fotograf: number };
 }
 
 type Etiket = 'Sağlıklı' | 'Beklemede' | 'Uyarı';
@@ -45,8 +44,6 @@ interface Kart {
   durum: Etiket;
   son: string;
   anahtar: string;
-  /** "Test et": kaynağın şimdi kontrolü */
-  test?: string[];
   baglanti?: { href: string; ad: string }[];
 }
 
@@ -114,14 +111,12 @@ const bekleyen = (ad: string, amac: string, anahtar = 'Hesap bekleniyor'): Kart 
 
 /**
  * Entegrasyonlar (tasarım: YonetimSistem › Entegrasyonlar): tasarımdaki 15 kart aynı sırayla. Bağlı olanlar gerçek
- * durumla gelir; katalog kartlarından ayrıntı, ad eşleme ve nesil fotoğrafı sayfalarına geçilir (sahip kararı,
- * 8 Kasım 2026). Gizli anahtarlar hiçbir zaman gösterilmez.
+ * durumla gelir; katalog kartından katalog dosyası ve araç görselleri sayfalarına geçilir (sahip kararı, 14 Aralık
+ * 2026: katalog yalnızca sahibin dosyasından). Gizli anahtarlar hiçbir zaman gösterilmez.
  */
 export default function Entegrasyonlar() {
   const [d, setD] = useState<Durum | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(() => {
     yonetim<Durum>('integrations')
@@ -161,36 +156,13 @@ export default function Entegrasyonlar() {
         ),
         reklamKarti('Google Ads ve Analytics', 'Reklam ölçümü ve harcama çekme', d.reklam?.google, true),
         {
-          ad: 'TSB kasko değer listesi',
-          amac: 'Katalog · ana kaynak · aylık dosya',
-          ...kaynakDurumu(src(['tsb'])),
-          anahtar: 'Yazılı izin henüz istenmedi',
-          test: ['tsb'],
-          baglanti: [{ href: '/entegrasyonlar/katalog', ad: 'Katalog ayrıntıları' }],
-        },
-        {
-          ad: 'Açık veri setleri',
-          amac: 'VehiclesDB, AB Çevre Ajansı, Wikidata, vehicle-makes-models',
-          ...kaynakDurumu(src(['vehiclesdb', 'wikidata', 'vmm', 'yerli'])),
-          anahtar: 'Anahtar yok · atıf zorunlu',
-          test: ['vehiclesdb', 'wikidata', 'vmm'],
+          ad: 'Katalog dosyası',
+          amac: "Araç kataloğu · Rengarenksite'nin kendi dosyası, kategori kategori elle yüklenir",
+          ...kaynakDurumu(src(['sahip'])),
+          anahtar: 'Anahtar yok · dosya konsoldan yüklenir',
           baglanti: [
-            { href: '/entegrasyonlar/katalog', ad: 'Kaynaklar' },
-            { href: '/entegrasyonlar/ad-esleme', ad: `Ad eşleme (${d.bekleyen.adEsleme} öneri)` },
-          ],
-        },
-        bekleyen('motodb', 'Motosiklet kataloğu · haftalık', 'Anahtar yok · açık veri'),
-        {
-          ad: 'Wikimedia Commons',
-          amac: 'Gerçek araç fotoğrafları · açık lisans, atıfla',
-          ...kaynakDurumu(src(['commons'])),
-          anahtar: 'Anahtar yok · açık API',
-          test: ['commons'],
-          baglanti: [
-            {
-              href: '/entegrasyonlar/fotograflar',
-              ad: `Araç görselleri (${d.bekleyen.fotograf} seçim bekliyor)`,
-            },
+            { href: '/katalog/dosya', ad: 'Katalog dosyası' },
+            { href: '/katalog/gorseller', ad: 'Araç görselleri' },
           ],
         },
         bekleyen(
@@ -201,30 +173,8 @@ export default function Entegrasyonlar() {
       ]
     : [];
 
-  async function test(k: Kart) {
-    if (!k.test) return;
-    setBusy(k.ad);
-    setError(null);
-    setNotice(null);
-    const t0 = Date.now();
-    try {
-      for (const key of k.test) await yonetim(`catalog/sources/${key}/check`, { method: 'POST', body: {} });
-      setNotice(`${k.ad} kontrol edildi · ${((Date.now() - t0) / 1000).toFixed(1)} sn`);
-      load();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  }
-
   return (
     <>
-      {notice ? (
-        <p className={`k-ok ${stil.metin1}`} role="status">
-          {notice}
-        </p>
-      ) : null}
       {error ? (
         <p className={`k-error ${stil.metin1}`} role="alert">
           {error}
@@ -259,13 +209,8 @@ export default function Entegrasyonlar() {
               <div className={stil.kutu5}>Son başarılı: {k.son}</div>
               <div className={cx(stil.kutu6, uyari ? stil.kutu7 : stil.kutu8)}>{k.anahtar}</div>
               <div className={stil.kutu9}>
-                <button
-                  type="button"
-                  className={cx(stil.dugme1, k.test ? stil.dugme2 : stil.dugme3)}
-                  disabled={!k.test || busy !== null}
-                  onClick={() => test(k)}
-                >
-                  {busy === k.ad ? 'Deneniyor…' : 'Test et'}
+                <button type="button" className={cx(stil.dugme1, stil.dugme3)} disabled>
+                  Test et
                 </button>
                 <button type="button" className={stil.dugme4} disabled>
                   Anahtarı yenile

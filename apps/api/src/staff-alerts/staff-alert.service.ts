@@ -53,8 +53,6 @@ export const STAFF_ALERT_EVENTS = [
   'yz.butce_uyari',
   'yz.butce_doldu',
   'bildirim.ticari_durduruldu',
-  'katalog.kaynak_gecikti',
-  'katalog.reddedildi',
 ] as const;
 export type StaffAlertEvent = (typeof STAFF_ALERT_EVENTS)[number];
 
@@ -325,18 +323,6 @@ export class StaffAlertService {
           dedupe: `${Math.floor(Date.now() / HOUR)}`,
           title: 'Ticari e-posta kendiliğinden durdu',
           body: `${s('neden') || 'E-posta itibarı sınırı aşıldı'}. İşlem e-postaları gitmeye devam eder; Bildirim merkezinden yeniden başlatılır.`,
-        });
-      case 'katalog.kaynak_gecikti':
-        return this.raise('katalog', {
-          dedupe: `gecikti:${s('source')}:${Math.floor(Date.now() / DAY)}`,
-          title: `Katalog kaynağı 48 saattir güncellenemedi: ${s('source')}`,
-          body: `${p.lastError ? `Son hata: ${s('lastError').slice(0, 300)}. ` : ''}Dosya konsoldan yüklenebilir.`,
-        });
-      case 'katalog.reddedildi':
-        return this.raise('katalog', {
-          dedupe: `red:${s('importId')}`,
-          title: `Katalog dosyası kalite kontrolünden geçmedi: ${s('source')}`,
-          body: `Sürüm ${s('version') || '—'} yayına alınmadı; önceki liste geçerli.`,
         });
     }
     return 0;

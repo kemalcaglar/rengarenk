@@ -705,6 +705,13 @@ Katalogda her model için donanım paketleri (ör. Renault Clio Joy, Touch, Icon
 
 ## Karar 33: Kendi kendini güncelleyen katalog
 
+> **Değişiklik (sahip kararı, 14 Aralık 2026):** katalogun tek kaynağı sahibin elle derlediği dosyalardır (kategori
+> başına). TSB, açık veri setleri ve otomatik çekme kaldırıldı; eski katalog verisi, teknik özellikler ve donanımlar
+> silindi. Dosya olduğu gibi kullanılır ve sahip yeni dosya verdikçe konsoldan yüklenir. Dosyası olmayan kategoride
+> marka ve model elle yazılır. Sihirbazda çok sütunlu seçici (Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon ›
+> Araç); veri sütun sütun ve hız sınırıyla verilir, toplu alınamaz. Ayrıntı `docs/KATALOG-YENI.md`. Aşağıdaki metin
+> tarihçedir.
+
 Katalogda seçilemeyen araç bırakılmaz ve kimse elle veri girmez. Kaynaklar otomatik çekilir, kurallarla eşleştirilir ve onay beklemeden yayına girer.
 
 - **Otomobil ve hafif ticari:** TSB kasko değer listesi ana kaynaktır ve her ay otomatik alınır (marka, model, tip ve paket). TSB'de olmayan bilgiler açık kaynaklardan tamamlanır: kasa kuşağı, nesil ve makyaj Wikidata ile vehicle-makes-models'tan; güç, motor hacmi, yakıt ve ağırlık AB Çevre Ajansı veri setinden; motosiklet, kamyon ve otobüs modelleri VehiclesDB'den. Yeni bir model TSB'den önce açık kaynaklarda görünürse oradan eklenir, TSB'ye girince iki kayıt birleştirilir.
@@ -740,6 +747,11 @@ Katalogda seçilemeyen araç bırakılmaz ve kimse elle veri girmez. Kaynaklar o
 - **Kalan risk:** TSB'nin teknik erişim yolu resmî bir API değil, değişebilir; geçiş yıllarında yanlış kasa ataması olabilir; Türkiye'ye özel modeller (Egea, Togg) açık kaynaklarda eksik olabilir, bu durumda TSB kaydı kasa bilgisi olmadan yayına girer ve ajan galeri girdilerinden tamamlar.
 
 ## Karar 34: Gerçek araç fotoğrafı (Wikimedia Commons)
+
+> **Değişiklik (sahip kararı, 14 Aralık 2026):** Wikimedia Commons ve galeri fotoğrafı yolu kaldırıldı, eski
+> fotoğraflar silindi. Fotoğraflar konsoldan elle yüklenir ve modele (isteğe bağlı yıl aralığı ve kasa) bağlanır;
+> yüklemede logo otomatik basılır ve plaka otomatik bulanıklaştırılır (bulunamazsa konsolda elle işaretlenir), özgün
+> kopya saklanır. Fotoğraf yoksa marka ve model kapağı kuralı sürer. Aşağıdaki metin tarihçedir.
 
 - **Kaynak:** talep sayfasındaki temsilî görsel, Wikimedia Commons'taki açık lisanslı gerçek fotoğraflardan gelir. Ücretsizdir; ticari kullanıma izin veren lisanslar (kamu malı, CC0, CC BY, CC BY-SA) kullanılır. Ticari olmayan (NC) ve değiştirilemez (ND) lisanslar alınmaz. (7 Kasım 2026'da IMAGIN.studio yerine seçildi.)
 - **Eşleştirme:** fotoğraf model değil nesil ve makyaj başına seçilir; Commons'taki araç kategorileri zaten "marka model (nesil kodu)" biçimindedir (ör. BMW 3 Series (G20)). Ajan her nesil için Commons'tan adayları bulur ve sıralar: dış çekim, ön çapraz açı, araç tam kadrajda, insan yok, en az 1200 piksel. Seçimi katalog sorumlusu onaylar; bir kez seçilen fotoğraf o nesil için kalır.

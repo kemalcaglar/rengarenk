@@ -84,9 +84,11 @@ const MENU: { grup: string; ogeler: Item[] }[] = [
     grup: 'Katalog',
     ogeler: [
       { href: '/kategoriler', ad: 'Kategoriler ve alanlar', izin: 'kategori.ayarla' },
-      // Görsel bekleyen talepler ve her aracın fotoğrafı (sahip isteği, 17 Kasım 2026)
+      // Sahibin elle güncellediği katalog dosyası (sahip kararı, 14 Aralık 2026; Karar 33)
+      { href: '/katalog/dosya', ad: 'Katalog dosyası', izin: 'kategori.ayarla' },
+      // Görsel bekleyen talepler ve elle yüklenen araç fotoğrafları (sahip kararı, 14 Aralık 2026; Karar 34)
       {
-        href: '/entegrasyonlar/fotograflar',
+        href: '/katalog/gorseller',
         ad: 'Araç görselleri',
         izin: 'kategori.ayarla',
         rozet: 'gorsel',
@@ -242,12 +244,7 @@ export function Kabuk({ me: initial, logo, children }: { me: Me; logo: ReactNode
                       <Link
                         key={i.href}
                         href={i.href}
-                        aria-current={
-                          (path === i.href || path.startsWith(`${i.href}/`)) &&
-                          !(i.href === '/entegrasyonlar' && path.startsWith('/entegrasyonlar/fotograflar'))
-                            ? 'page'
-                            : undefined
-                        }
+                        aria-current={path === i.href || path.startsWith(`${i.href}/`) ? 'page' : undefined}
                       >
                         {i.ad}
                         {i.rozet === 'onay' ? (

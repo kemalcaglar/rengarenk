@@ -59,7 +59,7 @@ export function kmFit(maxKm: number, km: number): number {
   return clamp(1 - 2 * ((km - maxKm) / maxKm));
 }
 
-/** Kasa, makyaj, yakıt, renk: seçimdeyse ya da seçim yapılmamışsa 1 · değilse 0 */
+/** Kasa, yakıt, renk: seçimdeyse ya da seçim yapılmamışsa 1 · değilse 0 */
 export function choiceFit(selected: readonly string[] | undefined, value: string): number {
   return !selected || selected.length === 0 || selected.includes(value) ? 1 : 0;
 }
@@ -331,7 +331,13 @@ export function evaluateMatch(
       }
       if (f.type === 'text' || f.key === 'islemKabul' || f.key === 'kimden') continue;
       if (!fieldVisible(f, values)) continue;
-      const deger = f.scope === 'talep' ? alanlar[f.key] : alt[f.key];
+      // Katalog seçicisinin motoru alternatifte (sahip kararı, 14 Aralık 2026): talebin araç değerine eklenir
+      const deger =
+        f.type === 'catalog' && typeof alt.motor === 'string'
+          ? { ...(alanlar[f.key] as CatalogRef | undefined), model: alt.motor }
+          : f.scope === 'talep'
+            ? alanlar[f.key]
+            : alt[f.key];
       const r = fieldFit(f, f.key === 'butce' && pay ? genislet(deger, pay) : deger, v, opts.trimOrder ?? []);
       if (!r) continue;
       if (f.hard === 'yes' && r.secim && r.fit < 1 && f.key !== 'butce') {

@@ -2,47 +2,44 @@
 
 import {
   acikSoruSayisi,
+  alternatiftenSecim,
   BIREYSEL_FIYATLAR,
   type CategoryField,
   type CategoryRules,
   DOTS,
-  elleYaz,
   gecilenEkle,
-  kasadanKasaTipi,
-  kesinSecenekler,
+  type KatalogSecimi,
+  katalogGecilenYaz,
   kriterSirasi,
   MAX_ALTERNATIVES,
   ONE_CIKARMA,
   type PublicCategory,
   type SihirbazDurumu,
-  secimiDaralt,
+  secimiAlternatifeYaz,
   sihirbazAltSil,
-  TEKNIK_KAYNAK,
   takasButcesi,
-  teknikSatirlari,
-  uygunSecenekler,
 } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useBayrak } from '../../lib/bayrak';
 import { cx } from '../../lib/cx';
 import { useWebFiyat } from '../../lib/fiyat';
 import { ApiHatasi, binlik, istek, useGiris } from '../../lib/istemci';
 import { olcumOlayi } from '../../lib/olcum';
+import { KatalogSecici, type SecimEki } from '../katalog-secici';
 import { Logo } from '../logo';
 import { AciklamaEditoru } from './aciklama-editoru';
 import { Alan, Anahtar, Cip, Konum } from './alan';
 import { Asistan } from './asistan';
 import { type BoyaDegeri, BoyaSemasi, boyaOzeti } from './boya';
 import { ButceKoluSaglayici, butceOlayi, useDeneyKolu } from './deney';
-import { type KatalogDegeri, katalogKategorisi, useKatalog } from './katalog';
+import { type KatalogDegeri, katalogKategorisi, useKatalogAdlari, useKatalogVar } from './katalog';
 import stil from './sihirbaz.module.css';
 import { type TakasAday, type TakasSecim, TakasSecimi, takasToplami } from './takas';
 import { SihirbazTanitimi } from './tanitim';
 
 const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0', '#F3EFFF', '#FFF0EA'];
-const POPULER = ['BMW', 'Renault', 'Fiat', 'Volkswagen', 'Toyota', 'Hyundai'];
 
 const ADIMLAR = [
   {
@@ -249,6 +246,19 @@ export function Sihirbaz() {
     }
   });
   const tanim = ADIMLAR.find((a) => a.key === adim) ?? ADIMLAR[0];
+  const katalogKat = taslak
+    ? katalogKategorisi(
+        taslak.category.slug,
+        (() => {
+          const k = kategoriler?.find(
+            (c) => c.slug === taslak.category.slug || c.children.some((x) => x.slug === taslak.category.slug),
+          );
+          return k && k.slug !== taslak.category.slug ? k.slug : null;
+        })(),
+        veri.alanlar.aracTuru,
+      )
+    : undefined;
+  const katalogVar = useKatalogVar(katalogKat);
 
   useEffect(() => {
     const once = oncekiAdim.current;
@@ -303,17 +313,47 @@ export function Sihirbaz() {
       }),
     }));
   /**
-   * Yeni alternatif bir öncekinin kopyasıyla başlar; değişeni düzeltmek yeterli. "Başka kasa" için açılanda kasa ve
-   * kasaya bağlı seçimler (yıl, paket, yakıt, vites, kasa tipi) boş gelir.
+   * Yeni alternatif bir öncekinin kopyasıyla başlar; değişeni düzeltmek yeterli. Katalogdan seçilen araç (yıl, yakıt,
+   * kasa, motor, versiyon, araç) boş gelir: alternatifin farkı genellikle odur.
    */
-  const alternatifEkle = (kasaIcin: boolean) => {
+  const alternatifEkle = () => {
     degistir((d) => {
       const kopya = { ...(d.alternatifler[alt] ?? {}) };
-      if (kasaIcin) for (const k of ['kasa', 'yil', 'paket', 'yakit', 'vites', 'kasaTipi']) delete kopya[k];
+      for (const k of ['yil', 'yakit', 'kasa', 'motor', 'paket', 'arac', 'vites', 'kasaTipi'])
+        delete kopya[k];
       return { ...d, alternatifler: [...d.alternatifler, kopya] };
     });
     setAlt(veri.alternatifler.length);
   };
+  /**
+   * Katalog seçicisinin yazdığı: marka ve model talebin `model` alanına, diğer sütunlar alternatife; "Fark etmez"
+   * denenler sihirbaz durumuna. Marka ya da model değişince diğer alternatiflerin araç seçimi silinir.
+   */
+  const katalogAlani = alanlar.find((f) => f.type === 'catalog');
+  const secimYaz = (i: number, s: KatalogSecimi, ek: SecimEki) =>
+    degistir((d) => {
+      if (!katalogAlani) return d;
+      const once = d.alanlar[katalogAlani.key] as KatalogDegeri | undefined;
+      const yeni: KatalogDegeri | undefined = s.marka
+        ? { make: s.marka, ...(s.model ? { series: s.model } : {}) }
+        : undefined;
+      const aracDegisti = once?.make !== yeni?.make || once?.series !== yeni?.series;
+      const alanlarY = { ...d.alanlar };
+      if (yeni) alanlarY[katalogAlani.key] = yeni;
+      else delete alanlarY[katalogAlani.key];
+      let sihirbaz = d.sihirbaz;
+      const alternatifler = d.alternatifler.map((x, n) => {
+        if (n === i) {
+          const r = secimiAlternatifeYaz(x, s, ek);
+          sihirbaz = katalogGecilenYaz(sihirbaz, n, r.gecilen);
+          return r.alternatif;
+        }
+        if (!aracDegisti) return x;
+        sihirbaz = katalogGecilenYaz(sihirbaz, n, []);
+        return secimiAlternatifeYaz(x, {}).alternatif;
+      });
+      return { ...d, alanlar: alanlarY, alternatifler, ...(sihirbaz ? { sihirbaz } : {}) };
+    });
   const deger = (f: CategoryField) =>
     f.scope === 'talep' ? veri.alanlar[f.key] : veri.alternatifler[alt]?.[f.key];
   const yaz = (f: CategoryField) => (v: unknown) =>
@@ -738,11 +778,13 @@ export function Sihirbaz() {
                 key={asistanSurum}
                 alanlar={adimAlanlari('ana_arac')}
                 veri={veri}
-                kategori={katalogKategorisi(taslak.category.slug, katUst, veri.alanlar.aracTuru)}
+                kategori={katalogKat}
                 deger={deger}
                 yaz={yaz}
                 gorunur={gorunur}
                 hataOf={hataOf}
+                katalogVar={katalogVar}
+                secimYaz={secimYaz}
               />
             ) : null}
 
@@ -785,24 +827,25 @@ export function Sihirbaz() {
                     </span>
                   ))}
                   {veri.alternatifler.length < MAX_ALTERNATIVES ? (
-                    <button type="button" onClick={() => alternatifEkle(false)} className={stil.dugme14}>
+                    <button type="button" onClick={alternatifEkle} className={stil.dugme14}>
                       + Alternatif ekle
                     </button>
                   ) : null}
                 </div>
                 <Kriterler
-                  alternatifEkle={
-                    veri.alternatifler.length < MAX_ALTERNATIVES ? () => alternatifEkle(true) : undefined
-                  }
+                  key={alt}
                   alanlar={adimAlanlari('kriterler')}
                   veri={veri}
                   alt={alt}
                   durumYaz={(fn) => degistir((d) => ({ ...d, sihirbaz: fn(d.sihirbaz) }))}
-                  kategori={katalogKategorisi(taslak.category.slug, katUst, veri.alanlar.aracTuru)}
+                  kategori={katalogKat}
                   deger={deger}
                   yaz={yaz}
                   gorunur={gorunur}
                   hataOf={hataOf}
+                  katalogVar={katalogVar}
+                  katalogAlanlari={adimAlanlari('ana_arac')}
+                  secimYaz={secimYaz}
                 />
               </>
             ) : null}
@@ -1036,173 +1079,118 @@ interface AdimProps {
   hataOf: (f: CategoryField) => string | undefined;
 }
 
-/** 2. adım: marka > seri > model (katalog) ve kategorinin diğer ana araç alanları */
-function AnaArac({ alanlar, veri, kategori, deger, yaz, gorunur, hataOf }: AdimProps) {
+/** Seçicinin talepteki yeri: talebin marka ve modeli, alternatifin diğer sütunları */
+type SecimYaz = (alt: number, s: KatalogSecimi, ek: SecimEki) => void;
+
+/** Talebin katalog alanının değeri (`model`) */
+const katalogDegeri = (alanlar: CategoryField[], veri: Veri) => {
+  const f = alanlar.find((x) => x.type === 'catalog');
+  return f ? (veri.alanlar[f.key] as KatalogDegeri | undefined) : undefined;
+};
+
+/** Kategorinin katalog dosyası yoksa marka ve model elle yazılır (sahip kararı, 14 Aralık 2026) */
+function ElleMarkaModel({
+  v,
+  set,
+}: {
+  v: KatalogDegeri | undefined;
+  set: (v: KatalogDegeri | undefined) => void;
+}) {
+  const yazilan = v?.elle ? v : undefined;
+  const degis = (make: string, series: string) =>
+    set(make.trim() ? { make, ...(series.trim() ? { series } : {}), elle: true } : undefined);
+  return (
+    <div className={`rr-iki-sutun ${stil.kutu20}`}>
+      <div>
+        <label htmlFor="marka" className={stil.etiket1}>
+          Marka
+        </label>
+        <input
+          id="marka"
+          maxLength={60}
+          value={yazilan?.make ?? ''}
+          onChange={(e) => degis(e.target.value, yazilan?.series ?? '')}
+          className={stil.girdi2}
+        />
+      </div>
+      <div>
+        <label htmlFor="model" className={stil.etiket1}>
+          Model
+        </label>
+        <input
+          id="model"
+          maxLength={80}
+          value={yazilan?.series ?? ''}
+          disabled={!yazilan?.make}
+          onChange={(e) => degis(yazilan?.make ?? '', e.target.value)}
+          className={stil.girdi2}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 2. adım: aranan araç, çok sütunlu seçiciyle (sahip kararı, 14 Aralık 2026): Marka › Model › Yıl › Yakıt › Kasa ›
+ * Motor › Versiyon › Araç. Marka ve model talebin, diğer sütunlar ilk alternatifin; başka yıl ya da motor için
+ * Kriterler adımında alternatif eklenir.
+ */
+function AnaArac({
+  alanlar,
+  veri,
+  kategori,
+  deger,
+  yaz,
+  gorunur,
+  hataOf,
+  katalogVar,
+  secimYaz,
+}: AdimProps & { katalogVar: boolean | null; secimYaz: SecimYaz }) {
   const katalog = alanlar.find((f) => f.type === 'catalog');
-  const v = katalog ? (veri.alanlar[katalog.key] as KatalogDegeri | undefined) : undefined;
-  const k = useKatalog(katalog ? kategori : undefined, v);
-  const set = (nv: KatalogDegeri | undefined) => katalog && yaz(katalog)(nv);
-  const populer = (k.makes ?? []).filter((m) => POPULER.includes(m.name));
-  const seriYok = k.series !== null && k.series.length === 0;
+  const v = katalogDegeri(alanlar, veri);
+  const yilAlani = { key: 'yil' } as CategoryField;
+  const hata = (katalog && hataOf(katalog)) || hataOf(yilAlani);
   return (
     <>
       {alanlar
-        .filter((f) => f.type !== 'catalog' && gorunur(f))
+        .filter((f) => f.type !== 'catalog' && f.source !== 'katalog' && gorunur(f))
         .map((f) => (
           <div key={f.key} className={stil.kutu19}>
             <Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />
           </div>
         ))}
-      {katalog ? (
-        <>
-          <div
-            className={stil.kutu20}
-            style={{ gridTemplateColumns: `repeat(${seriYok ? 2 : 3}, minmax(0, 1fr))` }}
-          >
-            <div>
-              <label htmlFor="marka" className={stil.etiket1}>
-                Marka
-              </label>
-              <select
-                id="marka"
-                value={v?.make ?? ''}
-                onChange={(e) => set(e.target.value ? { make: e.target.value } : undefined)}
-                className={stil.girdi2}
-              >
-                <option value="">{k.hazir ? 'Seç' : 'Yükleniyor…'}</option>
-                {(k.makes ?? []).map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {seriYok ? null : (
-              <div>
-                <label htmlFor="seri" className={stil.etiket1}>
-                  Seri
-                </label>
-                <select
-                  id="seri"
-                  value={v?.series ?? ''}
-                  disabled={!v?.make}
-                  onChange={(e) =>
-                    v && set({ make: v.make, ...(e.target.value ? { series: e.target.value } : {}) })
-                  }
-                  className={stil.girdi2}
-                >
-                  <option value="">{v?.make ? 'Tüm seriler' : 'Önce marka seç'}</option>
-                  {(k.series ?? []).map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            <div>
-              <label htmlFor="model" className={stil.etiket1}>
-                Model
-              </label>
-              <select
-                id="model"
-                value={v?.model ?? ''}
-                disabled={seriYok ? !v?.make : !v?.series}
-                onChange={(e) => v && set({ ...v, model: e.target.value || undefined })}
-                className={stil.girdi2}
-              >
-                <option value="">
-                  {(seriYok ? v?.make : v?.series)
-                    ? 'Tüm modeller'
-                    : seriYok
-                      ? 'Önce marka seç'
-                      : 'Önce seri seç'}
-                </option>
-                {(k.models ?? []).map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          {k.teknik && teknikSatirlari(k.teknik).length ? (
-            <div className={stil.kutu21}>
-              <p className={stil.metin26}>Teknik özellikler</p>
-              <dl className={stil.liste3}>
-                {teknikSatirlari(k.teknik).map(([etiket, deger]) => (
-                  <Fragment key={etiket}>
-                    <dt className={stil.metin12}>{etiket}</dt>
-                    <dd className={stil.metin27}>{deger}</dd>
-                  </Fragment>
-                ))}
-              </dl>
-              <p className={stil.metin28}>{TEKNIK_KAYNAK}</p>
-            </div>
-          ) : null}
-          {hataOf(katalog) ? (
-            <span role="alert" className={stil.metin29}>
-              {hataOf(katalog)}
-            </span>
-          ) : null}
-          {populer.length ? (
-            <>
-              <p className={stil.metin30}>Popüler markalar</p>
-              <div className={stil.kutu9}>
-                {populer.map((m) => (
-                  <Cip key={m.key} on={v?.make === m.key} onClick={() => set({ make: m.key })}>
-                    {m.name}
-                  </Cip>
-                ))}
-              </div>
-            </>
-          ) : null}
-          {k.detail && k.kusaklar.length ? (
-            <div className={stil.kutu22}>
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#2450C8"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
-                className={stil.gorsel1}
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 11v5M12 8h.01" />
-              </svg>
-              <div>
-                <div className={stil.kutu23}>
-                  {[k.adlar.make, k.adlar.series, k.adlar.model].filter(Boolean).join(' ')} için katalogda{' '}
-                  {k.kusaklar.length} kasa
-                  {k.paketler.length ? ` ve ${k.paketler.length} donanım paketi` : ''} var
-                </div>
-                <div className={stil.kutu24}>
-                  {k.kusaklar
-                    .slice(-6)
-                    .map((x) => `${x.label} (${x.alt})`)
-                    .join(' · ')}
-                  . Kasayı ve paketi bir sonraki adımda her alternatif için ayrı seçeceksin.
-                </div>
-              </div>
-            </div>
-          ) : null}
-          <p className={stil.metin31}>
-            Katalog kendiliğinden güncellenir; Türkiye'de satılmış ve satılan marka, model ve paketler
-            listededir.
-          </p>
-        </>
+      {katalog && kategori ? (
+        katalogVar === null ? (
+          <p className={stil.metin31}>Yükleniyor…</p>
+        ) : katalogVar ? (
+          <KatalogSecici
+            kategori={kategori}
+            secim={alternatiftenSecim(v, veri.alternatifler[0] ?? {}, veri.sihirbaz?.gecilen?.[0])}
+            onChange={(s, ek) => secimYaz(0, s, ek)}
+          />
+        ) : (
+          <ElleMarkaModel v={v} set={yaz(katalog)} />
+        )
+      ) : null}
+      {hata ? (
+        <span role="alert" className={stil.metin29}>
+          {hata}
+        </span>
+      ) : null}
+      {katalog && katalogVar ? (
+        <p className={stil.metin31}>
+          Marka, model ve yıl zorunlu; diğer sütunlarda "Fark etmez" diyebilirsin. Başka yıl, motor ya da
+          versiyon da olur diyorsan bir sonraki adımda alternatif ekle.
+        </p>
       ) : null}
     </>
   );
 }
 
 /**
- * 3. adım: alternatif başına kriterler, yukarıdan aşağı adım adım (sahip isteği, 17 Kasım 2026). Önce kasa ve makyaj
- * (tek seçilir; başka kasa için alternatif) ya da elle model yılı; sonra donanım paketi ve diğer sorular sırayla
- * açılır. Kasa seçildiyse model yılı kasadan gelir; yakıt, vites ve kasa tipi o kasanın tiplerine göre daralır.
+ * 3. adım: alternatif başına kriterler, yukarıdan aşağı adım adım (sahip isteği, 17 Kasım 2026). Katalogdan seçilen
+ * araç (yıl, yakıt, kasa, motor, versiyon, araç) seçiciyle; ilk alternatifinki 2. adımda seçildi. Seçicinin
+ * belirlediği sorular (yakıt; araç seçildiyse vites, kasa seçildiyse kasa tipi) burada tekrar sorulmaz.
  */
 function Kriterler({
   alanlar,
@@ -1213,264 +1201,105 @@ function Kriterler({
   yaz,
   gorunur,
   hataOf,
-  alternatifEkle,
   durumYaz,
+  katalogVar,
+  katalogAlanlari,
+  secimYaz,
 }: AdimProps & {
   alt: number;
-  alternatifEkle?: () => void;
   durumYaz: (fn: (d: SihirbazDurumu | undefined) => SihirbazDurumu | undefined) => void;
+  katalogVar: boolean | null;
+  /** Talebin katalog alanını taşıyan (2. adım) alanlar */
+  katalogAlanlari: CategoryField[];
+  secimYaz: SecimYaz;
 }) {
-  const katalogAlani = Object.entries(veri.alanlar).find(
-    ([, x]) => x && typeof x === 'object' && 'make' in (x as object),
-  );
-  const k = useKatalog(kategori, katalogAlani?.[1] as KatalogDegeri | undefined);
+  const v = katalogDegeri(katalogAlanlari, veri);
   const a = veri.alternatifler[alt] ?? {};
-  const alanOf = (key: string) => alanlar.find((f) => f.key === key);
-  const kasaAlani = alanlar.find((f) => f.source === 'katalog' && f.key === 'kasa');
-  const yilAlani = alanOf('yil');
-  // "Fark etmez" denen ve "yılı kendim gireceğim" seçilen sorular (alternatif başına; değer yazılmaz, taslakla
-  // kaydedilir: sahip bildirimi, 7 Aralık 2026)
-  const gecilen = veri.sihirbaz?.gecilen ?? [];
-  const elleSecildi = veri.sihirbaz?.elle ?? [];
+  const gecilen = veri.sihirbaz?.gecilen?.[alt] ?? [];
+  const secim = alternatiftenSecim(v, a, gecilen);
+  const secicili = Boolean(katalogVar && v && !v.elle && kategori);
+  const [secici, setSecici] = useState(!secim.yil);
+  const adlar = useKatalogAdlari(v, { motor: secim.motor, versiyon: secim.versiyon });
   const gec = (key: string) => durumYaz((d) => gecilenEkle(d, alt, key));
-  const setElle = (v: boolean) => durumYaz((d) => elleYaz(d, alt, v));
-  const [eskiler, setEskiler] = useState(false);
+  const yilAlani = alanlar.find((f) => f.key === 'yil');
 
-  const kasaDegeri = (a.kasa as string[] | undefined)?.[0];
-  const seciliKusak = k.kusaklar.find((x) => x.value === kasaDegeri);
-  const kasaVar = Boolean(kasaAlani && k.kusaklar.length);
-  const elle = !seciliKusak && (Boolean(elleSecildi[alt]) || a.yil !== undefined);
-  const yillar = seciliKusak ? { min: seciliKusak.min, max: seciliKusak.max } : null;
-
-  // Paketler kasanın (ya da elle girilen yılların, yoksa son 15 yılın) yıllarında satılanlar
-  const yil = a.yil as { min?: number; max?: number } | undefined;
-  const buYil = new Date().getFullYear();
-  const [pMin, pMax] = yillar
-    ? [yillar.min, yillar.max]
-    : [yil?.min ?? yil?.max ?? buYil - 15, yil?.max ?? yil?.min ?? buYil + 1];
-  const paketler = k.paketler.filter((t) => t.years.some((y) => y >= pMin && y <= pMax));
-  // Seçim: kasanın yılları (yoksa elle girilen yıllar) ve seçilen paketler (kimlik)
-  const secimYillari =
-    yillar ??
-    (yil && (yil.min !== undefined || yil.max !== undefined)
-      ? { min: (yil.min ?? yil.max) as number, max: (yil.max ?? yil.min) as number }
-      : null);
-  const paketKimlikleri = ((a.paket as string[] | undefined) ?? [])
-    .map((key) => k.paketler.find((p) => p.key === key)?.id)
-    .filter((x): x is string => Boolean(x));
-  const secim = { yillar: secimYillari, paketler: paketKimlikleri, govdeler: seciliKusak?.govdeler };
-  /** Kasa tipi ve çekiş: yalnızca kesin biliniyor ve en az iki seçenek varsa (yoksa soru yok) */
-  const kesin = (f: CategoryField) => kesinSecenekler(f, k.tipler, secim);
-  const secenekler = (f: CategoryField) =>
-    f.key === 'kasaTipi' || f.key === 'cekis'
-      ? (kesin(f) ?? [])
-      : yillar
-        ? uygunSecenekler(f, k.tipler, yillar, seciliKusak?.govdeler, paketKimlikleri)
-        : (f.options ?? []);
-
-  // Soru sırası: kasa; kasa seçilmediyse model yılı; paket; diğerleri; bütçe en sonda
   const sorular = kriterSirasi(alanlar)
     .filter(gorunur)
     .filter((f) => {
-      if (f.key === 'kasaTipi' || f.key === 'cekis') return kesin(f) !== null;
-      if (f.source !== 'katalog') return !(f.key === 'yil' && seciliKusak);
-      if (f.key === 'kasa') return kasaVar;
-      if (f.key === 'paket') return paketler.length > 0;
-      return false;
+      if (f.source === 'katalog') return false;
+      if (secicili) {
+        if (f.key === 'yil' || f.key === 'yakit') return false;
+        if (f.key === 'vites' && a.arac && a.vites) return false;
+        if (f.key === 'kasaTipi' && a.kasa && a.kasaTipi) return false;
+      }
+      return true;
     });
-  if (kasaVar && !seciliKusak && yilAlani) {
-    // Yıl elle giriliyorsa paketten önce sorulur (paketler yıla göre süzülür)
-    const yi = sorular.indexOf(yilAlani);
-    const ki = sorular.findIndex((f) => f.key === 'kasa');
-    if (yi > ki + 1) sorular.splice(ki + 1, 0, ...sorular.splice(yi, 1));
-  }
-  const gecilenler = new Set(gecilen[alt] ?? []);
-  const yanitli = (f: CategoryField) =>
-    f.key === 'kasa' ? Boolean(seciliKusak) || elle : deger(f) !== undefined;
-  const acik = acikSoruSayisi(sorular, yanitli, gecilenler);
-
-  /** Kasa seçimi: model yılı kasadan gelir; kasaya uymayan yakıt, vites, kasa tipi ve paket seçimden düşer */
-  const kusakSec = (value: string) => {
-    if (!kasaAlani) return;
-    if (kasaDegeri === value) {
-      yaz(kasaAlani)(undefined);
-      if (yilAlani) yaz(yilAlani)(undefined);
-      return;
-    }
-    const x = k.kusaklar.find((y) => y.value === value);
-    if (!x) return;
-    setElle(false);
-    yaz(kasaAlani)([value]);
-    if (yilAlani) yaz(yilAlani)({ min: x.min, max: x.max });
-    for (const key of ['yakit', 'vites']) {
-      const f = alanOf(key);
-      if (f && a[key] !== undefined)
-        yaz(f)(secimiDaralt(a[key], uygunSecenekler(f, k.tipler, { min: x.min, max: x.max }, x.govdeler)));
-    }
-    for (const key of ['kasaTipi', 'cekis']) {
-      const f = alanOf(key);
-      if (f && a[key] !== undefined)
-        yaz(f)(
-          secimiDaralt(
-            a[key],
-            kesinSecenekler(f, k.tipler, {
-              yillar: { min: x.min, max: x.max },
-              paketler: paketKimlikleri,
-              govdeler: x.govdeler,
-            }) ?? [],
-          ),
-        );
-    }
-    const paket = alanOf('paket');
-    const seciliPaket = a.paket as string[] | undefined;
-    if (paket && seciliPaket?.length) {
-      const uyan = new Set(
-        k.paketler.filter((t) => t.years.some((y) => y >= x.min && y <= x.max)).map((t) => t.key),
-      );
-      const kalan = seciliPaket.filter((p) => uyan.has(p));
-      yaz(paket)(kalan.length ? kalan : undefined);
-    }
-  };
-  const elleGir = () => {
-    if (kasaAlani && kasaDegeri) {
-      yaz(kasaAlani)(undefined);
-      // Kasadan gelen yıl silinir; yıl elle yazılır
-      if (yilAlani) yaz(yilAlani)(undefined);
-    }
-    setElle(true);
-  };
-
-  // Kasa tipi ya da çekiş artık sorulmuyorsa (seçim değişti) eski değeri kalmaz
-  // Kasa tek tipteyse (ör. yalnızca sedan) kasa tipi kasadan gelir (sahip bildirimi, 7 Aralık 2026)
-  const kasaTipiAlani = alanOf('kasaTipi');
-  const kasadanTip = seciliKusak ? kasadanKasaTipi(kasaTipiAlani, seciliKusak.govdeler) : undefined;
-  const temizlenecek = ['kasaTipi', 'cekis']
-    .map(alanOf)
-    .filter(
-      (f): f is CategoryField =>
-        f !== undefined &&
-        a[f.key] !== undefined &&
-        k.detail !== null &&
-        kesin(f) === null &&
-        !(f.key === 'kasaTipi' && kasadanTip),
-    );
-  useEffect(() => {
-    for (const f of temizlenecek) yaz(f)(undefined);
-    if (kasaTipiAlani && kasadanTip && JSON.stringify(a.kasaTipi) !== JSON.stringify(kasadanTip))
-      yaz(kasaTipiAlani)(kasadanTip);
-  });
-
-  const gosterilen = k.kusaklar.filter((x) => eskiler || x.yeni || x === seciliKusak);
-  const gizli = k.kusaklar.length - gosterilen.length;
+  const gecilenler = new Set(gecilen);
+  const acik = acikSoruSayisi(sorular, (f) => deger(f) !== undefined, gecilenler);
+  const yilYazi = secim.yil
+    ? secim.yil.min === secim.yil.max
+      ? `${secim.yil.min}`
+      : `${secim.yil.min}–${secim.yil.max}`
+    : null;
+  const ozet = [
+    yilYazi,
+    secim.yakit
+      ? (alanlar.find((f) => f.key === 'yakit')?.options?.find((o) => o.value === secim.yakit)?.label ??
+        secim.yakit)
+      : null,
+    secim.kasa,
+    adlar.motor,
+    adlar.versiyon,
+    secim.arac,
+  ].filter((x): x is string => Boolean(x));
 
   return (
     <div className={stil.kutu25}>
-      {sorular.slice(0, acik).map((f) => {
-        if (f.key === 'kasa' && f.source === 'katalog') {
-          return (
-            <div key={f.key} className={stil.kutu26}>
-              <span className={stil.metin21}>{f.label}</span>
-              <div className={stil.kutu9}>
-                {gosterilen.map((x) => (
-                  <Cip
-                    key={x.value}
-                    tur="tek"
-                    on={x === seciliKusak}
-                    alt={x.alt}
-                    onClick={() => kusakSec(x.value)}
-                  >
-                    {x.label}
-                  </Cip>
-                ))}
-                {gizli > 0 ? (
-                  <button type="button" onClick={() => setEskiler(true)} className={stil.dugme22}>
-                    Daha eski kasalar ({gizli})
-                  </button>
-                ) : null}
-                {yilAlani ? (
-                  <Cip tur="tek" on={elle} alt="Kasa seçmeden" onClick={elleGir}>
-                    Yılı kendim gireceğim
-                  </Cip>
-                ) : null}
-              </div>
-              {seciliKusak ? (
-                <span className={stil.metin32}>
-                  Model yılı:{' '}
-                  {seciliKusak.min === seciliKusak.max
-                    ? seciliKusak.min
-                    : `${seciliKusak.min}–${seciliKusak.max}`}{' '}
-                  (seçtiğin kasadan)
-                </span>
-              ) : null}
-              <span className={stil.metin33}>
-                Tek kasa seçilir. Başka bir kasa da istiyorsan{' '}
-                {alternatifEkle ? (
-                  <button type="button" onClick={alternatifEkle} className={stil.dugme23}>
-                    alternatif ekle
-                  </button>
-                ) : (
-                  'alternatif ekle'
-                )}
-                . Yılı elle girersen kasa seçilmez.
+      {secicili && kategori ? (
+        <div className={stil.kutu26}>
+          <span className={stil.metin21}>Araç</span>
+          {secici || !secim.yil ? (
+            <KatalogSecici
+              kategori={kategori}
+              secim={secim}
+              sutunlar={['yil', 'yakit', 'kasa', 'motor', 'versiyon', 'arac']}
+              kilitli={[adlar.marka, adlar.model].filter(Boolean).join(' ')}
+              onChange={(s, ek) => secimYaz(alt, s, ek)}
+            />
+          ) : (
+            <div className={stil.kutu9}>
+              <span className={stil.metin32}>
+                {[adlar.marka, adlar.model].filter(Boolean).join(' ')} · {ozet.join(' · ')}
               </span>
+              <button type="button" onClick={() => setSecici(true)} className={stil.dugme23}>
+                Değiştir
+              </button>
             </div>
-          );
-        }
-        if (f.key === 'paket' && f.source === 'katalog') {
-          const secili = (a[f.key] as string[] | undefined) ?? [];
-          return (
-            <div key={f.key} className={stil.kutu26}>
-              <span className={stil.metin21}>{f.label}</span>
-              <div className={stil.kutu9}>
-                {paketler.map((p) => (
-                  <Cip
-                    key={p.key}
-                    tur="coklu"
-                    on={secili.includes(p.key)}
-                    onClick={() => {
-                      const next = secili.includes(p.key)
-                        ? secili.filter((x) => x !== p.key)
-                        : [...secili, p.key];
-                      yaz(f)(next.length ? next : undefined);
-                    }}
-                  >
-                    {p.name}
-                  </Cip>
-                ))}
-                <Cip
-                  tur="coklu"
-                  on={secili.length === 0 && gecilenler.has(f.key)}
-                  alt="Tüm paketler"
-                  onClick={() => {
-                    yaz(f)(undefined);
-                    gec(f.key);
-                  }}
-                >
-                  Fark etmez
-                </Cip>
-              </div>
-            </div>
-          );
-        }
-        const daraltilmis = { ...f, options: secenekler(f) };
+          )}
+          {yilAlani && hataOf(yilAlani) ? (
+            <span role="alert" className={stil.metin29}>
+              {hataOf(yilAlani)}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {sorular.slice(0, acik).map((f) => {
         const genis =
           f.key === 'butce' ||
           f.key === 'yil' ||
           f.type === 'text' ||
           f.type === 'multiselect' ||
           f.type === 'boolean';
-        const daraldi = yillar && (f.options?.length ?? 0) > daraltilmis.options.length;
         return (
           <div key={f.key} className={cx(genis ? stil.kutu26 : undefined)}>
             <Alan
-              f={daraltilmis}
+              f={f}
               value={deger(f)}
               onChange={yaz(f)}
               hata={hataOf(f)}
               farkEtmez={f.required ? undefined : () => gec(f.key)}
               gecildi={gecilenler.has(f.key)}
             />
-            {daraldi ? <span className={stil.metin33}>Seçtiğin kasada satılanlar gösteriliyor.</span> : null}
             {!f.required &&
             (f.type === 'number' || f.type === 'range' || f.type === 'select') &&
             deger(f) === undefined ? (
@@ -1763,8 +1592,7 @@ function Ozet({
   kategoriler: PublicCategory[] | null;
 }) {
   const katalog = taslak?.schema?.fields.find((f) => f.type === 'catalog');
-  const k = useKatalog(
-    taslak ? katalogKategorisi(taslak.category.slug, katUst, veri.alanlar.aracTuru) : undefined,
+  const adlar = useKatalogAdlari(
     katalog ? (veri.alanlar[katalog.key] as KatalogDegeri | undefined) : undefined,
   );
   const konum = veri.alanlar.konum as { il?: string; ilce?: string } | undefined;
@@ -1772,8 +1600,9 @@ function Ozet({
   const altlar = veri.alternatifler
     .map((a) => {
       const y = a.yil as { min?: number; max?: number } | undefined;
-      const kasa = (a.kasa as string[] | undefined) ?? [];
-      const ad = k.kusaklar.filter((x) => kasa.includes(x.value)).map((x) => x.label);
+      const ad = [(a.kasa as string[] | undefined)?.[0], typeof a.arac === 'string' ? a.arac : null].filter(
+        (x): x is string => Boolean(x),
+      );
       const yil = y
         ? y.min && y.max
           ? `${y.min}–${y.max}`
@@ -1792,7 +1621,7 @@ function Ozet({
     },
     {
       label: 'Ana araç',
-      value: [k.adlar.make, k.adlar.series, k.adlar.model].filter(Boolean).join(' › ') || '—',
+      value: [adlar.marka, adlar.model].filter(Boolean).join(' › ') || '—',
     },
     {
       label: 'Alternatifler',

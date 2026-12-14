@@ -250,11 +250,6 @@ export class AgentService {
             tx,
           );
         }
-        if (u.checkId)
-          await tx.catalogSpecCheck.updateMany({
-            where: { id: u.checkId },
-            data: { status: 'geri_alindi' },
-          });
       } else if (a.kind === 'galeri_onay') {
         const app = await tx.galleryApplication.findUnique({ where: { id: u.applicationId as string } });
         if (app?.status !== 'APPROVED' || !app.accountId)

@@ -87,7 +87,7 @@ export async function elleKayitlari(
 /**
  * Bir motor sürümünün tip grubuna uyan kayıtlar: vitese özel kayıt yalnızca vitesi aynı olan tipe uygulanır
  * (`vitesler`: grubun vitesleri; boş ya da null ise yalnızca vitessiz kayıtlar). Kasaya bağlı kayıt yalnızca grubun
- * bilinen kasa tiplerinin hepsi o kasa tipindeyse uygulanır (`govdeler`: grubun tiplerinin kasa tipleri, `kasaTipiOf`;
+ * bilinen kasalarının hepsi o kasadaysa uygulanır (`govdeler`: grubun araçlarının dosyadaki kasa adları;
  * bilinmeyen null). Teknik değerler sırayla
  * (`duzeltmeUygula`); donanımda paket başına en özel ve en yeni liste geçerlidir.
  */

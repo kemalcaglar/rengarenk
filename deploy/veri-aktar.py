@@ -16,14 +16,12 @@ KAPSAYICI = 'rengarenk-postgres-1'
 
 UPSERT = ['catalog_sources', 'ai_settings', 'banned_words', 'feature_flags']
 DUZ = [
-    'catalog_imports', 'catalog_makes', 'catalog_series', 'catalog_models', 'catalog_trims',
-    'catalog_generations', 'catalog_variants', 'catalog_aliases', 'catalog_images',
+    'catalog_imports', 'catalog_makes', 'catalog_series', 'catalog_models', 'catalog_trims', 'catalog_variants',
     'categories', 'category_schema_versions', 'help_articles', 'consent_texts', 'content_settings',
     'coupons', 'design_versions', 'home_layout_versions', 'landing_pages', 'landing_page_versions',
     'segments',
 ]
-# Galeri kökenli temsilî fotoğraflar (Karar 34) kullanıcı portföyüne bağlıdır; portföy taşınmaz
-FILTRE = {'catalog_images': "origin <> 'galeri'"}
+FILTRE: dict[str, str] = {}
 
 
 def psql(sql: str) -> bytes:

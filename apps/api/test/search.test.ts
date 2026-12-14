@@ -1,12 +1,10 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { uuidv7 } from '@rengarenk/db';
 import { teknikMetniOku } from '@rengarenk/shared';
-import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AI_PROVIDER, type FakeAiProvider } from '../src/ai/ai.provider.js';
 import type { Db } from '../src/database/prisma.js';
 import { DemandSearchService } from '../src/search/demand-search.service.js';
-import { call, createTestApp, uyeOl } from './helpers.js';
+import { call, createTestApp, katalogYukle, uyeOl } from './helpers.js';
 import { createStaff, loginAs, staffCall } from './staff-helpers.js';
 
 let app: NestFastifyApplication;
@@ -17,33 +15,42 @@ let tel = 0;
 beforeAll(async () => {
   ({ app, db } = await createTestApp());
   search = app.get(DemandSearchService);
-  const bmw = await db.catalogMake.create({ data: { id: uuidv7(), key: 'bmw', name: 'BMW' } });
-  for (const [s, m] of [
-    ['3-serisi', '320i'],
-    ['5-serisi', '520i'],
-  ] as const) {
-    const series = await db.catalogSeries.create({
-      data: {
-        id: uuidv7(),
-        key: `bmw/${s}`,
-        makeId: bmw.id,
-        name: s === '3-serisi' ? '3 Serisi' : '5 Serisi',
-        categories: ['otomobil'],
-      },
-    });
-    await db.catalogModel.create({
-      data: { id: uuidv7(), key: `bmw/${s}/${m}`, makeId: bmw.id, seriesId: series.id, name: m },
-    });
-    await db.catalogTrim.create({
-      data: {
-        id: uuidv7(),
-        key: `bmw/${s}/paket/m-sport`,
-        makeId: bmw.id,
-        seriesId: series.id,
-        name: 'M Sport',
-      },
-    });
-  }
+  // Katalog dosyasından (sahip kararı, 14 Aralık 2026): 320i 2012–2024 manuel, 2024'te otomatik de; 520i 2017–2023
+  // M Sport, 2025'te sedan ve station wagon
+  const bmw = { marka: 'BMW', yakit: 'Benzin', kasa: 'Sedan', hacim: 1597 };
+  const yillar = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const s3 = {
+    ...bmw,
+    model: '3 Serisi',
+    motor: '320i',
+    versiyon: '320i M Sport',
+    guc: 170,
+    uretim: '2012 - ',
+  };
+  const s5 = { ...bmw, model: '5 Serisi', motor: '520i', hacim: 1998 };
+  await katalogYukle(app, [
+    ...yillar(2012, 2024).map((yil) => ({ ...s3, yil, arac: '320i M Sport Manuel', vites: 'Düz' })),
+    { ...s3, yil: 2024, arac: '320i M Sport Otomatik', vites: 'Otomatik' },
+    ...yillar(2017, 2023).map((yil) => ({
+      ...s5,
+      yil,
+      versiyon: '520i M Sport',
+      arac: '520i M Sport Otomatik',
+      vites: 'Otomatik',
+      guc: 170,
+      uretim: '2017 - 2023',
+    })),
+    ...['Sedan', 'Station wagon'].map((kasa) => ({
+      ...s5,
+      kasa,
+      yil: 2025,
+      versiyon: '520i',
+      arac: `520i ${kasa} Test`,
+      vites: 'Otomatik',
+      guc: 208,
+      uretim: '2023 - ',
+    })),
+  ]);
 });
 afterAll(() => app.close());
 
@@ -80,6 +87,9 @@ async function talep(
 
 describe('talep araması (Karar 06.1, 06.3)', () => {
   it('filtreler, metin araması, sıralama ve filtre sayıları; yayından kalkan talep listeden çıkar', async () => {
+    const paket = await db.catalogTrim.findFirstOrThrow({
+      where: { name: '320i M Sport', series: { key: 'bmw/3-serisi' } },
+    });
     const a = await talep(
       '3-serisi',
       '320i',
@@ -87,8 +97,9 @@ describe('talep araması (Karar 06.1, 06.3)', () => {
         butce: { min: 1_750_000, max: 2_050_000 },
         yil: { min: 2019, max: 2023 },
         km: 60_000,
-        kasa: ['G20:0', 'G20:1'],
-        paket: ['bmw/3-serisi/paket/m-sport'],
+        kasa: ['Sedan'],
+        motor: 'bmw/3-serisi/320i',
+        paket: [paket.key],
         yakit: ['benzin'],
       },
       { il: 'İstanbul', ilce: 'Kadıköy' },
@@ -97,13 +108,13 @@ describe('talep araması (Karar 06.1, 06.3)', () => {
     const b = await talep(
       '5-serisi',
       '520i',
-      { butce: { min: 2_300_000, max: 2_800_000 }, yil: { min: 2017, max: 2020 }, kasa: ['G30:1'] },
+      { butce: { min: 2_300_000, max: 2_800_000 }, yil: { min: 2017, max: 2020 }, kasa: ['Sedan'] },
       { il: 'İzmir' },
     );
     await talep(
       '3-serisi',
       '320i',
-      { butce: { max: 1_300_000 }, yil: { min: 2012, max: 2015 }, kasa: ['F30:0'] },
+      { butce: { max: 1_300_000 }, yil: { min: 2012, max: 2015 }, kasa: ['Sedan'] },
       { il: 'Ankara' },
     );
 
@@ -120,9 +131,9 @@ describe('talep araması (Karar 06.1, 06.3)', () => {
     const ilk = tum.body.sonuclar.find((x: { no: number }) => x.no === a.no);
     expect(ilk).toMatchObject({
       baslik: 'Aile için 320i arıyorum',
-      arac: 'BMW 3 Serisi 320i · G20 makyajsız veya G20 makyajlı · M Sport',
+      arac: 'BMW 3 Serisi · 320i · Sedan · 320i M Sport',
       // Kapakta yazan bilgiler (sahip isteği, 17 Kasım 2026)
-      kapakBilgi: ['2019–2023', 'G20 makyajsız', 'G20 makyajlı', 'M Sport'],
+      kapakBilgi: ['2019–2023', 'Sedan', '320i M Sport'],
       modelAd: '320i',
       kmMax: 60_000,
       il: 'İstanbul',
@@ -134,8 +145,7 @@ describe('talep araması (Karar 06.1, 06.3)', () => {
     const seri = await call(app, 'GET', '/talepler?marka=bmw&seri=bmw/3-serisi');
     expect(seri.body.toplam).toBe(2);
     expect(seri.body.filtreler.seri.find((x: { key: string }) => x.key === 'bmw/5-serisi')?.n).toBe(1);
-    expect((await call(app, 'GET', '/talepler?makyaj=makyajli')).body.toplam).toBe(2);
-    expect((await call(app, 'GET', '/talepler?paket=M%20Sport')).body.toplam).toBe(1);
+    expect((await call(app, 'GET', '/talepler?paket=320i%20M%20Sport')).body.toplam).toBe(1);
     // Aralık örtüşmesi: 2018–2019 arayan 2019–2023 ve 2017–2020 taleplerini bulur
     expect((await call(app, 'GET', '/talepler?yilMin=2018&yilMax=2019')).body.toplam).toBe(2);
     expect((await call(app, 'GET', '/talepler?butceMin=2500000')).body.toplam).toBe(1);
@@ -217,131 +227,15 @@ describe('favoriler ve kayıtlı aramalar (Karar 06.4, 30)', () => {
   });
 });
 
-describe('talep görseli (sahip isteği, 17 Kasım 2026; Karar 34)', () => {
-  it('görselsiz talep konsolda bekler; elle yüklenen model fotoğrafı talepte görünür, değiştirilir ve kaldırılır', async () => {
-    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
-    const t = await talep(
-      '5-serisi',
-      '520i',
-      { butce: { max: 3_000_000 }, yil: { min: 2018, max: 2021 } },
-      { il: 'Bursa' },
-    );
-    const seri = await db.catalogSeries.findUniqueOrThrow({ where: { key: 'bmw/5-serisi' } });
-
-    // Katalogda fotoğraf yok: kartta foto boş (arayüz kapak gösterir), konsolda model geneli yerinde bekler
-    expect((await call(app, 'GET', `/talepler?q=${t.no}`)).body.sonuclar[0].foto).toBeNull();
-    let bekleyen = (await staffCall(app, 'GET', '/staff/catalog/images/bekleyen-talepler', undefined, owner))
-      .body;
-    const yer = bekleyen.hedefler.find((h: { seriesId: string }) => h.seriesId === seri.id);
-    expect(yer).toMatchObject({
-      hedef: { tur: 'seri', id: seri.id },
-      baslik: 'BMW 5 Serisi · model geneli',
-      oneri: 'BMW 5 Serisi',
-    });
-    expect(yer.talepler.map((x: { no: number }) => x.no)).toContain(t.no);
-    // Konsol menüsündeki "Araç görselleri" rozeti
-    const once = (await staffCall(app, 'GET', '/staff/me', undefined, owner)).body.pendingImages;
-    expect(once).toBeGreaterThan(0);
-
-    const jpeg = async (w: number, h: number, renk = '#5B8CFF') =>
-      sharp({ create: { width: w, height: h, channels: 3, background: renk } })
-        .jpeg()
-        .toBuffer();
-    const yukle = async (q: Record<string, string>, govde: Buffer, token = owner) => {
-      const r = await app.inject({
-        method: 'POST',
-        url: `/staff/catalog/images/yukle?${new URLSearchParams(q)}`,
-        payload: govde,
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'image/jpeg' },
-      });
-      return { status: r.statusCode, body: JSON.parse(r.body) };
-    };
-    const bilgi = {
-      tur: 'seri',
-      id: seri.id,
-      kaynak: 'https://commons.wikimedia.org/wiki/File:BMW_G30.jpg',
-      yazar: 'Ali Veli',
-      lisans: 'CC BY 4.0',
-    };
-    // Lisans listeden (NC/ND yok), kaynak zorunlu, küçük fotoğraf alınmaz, yetki gerekir
-    expect((await yukle({ ...bilgi, lisans: 'CC BY-NC 4.0' }, await jpeg(1200, 800))).status).toBe(400);
-    expect((await yukle({ ...bilgi, kaynak: 'yok' }, await jpeg(1200, 800))).status).toBe(400);
-    expect((await yukle(bilgi, await jpeg(400, 300))).status).toBe(400);
-    const destek = (await loginAs(app, await createStaff(db, 'SUPPORT'))).token;
-    expect((await yukle(bilgi, await jpeg(1200, 800), destek)).status).toBe(403);
-
-    const ilk = await yukle(bilgi, await jpeg(1200, 800));
-    expect(ilk.status).toBe(200);
-    expect(ilk.body).toMatchObject({ status: 'secildi', origin: 'yukleme', seriesId: seri.id, width: 1200 });
-    // Değişiklik aynı işlemde outbox'a yazılır (işçi serinin taleplerini dizinde yeniler)
-    expect(
-      await db.outboxEvent.count({
-        where: { type: 'katalog.fotograf_degisti', payload: { equals: { seriesId: seri.id } } },
-      }),
-    ).toBeGreaterThan(0);
-    await search.sync(t.id, true);
-    expect((await call(app, 'GET', `/talepler?q=${t.no}`)).body.sonuclar[0].foto).toBe(
-      `/catalog/images/${ilk.body.id}`,
-    );
-    expect((await staffCall(app, 'GET', '/staff/me', undefined, owner)).body.pendingImages).toBe(once - 1);
-    const sayfa = await call(app, 'GET', `/talepler/${t.no}`);
-    expect(sayfa.body.gorunum.alternatifler[0].foto).toMatchObject({
-      kaynak: 'yukleme',
-      genel: true,
-      nesil: null,
-      caption: 'Fotoğraf: Ali Veli · CC BY 4.0 · temsilî görsel',
-    });
-    expect((await app.inject({ method: 'GET', url: `/catalog/images/${ilk.body.id}` })).statusCode).toBe(200);
-    bekleyen = (await staffCall(app, 'GET', '/staff/catalog/images/bekleyen-talepler', undefined, owner))
-      .body;
-    expect(bekleyen.hedefler.some((h: { seriesId: string }) => h.seriesId === seri.id)).toBe(false);
-
-    // Aynı yere yeni yükleme eskisini kaldırır (kayıt silinmez)
-    const ikinci = await yukle(bilgi, await jpeg(1600, 900, '#F05A9B'));
-    expect(ikinci.body.status).toBe('secildi');
-    expect((await db.catalogImage.findUniqueOrThrow({ where: { id: ilk.body.id } })).status).toBe(
-      'kaldirildi',
-    );
-    const yerler = (await staffCall(app, 'GET', `/staff/catalog/images/seri/${seri.id}`, undefined, owner))
-      .body;
-    expect(yerler[0]).toMatchObject({ hedef: { tur: 'seri' } });
-    expect(yerler[0].adaylar.map((i: { id: string }) => i.id)).toEqual([ikinci.body.id]);
-    expect(
-      (await staffCall(app, 'GET', '/staff/catalog/images/seriler?q=bmw 5', undefined, owner)).body[0],
-    ).toMatchObject({ id: seri.id, ad: 'BMW 5 Serisi' });
-
-    // Kaldırılınca talep yeniden kapakla görünür ve konsolda bekler
-    expect(
-      (await staffCall(app, 'POST', `/staff/catalog/images/${ikinci.body.id}/remove`, {}, owner)).status,
-    ).toBe(200);
-    expect((await call(app, 'GET', `/talepler/${t.no}`)).body.gorunum.alternatifler[0].foto).toBeNull();
-    bekleyen = (await staffCall(app, 'GET', '/staff/catalog/images/bekleyen-talepler', undefined, owner))
-      .body;
-    expect(bekleyen.hedefler.some((h: { seriesId: string }) => h.seriesId === seri.id)).toBe(true);
-  });
-});
+const sahipGiris = async () => (await loginAs(app, await createStaff(db, 'OWNER'))).token;
+const motoruBul = (key: string) => db.catalogModel.findUniqueOrThrow({ where: { key } });
+const versiyonuBul = (seri: string, ad: string) =>
+  db.catalogTrim.findFirstOrThrow({ where: { name: ad, series: { key: `bmw/${seri}` } } });
 
 describe('teknik özellik bildirimi ve elle düzeltme (sahip isteği, 17 Kasım 2026)', () => {
-  it('kullanıcı yanlış bildirir, konsola düşer; düzeltme talep sayfasında kaynağın yerine geçer, kaldırılınca geri döner', async () => {
-    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
-    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/3-serisi/320i' } });
-    // Türkiye'de satılan bir 320i tipi (TSB), teknik kaynağı yok
-    await db.catalogVariant.create({
-      data: {
-        id: uuidv7(),
-        source: 'tsb',
-        sourceKey: 'test-320i',
-        makeId: model.makeId,
-        seriesId: model.seriesId,
-        modelId: model.id,
-        categories: ['otomobil'],
-        years: [2020, 2021, 2022],
-        rawName: '320I',
-        confidence: 'yuksek',
-        firstVersion: 't',
-        lastVersion: 't',
-      },
-    });
+  it('taban katalog dosyasından; kullanıcı bildirir, konsola düşer; düzeltme dosyadaki değerin yerine geçer, kaldırılınca geri döner', async () => {
+    const owner = await sahipGiris();
+    const model = await motoruBul('bmw/3-serisi/320i');
     const t = await talep(
       '3-serisi',
       '320i',
@@ -350,8 +244,21 @@ describe('teknik özellik bildirimi ve elle düzeltme (sahip isteği, 17 Kasım 
     );
     const motorlar = async () =>
       (await call(app, 'GET', `/talepler/${t.no}`)).body.gorunum.alternatifler[0].motorlar;
-    // Kaynakta bilgi yok: sürüm gösterilmez
-    expect(await motorlar()).toEqual([]);
+    // Katalog dosyasındaki değerler: vites, güç, motor hacmi, kasa, üretim yılları
+    expect(await motorlar()).toEqual([
+      {
+        ad: '320i',
+        model: model.key,
+        ozet: expect.objectContaining({
+          hp: [170, 170],
+          hacimCc: [1597, 1597],
+          vitesler: ['manuel:'],
+          govdeler: ['Sedan'],
+          uretimler: ['2012 -'],
+          kaynaklar: ['dosya'],
+        }),
+      },
+    ]);
 
     const okuyan = (await uyeOl(app, '+905327779001')).accessToken as string;
     const bildir = (b: object) => call(app, 'POST', '/demands/teknik-bildir', b, okuyan);
@@ -385,25 +292,19 @@ describe('teknik özellik bildirimi ve elle düzeltme (sahip isteği, 17 Kasım 
     const d = await ekle({
       yilBas: 2019,
       yilSon: 2022,
-      degerler: { hp: [184, 184], vitesler: ['otomatik:8'], cekisler: ['arkadan'] },
+      degerler: { hp: [184, 184], cekisler: ['arkadan'] },
       bildirim: r.body.id,
     });
     expect(d.status).toBe(200);
     expect((await db.catalogSpecReport.findUniqueOrThrow({ where: { id: r.body.id } })).status).toBe(
       'duzeltildi',
     );
-    expect(await motorlar()).toEqual([
-      {
-        ad: '320i',
-        model: model.key,
-        ozet: expect.objectContaining({
-          hp: [184, 184],
-          vitesler: ['otomatik:8'],
-          cekisler: ['arkadan'],
-          kaynaklar: ['manuel'],
-        }),
-      },
-    ]);
+    expect((await motorlar())[0].ozet).toMatchObject({
+      hp: [184, 184],
+      hacimCc: [1597, 1597],
+      cekisler: ['arkadan'],
+      kaynaklar: ['dosya', 'manuel'],
+    });
     // Başka yılların düzeltmesi uygulanmaz
     await ekle({ yilBas: 2010, yilSon: 2012, degerler: { hp: [150, 150] } });
     expect((await motorlar())[0].ozet.hp).toEqual([184, 184]);
@@ -416,17 +317,21 @@ describe('teknik özellik bildirimi ve elle düzeltme (sahip isteği, 17 Kasım 
         owner,
       )
     ).body;
-    expect(m).toMatchObject({ ad: '320i', kaynak: null, sonuc: { hp: [184, 184] } });
+    expect(m).toMatchObject({
+      ad: '320i',
+      kaynak: { hp: [170, 170] },
+      sonuc: { hp: [184, 184] },
+    });
     expect(m.duzeltmeler).toHaveLength(2);
     expect(
       (await staffCall(app, 'GET', `/staff/catalog/teknik/seri/${model.seriesId}`, undefined, owner)).body,
-    ).toEqual([expect.objectContaining({ id: model.id, ad: '320i', yillar: [2020, 2022], duzeltme: 2 })]);
+    ).toEqual([expect.objectContaining({ id: model.id, ad: '320i', yillar: [2012, 2024], duzeltme: 2 })]);
 
-    // Kaldırılınca düzeltme düşer (kayıt silinmez)
+    // Kaldırılınca dosyadaki değer döner (kayıt silinmez)
     expect(
       (await staffCall(app, 'POST', `/staff/catalog/teknik/duzeltme/${d.body.id}/kaldir`, {}, owner)).status,
     ).toBe(200);
-    expect(await motorlar()).toEqual([]);
+    expect((await motorlar())[0].ozet).toMatchObject({ hp: [170, 170], kaynaklar: ['dosya'] });
     expect((await db.catalogSpecOverride.findUniqueOrThrow({ where: { id: d.body.id } })).status).toBe(
       'kaldirildi',
     );
@@ -434,39 +339,8 @@ describe('teknik özellik bildirimi ve elle düzeltme (sahip isteği, 17 Kasım 
   });
 });
 
-describe('teknik sekmesi talepteki vitese uyar (sahip bildirimi, 18 Kasım 2026)', () => {
-  it('otomatik seçilen talepte manuel tipin değerleri gösterilmez; vites TSB adından gelir', async () => {
-    await db.catalogSource.upsert({
-      where: { key: 'vmm' },
-      create: { key: 'vmm', name: 'vehicle-makes-models', license: 'ODbL', active: true },
-      update: { active: true },
-    });
-    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/3-serisi/320i' } });
-    const tip = (anahtar: string, gearbox: string) =>
-      db.catalogVariant.create({
-        data: {
-          id: uuidv7(),
-          source: 'tsb',
-          sourceKey: anahtar,
-          makeId: model.makeId,
-          seriesId: model.seriesId,
-          modelId: model.id,
-          categories: ['otomobil'],
-          years: [2024],
-          fuel: 'benzin',
-          gearbox,
-          powerHp: 170,
-          rawName: anahtar,
-          confidence: 'yuksek',
-          firstVersion: 't',
-          lastVersion: 't',
-        },
-      });
-    // Manuel tipin motor kaydı var, otomatik tipin yok (Clio 1.0 TCe ve X-TRONIC gibi)
-    const manuel = await tip('test-320i-manuel', 'manuel');
-    await tip('test-320i-otomatik', 'otomatik');
-    await db.$executeRaw`INSERT INTO catalog_variant_specs (variant_id, source, summary, signature, updated_at)
-      VALUES (${manuel.id}::uuid, 'vmm', ${JSON.stringify({ vitesler: ['manuel:6'], hp: [170, 170], surum: 1 })}::jsonb, 't', now())`;
+describe('teknik sekmesi talepteki seçime uyar (sahip bildirimi, 18 Kasım 2026)', () => {
+  it('otomatik seçilen talepte manuel aracın değerleri yok; araç seçilince yalnızca o araç', async () => {
     const motorlar = async (alt: Record<string, unknown>) => {
       const t = await talep(
         '3-serisi',
@@ -474,53 +348,31 @@ describe('teknik sekmesi talepteki vitese uyar (sahip bildirimi, 18 Kasım 2026)
         { butce: { max: 2_000_000 }, yil: { min: 2024, max: 2024 }, ...alt },
         { il: 'Bursa' },
       );
-      return (await call(app, 'GET', `/talepler/${t.no}`)).body.gorunum.alternatifler[0].motorlar;
+      return (await call(app, 'GET', `/talepler/${t.no}`)).body.gorunum.alternatifler[0].motorlar as {
+        ad: string;
+        ozet: { vitesler: string[] };
+      }[];
     };
-    expect((await motorlar({ vites: ['otomatik'] }))[0].ozet).toMatchObject({
-      vitesler: ['otomatik:'],
-      hp: [170, 170],
-      kaynaklar: ['tsb'],
-    });
-    expect((await motorlar({ vites: ['manuel'] }))[0].ozet).toMatchObject({
-      vitesler: ['manuel:6'],
-      kaynaklar: ['vmm'],
-    });
+    expect((await motorlar({ vites: ['otomatik'] })).map((m) => [m.ad, m.ozet.vitesler])).toEqual([
+      ['320i', ['otomatik:']],
+    ]);
+    expect((await motorlar({ arac: '320i M Sport Manuel' })).map((m) => [m.ad, m.ozet.vitesler])).toEqual([
+      ['320i', ['manuel:']],
+    ]);
     // Vites seçilmediyse motorun iki vitesi ayrı sekmede
-    expect(
-      (await motorlar({})).map((m: { ad: string; ozet: { vitesler: string[] } }) => [m.ad, m.ozet.vitesler]),
-    ).toEqual([
-      ['320i · Manuel', ['manuel:6']],
+    expect((await motorlar({})).map((m) => [m.ad, m.ozet.vitesler])).toEqual([
+      ['320i · Manuel', ['manuel:']],
       ['320i · Otomatik', ['otomatik:']],
     ]);
   });
 });
 
 describe('teknik özellik ve donanım girişi (sahip isteği, 18 Kasım 2026)', () => {
-  it('eksik araç listelenir; metinden okunan değerler ve pakete özel donanım talep sayfasında görünür', async () => {
-    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
-    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/5-serisi/520i' } });
-    const paket = await db.catalogTrim.findUniqueOrThrow({ where: { key: 'bmw/5-serisi/paket/m-sport' } });
-    const baska = await db.catalogTrim.findUniqueOrThrow({ where: { key: 'bmw/3-serisi/paket/m-sport' } });
-    await db.catalogVariant.create({
-      data: {
-        id: uuidv7(),
-        source: 'tsb',
-        sourceKey: 'test-520i-msport',
-        makeId: model.makeId,
-        seriesId: model.seriesId,
-        modelId: model.id,
-        trimId: paket.id,
-        categories: ['otomobil'],
-        years: [2023],
-        fuel: 'benzin',
-        gearbox: 'otomatik',
-        powerHp: 170,
-        rawName: '520I M SPORT',
-        confidence: 'yuksek',
-        firstVersion: 't',
-        lastVersion: 't',
-      },
-    });
+  it('eksik araç listelenir; metinden okunan değerler ve versiyona özel donanım talep sayfasında görünür', async () => {
+    const owner = await sahipGiris();
+    const model = await motoruBul('bmw/5-serisi/520i');
+    const paket = await versiyonuBul('5-serisi', '520i M Sport');
+    const baska = await versiyonuBul('3-serisi', '320i M Sport');
     const yil = { butce: { max: 3_000_000 }, yil: { min: 2023, max: 2023 } };
     const pakette = await talep('5-serisi', '520i', { ...yil, paket: [paket.key] }, { il: 'Bursa' });
     const paketsiz = await talep('5-serisi', '520i', yil, { il: 'Bursa' });
@@ -558,17 +410,17 @@ Isofix\t`);
     expect((await ekle({ degerler: {} })).status).toBe(400);
     expect((await ekle({ paket: paket.id, degerler: r.degerler, donanim: r.donanim })).status).toBe(200);
 
-    // Pakete özel kayıt yalnızca o paketi seçen talepte
+    // Versiyona özel kayıt yalnızca o versiyonu seçen talepte
     const m = await motor(pakette.no);
     expect(m.ozet).toMatchObject({ hp: [170, 170], tork: [250, 250], torkDevir: [1500, 1500] });
     expect(m.donanim).toEqual([
-      { paket: 'M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }] },
+      { paket: '520i M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }] },
     ]);
     const p = await motor(paketsiz.no);
     expect(p.donanim).toBeUndefined();
     expect(p.ozet.tork).toBeUndefined();
 
-    // Bütün paketler için donanım: paketsiz talepte de görünür, konsolda paketin listesi önce gelir
+    // Bütün versiyonlar için donanım: versiyonsuz talepte de görünür, konsolda versiyonun listesi önce gelir
     await ekle({ donanim: [{ ad: 'Konfor', ogeler: ['Otomatik Klima'] }], degerler: {} });
     expect((await motor(paketsiz.no)).donanim).toEqual([
       { paket: null, gruplar: [{ ad: 'Konfor', ogeler: ['Otomatik Klima'] }] },
@@ -582,9 +434,9 @@ Isofix\t`);
         owner,
       )
     ).body;
-    expect(k.paketler).toEqual([{ id: paket.id, ad: 'M Sport', yillar: [2023, 2023] }]);
+    expect(k.paketler).toContainEqual({ id: paket.id, ad: '520i M Sport', yillar: [2017, 2023] });
     expect(k.paketKasada).toBe(true);
-    // Paketin satılmadığı kasa: paket listede kalır ama konsol bunu öğrenip paketi sıfırlar (sahip isteği, 8 Aralık 2026)
+    // Versiyonun satılmadığı yıllar: versiyon listede kalır ama konsol bunu öğrenip sıfırlar (sahip isteği, 8 Aralık 2026)
     const baskaKasa = (
       await staffCall(
         app,
@@ -602,12 +454,11 @@ Isofix\t`);
 
     expect((await eksikler()).find((x) => x.modelId === model.id)).toBeUndefined();
 
-    // Donanım zorunlu değil (sahip isteği, 8 Aralık 2026): boş liste paketin önceki donanımını kaldırır, değerleri tam
-    // olan araç donanımsız da eksikler listesine dönmez
+    // Donanım zorunlu değil (sahip isteği, 8 Aralık 2026): boş liste önceki donanımı kaldırır
     expect((await ekle({ degerler: {}, donanim: [] })).status).toBe(200);
     expect((await motor(paketsiz.no)).donanim).toBeUndefined();
     expect((await motor(pakette.no)).donanim).toEqual([
-      { paket: 'M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }] },
+      { paket: '520i M Sport', gruplar: [{ ad: 'Güvenlik', ogeler: ['ABS', 'ISOFIX'] }] },
     ]);
     expect((await ekle({ paket: paket.id, degerler: {}, donanim: [] })).status).toBe(200);
     const bos = await motor(pakette.no);
@@ -618,10 +469,9 @@ Isofix\t`);
 });
 
 describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kasım 2026)', () => {
-  it('otomatik kaydı manuel seçen görmez; düzenleme eskisinin yerine geçer; uygulanacak tipler listelenir', async () => {
-    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
-    // Önceki testin 320i tipleri (2024, manuel ve otomatik)
-    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/3-serisi/320i' } });
+  it('otomatik kaydı manuel seçen görmez; düzenleme eskisinin yerine geçer; uygulanacak araçlar listelenir', async () => {
+    const owner = await sahipGiris();
+    const model = await motoruBul('bmw/3-serisi/320i');
     const ekle = (b: object) => staffCall(app, 'POST', `/staff/catalog/teknik/model/${model.id}`, b, owner);
     const yil = { butce: { max: 2_000_000 }, yil: { min: 2024, max: 2024 } };
     const motorlar = async (alt: Record<string, unknown>) => {
@@ -633,7 +483,6 @@ describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kas�
       }[];
     };
 
-    // Uygulanacak tipler ve vites seçenekleri
     const m = (
       await staffCall(
         app,
@@ -645,7 +494,7 @@ describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kas�
     ).body;
     expect(m.vitesler).toEqual(['manuel', 'otomatik']);
     expect(m.tipler).toEqual([
-      { ad: 'test-320i-otomatik', paket: null, vites: 'otomatik', yillar: [2024, 2024] },
+      { ad: '320i M Sport Otomatik', paket: '320i M Sport', vites: 'otomatik', yillar: [2024, 2024] },
     ]);
 
     expect((await ekle({ vites: 'yari_otomatik', degerler: { tork: [300, 300] } })).status).toBe(400);
@@ -706,7 +555,6 @@ describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kas�
     const g2 = await gecmis();
     expect(g2.find((k) => k.id === d.body.id)).toMatchObject({ durum: 'kaldirildi', yerineGelen: r.body.id });
     expect(g2.find((k) => k.id === r.body.id)).toMatchObject({ durum: 'aktif', yerineGelen: null });
-    // Yeniden getirmek düzenlemeyi geri koyar
     expect(await geriGetir(d.body.id)).toBe(200);
     expect(await tork()).toEqual([320, 320]);
     expect(
@@ -726,8 +574,8 @@ describe('teknik kayıt vitese bağlanır ve düzenlenir (sahip isteği, 18 Kas�
 
 describe('teknik tabloda satır gizleme ve ekleme (sahip isteği, 18 Kasım 2026)', () => {
   it('gizlenen satır ve ek satır talep sayfasının özetine geçer; bilinmeyen satır reddedilir', async () => {
-    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
-    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/3-serisi/320i' } });
+    const owner = await sahipGiris();
+    const model = await motoruBul('bmw/3-serisi/320i');
     const ekle = (b: object) => staffCall(app, 'POST', `/staff/catalog/teknik/model/${model.id}`, b, owner);
     expect((await ekle({ degerler: {}, gizli: ['olmayan'] })).status).toBe(400);
     expect(
@@ -802,95 +650,46 @@ describe('teknik metni yapay zekâyla okuma (sahip isteği, 8 Aralık 2026)', ()
 });
 
 describe('teknik kayıt kasaya bağlanır (sahip isteği, 8 Aralık 2026)', () => {
-  it('konsolda sihirbazın kasaları; sedan kasasının kaydı aynı yıllardaki station wagon talebine uygulanmaz', async () => {
-    const owner = (await loginAs(app, await createStaff(db, 'OWNER'))).token;
-    await db.catalogSource.upsert({
-      where: { key: 'vmm' },
-      create: { key: 'vmm', name: 'vehicle-makes-models', license: 'ODbL', active: true },
-      update: { active: true },
-    });
-    const model = await db.catalogModel.findUniqueOrThrow({ where: { key: 'bmw/5-serisi/520i' } });
-    for (const [ad, body] of [
-      ['Sedan', 'Sedan'],
-      ['Touring', 'Station wagon'],
-    ] as const) {
-      await db.catalogGeneration.create({
-        data: {
-          id: uuidv7(),
-          key: `bmw/5-serisi/nesil/vmm/test-${ad}`,
-          seriesId: model.seriesId as string,
-          source: 'vmm',
-          name: `5 Series ${ad} (2023)`,
-          body,
-          startYear: 2023,
-        },
-      });
-      await db.catalogVariant.create({
-        data: {
-          id: uuidv7(),
-          source: 'tsb',
-          sourceKey: `test-520i-${ad}`,
-          makeId: model.makeId,
-          seriesId: model.seriesId,
-          modelId: model.id,
-          categories: ['otomobil'],
-          years: [2025],
-          fuel: 'benzin',
-          gearbox: 'otomatik',
-          body,
-          powerHp: 208,
-          rawName: `520I ${ad.toUpperCase()} TEST`,
-          confidence: 'yuksek',
-          firstVersion: 't',
-          lastVersion: 't',
-        },
-      });
-    }
+  it('konsolda dosyadaki kasalar; sedan kasasının kaydı aynı yıllardaki station wagon talebine uygulanmaz', async () => {
+    const owner = await sahipGiris();
+    const model = await motoruBul('bmw/5-serisi/520i');
     const yol = `/staff/catalog/teknik/model/${model.id}`;
     const m = (await staffCall(app, 'GET', yol, undefined, owner)).body;
-    expect(m.kasalar).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          ad: 'Sedan',
-          yillar: '2023 ve sonrası',
-          ilk: 2023,
-          son: null,
-          govde: 'sedan',
-        }),
-        expect.objectContaining({ ad: 'Station wagon', govde: 'station_wagon' }),
-      ]),
-    );
-    const sedan = (await staffCall(app, 'GET', `${yol}?yilBas=2023&govde=sedan`, undefined, owner)).body;
-    expect(sedan.tipler.map((t: { ad: string }) => t.ad)).toEqual(['520I SEDAN TEST']);
+    expect(m.kasalar).toEqual([
+      expect.objectContaining({ ad: 'Sedan', govde: 'Sedan', yillar: '2017–2025', ilk: 2017, son: 2025 }),
+      expect.objectContaining({ ad: 'Station wagon', govde: 'Station wagon', yillar: '2025' }),
+    ]);
+    const sedan = (await staffCall(app, 'GET', `${yol}?yilBas=2025&govde=Sedan`, undefined, owner)).body;
+    expect(sedan.tipler.map((t: { ad: string }) => t.ad)).toEqual(['520i Sedan Test']);
 
     const ekle = (b: object) => staffCall(app, 'POST', yol, b, owner);
-    expect((await ekle({ yilBas: 2023, govde: 'pickup', degerler: { tork: [1, 1] } })).status).toBe(400);
-    const r = await ekle({ yilBas: 2023, govde: 'sedan', degerler: { tork: [450, 450] } });
+    expect((await ekle({ yilBas: 2025, govde: 'Pick-up', degerler: { tork: [1, 1] } })).status).toBe(400);
+    const r = await ekle({ yilBas: 2025, govde: 'Sedan', degerler: { tork: [450, 450] } });
     expect(r.status).toBe(200);
     expect(await db.catalogSpecOverride.findUniqueOrThrow({ where: { id: r.body.id } })).toMatchObject({
-      body: 'sedan',
-      yearFrom: 2023,
+      body: 'Sedan',
+      yearFrom: 2025,
       yearTo: null,
     });
     const kayit = (await staffCall(app, 'GET', yol, undefined, owner)).body.duzeltmeler.find(
       (d: { id: string }) => d.id === r.body.id,
     );
-    expect(kayit.govde).toBe('sedan');
+    expect(kayit.govde).toBe('Sedan');
 
-    const motor = async (kasaTipi: string) => {
+    const motor = async (kasa: string) => {
       const t = await talep(
         '5-serisi',
         '520i',
-        { butce: { max: 3_000_000 }, yil: { min: 2025, max: 2025 }, kasaTipi: [kasaTipi] },
+        { butce: { max: 3_000_000 }, yil: { min: 2025, max: 2025 }, kasa: [kasa] },
         { il: 'Bursa' },
       );
       const ms = (await call(app, 'GET', `/talepler/${t.no}`)).body.gorunum.alternatifler[0].motorlar as {
         ad: string;
-        ozet: { tork?: [number, number] };
+        ozet: { tork?: [number, number]; govdeler?: string[] };
       }[];
       return ms.find((x) => x.ad.startsWith('520i'));
     };
-    expect((await motor('sedan'))?.ozet.tork).toEqual([450, 450]);
-    expect((await motor('station_wagon'))?.ozet.tork).toBeUndefined();
+    expect((await motor('Sedan'))?.ozet).toMatchObject({ tork: [450, 450], govdeler: ['Sedan'] });
+    expect((await motor('Station wagon'))?.ozet.tork).toBeUndefined();
   });
 });

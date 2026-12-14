@@ -148,3 +148,55 @@ export async function iysYuklendi(app: NestFastifyApplication, userId: string) {
   });
   await db.iysRecord.updateMany({ where: { id: { in: ids } }, data: { batchId: b.id } });
 }
+
+/** Katalog dosyasının bir satırı (sahibin CSV'si; boş bırakılan sütunlar dosyada da boştur) */
+export interface KatalogSatiri {
+  yil: number;
+  marka: string;
+  model: string;
+  yakit?: string;
+  kasa?: string;
+  motor?: string;
+  versiyon?: string;
+  arac?: string;
+  uretim?: string;
+  vites?: string;
+  guc?: number;
+  hacim?: number;
+  detay?: string;
+  kategori?: string;
+}
+
+export const KATALOG_BASLIK =
+  'Kategori;Yıl;Yakıt;Marka;Model;Kasa;Motor;Versiyon;Araç;Üretim Yılları;Vites;Kasa Tipi;Motor Gücü;Motor Hacmi;Detay';
+
+export function katalogCsv(satirlar: readonly KatalogSatiri[]) {
+  const s = satirlar.map((r) =>
+    [
+      r.kategori ?? 'Otomobil',
+      r.yil,
+      r.yakit ?? 'Benzin',
+      r.marka,
+      r.model,
+      r.kasa ?? '',
+      r.motor ?? '',
+      r.versiyon ?? '',
+      r.arac ?? '',
+      r.uretim ?? '',
+      r.vites ?? '',
+      r.kasa ?? '',
+      r.guc ? `${r.guc}hp` : '',
+      r.hacim ? `${r.hacim}cc` : '',
+      r.detay ?? '',
+    ].join(';'),
+  );
+  return new TextEncoder().encode(`﻿${[KATALOG_BASLIK, ...s].join('\n')}\n`);
+}
+
+/** Kataloğu dosyadan kurar (komut satırındaki gibi); kategorinin dosyada olmayan araçları son sürümden düşer */
+export async function katalogYukle(app: NestFastifyApplication, satirlar: readonly KatalogSatiri[]) {
+  const { CatalogImportService } = await import('../src/catalog/catalog-import.service.js');
+  const r = await app.get(CatalogImportService).dosyaYukle(katalogCsv(satirlar), { trigger: 'komut' });
+  if (r.durum !== 'APPLIED') throw new Error(`katalog yüklenemedi: ${r.durum} ${r.hata ?? ''}`);
+  return r;
+}

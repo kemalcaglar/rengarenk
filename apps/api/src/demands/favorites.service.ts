@@ -205,8 +205,7 @@ export class FavoritesService {
       });
       out.push(s.map((x) => x.name).join(', '));
     }
-    if (q.makyaj?.length)
-      out.push(q.makyaj.map((m) => (m === 'makyajsiz' ? 'Makyajsız' : 'Makyajlı')).join(', '));
+    if (q.kasa?.length) out.push(q.kasa.join(', '));
     if (q.paket?.length) out.push(q.paket.join(', '));
     if (q.yilMin || q.yilMax) {
       out.push(

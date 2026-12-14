@@ -99,7 +99,7 @@ export const portfolioVehicleSchema = z
     marka: z.string().trim().max(200).optional(),
     seri: z.string().trim().max(200).optional(),
     model: z.string().trim().max(200).optional(),
-    /** Kasa kuşağı: "G20:0" (kod:makyaj) ya da kuşak anahtarı */
+    /** Kasa: katalog dosyasındaki kasa adı ("Sedan", "Hatchback/5") */
     kasa: z.string().trim().max(200).optional(),
     paket: z.string().trim().max(200).optional(),
     /** Katalogda olmayan araçlar için (tekne, uçak, eski klasik) */

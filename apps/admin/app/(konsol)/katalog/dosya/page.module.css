@@ -1,0 +1,183 @@
+.ust {
+  margin-bottom: 16px;
+}
+.baslik {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+.aciklama {
+  margin: 4px 0 0;
+  max-width: 760px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5a6073;
+}
+.kartlar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kart {
+  min-width: 180px;
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1px solid #e3e6ef;
+  border-radius: 18px;
+}
+.kartBaslik {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5a6073;
+}
+.kartSayi {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 800;
+}
+.kartAlt {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #5a6073;
+}
+.yukleKutu {
+  padding: 16px 18px;
+  margin-bottom: 22px;
+  background: #f6f8fd;
+  border: 1px solid #e3e6ef;
+  border-radius: 18px;
+}
+.altBaslik {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.not {
+  margin: 6px 0;
+  font-size: 13px;
+  color: #5a6073;
+}
+.satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.dugme {
+  border: 0;
+  background: #2450c8;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+  cursor: pointer;
+}
+.dugme:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hata {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  background: #fdecec;
+  border: 1px solid #f3c1c1;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #a12a2a;
+}
+.bilgi {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  background: #eef3ff;
+  border: 1px solid #c9d7fb;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2450c8;
+}
+.basari {
+  margin-top: 10px;
+  padding: 11px 14px;
+  background: #e7faf0;
+  border: 1px solid #b9ebd1;
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: #11683f;
+}
+.basari ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.basari summary {
+  margin-top: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hataListe {
+  max-height: 240px;
+  overflow: auto;
+  color: #a12a2a;
+}
+.bos {
+  font-size: 14px;
+  color: #5a6073;
+}
+.tablo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  background: #ffffff;
+  border: 1px solid #e3e6ef;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.tablo th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5a6073;
+  background: #f6f8fd;
+}
+.tablo td {
+  padding: 10px 12px;
+  border-top: 1px solid #eef0f5;
+  vertical-align: top;
+}
+.dosyaAdi {
+  max-width: 260px;
+  word-break: break-all;
+}
+.etiket {
+  margin-left: 6px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5a6073;
+  background: #eef0f5;
+  border-radius: 999px;
+}
+.durum,
+.durumAPPLIED,
+.durumSKIPPED,
+.durumFAILED {
+  font-weight: 800;
+}
+.durumAPPLIED {
+  color: #11683f;
+}
+.durumSKIPPED {
+  color: #5a6073;
+}
+.durumFAILED {
+  color: #a12a2a;
+}
+.hataKucuk {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #a12a2a;
+}

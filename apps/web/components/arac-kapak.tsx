@@ -16,7 +16,7 @@ export function AracKapak({
 }: {
   marka?: string | null;
   seri?: string | null;
-  /** Yıllar, kasa ve paket ("2019–2023", "G20 makyajsız", "M Sport"): büyük kapakta etiket, kartta tek satır */
+  /** Yıllar, kasa ve paket ("2019–2023", "Sedan", "1.0 TCe Touch"): büyük kapakta etiket, kartta tek satır */
   bilgi?: readonly (string | null | undefined)[];
   boyut?: 'buyuk' | 'kart' | 'mini';
 }) {

@@ -1,6 +1,6 @@
 # Rengarenk · Durum, kalan işler ve test rehberi
 
-Son güncelleme: 7 Aralık 2026. Bu dosya projenin nerede olduğunu, biten ve kalan işleri, alınan kararları, kalan işlerin
+Son güncelleme: 14 Aralık 2026. Bu dosya projenin nerede olduğunu, biten ve kalan işleri, alınan kararları, kalan işlerin
 nasıl yapılacağını, yerelde ve telefonda nasıl test edileceğini ve demo giriş bilgilerini tek yerde toplar. Ayrıntılı
 kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-teknik-tasarim.md`, sprint sprint iş listesi
 `03-gelistirme-plani.md` içindedir.
@@ -34,7 +34,7 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-t
 | Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-4a28c2e`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
 | Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
-| Testler | API 287, ortak paket 155, katalog 73 test; hepsi geçiyor. Lint ve tür denetimi temiz |
+| Testler | API 273, ortak paket 161, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
 | Depo | `main` dalı GitHub'da (kemalcaglar/rengarenk). İmajlar sunucuda derlenir (`deploy.yml` kullanılmaz); her `git push` ve kurulum sahip onayıyla |
 | Plan dosyası | `docs/kapsam/03-gelistirme-plani.md`: 250'den fazla madde işaretli |
 
@@ -69,6 +69,10 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
   `deploy/README.md`.
 
 ### Aşama 2 · Katalog ve kategoriler (Sprint 5–7)
+> **14 Aralık 2026'dan beri** katalog yalnızca sahibin dosyasından gelir; aşağıdaki TSB, açık veri, ana liste, kasa
+> kuşakları, Commons ve galeri fotoğrafı hattı kaldırıldı (`docs/KATALOG-YENI.md`). Kategoriler, şema ve teknik
+> özelliklerin elle girilmesi sürüyor.
+
 - Katalog veri modeli ve içe aktarma hattı: TSB (konsoldan yükleme ve otomatik çekme), TSB arşivi (2020'den), eski yıllar
   için vehicle-makes-models (1985–2005) ve kaynaklı yerli klasikler listesi (Şahin, Doğan, Kartal, Murat, Anadol…).
 - Kasa kuşakları, Wikidata nesil kodları, makyaj sırası, ad eşleme, VehiclesDB, Veri kaynakları sayfası.
@@ -344,6 +348,13 @@ engarenksite-tanitim.zip`)
   ona dönülecek). Ajan teknik özellikleri Türkiye'ye göre ve yalnızca sahibin alan listesiyle doldurur; donanım sabit
   listeden. Ajan talep metnini denetler. İlan yönetimi (kaldır, yayına al, süre, düzeltme, toplu kaldırma); öne çıkarmayı
   geri alma ve kalıcı silme yok.
+- **14 Aralık 2026:** Katalog yalnızca sahibin dosyasından (Karar 33, 34): eski bütün katalog verisi, teknik özellikler,
+  donanımlar, Wikimedia Commons ve eski fotoğraflar silinir; dosya olduğu gibi kullanılır ve elle güncellenir (konsol ›
+  Katalog › Katalog dosyası). İlk dosya otomobil; diğer kategorilerde dosyası gelene kadar marka ve model elle yazılır.
+  Sihirbazda çok sütunlu seçici (Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon › Araç; marka, model, yıl
+  zorunlu), sütun sütun ve hız sınırlı istek (veri toplu alınamaz). Araç fotoğrafları konsoldan elle yüklenir; logo ve
+  plaka bulanıklaştırma otomatik (konsol › Katalog › Araç görselleri). Ayrıntı `docs/KATALOG-YENI.md`. Test sunucusuna
+  geçiş (eski katalog tablolarının yedeği, göç, dosyanın yüklenmesi) sahip onayıyla.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

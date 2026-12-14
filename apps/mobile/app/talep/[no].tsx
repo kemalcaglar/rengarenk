@@ -43,12 +43,13 @@ const kapakYil = (y?: { min?: number; max?: number }) =>
       : y?.max
         ? `${y.max} ve öncesi`
         : null;
-/** Temsilî fotoğraf (Karar 34): nesil, kasa, yıl ya da model geneli */
+/** Temsilî fotoğraf (Karar 34): kasa, yıl ya da model geneli */
 interface Foto {
+  id?: string;
   url: string;
+  width?: number;
+  height?: number;
   caption: string;
-  nesil?: 'onceki' | 'sonraki' | null;
-  genel?: boolean;
 }
 interface Talep {
   no: number;
@@ -72,7 +73,11 @@ interface Talep {
       }[];
       /** Alternatifin görseli (kasa, yıl ya da model geneli); yoksa marka ve model kapağı */
       foto?: Foto | null;
+      /** Versiyonlar */
       paket: string[];
+      motor: string | null;
+      /** Katalogdaki araç (dosyadaki tam adı) */
+      arac: string | null;
       teknik: { label: string; value: string }[];
       teknikOrnek: string | null;
       /** Ayrıntılı teknik özellikler, motor sürümü başına */
@@ -193,8 +198,7 @@ export default function TalepDetay() {
   const anaArac = [
     { label: 'Kategori', value: t.category.name },
     k.marka ? { label: 'Marka', value: k.marka } : null,
-    k.seri ? { label: 'Seri', value: k.seri } : null,
-    k.model ? { label: 'Model', value: k.model } : null,
+    k.seri ? { label: 'Model', value: k.seri } : null,
     ...f
       .filter((x) => x.step === 'ana_arac' && x.type !== 'catalog')
       .map((x) => {
@@ -202,11 +206,17 @@ export default function TalepDetay() {
         return v ? { label: etiket(x), value: v } : null;
       }),
   ].filter((x): x is { label: string; value: string } => x !== null);
+  // Kriter satırları: kasa, motor, versiyon ve araç katalogdan okunur, seçilmemişse "Fark etmez" yazar (sahip isteği)
+  const katalogda = f.some((x) => x.key === 'kasa');
   const satirlar = [
-    g?.kasa.length ? { label: 'Kasa ve makyaj', value: g.kasa.map((x) => x.label).join(' veya ') } : null,
-    f.some((x) => x.key === 'paket')
-      ? { label: 'Donanım paketi', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' }
-      : null,
+    ...(katalogda
+      ? [
+          { label: 'Kasa', value: g?.kasa.length ? g.kasa.map((x) => x.label).join(' veya ') : 'Fark etmez' },
+          { label: 'Motor', value: g?.motor ?? 'Fark etmez' },
+          { label: 'Versiyon', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' },
+          { label: 'Araç', value: g?.arac ?? 'Fark etmez' },
+        ]
+      : []),
     ...f
       .filter(
         (x) =>
@@ -408,13 +418,12 @@ export default function TalepDetay() {
               seri={[k.seri, k.model].filter(Boolean).join(' ') || t.category.name}
               bilgi={[
                 kapakYil(a.yil as { min?: number; max?: number } | undefined),
-                // Kasa ve paket her zaman yazar (sahip isteği): seçilmemişse "fark etmez"
-                t.schema.fields.some((x) => x.key === 'kasa')
+                // Kasa ve versiyon her zaman yazar (sahip isteği): seçilmemişse "fark etmez"
+                katalogda
                   ? `Kasa: ${g?.kasa.length ? g.kasa.map((x) => x.label).join(' ya da ') : 'fark etmez'}`
                   : null,
-                t.schema.fields.some((x) => x.key === 'paket')
-                  ? `Paket: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}`
-                  : null,
+                katalogda ? `Motor: ${g?.motor ?? 'fark etmez'}` : null,
+                katalogda ? `Versiyon: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}` : null,
               ]}
             />
           )}
@@ -431,8 +440,6 @@ export default function TalepDetay() {
               }}
             >
               Temsili görsel
-              {foto?.nesil ? ` · ${foto.nesil === 'onceki' ? 'önceki' : 'sonraki'} nesil` : ''}
-              {foto?.genel ? ' · model geneli' : ''}
             </T>
             {t.data.alternatifler.length > 1 ? (
               <T
@@ -587,10 +594,9 @@ export default function TalepDetay() {
               motorlar={g?.motorlar ?? []}
               not={[
                 t.data.alternatifler.length > 1 ? `Alternatif ${alt + 1}` : null,
-                g?.kasa[0]
-                  ? `${g.kasa[0].label} kasa${g.kasa[0].yillar ? ` (${g.kasa[0].yillar})` : ''}`
-                  : null,
-                g?.paket.length ? `${g.paket.join(', ')} paketi` : null,
+                g?.kasa[0] ? `${g.kasa[0].label} kasa` : null,
+                g?.paket.length ? g.paket.join(', ') : null,
+                g?.arac ?? null,
               ]
                 .filter(Boolean)
                 .join(' · ')}

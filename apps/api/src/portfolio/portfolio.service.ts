@@ -32,7 +32,6 @@ import {
   REPORT_REASONS,
 } from '@rengarenk/shared';
 import { AuditService } from '../audit/audit.service.js';
-import { galeriFotoGeriCek } from '../catalog/galeri-foto.js';
 import { sniff } from '../common/files.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { OutboxService } from '../outbox/outbox.service.js';
@@ -273,8 +272,6 @@ export class PortfolioService {
         },
       });
       if (yeniden) await this.openEids(tx, id, cols.plate as string);
-      // Katalog izni kapatıldı: galeri fotoğrafı temsilî görselden geri çekilir (Karar 34)
-      if (v.photoCatalogOk && !cols.photoCatalogOk) await galeriFotoGeriCek(tx, { vehicleId: id });
       await this.audit.record(
         {
           actorType: 'USER',
@@ -395,12 +392,7 @@ export class PortfolioService {
     if (v.status === 'PUBLISHED' && n <= PHOTO_MIN) {
       throw new ConflictException(`Yayındaki araçta en az ${PHOTO_MIN} fotoğraf olmalı`);
     }
-    const r = await this.db.$transaction(async (tx) => {
-      const sil = await tx.portfolioPhoto.deleteMany({ where: { id: photoId, vehicleId: id } });
-      // Silinen fotoğraf katalogda temsilî görselse geri çekilir (Karar 34)
-      if (sil.count) await galeriFotoGeriCek(tx, { photoId });
-      return sil;
-    });
+    const r = await this.db.portfolioPhoto.deleteMany({ where: { id: photoId, vehicleId: id } });
     if (!r.count) throw new NotFoundException('Fotoğraf bulunamadı');
     const kalan = await this.db.portfolioPhoto.findMany({
       where: { vehicleId: id },
@@ -905,7 +897,8 @@ export class PortfolioService {
     if (!v || !g || v.status !== 'PUBLISHED' || v.account.status !== 'ACTIVE')
       throw new NotFoundException('Araç bulunamadı');
     const n = (await this.names([v]))(v);
-    const gen = v.generationKey ? await this.generationLabel(v.seriesKey, v.generationKey) : null;
+    // Kasa: katalog dosyasındaki adıyla (sahip kararı, 14 Aralık 2026)
+    const gen = v.generationKey ?? null;
     const hasar = v.damage as unknown as Damage;
     const temsilci = await this.contactOf(v);
     return {
@@ -924,7 +917,7 @@ export class PortfolioService {
         ['Seri', n.seri],
         ['Model', n.model],
         ['Donanım paketi', n.paket],
-        ['Kasa ve makyaj', gen],
+        ['Kasa', gen],
         ['Yıl', String(v.year)],
         ['Kilometre', `${binlik(v.km)} km`],
         ['Yakıt', ad(FUELS, v.fuel)],
@@ -969,32 +962,6 @@ export class PortfolioService {
         v.reportKey ? 'Kilometre ve hasar kaydı ekspertiz raporunda var.' : null,
       ].filter(Boolean),
     };
-  }
-
-  private async generationLabel(seriesKey: string | null, key: string) {
-    const m = /^([^:/]+):(\d+)$/.exec(key);
-    if (!m) {
-      const g = await this.db.catalogGeneration.findFirst({
-        where: { key },
-        select: { body: true, startYear: true, endYear: true },
-      });
-      return g ? `${g.body ?? 'Kasa'} (${g.startYear}–${g.endYear ?? 'devam'})` : null;
-    }
-    const rows = seriesKey
-      ? await this.db.catalogGeneration.findMany({
-          where: {
-            code: m[1],
-            facelift: Number(m[2]),
-            series: { key: seriesKey },
-            source: { not: 'wikidata' },
-          },
-          select: { startYear: true, endYear: true },
-        })
-      : [];
-    const yil = rows.length
-      ? ` (${Math.min(...rows.map((r) => r.startYear))}–${Math.max(...rows.map((r) => r.endYear ?? new Date().getFullYear()))})`
-      : '';
-    return `${m[1]} · ${m[2] === '0' ? 'makyajsız' : 'makyajlı'}${yil}`;
   }
 
   /** Aracın satış temsilcisi; atanmadıysa hesap sahibi */

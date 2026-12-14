@@ -41,7 +41,7 @@ export function TeknikTablo({
   }[];
   /** Verilirse "Bir değer yanlış mı? Bildir" görünür (sahip isteği, 17 Kasım 2026) */
   talepNo?: number;
-  /** Başlık altı açıklama (ör. "G20 makyajsız kasa, 2019–2022") */
+  /** Başlık altı açıklama (ör. "Sedan kasa · 1.0 TCe Touch") */
   not?: string | null;
 }) {
   const [secili, setSecili] = useState(0);

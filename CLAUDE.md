@@ -87,7 +87,7 @@ pnpm format        # Biome ile biçimlendir
 - Depo kökündeki `rengarenk.bundle`, `rengarenk-depo.tar.gz`, PDF ve `*.patch` dosyaları
   `.git/info/exclude` ile dışarıda tutulur; bundle ve tar.gz artık gerekmiyor.
 
-## Nerede kaldık (son güncelleme 22 Kasım 2026)
+## Nerede kaldık (son güncelleme 14 Aralık 2026)
 
 - **Sprint 1 bitti:** monorepo, yerel ortam, telefon + SMS koduyla giriş (15 dk erişim, 90 gün
   yenileme jetonu, döndürme, çalınan jeton kullanılırsa tüm oturumları kapatma), işlem kaydı,
@@ -364,6 +364,9 @@ pnpm format        # Biome ile biçimlendir
   Test sunucusunda `VERIFY_CHANNELS=whatsapp,ekran` + `KAPALI_TEST=1` (6 Aralık 2026'dan beri WhatsApp açık,
   `WHATSAPP_PROVIDER=meta`): kod WhatsApp'tan gider, yalnızca o reddederse yanıtta `devCode`; `ekran` herkese açmadan kaldırılır. Konsol yönlendirmeleri `konsolAdresi` (admin `lib/oturum.ts`) ile:
   kapsayıcıda `req.url` iç adres taşır, `new URL(yol, req.url)` kullanma.
+- **Not (14 Aralık 2026):** aşağıdaki katalog maddeleri (TSB, ana liste, VMM, ADEME, kasa kuşakları, nesil fotoğrafı,
+  Commons, galeri fotoğrafı, kasa seçimi, `uygunSecenekler`/`kesinSecenekler`/`kasaKusaklari`) tarihçedir; o kod ve
+  veri silindi. Geçerli yapı aşağıda "Yeni katalog" maddesinde ve `docs/KATALOG-YENI.md`'de.
 - **Katalog doğruluğu (13 Kasım 2026, sahip isteği: adım adım, önce otomobil):** 1. adım Türkiye'de satılan otomobiller
   (yıl, yakıt, marka, model, paket) TSB'den; ayrıştırıcı `TSB_PARSER = '2026-11-13'`. Doğruluk testi
   `packages/catalog/src/tsb/parse-dogruluk.test.ts` (her satır gerçek bir TSB yazımı); yeni kalıp eklerken oraya da ekle.
@@ -686,6 +689,29 @@ pnpm format        # Biome ile biçimlendir
   silinmez, Karar 09). Kod temizliği (7 Aralık 2026): kullanılmayan dışa aktarımlar ve yalnızca testte yaşayan işlevler
   silindi (eski OTP şemaları, `matchScore`, `weightsOf`, `donanimOku/Yaz`, `butceDegeri`, `kartOranCss`, `DbErrorCode` vb.; RR kodlarının anlamı Teknik tasarım §7); dışa
   aktarılıp yalnızca kendi dosyasında kullanılan adlar kaldı. API'de 287, ortak pakette 155, katalogda 73 test.
+- **Yeni katalog (14 Aralık 2026, sahip kararı; Karar 33, 34):** katalogun tek kaynağı sahibin elle derlediği dosya
+  (kategori başına; ilki otomobil `Otomobil-full-excel-14122026.csv`, `Desktop\Rengarenk Proje Harici\KatalogVerisi\`,
+  depoya girmez). Dosya olduğu gibi kullanılır: hata ya da eksik sayılmaz, düzeltilmez, tahminle tamamlanmaz. Okuyucu
+  `packages/catalog/src/sahip.ts` (`SAHIP_PARSER`; kural değişince artır), içe aktarma `catalog-import.service.ts`
+  (tek işlem; aynı dosya atlanır; dosyadan çıkan araç silinmez, `in_latest = false`; işlem kaydı ve `katalog.guncellendi`
+  aynı işlemde), konsol › Katalog › Katalog dosyası (`/katalog/dosya`; `x-dosya-boyut` ile yarım dosya reddedilir) ya da
+  `katalog:yukle <dosya>`. Tablolar: Marka `catalog_makes`, Model `catalog_series`, Motor `catalog_models`, Versiyon
+  `catalog_trims`, Araç `catalog_variants` (kaynak `sahip`, `kasa` dosyadaki ad). Seçici: `GET /catalog/secim/:sutun`
+  (Marka › Model › Yıl › Yakıt › Kasa › Motor › Versiyon › Araç; marka, model, yıl zorunlu; tek sütun döner, IP başına
+  dakikada 120 / günde 3.000; toplu veri veren uç ekleme), adlar `GET /catalog/adlar`, `GET /catalog/var/:kategori`
+  (dosyası olmayan kategoride marka ve model elle yazılır, `catalogValue.elle`). Web `components/katalog-secici.tsx`,
+  mobil `components/katalog-secici.tsx`; talepte `alanlar.model = {make, series}`, alternatifte `yil`, `yakit`, `kasa`,
+  `motor`, `paket` (versiyon), `arac`, araçtan `vites`, kasadan `kasaTipi` (ortak `katalog.ts` `secimiAlternatifeYaz`;
+  "Fark etmez" `katalogGecilenYaz`). Eşleşmede alternatifin `motor`'u katalog ölçütünün `model`'i. Arama süzgeci
+  `kasa` (eski `makyaj` yok). Teknik özellik: dosyadakiler + konsoldan elle girilenler (Katalog › Teknik özellikler;
+  kasa listesi dosyadaki kasa adları). Fotoğraflar `catalog_photos` (silinmez, `kaldirildi`): konsol › Katalog › Araç
+  görselleri (`/katalog/gorseller`, `CatalogPhotoService`), modele + isteğe bağlı yıl aralığı ve kasa; özgün kopya
+  saklanır (yalnızca konsolda), gösterilen kopyada plaka bulanık ve logo (`foto-isle.ts`, `assets/logo/filigran.png`);
+  plaka bulma `PLAKA_PROVIDER` (`rekognition`: AWS Rekognition Frankfurt, ayrı IAM anahtarı `PLAKA_ACCESS_KEY_ID/SECRET`,
+  yalnızca `rekognition:DetectText`; `none`: elle işaretleme), sunum `GET /catalog/foto/:id?v=`. Talep görseli
+  `talepFotosu` (kasa → yıl → model geneli). Commons ve galeri fotoğrafı hattı yok. Asistan bulduğu motoru ilk
+  alternatifin `motor`'una yazar. API'de 273, ortak pakette 161, katalogda 5 test. Test sunucusuna geçiş (eski katalog
+  tablolarının yedeği, göç, dosyanın yüklenmesi, SeaweedFS'teki eski görseller) sahip onayıyla.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

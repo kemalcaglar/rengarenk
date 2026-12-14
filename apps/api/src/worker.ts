@@ -9,7 +9,6 @@ import { ApprovalService } from './approvals/approval.service.js';
 import { ApprovalExecutor } from './approvals/approval-executor.js';
 import { createAppleTokens } from './auth/apple-tokens.js';
 import { CampaignService } from './campaigns/campaign.service.js';
-import { CatalogPipelineService } from './catalog/catalog-pipeline.service.js';
 import { gorselsizTalep } from './catalog/talep-foto.js';
 import { ENV, type Env } from './config/env.js';
 import { ScheduledReportService } from './dashboard/scheduled-report.service.js';
@@ -52,7 +51,6 @@ const queue = app.get(QueueService);
 const approvals = app.get(ApprovalService);
 const executor = app.get(ApprovalExecutor);
 const db = app.get<Db>(PRISMA);
-const catalog = app.get(CatalogPipelineService);
 const demands = app.get(DemandService);
 const search = app.get(DemandSearchService);
 const galleryApps = app.get(GalleryApplicationService);
@@ -121,7 +119,7 @@ for (const event of [
     search.sync(demandId),
   );
 }
-// Talep görseli (sahip isteği, 17 Kasım 2026): fotoğraf seçilince, yüklenince ya da kaldırılınca serinin yayındaki
+// Talep görseli (Karar 34): fotoğraf yüklenince ya da kaldırılınca serinin yayındaki
 // talepleri arama dizininde yenilenir (liste ve vitrin kartı)
 await queue.consume<{ seriesId: string }>(
   'katalog.fotograf_degisti',
@@ -146,7 +144,7 @@ await queue.consume<{ demandId: string }>(
     await uyarilar.raise('talep_gorseli', {
       dedupe: demandId,
       title: `Talep #${g.no} görselsiz yayına girdi: ${g.arac}`,
-      body: `${g.arac} için katalogda fotoğraf yok; talep şimdilik marka ve model kapağıyla görünüyor. Katalog › Araç görselleri › Görsel bekleyen talepler bölümünden Commons adaylarından birini seç ya da fotoğrafı kaynağı ve lisansıyla yükle.`,
+      body: `${g.arac} için katalogda fotoğraf yok; talep şimdilik marka ve model kapağıyla görünüyor. Katalog › Araç görselleri bölümünden bu model için fotoğraf yükle.`,
     });
   },
 );
@@ -341,9 +339,6 @@ process.on('SIGTERM', () => {
 
 const HOUSEKEEPING_MS = 5 * 60_000;
 let lastHousekeeping = 0;
-/** TSB ayda birkaç kez (revizyonlarla) dosya yayımlar; 6 saatte bir bakılır. Otomatik çekme konsoldan açılır. */
-const CATALOG_CHECK_MS = 6 * 3600_000;
-let lastCatalogCheck = 0;
 const TESLIM_MS = 5_000;
 let lastTeslim = 0;
 // Zamanı gelen kampanyalar dakikada bir (Karar 51)
@@ -424,14 +419,6 @@ while (!stopping) {
       .followDigest()
       .then((n) => log.log(`takip özeti: ${n} kişi`))
       .catch((err: Error) => log.error(`takip özeti: ${err.message}`));
-  }
-  if (Date.now() - lastCatalogCheck > CATALOG_CHECK_MS) {
-    lastCatalogCheck = Date.now();
-    for (const key of ['ana', 'tsb', 'vmm', 'yerli', 'wikidata', 'vehiclesdb', 'commons', 'ademe']) {
-      const r = await catalog.checkSource(key, {}).catch((err: Error) => ({ durum: `hata: ${err.message}` }));
-      if (r.durum !== 'kapali' && r.durum !== 'yeni_dosya_yok') log.log(`${key} kontrolü: ${r.durum}`);
-    }
-    await catalog.reportStaleSources().catch((err: Error) => log.error(err));
   }
   // Kampanyalar: zamanı gelen kampanya segmenti yeniden hesaplanıp gönderilir (Karar 51)
   if (Date.now() - lastKampanya > KAMPANYA_MS) {

@@ -1,80 +1,37 @@
 import type { Db } from '../database/prisma.js';
-import { type FotoHedef, type FotoNesil, type FotoYakin, talepFotosu } from './photo-pick.js';
 
 /**
- * Talep görselinin veritabanı tarafı (sahip isteği, 17 Kasım 2026; Karar 34). Talep sayfası, arama dizini (liste ve
- * vitrin kartı) ve konsoldaki "Görsel bekleyen talepler" kuyruğu aynı kuralı kullanır (`talepFotosu`).
+ * Talep görseli (Karar 34; sahip kararı, 14 Aralık 2026: fotoğraflar konsoldan elle yüklenir, logo ve plaka
+ * bulanıklaştırma otomatik). Talep sayfası, arama dizini (liste ve vitrin kartı) ve konsoldaki "Görsel bekleyen
+ * talepler" aynı kuralı kullanır (`talepFotosu`): aynı model; önce kasası ve yılları uyan, sonra yılları uyan, sonra
+ * yılı yazılmamış (model geneli), en son yılı en yakın fotoğraf.
  */
 
 export const FOTO_ALANLARI = {
   id: true,
-  generationId: true,
   seriesId: true,
-  facelift: true,
   yearFrom: true,
   yearTo: true,
-  author: true,
-  license: true,
-  licenseUrl: true,
-  pageUrl: true,
+  kasa: true,
   width: true,
   height: true,
-  edited: true,
   sha256: true,
-  origin: true,
 } as const;
 
 export interface FotoSatiri {
   id: string;
-  generationId: string | null;
-  seriesId: string | null;
-  facelift: number | null;
+  seriesId: string;
   yearFrom: number | null;
   yearTo: number | null;
-  author: string;
-  license: string;
-  licenseUrl: string | null;
-  pageUrl: string;
+  kasa: string | null;
   width: number;
   height: number;
-  edited: boolean;
-  sha256: string | null;
-  origin: string;
+  sha256: string;
 }
 
 export interface FotoVerisi {
   seriesId: string;
-  gens: FotoNesil[];
   fotolar: FotoSatiri[];
-}
-
-/** Serinin nesil ve kuşakları (açık kaynaklardan) ile seçili fotoğrafları */
-export async function fotoVerisi(db: Db, seriesKey: string): Promise<FotoVerisi | null> {
-  const series = await db.catalogSeries.findUnique({ where: { key: seriesKey }, select: { id: true } });
-  if (!series) return null;
-  const sources = (await db.catalogSource.findMany({ where: { active: true }, select: { key: true } })).map(
-    (x) => x.key,
-  );
-  const gens = await db.catalogGeneration.findMany({
-    where: { seriesId: series.id, source: { in: sources } },
-    select: {
-      id: true,
-      key: true,
-      code: true,
-      facelift: true,
-      source: true,
-      startYear: true,
-      endYear: true,
-    },
-  });
-  const fotolar = await db.catalogImage.findMany({
-    where: {
-      status: 'secildi',
-      OR: [{ generationId: { in: gens.map((g) => g.id) } }, { seriesId: series.id }],
-    },
-    select: FOTO_ALANLARI,
-  });
-  return { seriesId: series.id, gens, fotolar };
 }
 
 /** Talep ya da alternatif yılları: "2019 ve sonrası" → [2019, bu yıl]; "2015 ve öncesi" → [2015, 2015] */
@@ -88,33 +45,66 @@ export function yilAraligi(
   return [a, Math.max(a, max ?? buYil)];
 }
 
-export interface TalepFotoSonucu {
-  foto?: FotoSatiri;
-  yakin: FotoYakin;
-  hedef: FotoHedef;
+/** Modelin etkin fotoğrafları */
+export async function fotoVerisi(db: Db, seriesKey: string): Promise<FotoVerisi | null> {
+  const series = await db.catalogSeries.findUnique({ where: { key: seriesKey }, select: { id: true } });
+  if (!series) return null;
+  const fotolar = await db.catalogPhoto.findMany({
+    where: { seriesId: series.id, status: 'aktif' },
+    orderBy: { createdAt: 'desc' },
+    select: FOTO_ALANLARI,
+  });
+  return { seriesId: series.id, fotolar };
+}
+
+/** Yıl aralıkları arasındaki uzaklık (örtüşüyorsa 0) */
+const uzaklik = (a: [number, number], b: [number, number]) => Math.max(0, a[0] - b[1], b[0] - a[1]);
+
+/**
+ * Alternatifin fotoğrafı: kasa yazılıysa kasası farklı fotoğraf seçilmez (kasası boş fotoğraf bütün kasalara uyar).
+ * Puan: yıllar örtüşüyor > yılı yazılmamış > en yakın yıllar; eşitlikte kasası tam uyan, sonra en yeni yüklenen.
+ */
+export function talepFotosu(
+  fotolar: readonly FotoSatiri[],
+  kasa: string | null,
+  yillar: [number, number] | null,
+): FotoSatiri | undefined {
+  const uyan = fotolar.filter((f) => !kasa || !f.kasa || f.kasa === kasa);
+  const puan = (f: FotoSatiri) => {
+    const fy: [number, number] | null =
+      f.yearFrom || f.yearTo ? [f.yearFrom ?? (f.yearTo as number), f.yearTo ?? 9999] : null;
+    const yil = !yillar || !fy ? 1_000 : uzaklik(fy, yillar) === 0 ? 0 : 2_000 + uzaklik(fy, yillar);
+    return yil * 2 + (kasa && f.kasa === kasa ? 0 : 1);
+  };
+  // `fotolar` en yeniden eskiye; sıralama kararlı olduğu için eşitlikte yeni olan önde kalır
+  return [...uyan].sort((a, b) => puan(a) - puan(b))[0];
 }
 
 /**
- * Talebin alternatif başına görseli. Her alternatifte önce kasalar sırayla denenir, kasa yoksa yıllar. `ana`: kartta
- * gösterilen (fotoğraflı ilk alternatif); hiçbirinde yoksa ilk alternatifin hedefiyle fotoğrafsız sonuç.
+ * Talebin alternatif başına görseli. `ana`: kartta gösterilen (fotoğraflı ilk alternatif); hiçbirinde yoksa boş.
  */
 export function talepFotolari(
   v: FotoVerisi,
   talep: { yearMin: number | null; yearMax: number | null },
   alternatifler: readonly Record<string, unknown>[],
-): { alternatifler: { ilk: TalepFotoSonucu; kasa: Map<string, TalepFotoSonucu> }[]; ana: TalepFotoSonucu } {
-  const sec = (kasa: string | null, yillar: [number, number] | null) =>
-    talepFotosu(v.gens, v.fotolar, v.seriesId, kasa, yillar);
+): { alternatifler: (FotoSatiri | undefined)[]; ana: FotoSatiri | undefined } {
   const alts = (alternatifler.length ? alternatifler : [{}]).map((a) => {
     const y = a.yil as { min?: number; max?: number } | undefined;
-    const yillar = yilAraligi(y?.min ?? talep.yearMin, y?.max ?? talep.yearMax);
-    const kasalar = (a.kasa as string[] | undefined) ?? [];
-    const kasa = new Map(kasalar.map((k) => [k, sec(k, yillar)] as const));
-    const ilk = [...kasa.values()].find((r) => r.foto) ?? kasa.values().next().value ?? sec(null, yillar);
-    return { ilk, kasa };
+    const kasa = ((a.kasa as string[] | undefined) ?? [])[0] ?? null;
+    return talepFotosu(v.fotolar, kasa, yilAraligi(y?.min ?? talep.yearMin, y?.max ?? talep.yearMax));
   });
-  const ana = alts.find((a) => a.ilk.foto)?.ilk ?? (alts[0]?.ilk as TalepFotoSonucu);
-  return { alternatifler: alts, ana };
+  return { alternatifler: alts, ana: alts.find(Boolean) };
+}
+
+/** İstemciye giden fotoğraf: adres (düzenlenince değişir) ve not */
+export function publicFoto(f: Pick<FotoSatiri, 'id' | 'sha256' | 'width' | 'height'>) {
+  return {
+    id: f.id,
+    url: `/catalog/foto/${f.id}?v=${f.sha256.slice(0, 8)}`,
+    width: f.width,
+    height: f.height,
+    caption: 'Temsilî görsel',
+  };
 }
 
 /**
@@ -124,21 +114,13 @@ export function talepFotolari(
 export async function gorselsizTalep(db: Db, demandId: string) {
   const d = await db.demand.findUnique({
     where: { id: demandId },
-    select: {
-      no: true,
-      status: true,
-      seriesKey: true,
-      makeKey: true,
-      yearMin: true,
-      yearMax: true,
-      data: true,
-    },
+    select: { no: true, status: true, seriesKey: true, yearMin: true, yearMax: true, data: true },
   });
   if (d?.status !== 'PUBLISHED' || !d.seriesKey) return null;
   const v = await fotoVerisi(db, d.seriesKey);
   if (!v) return null;
   const alts = (d.data as { alternatifler?: Record<string, unknown>[] } | null)?.alternatifler ?? [];
-  if (talepFotolari(v, d, alts).ana.foto) return null;
+  if (talepFotolari(v, d, alts).ana) return null;
   const s = await db.catalogSeries.findUnique({
     where: { id: v.seriesId },
     select: { name: true, make: { select: { name: true } } },

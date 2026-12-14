@@ -1,9 +1,7 @@
 /**
- * Bir motor sürümünün teknik özeti (API `GET /catalog/series/:id` → `models[].teknik`, talep sayfası `teknik`).
- * Türkiye'de satılan tipe (TSB) iki kaynaktan eşleşen değerler: ADEME Avrupa onay verisi (vites, güç, tüketim, CO2,
- * ağırlık, emisyon) ve vehicle-makes-models motor kayıtları (0-100, azami hız, tork, çekiş, kasa, ölçüler, depo,
- * bagaj, lastik, fren). Değerler sürümler arasında farklıysa aralık ya da seçenek olarak gelir; bilinmeyen alan yoktur
- * (tahmin edilmez). Yeni alanlar isteğe bağlıdır: eski özetler de okunur.
+ * Bir motor sürümünün teknik özeti (talep sayfası `teknik`). Taban, katalog dosyasındaki değerlerdir (vites, güç, motor
+ * hacmi, kasa tipi, üretim yılları; `dosyaOzeti`); geri kalanını sahip konsoldan elle girer (`duzeltmeUygula`).
+ * Değerler tipler arasında farklıysa aralık ya da seçenek olarak gelir; bilinmeyen alan tahmin edilmez.
  */
 export type Aralik = [number, number] | null;
 
@@ -72,7 +70,9 @@ export interface TeknikOzet {
   motorTipleri?: string[];
   onSuspansiyon?: string[];
   arkaSuspansiyon?: string[];
-  /** Kaynaklar: "ademe", "vmm", "tsb", "manuel" */
+  /** Üretim yılları, katalog dosyasındaki yazımla ("1979 - 1985") */
+  uretimler?: string[];
+  /** Kaynaklar: "dosya" (katalog dosyası), "manuel" (konsoldan elle) */
   kaynaklar?: string[];
   /** Konsolda bu araç için gizlenen satırlar (satır anahtarı: `TEKNIK_SATIRLAR`; sahip isteği, 18 Kasım 2026) */
   gizli?: string[];
@@ -273,6 +273,12 @@ function vitesSayisi(o: TeknikOzet): string | null {
  */
 export const TEKNIK_SATIRLAR: readonly SatirTanimi[] = [
   {
+    key: 'uretimler',
+    bolum: 'Genel Bilgiler',
+    etiket: 'Üretim yılları',
+    deger: (o) => liste(o.uretimler, (u) => u.replace(/\s*-\s*/, '–')),
+  },
+  {
     key: 'govdeler',
     bolum: 'Genel Bilgiler',
     etiket: 'Kasa tipi',
@@ -427,8 +433,72 @@ export function teknikOneCikanlar(o: TeknikOzet): { etiket: string; deger: strin
 }
 
 /** Teknik değerlerin kaynağı (kullanıcıya gösterilen not) */
-export const TEKNIK_KAYNAK =
-  'Avrupa onay değerleri (ADEME, Fransa) ve vehicle-makes-models motor kayıtları; Türkiye’de satılan sürümle eşleşir, vites türü sürümün TSB’deki adından';
+export const TEKNIK_KAYNAK = 'Rengarenksite katalog dosyası ve ekibimizin girdiği bilgiler';
+
+const aralikBirlestir = (xs: (number | null)[]): [number, number] | null => {
+  const v = xs.filter((x): x is number => x !== null);
+  return v.length ? [Math.min(...v), Math.max(...v)] : null;
+};
+
+/**
+ * Birden çok tipin özeti tek özete: sayı aralıkları genişler, listeler birleşir (bir motor sürümünün manuel ve
+ * otomatik tipleri, farklı güçteki tipler).
+ */
+export function ozetBirlestir(xs: readonly TeknikOzet[]): TeknikOzet | null {
+  if (!xs.length) return null;
+  const ar = (sec: (o: TeknikOzet) => [number, number] | null) =>
+    aralikBirlestir(xs.flatMap((o) => sec(o) ?? []));
+  const out: TeknikOzet = {
+    vitesler: [...new Set(xs.flatMap((o) => o.vitesler))].sort(),
+    kw: ar((o) => o.kw),
+    hp: ar((o) => o.hp),
+    tuketim: ar((o) => o.tuketim),
+    co2: ar((o) => o.co2),
+    agirlik: ar((o) => o.agirlik),
+    euro: [...new Set(xs.flatMap((o) => o.euro))].sort(),
+    surum: xs.reduce((n, o) => n + o.surum, 0),
+  };
+  const ek = out as unknown as Record<string, unknown>;
+  const anahtarlar = new Set(xs.flatMap((o) => Object.keys(o)));
+  for (const k of anahtarlar) {
+    if (k in ek) continue;
+    const degerler = xs
+      .map((o) => (o as unknown as Record<string, unknown>)[k])
+      .filter((v) => v !== undefined && v !== null);
+    if (!degerler.length) continue;
+    if (degerler.every((v) => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number')))
+      ek[k] = aralikBirlestir((degerler as [number, number][]).flat());
+    else ek[k] = [...new Set((degerler as unknown[][]).flat().map(String))].sort();
+  }
+  return out;
+}
+
+/** Katalog dosyasındaki tipin değerleri (sahip kararı, 14 Aralık 2026): vites, güç, hacim, kasa tipi, üretim yılları */
+export interface DosyaTipi {
+  gearbox: string | null;
+  powerHp: number | null;
+  engineCc: number | null;
+  bodyName: string | null;
+  production: string | null;
+}
+
+/** Dosyadaki değerlerden teknik özet; bilinmeyen alan boş kalır (tahmin edilmez) */
+export function dosyaOzeti(t: DosyaTipi): TeknikOzet {
+  return {
+    vitesler: t.gearbox ? [`${t.gearbox}:`] : [],
+    kw: null,
+    hp: t.powerHp ? [t.powerHp, t.powerHp] : null,
+    tuketim: null,
+    co2: null,
+    agirlik: null,
+    euro: [],
+    surum: 1,
+    ...(t.engineCc ? { hacimCc: [t.engineCc, t.engineCc] as [number, number] } : {}),
+    ...(t.bodyName ? { govdeler: [t.bodyName] } : {}),
+    ...(t.production ? { uretimler: [t.production] } : {}),
+    kaynaklar: ['dosya'],
+  };
+}
 
 // ── Elle düzeltme (sahip isteği, 17 Kasım 2026) ───────────────────────────────
 

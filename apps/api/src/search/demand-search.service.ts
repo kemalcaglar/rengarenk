@@ -12,7 +12,7 @@ export interface DemandQuery {
   marka?: string;
   seri?: string[];
   model?: string;
-  makyaj?: string[];
+  kasa?: string[];
   paket?: string[];
   yilMin?: number;
   yilMax?: number;
@@ -52,7 +52,7 @@ export interface DemandHit {
   markaAd: string | null;
   seriAd: string | null;
   modelAd: string | null;
-  /** Kapakta yazan bilgiler: yıllar, kasa, paket ("2019–2023", "G20 makyajsız", "M Sport") */
+  /** Kapakta yazan bilgiler: yıllar, kasa, versiyon ("2019–2023", "Hatchback/5", "Joy") */
   kapakBilgi: string[];
   /** "Acil arıyorum" etiketi (Karar 12.6) */
   acil: boolean;
@@ -99,7 +99,7 @@ const MAPPING = {
       seriAdMetin: { type: 'text', analyzer: 'turkish' },
       model: { type: 'keyword' },
       modelAd: { type: 'text', analyzer: 'turkish' },
-      makyaj: { type: 'keyword' },
+      kasa: { type: 'keyword' },
       paket: { type: 'keyword' },
       secim: { type: 'keyword' },
       il: { type: 'keyword' },
@@ -278,7 +278,6 @@ export class DemandSearchService {
         ? this.db.catalogModel.findUnique({ where: { key: d.modelKey }, select: { name: true } })
         : null,
     ]);
-    const kasa = [...new Set(alts.flatMap((a) => (a.kasa as string[] | undefined) ?? []))];
     const paketKey = [...new Set(alts.flatMap((a) => (a.paket as string[] | undefined) ?? []))];
     const paketler = paketKey.length
       ? await this.db.catalogTrim.findMany({
@@ -286,15 +285,6 @@ export class DemandSearchService {
           select: { key: true, name: true },
         })
       : [];
-    // "G20:1" → makyajlı; kodsuz kuşakta makyaj bilinmez
-    const makyaj = [
-      ...new Set(
-        kasa
-          .map((k) => /^[^:/]+:(\d+)$/.exec(k)?.[1])
-          .filter((x): x is string => x !== undefined)
-          .map((f) => (f === '0' ? 'makyajsiz' : 'makyajli')),
-      ),
-    ];
     // Filtrede işaretli seçim alanları: "yakit:benzin", "vites:otomatik"
     const secim = new Set<string>();
     for (const f of def ? effectiveFields(def) : []) {
@@ -309,41 +299,32 @@ export class DemandSearchService {
     }
     const kms = alts.map((a) => a.km).filter((x): x is number => typeof x === 'number');
     const ilk = alts[0] ?? {};
-    const kasaAd = ((ilk.kasa as string[] | undefined) ?? []).map((k) => {
-      const m = /^([^:/]+):(\d+)$/.exec(k);
-      return m ? `${m[1]} ${m[2] === '0' ? 'makyajsız' : 'makyajlı'}` : null;
-    });
+    const ilkKasa = (ilk.kasa as string[] | undefined) ?? [];
     const ilkPaket = paketler
       .filter((p) => ((ilk.paket as string[] | undefined) ?? []).includes(p.key))
       .map((p) => p.name);
+    const ilkMotor =
+      typeof ilk.motor === 'string'
+        ? ((await this.db.catalogModel.findUnique({ where: { key: ilk.motor }, select: { name: true } }))
+            ?.name ?? null)
+        : null;
+    // Kartta araç satırı (sahip kararı, 14 Aralık 2026): marka model, motor, kasa, versiyon (ilk alternatif)
     const arac = [
-      [make?.name, series?.name, model?.name].filter(Boolean).join(' '),
-      kasaAd.filter(Boolean).join(' veya '),
-      ilkPaket.length ? ilkPaket.join(' veya ') : kasaAd.length ? 'paket fark etmez' : '',
+      [make?.name, series?.name].filter(Boolean).join(' '),
+      ilkMotor ?? model?.name,
+      ilkKasa.join(' veya '),
+      ilkPaket.join(' veya '),
     ]
       .filter(Boolean)
       .join(' · ');
-    // Kapak bilgisi (sahip isteği, 17 Kasım 2026): ilk alternatifin yılları, kasası (kodsuz kuşakta kasa tipi) ve paketi
-    const kusakKeys = ((ilk.kasa as string[] | undefined) ?? []).filter((k) => !/^[^:/]+:\d+$/.test(k));
-    const kusaklar = kusakKeys.length
-      ? await this.db.catalogGeneration.findMany({
-          where: { key: { in: kusakKeys } },
-          select: { key: true, name: true, body: true },
-        })
-      : [];
     const iy = ilk.yil as { min?: number; max?: number } | undefined;
-    const kapakBilgi = [
-      yilYazi(iy?.min ?? d.yearMin, iy?.max ?? d.yearMax),
-      ...((ilk.kasa as string[] | undefined) ?? []).map((k, i) => {
-        const g = kusaklar.find((x) => x.key === k);
-        return kasaAd[i] ?? g?.body ?? g?.name ?? null;
-      }),
-      ...ilkPaket,
-    ].filter((x): x is string => Boolean(x));
-    // Temsilî fotoğraf (sahip isteği, 17 Kasım 2026; Karar 34): talep sayfasıyla aynı kural (kasa, kuşak, yıl,
-    // model geneli). Yoksa kart marka ve model kapağını gösterir.
+    const kapakBilgi = [yilYazi(iy?.min ?? d.yearMin, iy?.max ?? d.yearMax), ...ilkKasa, ...ilkPaket].filter(
+      (x): x is string => Boolean(x),
+    );
+    // Temsilî fotoğraf (Karar 34): talep sayfasıyla aynı kural (model, kasa, yıllar). Yoksa kart marka ve model kapağını
+    // gösterir.
     const fv = d.seriesKey ? await fotoVerisi(this.db, d.seriesKey) : null;
-    const foto = fv ? (talepFotolari(fv, d, alts).ana.foto?.id ?? null) : null;
+    const foto = fv ? (talepFotolari(fv, d, alts).ana?.id ?? null) : null;
     return {
       no: Number(d.no),
       baslik: hideDemandText(d.headline) || d.title || d.category.name,
@@ -359,7 +340,7 @@ export class DemandSearchService {
       seriAdMetin: series?.name ?? null,
       model: d.modelKey,
       modelAd: model?.name ?? null,
-      makyaj,
+      kasa: [...new Set(alts.flatMap((a) => (a.kasa as string[] | undefined) ?? []))],
       paket: paketler.map((p) => p.name),
       secim: [...secim],
       il: d.il,
@@ -464,7 +445,7 @@ export class DemandSearchService {
     // Çoklu seçimli filtreler sonradan uygulanır; her birinin sayıları diğerleriyle hesaplanır
     const post: Record<string, unknown> = {};
     if (q.seri?.length) post.seri = { terms: { seri: q.seri } };
-    if (q.makyaj?.length) post.makyaj = { terms: { makyaj: q.makyaj } };
+    if (q.kasa?.length) post.kasa = { terms: { kasa: q.kasa } };
     if (q.paket?.length) post.paket = { terms: { paket: q.paket } };
     const others = (k: string) => ({
       bool: {
@@ -527,7 +508,7 @@ export class DemandSearchService {
             b: { terms: { field: 'seri', size: 60 }, aggs: { ad: { terms: { field: 'seriAd', size: 1 } } } },
           },
         },
-        makyaj: { filter: others('makyaj'), aggs: { b: { terms: { field: 'makyaj', size: 5 } } } },
+        kasa: { filter: others('kasa'), aggs: { b: { terms: { field: 'kasa', size: 20 } } } },
         paket: { filter: others('paket'), aggs: { b: { terms: { field: 'paket', size: 30 } } } },
         il: {
           filter: { bool: { filter: Object.values(post) } },
@@ -552,7 +533,7 @@ export class DemandSearchService {
           ad: b.ad?.buckets[0]?.key ?? b.key,
           n: b.doc_count,
         })),
-        makyaj: buckets('makyaj').map((b) => ({ key: b.key, n: b.doc_count })),
+        kasa: buckets('kasa').map((b) => ({ ad: b.key, n: b.doc_count })),
         paket: buckets('paket').map((b) => ({ ad: b.key, n: b.doc_count })),
         il: buckets('il').map((b) => ({ ad: b.key, n: b.doc_count })),
       },
