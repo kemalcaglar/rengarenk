@@ -374,6 +374,7 @@ engarenksite-tanitim.zip`)
   yanında "Tramersiz olsun", takasta "Üstüne nakit vermeyeceğim" düğmesi; işaretliyken tutar girilmez. Boya şemasında
   orijinal parçalarda "Orijinal" yazıyor. Talep sayfasında bütçe "En çok" olmadan yalnızca tutar ve talep sahibinin adının
   hemen altında; telefonda (web) bu kart başlığın altına çıkıyor, mobil uygulamada da aynı kartta.
+  Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-cfdda19`; göç yok).
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).
