@@ -368,6 +368,7 @@ engarenksite-tanitim.zip`)
   Eski katalog kaynaklarını anan yazılar güncellendi: Veri kaynakları sayfası (web, mobil; yalnızca komşu il verisi),
   Hesabım'daki alt yazı, ana sayfa vitrin notu ("Fotoğraflar temsilîdir"), konsol teknik özellik açıklamaları ve
   kategori şemasındaki katalog kaynağı adları ("Rengarenksite katalog dosyası"). Kapsam belgelerine tarihçe notu eklendi.
+  Test sunucusuna aynı gün sahip onayıyla kuruldu (`test-af3612c`; göç yok).
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).
