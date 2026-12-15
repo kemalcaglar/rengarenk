@@ -12,7 +12,9 @@
       "extends": "base",
       "environment": "preview",
       "distribution": "internal",
-      "android": { "buildType": "apk" },
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rengarenksite.com",
         "EXPO_PUBLIC_WEB_URL": "https://beta.rengarenksite.com"
@@ -26,9 +28,23 @@
         "EXPO_PUBLIC_API_URL": "https://api.rengarenksite.com",
         "EXPO_PUBLIC_WEB_URL": "https://rengarenksite.com"
       }
+    },
+    "testflight": {
+      "extends": "base",
+      "environment": "preview",
+      "distribution": "store",
+      "autoIncrement": true,
+      "ios": {
+        "resourceClass": "default"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.rengarenksite.com",
+        "EXPO_PUBLIC_WEB_URL": "https://beta.rengarenksite.com"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "testflight": {}
   }
 }

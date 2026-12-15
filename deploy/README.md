@@ -50,7 +50,7 @@ KVKK standart sözleşmesi bildirilene kadar sunucu dışarıya kapalı bir test
 | Sunucu          | Lightsail `rengarenk-1`, `eu-central-1a`, Ubuntu 24.04, `large_3_0` (8 GB, 2 vCPU, 160 GB), 4 GB takas |
 | Sabit IP        | `rengarenk-ip` → 63.184.9.173 (IPv6 da açık)                                                           |
 | SSH             | `ssh -i ~/.ssh/rengarenk_lightsail deploy@63.184.9.173` (anahtar yalnızca sahibin bilgisayarında)      |
-| Güvenlik duvarı | 80 herkese (yalnızca TLS sertifikası ve HTTPS'e yönlendirme); 443 izinli 4 IP adresine, 22 iki adrese  |
+| Güvenlik duvarı | 80 herkese (yalnızca TLS sertifikası ve HTTPS'e yönlendirme); 443 herkese (15 Aralık 2026, beta testi), 22 iki adrese |
 | Adresler        | `beta.rengarenksite.com` (site), `api.`, `yonetim.`; kök alan adı tanıtım sayfasında kalır             |
 | Klasör          | `/srv/rengarenk`: `compose.prod.yml`, `Caddyfile`, `.env.prod`, `.env.iade`, `seaweedfs.s3.json`       |
 

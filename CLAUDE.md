@@ -361,8 +361,11 @@ pnpm format        # Biome ile biçimlendir
   (`sesBasliklari`, `SES_YAPILANDIRMA_ISLEMSEL/TICARI`); üretim erişimi verildi (19 Kasım 2026'da doğrulandı, günde 50.000). Sırlar sohbete yazılmaz:
   sahip dosyayı `Desktop\gizli\`'ye kaydeder, değerler ekrana basılmadan sunucuya aktarılır. API'de 229 test.
   Google ya da Apple'dan gelen ad, soyad ve e-posta üyelikte kilitli (jetondaki değer yazılır, formdaki yok sayılır).
-  Test sunucusunda `VERIFY_CHANNELS=whatsapp,ekran` + `KAPALI_TEST=1` (6 Aralık 2026'dan beri WhatsApp açık,
-  `WHATSAPP_PROVIDER=meta`): kod WhatsApp'tan gider, yalnızca o reddederse yanıtta `devCode`; `ekran` herkese açmadan kaldırılır. Konsol yönlendirmeleri `konsolAdresi` (admin `lib/oturum.ts`) ile:
+  Test sunucusunda `VERIFY_CHANNELS=whatsapp` + `KAPALI_TEST=1` (`WHATSAPP_PROVIDER=meta`; `ekran` yedeği 15 Aralık
+  2026'da beta herkese açılırken kaldırıldı). **Beta herkese açık (15 Aralık 2026, sahip kararı):** 443 portu herkese
+  (site, `api.`, `yonetim.`; SSH yalnızca sahibin iki IP adresine); sahip çevresine test ettiriyor. KVKK standart
+  sözleşmesi ve Kurum bildirimi henüz yokken gerçek kişi verisi girmesini sahip kapalı test olarak kabul etti; canlıya
+  geçmeden test kullanıcıları silinir. Ödeme, galeri doğrulaması ve EİDS hâlâ sahte (`KAPALI_TEST=1`). Konsol yönlendirmeleri `konsolAdresi` (admin `lib/oturum.ts`) ile:
   kapsayıcıda `req.url` iç adres taşır, `new URL(yol, req.url)` kullanma.
 - **Not (14 Aralık 2026):** aşağıdaki katalog maddeleri (TSB, ana liste, VMM, ADEME, kasa kuşakları, nesil fotoğrafı,
   Commons, galeri fotoğrafı, kasa seçimi, `uygunSecenekler`/`kesinSecenekler`/`kasaKusaklari`) tarihçedir; o kod ve

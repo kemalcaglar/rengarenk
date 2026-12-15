@@ -402,6 +402,11 @@ engarenksite-tanitim.zip`)
   kapatılır. Göç `20261215000066_eksik_arac` ve `20261215000067_eksik_arac_imha`. Düğme talep oluşturmanın Araç
   adımında, soruların altında. KVKK'ya bağlı: veri kopyasında yer alır, hesap kapanınca not silinir, 1 yıl sonra
   periyodik imhada notu ve kişiyle bağı silinir (konsol › Saklama ve imha'da ayrı kalem). Test sunucusunda (`test-4c9c412`; iki göç uygulandı).
+- **15 Aralık 2026, üçüncü tur (sahip isteği):** Talep sayfasında kolonlarda kaydırma çubuğu yok; bilgi kartı ve talep
+  sahibi kartı her ilanda aynı satırlarla tam boy görünür, görsel aynı boya uzar; alternatif sekmeleri kolonların
+  üstünde, takas kartı altta. Beta herkese açıldı (443 herkese, telefon kodu yalnızca WhatsApp'tan). Test sunucusunda
+  `test-f70d7b5`. **Nasıl denenir:** farklı talepleri aç; üç kutunun boyu ve satırları aynı kalmalı, kaydırma çubuğu
+  olmamalı.
   **Nasıl denenir:** Araç adımında "Aradığım araç burada yok"a bas, formu gönder; konsolda Katalog › Eksik araç
   bildirimleri'nde görüp "Eklendi" ile kapat.
 

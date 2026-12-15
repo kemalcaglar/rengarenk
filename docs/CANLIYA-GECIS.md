@@ -23,7 +23,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 | E-posta (SES) | Hazır: alan adı doğrulandı, **üretim erişimi verildi** (günde 50.000 e-posta) |
 | Google ile üye girişi | **Yayında** (21 Kasım 2026, sahip): kök alan adının dönüş adresi eklendi |
 | Yasal metinler | **9 metnin hepsi yayında** (6 Aralık 2026, sahip onayıyla; künye dahil). Barındırma yeri AWS Frankfurt |
-| Telefon kodu | **WhatsApp'tan gidiyor** (6 Aralık 2026): `VERIFY_CHANNELS=whatsapp,ekran`, `KAPALI_TEST=1`; WhatsApp reddederse kapalı testte kod ekranda gösterilir. Herkese açılırken `ekran` kaldırılır |
+| Telefon kodu | **WhatsApp'tan gidiyor** (6 Aralık 2026): `VERIFY_CHANNELS=whatsapp`, `KAPALI_TEST=1`; `ekran` yedeği 15 Aralık 2026'da beta herkese açılırken kaldırıldı |
 | Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
 | SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none`; `WHATSAPP_PROVIDER=meta` (6 Aralık 2026) |
 | Push, yapay zekâ | **Açık:** push Firebase (Android) ve Apple (iPhone), yapay zekâ AWS Bedrock (Amazon Nova 2 Lite; Claude Haiku 5.5 kota açılınca) |
@@ -319,8 +319,8 @@ yapar, ama her biri için önce senin onayını ister.
    104.247.165.131, Güzel Hosting) `63.184.9.173` olur. Güzel Hosting'deki tanıtım sayfası bununla kapanır.
    **MX kaydına** (Google Workspace e-postası, `smtp.google.com`) ve SES ile Google'ın TXT/CNAME doğrulama kayıtlarına
    dokunulmaz; yoksa şirket e-postası ve gönderim durur. `beta.` kaydı bir süre yönlendirme olarak kalabilir.
-5. [ ] **Güvenlik duvarı:** 443 portu herkese açılır; SSH (22) yalnızca senin IP adresinde kalır. Claude, Lightsail
-   komutuyla yapar.
+5. [x] **Güvenlik duvarı:** 443 portu herkese açılır; SSH (22) yalnızca senin IP adresinde kalır. 15 Aralık 2026'da
+   beta testi için yapıldı (sahip kararı; KVKK standart sözleşmesi beklenirken kapalı test olarak).
 6. [ ] **Kurulum:** yeni sürüm kurulur, göçler çalışır.
 7. [ ] **Duman testi**, kendi telefonun ve gerçek e-postanla:
    - üye ol (WhatsApp kodu gelmeli)
