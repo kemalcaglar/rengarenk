@@ -755,7 +755,13 @@ pnpm format        # Biome ile biçimlendir
   yok, Versiyon → "Paket", katalogda kasa varken "Kasa tipi" yazılmaz, tramer tek satır "Maksimum tramer" (değer
   `a.tramer ?? alanlar.tramer`: şemada alternatife de talebe de bağlı olabilir), "Motor gücü" ortak `motorGucuYaz`
   (alıcının ölçütü, yoksa yalnızca motor seçiliyse katalog gücü), numara satırında "Göster". Telefonda sıra görsel, talep sahibi, araç
-  bilgileri, güvenlik (`.kisi` `display: contents`). Uygulamada aynı satırlar.
+  bilgileri, güvenlik (`.kisi` `display: contents`). Uygulamada aynı satırlar. Üçüncü tur (aynı gün, sahip isteği):
+  kolonlarda kaydırma çubuğu yok, boy ve içerik ilandan ilana aynı: bilgi kartı her ilanda aynı satırları yazar (boşsa
+  "Fark etmez"/"Belirtilmedi"; sihirbazda sorulmayan `SIHIRBAZDA_SORULMAZ` alanları ve katalog seçicinin `motor`/`arac`
+  taban alanları ayrı satır değil), değer tek satır ve "…" ile kısalır; talep sahibi kartında numara satırı her zaman
+  (arama saati ve "Numara paylaşılmıyor" o satırda, WhatsApp satırın sonunda simge); alternatif sekmeleri kolonların
+  üstünde; takas kartı ve garajdan iletme kolonların altında (`.ekKutular`). Satırın boyunu bilgi ve kişi kolonu
+  belirler, görsel kolonu `contain: size` ile aynı boya uzar. Yeni bir satır ya da kutu eklerken bu kuralı bozma.
 - **Talep oluşturmada zorunlu bilgi (15 Aralık 2026, sahip kuralı):** "Devam et" ve ileri adım düğmeleri aradaki
   adımların eksiklerine bakar: ortak `adimHatalari(sema, veri, adim)` yayındaki `demandSchema` doğrulamasını çalıştırır,
   yalnızca o adımın alanlarını döner (katalog seçicinin sorduğu yıl, yakıt, kasa, motor, paket, araç Araç adımına

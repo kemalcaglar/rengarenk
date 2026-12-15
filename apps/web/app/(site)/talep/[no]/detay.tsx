@@ -7,6 +7,7 @@ import {
   motorGucuYaz,
   PAINT_PARTS,
   PAINT_STATES,
+  SIHIRBAZDA_SORULMAZ,
   saatYaz,
   type TeknikOzet,
   takasButcesi,
@@ -237,24 +238,25 @@ export function TalepDetay({
   const guc = motorGucuYaz(a.motorGucu, typeof a.motor === 'string' ? g?.motorlar : null);
   /** Kendi satırı olan ya da kasayla aynı bilgiyi veren ölçütler kriter listesinde tekrar yazılmaz */
   const ayri = new Set(['tramer', 'motorGucu', ...(katalogda ? ['kasaTipi'] : [])]);
+  // Her ilanda aynı satırlar (sahip isteği, 15 Aralık 2026: kolonların boyu ve içeriği ilandan ilana değişmez):
+  // değeri olmayan satır kalkmaz, "Fark etmez" ya da "Belirtilmedi" yazar
   const satirlar = [
     { label: 'Talep no', value: String(t.no), vurgu: true },
-    t.publishedAt ? { label: 'Talep tarihi', value: uzunTarih(t.publishedAt) } : null,
-    k.marka ? { label: 'Marka', value: k.marka } : null,
-    k.seri ? { label: 'Model', value: k.seri } : null,
+    { label: 'Talep tarihi', value: t.publishedAt ? uzunTarih(t.publishedAt) : 'Yayında değil' },
+    { label: 'Marka', value: k.marka ?? 'Belirtilmedi' },
+    { label: 'Model', value: k.seri ?? 'Belirtilmedi' },
     ...f
-      .filter((x) => x.step === 'ana_arac' && x.type !== 'catalog')
-      .map((x) => {
-        const v = deger(x, t.data.alanlar[x.key]);
-        return v ? { label: etiket(x), value: v } : null;
-      }),
+      .filter((x) => x.step === 'ana_arac' && x.type !== 'catalog' && x.source !== 'katalog')
+      .map((x) => ({ label: etiket(x), value: deger(x, t.data.alanlar[x.key]) ?? 'Belirtilmedi' })),
     ...(katalogda
       ? [
           { label: 'Kasa', value: g?.kasa.length ? g.kasa.map((x) => x.label).join(' veya ') : 'Fark etmez' },
           { label: 'Motor', value: g?.motor ?? 'Fark etmez' },
         ]
       : []),
-    guc ? { label: 'Motor gücü', value: guc } : null,
+    ...(katalogda || f.some((x) => x.key === 'motorGucu')
+      ? [{ label: 'Motor gücü', value: guc ?? 'Fark etmez' }]
+      : []),
     ...(katalogda
       ? [
           { label: 'Paket', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' },
@@ -268,12 +270,11 @@ export function TalepDetay({
           x.key !== 'butce' &&
           x.source !== 'katalog' &&
           x.step === 'kriterler' &&
+          // Sihirbazda sorulmayan alan (hasar kaydı, çekiş, motor hacmi) her ilanda boş kalacağı için yazılmaz
+          !(x.key in SIHIRBAZDA_SORULMAZ) &&
           !ayri.has(x.key),
       )
-      .map((x) => {
-        const v = deger(x, a[x.key]);
-        return v ? { label: etiket(x), value: v } : null;
-      }),
+      .map((x) => ({ label: etiket(x), value: deger(x, a[x.key]) ?? 'Fark etmez' })),
     f.some((x) => x.key === 'tramer')
       ? {
           label: 'Maksimum tramer',
@@ -476,6 +477,24 @@ export function TalepDetay({
        * Üç kolon (sahip onayı, 15 Aralık 2026): görsel, aradığı araç, talep sahibi. Kolonlar aynı yükseklikte: görsel
        * alanı ve güvenlik kutusu esner, kolonların altında boşluk kalmaz. Telefonda sıra görsel, talep sahibi, araç.
        */}
+      {/* Alternatif sekmeleri kolonların üstünde: görseli ve bilgileri birlikte değiştirir; kolonların boyu değişmez */}
+      {cokAlt ? (
+        <div role="tablist" aria-label="Alternatifler" className={stil.altSekmeler}>
+          {t.data.alternatifler.map((_, i) => (
+            <button
+              // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={alt === i}
+              onClick={() => setAlt(i)}
+              className={cx(stil.altSekme, alt === i ? stil.altSekmeOn : undefined)}
+            >
+              Alternatif {i + 1}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className={stil.ilan3}>
         <section aria-labelledby="gorsel" className={cx(stil.kart, stil.gorselKol)}>
           <h2 id="gorsel" className="sr-only">
@@ -513,40 +532,23 @@ export function TalepDetay({
           <h2 id="kriterler" className="sr-only">
             Aradığı araç
           </h2>
-          {cokAlt ? (
-            <div role="tablist" aria-label="Alternatifler" className={stil.altSekmeler}>
-              {t.data.alternatifler.map((_, i) => (
-                <button
-                  // biome-ignore lint/suspicious/noArrayIndexKey: alternatiflerin kimliği sırasıdır
-                  key={i}
-                  type="button"
-                  role="tab"
-                  aria-selected={alt === i}
-                  onClick={() => setAlt(i)}
-                  className={cx(stil.altSekme, alt === i ? stil.altSekmeOn : undefined)}
-                >
-                  Alternatif {i + 1}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {butceYazi ? (
-            <div className={stil.butce}>
-              <span className={stil.butceEtiket}>
-                Bütçe
-                {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
-              </span>
-              <strong className={stil.butceTutar} title={butceYazi}>
-                {butceYazi}
-              </strong>
-            </div>
-          ) : null}
-          {/* Kart sabit boyda; satırlar sığmazsa kart içinde kayar (kolonlar ilandan ilana aynı boyda kalır) */}
+          <div className={stil.butce}>
+            <span className={stil.butceEtiket}>
+              Bütçe
+              {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
+            </span>
+            <strong className={stil.butceTutar} title={butceYazi ?? undefined}>
+              {butceYazi ?? 'Belirtilmedi'}
+            </strong>
+          </div>
+          {/* Satırlar her ilanda aynı; değer tek satırda kalır, sığmazsa "…" ile kısalır (tamamı üzerine gelince) */}
           <dl className={stil.satirlar}>
             {satirlar.map((r) => (
               <div key={r.label} className={stil.satir}>
                 <dt className={stil.satirEtiket}>{r.label}</dt>
-                <dd className={cx(stil.satirDeger, r.vurgu ? stil.satirVurgu : undefined)}>{r.value}</dd>
+                <dd className={cx(stil.satirDeger, r.vurgu ? stil.satirVurgu : undefined)} title={r.value}>
+                  {r.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -596,63 +598,65 @@ export function TalepDetay({
                 {mesaj?.yazildi ? 'Sohbete git' : 'Mesaj at'}
               </button>
             )}
-            {yayinda && (sahip.phone || sahip.phoneHidden) ? (
-              <div className={stil.telefon}>
-                <span className={stil.telefonNo}>
-                  {telefonIkonu}
-                  {sahip.phone && goster
-                    ? telefon(sahip.phone)
-                    : `0 (5XX) XXX XX ${sahip.phone ? sahip.phone.slice(-2) : '••'}`}
-                </span>
-                {sahip.phone ? (
-                  <button
-                    type="button"
-                    onClick={() => setGoster(!goster)}
-                    aria-label={goster ? 'Numarayı gizle' : 'Numarayı göster'}
-                    className={stil.telefonGoster}
-                  >
-                    {goster ? 'Gizle' : 'Göster'}
-                  </button>
-                ) : (
-                  <Link
-                    href={`/giris?sonra=/talep/${t.no}`}
-                    aria-label="Numarayı görmek için giriş yap"
-                    className={stil.telefonGoster}
-                  >
-                    Göster
-                  </Link>
-                )}
-              </div>
-            ) : null}
-            {yayinda && sahip.aramaSaati?.simdiGizli ? (
-              <p className={stil.aramaSaati}>
-                Telefon ve WhatsApp {saatYaz(sahip.aramaSaati.bas)}–
-                {sahip.aramaSaati.bit === 24 ? '24.00' : saatYaz(sahip.aramaSaati.bit)} arasında görünür.
-                Mesaj her zaman açık.
-              </p>
-            ) : null}
-            {yayinda && sahip.whatsapp && sahip.phone ? (
-              <a
-                href={`https://wa.me/${sahip.phone.replace(/\D/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={stil.whatsapp}
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+            {/*
+             * Numara satırı her ilanda var (sahip isteği, 15 Aralık 2026: kart ilandan ilana aynı boyda): numara,
+             * arama saati dışında olduğu ya da paylaşılmadığı bu satırda yazar; WhatsApp satırın sonunda
+             */}
+            <div className={stil.telefon}>
+              <span className={stil.telefonNo}>
+                {telefonIkonu}
+                {!yayinda
+                  ? 'Numara gösterilmiyor'
+                  : sahip.aramaSaati?.simdiGizli
+                    ? `${saatYaz(sahip.aramaSaati.bas)}–${sahip.aramaSaati.bit === 24 ? '24.00' : saatYaz(sahip.aramaSaati.bit)} arasında görünür`
+                    : sahip.phone || sahip.phoneHidden
+                      ? sahip.phone && goster
+                        ? telefon(sahip.phone)
+                        : `0 (5XX) XXX XX ${sahip.phone ? sahip.phone.slice(-2) : '••'}`
+                      : 'Numara paylaşılmıyor'}
+              </span>
+              {yayinda && !sahip.aramaSaati?.simdiGizli && sahip.phone ? (
+                <button
+                  type="button"
+                  onClick={() => setGoster(!goster)}
+                  aria-label={goster ? 'Numarayı gizle' : 'Numarayı göster'}
+                  className={stil.telefonGoster}
                 >
-                  <path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z" />
-                </svg>
-                WhatsApp'tan yaz
-              </a>
-            ) : null}
+                  {goster ? 'Gizle' : 'Göster'}
+                </button>
+              ) : yayinda && !sahip.aramaSaati?.simdiGizli && sahip.phoneHidden ? (
+                <Link
+                  href={`/giris?sonra=/talep/${t.no}`}
+                  aria-label="Numarayı görmek için giriş yap"
+                  className={stil.telefonGoster}
+                >
+                  Göster
+                </Link>
+              ) : null}
+              {yayinda && sahip.whatsapp && sahip.phone ? (
+                <a
+                  href={`https://wa.me/${sahip.phone.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="WhatsApp'tan yaz"
+                  className={stil.whatsappKucuk}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z" />
+                  </svg>
+                  <span className="sr-only">WhatsApp'tan yaz</span>
+                </a>
+              ) : null}
+            </div>
             <p className={stil.mesajNot}>
               {yayinda
                 ? 'Bu talebe yalnızca bir ilk mesaj atabilirsiniz.'
@@ -670,12 +674,7 @@ export function TalepDetay({
               ) : null}
             </p>
           </section>
-          {/* Takas kartı ve garajdan iletme talep sahibinin kartının altında (sahip isteği, 7 Aralık 2026) */}
-          {t.takas ? <TakasKarti k={t.takas} sahibi={sahip.isYou} /> : null}
-          {garaj && giris && yayinda && !sahip.isYou ? (
-            <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
-          ) : null}
-          {/* Kolonun kalan yerini güvenlik kutusu doldurur; kolon sığmazsa kendi içinde kayar */}
+          {/* Kolonun kalan yerini güvenlik kutusu doldurur */}
           <section aria-labelledby="guvenlik" className={cx(stil.kart, stil.guvenlik)}>
             <h2 id="guvenlik" className={stil.guvenlikBaslik}>
               <svg
@@ -725,6 +724,16 @@ export function TalepDetay({
           </section>
         </aside>
       </div>
+
+      {/* Takas kartı ve garajdan iletme kolonların altında: kolonlar ilandan ilana aynı boyda kalır */}
+      {t.takas || (garaj && giris && yayinda && !sahip.isYou) ? (
+        <div className={stil.ekKutular}>
+          {t.takas ? <TakasKarti k={t.takas} sahibi={sahip.isYou} /> : null}
+          {garaj && giris && yayinda && !sahip.isYou ? (
+            <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
+          ) : null}
+        </div>
+      ) : null}
 
       <section aria-label="Açıklama ve teknik özellikler" className={cx(stil.kart, stil.detay)}>
         {/* Çerçeveli sekmeler: seçili olan sarı dolgulu (sahip isteği, 15 Aralık 2026) */}

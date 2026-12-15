@@ -130,37 +130,41 @@
 }
 
 /*
- * Üç kolon (sahip isteği, 15 Aralık 2026: ilandan ilana değişmesin, boşluk kalmasın): satırın boyunu görsel kolonu
- * belirler (4:3 galeri + not). Diğer iki kolon `contain: size` ile boya katkı vermez, aynı boya uzar; içerik sığmazsa
- * kart içinde kayar.
+ * Üç kolon (sahip isteği, 15 Aralık 2026: kaydırma çubuğu yok, kolonların boyu ve içeriği ilandan ilana değişmez):
+ * bilgi ve kişi kolonu her ilanda aynı satırları taşır ve tam boyunda görünür; satırın boyunu onlar belirler. Görsel
+ * kolonu `contain: size` ile boya katkı vermez, aynı boya uzar ve galeri bu alanı doldurur (kırpmadan, kenarı bulanık).
  */
 .ilan3 {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.85fr);
   gap: 20px;
   align-items: stretch;
 }
 .gorselKol {
+  contain: size;
   padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 .bilgi {
-  contain: size;
   display: flex;
   flex-direction: column;
   padding: 16px 18px 6px;
   min-height: 0;
 }
 .kisi {
-  contain: size;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
+}
+/* Takas kartı ve garajdan iletme kolonların altında */
+.ekKutular {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: start;
 }
 .sahipKart {
   flex: none;
@@ -168,9 +172,8 @@
 
 /* Galeri */
 .galeri {
-  /* Galeri her ilanda aynı boyda: küçük resim şeridi varsa görsel alanı kısalır */
-  flex: none;
-  aspect-ratio: 4 / 3;
+  /* Galeri kolonun boyunu doldurur; küçük resim şeridi varsa görsel alanı kısalır */
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -301,12 +304,13 @@
   flex: none;
 }
 
-/* Aradığı araç (görünür başlık yok) */
+/* Alternatif sekmeleri kolonların üstünde */
 .altSekmeler {
   flex: none;
   display: flex;
   gap: 4px;
-  margin-bottom: 10px;
+  max-width: 100%;
+  width: max-content;
   padding: 4px;
   border-radius: var(--rr-buton-kose);
   background: color-mix(in srgb, var(--rr-zemin, #f6f7fb) 60%, #e3e6ef);
@@ -376,20 +380,16 @@
   text-overflow: ellipsis;
 }
 .satirlar {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 6px -6px 0 0;
-  padding-right: 6px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  flex: none;
+  margin: 6px 0 0;
 }
 .satir {
   display: flex;
   gap: 10px;
-  padding: 6px 0;
+  padding: 5px 0;
   border-bottom: 1px solid #eef0f5;
-  font-size: 13.5px;
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1.3;
 }
 .satir:last-child {
   border-bottom: 0;
@@ -403,7 +403,10 @@
   flex: 1;
   min-width: 0;
   font-weight: 700;
-  overflow-wrap: anywhere;
+  /* Tek satır: uzun değer "…" ile kısalır, satır yüksekliği ilandan ilana değişmez */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .satirVurgu {
   color: #b83a1d;
@@ -479,9 +482,10 @@
 /* Numara ve "Göster" aynı satırda; dar kolonda numara kısalır, düğme alt satıra kaymaz */
 .telefon {
   margin-top: 10px;
+  min-height: 46px;
   border: 1px solid var(--rr-cizgi, #e3e6ef);
   border-radius: var(--rr-buton-kose);
-  padding: 4px 4px 4px 12px;
+  padding: 2px 4px 2px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -498,6 +502,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.telefonNo {
+  flex: 1;
+}
 .telefonGoster {
   flex: none;
   border: 0;
@@ -510,35 +517,24 @@
   font-family: inherit;
   white-space: nowrap;
 }
-.aramaSaati {
-  margin: 10px 0 0;
-  border: 1px solid var(--rr-cizgi, #e3e6ef);
-  border-radius: var(--rr-buton-kose);
-  padding: 12px 14px;
-  font-size: 13.5px;
-  color: #3a4052;
-  line-height: 1.5;
-}
-.whatsapp {
-  display: flex;
+.whatsappKucuk {
+  flex: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  margin-top: 10px;
-  min-height: 48px;
-  background: var(--rr-kart, #ffffff);
+  width: 38px;
+  height: 38px;
   border: 1.5px solid #25a35a;
+  border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   color: #11683f;
-  font-weight: 700;
-  font-size: 15px;
-  border-radius: var(--rr-buton-kose);
-  text-decoration: none;
 }
 .mesajNot {
   margin: 12px 0 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--rr-soluk, #5a6073);
+  /* Her ilanda iki satır yer kaplar */
+  min-height: 3em;
 }
 .guvenlik {
   flex: 1 0 auto;
@@ -791,8 +787,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kisi {
-    contain: none;
-    overflow: visible;
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -806,6 +800,7 @@
   }
   .gorselKol {
     order: 1;
+    contain: none;
   }
   /* Telefonda sıra: görsel, talep sahibi, araç bilgileri, güvenlik ipuçları */
   .kisi {
@@ -816,13 +811,9 @@
   }
   .bilgi {
     order: 3;
-    contain: none;
   }
   .guvenlik {
     order: 4;
-  }
-  .satirlar {
-    overflow: visible;
   }
   .gorselAlan {
     flex: none;
