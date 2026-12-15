@@ -35,7 +35,8 @@
       "distribution": "store",
       "autoIncrement": true,
       "ios": {
-        "resourceClass": "default"
+        "resourceClass": "default",
+        "credentialsSource": "local"
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rengarenksite.com",
@@ -45,6 +46,14 @@
   },
   "submit": {
     "production": {},
-    "testflight": {}
+    "testflight": {
+      "ios": {
+        "ascAppId": "6842370442",
+        "ascApiKeyPath": "../../../Rengarenk Proje Harici/gizli/AuthKey_ALX2W27NDJ.p8",
+        "ascApiKeyId": "ALX2W27NDJ",
+        "ascApiKeyIssuerId": "08824ee0-8ef7-4534-ba1a-81467cd9ab14",
+        "appleTeamId": "37T2GH2QNC"
+      }
+    }
   }
 }

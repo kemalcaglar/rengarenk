@@ -8,3 +8,6 @@ expo-env.d.ts
 # Firebase ayar dosyaları depoya girmez; EAS'ta dosya değişkeni olarak durur (GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST)
 google-services.json
 GoogleService-Info.plist
+
+# EAS iOS imza bilgisi (gizli klasördeki dosyalara işaret eder)
+credentials.json

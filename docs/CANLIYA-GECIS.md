@@ -285,7 +285,8 @@ Bu bölümü Claude yapar; senden yalnızca onay ve birkaç bilgi ister.
   - `test`: Android APK, iç dağıtım, test sunucusu (`beta.rengarenksite.com`).
   - `production`: mağaza, `rengarenksite.com`.
   Her ikisinde API `https://api.rengarenksite.com`.
-- [ ] **TestFlight ve Google Play iç test.** Apple ve Google hesapları açılınca Claude derleme ve yükleme adımlarını
+- [ ] **TestFlight ve Google Play iç test.** (15 Aralık 2026: ilk iPhone derlemesi TestFlight'a yüklendi, profil
+  `testflight`; Google Play iç testi bekliyor.) Apple ve Google hesapları açılınca Claude derleme ve yükleme adımlarını
   yürütür.
 - [ ] **Mağaza sayfaları.** Uygulama açıklaması, ekran görüntüleri, gizlilik bilgileri (Apple "App Privacy", Google
   "Veri güvenliği") ve destek adresi. Metinleri ve ekran görüntülerini Claude hazırlar, sen gözden geçirirsin.

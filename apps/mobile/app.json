@@ -11,7 +11,10 @@
     "ios": {
       "bundleIdentifier": "com.rengarenksite.app",
       "supportsTablet": false,
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.rengarenksite.app",

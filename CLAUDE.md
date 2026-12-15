@@ -524,6 +524,13 @@ pnpm format        # Biome ile biçimlendir
   Firebase projesi `rengarenksite-firebase`; ayar dosyaları Git dışında, EAS'ta dosya değişkeni, `app.config.ts` okur.
   Sunucu hizmet hesabı `rengarenk-push` (yalnızca FCM). Anahtarı `Desktop\gizli\firebase-push-hizmet-hesabi.json`;
   anahtar oluşturma kuralı yalnızca bu projede kapalı.
+  **iPhone / TestFlight (15 Aralık 2026):** profil `testflight` (mağaza dağıtımı, beta adresleri, `credentialsSource:
+  local`). İmza Git dışındaki `apps/mobile/credentials.json`'dan: gizli klasörde `ios-dagitim/` (Apple Distribution
+  sertifikası `dagitim.p12` + `p12-sifre.txt`, profil `rengarenksite-appstore.mobileprovision`; ikisi de 15 Aralık
+  2027'ye kadar). Sertifika ve profil App Store Connect API anahtarıyla (`AuthKey_ALX2W27NDJ.p8`, Key ID ALX2W27NDJ,
+  Issuer 08824ee0-8ef7-4534-ba1a-81467cd9ab14) oluşturuldu; EAS etkileşimsiz kipte kendisi oluşturamıyor. App Store
+  uygulama no 6842370442 (`submit.testflight.ios.ascAppId`); gönderme `eas submit --profile testflight` ve
+  `EXPO_ASC_API_KEY_PATH`/`EXPO_ASC_KEY_ID`/`EXPO_ASC_ISSUER_ID` ortam değişkenleriyle.
 - **Fatura: Nilvera (2 Aralık 2026):** `EARSIV_PROVIDER=nilvera` (`apps/api/src/payments/nilvera.ts`), test ortamında
   denendi; sözleşme imzalandı, canlı anahtar `nilvera-api-key.txt`, seriler e-Arşiv `ARR`, e-Fatura `RGR` (6 Aralık 2026). Alıcı e-Fatura mükellefiyse e-Fatura, değilse e-Arşiv (Nilvera bunu engellemez, denetim
   bizde); ETTN sipariş no'dan türetilir, yeniden denemede ikinci fatura kesilmez. `NILVERA_ORTAM=canli` yalnızca gerçek
