@@ -401,7 +401,7 @@ engarenksite-tanitim.zip`)
   düşer (menüde "N yeni" rozeti), katalog sorumlusuna uyarı gider; "Eklendi" ya da "Reddet" ile (isteğe bağlı notla)
   kapatılır. Göç `20261215000066_eksik_arac` ve `20261215000067_eksik_arac_imha`. Düğme talep oluşturmanın Araç
   adımında, soruların altında. KVKK'ya bağlı: veri kopyasında yer alır, hesap kapanınca not silinir, 1 yıl sonra
-  periyodik imhada notu ve kişiyle bağı silinir (konsol › Saklama ve imha'da ayrı kalem).
+  periyodik imhada notu ve kişiyle bağı silinir (konsol › Saklama ve imha'da ayrı kalem). Test sunucusunda (`test-4c9c412`; iki göç uygulandı).
   **Nasıl denenir:** Araç adımında "Aradığım araç burada yok"a bas, formu gönder; konsolda Katalog › Eksik araç
   bildirimleri'nde görüp "Eklendi" ile kapat.
 
