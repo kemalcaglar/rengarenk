@@ -652,7 +652,11 @@ pnpm format        # Biome ile biçimlendir
   (`ChargeResult.notification`). iyzico kart anahtarlarını ve 3D'siz çekimi kendisi açmazsa yenileme "kayıtlı kart yok"
   ile ödemesi beklenen duruma düşer. İade: `IyzicoRefund` (`refund-gateway.ts`, `REFUND_PROVIDER=iyzico`,
   `IADE_IYZICO_*`), yanıt istekle uyuşmazsa "belirsiz". Testte iyzico sahte sunucusu `test/iyzico.test.ts`
-  (`vi.stubGlobal('fetch')`). Gerçek iyzico'yla henüz denenmedi.
+  (`vi.stubGlobal('fetch')`). **Sözleşme onaylandı (15 Aralık 2026):** canlı anahtarlar gizli klasörde
+  `iyzicoApiAnahtarı.txt`; para çekmeyen denetimle doğrulandı. Canlı iyzico ödenmemiş formun sonucunda 5122 döner:
+  `result` bunu bekliyor (null) sayar. Sahip kararı: beta herkese açık olduğu için önce sandbox (sahip sandbox hesabı
+  açacak), o zamana kadar test sunucusunda ödeme sahte; iade yürütücüsü (`REFUND_PROVIDER=iyzico`) ödemeyle aynı
+  ortamda bağlanır (onaylandı). Nilvera test ortamına gerçek kişi bilgisi gitmez: herkese açık betada fatura `none`.
 - **Teknik özelliklerde işlem geçmişi (8 Aralık 2026, sahip isteği):** konsol Katalog › Teknik özellikler › "İşlem
   geçmişi" ve düzenleyicinin altında sürümün geçmişi (`gecmis.tsx`): bütün elle kayıtlar, etkin olan kaldırılır,
   kaldırılan geri getirilir (`POST staff/catalog/teknik/duzeltme/:id/geri-getir`; düzenlenmiş kaydı geri getirmek yerine

@@ -317,13 +317,19 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
      adresiyle yanıt ver.
 - [x] **iyzico bağdaştırıcısı (8 Aralık 2026, sahip onayıyla; iade yürütücüsü dahil).** Ödeme formu çerçevede açılır,
   sonuç imzalı sorguyla alınır, dönüş gelmezse işçi sorar; galeri aboneliğinde kart saklama ve saklı karttan yenileme;
-  iade iyzico'nun iade ucuna ödeme no'suyla. Gerçek iyzico'yla henüz denenmedi (anahtar bekleniyor). İade kilidi değişmedi.
+  iade iyzico'nun iade ucuna ödeme no'suyla. Canlı iyzico'da ödeme formu açma ve sonuç sorgusu denendi (15 Aralık 2026,
+  ödeme yapılmadan); gerçek ödeme ve iade sandbox denemesini bekliyor. İade kilidi değişmedi.
 - [ ] **iyzico'dan istenecekler ve deneme** (`docs/CANLIYA-GECIS.md` › 3):
-  1. [ ] Üye işyeri başvurusu (site rengarenksite.com).
+  1. [x] Üye işyeri başvurusu (site rengarenksite.com). Sözleşme onaylandı (15 Aralık 2026).
   2. [ ] entegrasyon@iyzico.com'dan: ödeme formunda kart saklama ve kart anahtarlarının dönüşü, saklı karttan 3D'siz çekim
      (abonelik yenilemesi). Açılmazsa yenilemede galeri sahibi elle öder.
   3. [ ] Sandbox anahtarlarını gizli klasöre koy; Claude test sunucusunda dener (kart 5528 7900 0000 0008, 3D kodu 123456).
-  4. [ ] Canlı anahtarlar ve iade yürütücüsünün açılması (`REFUND_PROVIDER=iyzico`) senin onayınla.
+     Sandbox hesabı canlı hesaptan ayrıdır: https://sandbox-merchant.iyzipay.com adresinden açılır, anahtarlar Ayarlar ›
+     Firma ayarları'nda. Sahip kararı (15 Aralık 2026): beta herkese açık olduğu için önce sandbox, sonra canlı.
+  4. [ ] Canlı anahtarlar ve iade yürütücüsünün açılması (`REFUND_PROVIDER=iyzico`) senin onayınla. Canlı anahtarlar
+     geldi (15 Aralık 2026, gizli klasörde `iyzicoApiAnahtarı.txt`); para çekmeyen denetimle doğrulandı (kart sorgusu,
+     ödeme formu açma). İade yürütücüsünün iyzico'ya bağlanması onaylandı (15 Aralık 2026): ödemeyle aynı ortamda
+     (önce sandbox) açılır.
 
 ### 18. adım (eski): PayTR
 

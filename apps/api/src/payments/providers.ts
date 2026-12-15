@@ -416,6 +416,8 @@ export class IyzicoPayment implements PaymentProvider {
       locale: 'tr',
       token,
     });
+    // 5122: formda henüz ödeme denenmemiş (canlı iyzico, 15 Aralık 2026). Bekler; süresi dolunca sipariş iptal olur.
+    if (r.status !== 'success' && String(r.errorCode) === '5122') return null;
     if (r.status !== 'success') {
       throw new Error(
         `iyzico: ${r.errorMessage ?? 'sonuç alınamadı'}${r.errorCode ? ` (${r.errorCode})` : ''}`,

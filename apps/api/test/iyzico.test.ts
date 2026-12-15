@@ -203,6 +203,16 @@ describe('iyzico ödeme ve iade (sahte iyzico sunucusu)', () => {
 
     yanitla = () => ({ ...basariliSonuc('RGTEST1', 327), price: '1.00000000' });
     await expect(odeme.result('tok')).rejects.toThrow('imzası');
+
+    // Formda henüz ödeme denenmemiş: hata değil, bekler
+    yanitla = () => ({
+      status: 'failure',
+      errorCode: '5122',
+      errorMessage: 'Gönderilen tokena ait ödeme bilgisi bulunamadı',
+    });
+    expect(await odeme.result('tok')).toBeNull();
+    yanitla = () => ({ status: 'failure', errorCode: '5000', errorMessage: 'Sistem hatası' });
+    await expect(odeme.result('tok')).rejects.toThrow('5000');
   });
 
   it('saklı karttan çekim: sonuç yanıtta; ret sipariş için başarısız bildirim', async () => {

@@ -407,6 +407,11 @@ engarenksite-tanitim.zip`)
   üstünde, takas kartı altta. Beta herkese açıldı (443 herkese, telefon kodu yalnızca WhatsApp'tan). Test sunucusunda
   `test-f70d7b5`. **Nasıl denenir:** farklı talepleri aç; üç kutunun boyu ve satırları aynı kalmalı, kaydırma çubuğu
   olmamalı.
+- **15 Aralık 2026, iPhone ve iyzico:** İlk iPhone derlemesi TestFlight'ta (profil `testflight`, 0.1.0 (2)); iç test
+  hazır, dış test Apple'ın beta incelemesini bekliyor. iyzico sözleşmesi onaylandı; canlı anahtarlar para çekmeyen
+  denetimle doğrulandı. Sahip kararıyla önce sandbox: test sunucusunda ödeme sahte kalır, sandbox anahtarları gelince
+  ödeme ve iade yürütücüsü iyzico sandbox'a bağlanır. Nilvera test ortamında e-Arşiv (kesme ve iptal) ve e-Fatura
+  uydurma bilgiyle yeniden denendi, canlı Nilvera anahtarı okuma sorgusuyla doğrulandı.
   **Nasıl denenir:** Araç adımında "Aradığım araç burada yok"a bas, formu gönder; konsolda Katalog › Eksik araç
   bildirimleri'nde görüp "Eklendi" ile kapat.
 
