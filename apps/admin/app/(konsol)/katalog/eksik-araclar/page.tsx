@@ -16,7 +16,7 @@ interface Bildirim {
   not: string | null;
   durum: EksikAracDurumu;
   calisanNotu: string | null;
-  userId: string;
+  userId: string | null;
   kullanici: string;
   zaman: string;
   karar: string | null;
@@ -138,7 +138,7 @@ export default function EksikAraclar() {
                 {b.not ? <p className={stil.metin2}>{b.not}</p> : null}
                 <p className={stil.metin3}>
                   {tarih(b.zaman)} ·{' '}
-                  {kisiAcik ? (
+                  {kisiAcik && b.userId ? (
                     <Link href={`/kullanicilar?kisi=${b.userId}`}>{b.kullanici}</Link>
                   ) : (
                     b.kullanici

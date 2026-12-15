@@ -139,6 +139,25 @@ describe('saklama ve periyodik imha (Karar 59)', () => {
       },
     });
 
+    // 2 yıllık eksik araç bildirimleri: Alp'inki imha edilir, resmi talebi süren Cem'inki bekletilir; yenisi kalır
+    const eksik = (userId: string, gun: number) =>
+      db.catalogMissingReport.create({
+        data: {
+          id: uuidv7(),
+          userId,
+          category: 'otomobil',
+          make: 'Togg',
+          series: 'T10F',
+          details: 'not 0533 000 00 00',
+          staffNote: 'arandı',
+          status: 'eklendi',
+          createdAt: new Date(Date.now() - gun * DAY),
+        },
+      });
+    const e1 = await eksik(a.userId, 2 * 365);
+    const e2 = await eksik(c.userId, 2 * 365);
+    const e3 = await eksik(a.userId, 10);
+
     // İşlem kaydındaki IP: satır yalnızca ekleme; 3 yıl önceki dönemin anahtarı imha edilir, bu dönemin kalır
     const audit = app.get(AuditService);
     const yeni = await audit.record({
@@ -185,11 +204,11 @@ describe('saklama ve periyodik imha (Karar 59)', () => {
     const liste = Object.fromEntries(
       (o.body.donem.liste as { kalem: string; sayi: number }[]).map((x) => [x.kalem, x.sayi]),
     );
-    expect(liste).toMatchObject({ sohbet: 1, hesap: 0, destek: 1, islem: 1 });
+    expect(liste).toMatchObject({ sohbet: 1, hesap: 0, destek: 1, islem: 1, eksik_arac: 1 });
     expect(liste.erisim).toBeGreaterThanOrEqual(1);
     expect(o.body.donem.no).toBe(disposalNo(nextDisposalDate(new Date())));
     expect(o.body.verbis.zorunlu).toBe(false);
-    expect(o.body.saklama).toHaveLength(8);
+    expect(o.body.saklama).toHaveLength(9);
 
     // Yalnızca Sahip onaylar
     const id = o.body.donem.id as string;
@@ -215,6 +234,21 @@ describe('saklama ve periyodik imha (Karar 59)', () => {
     expect(t2.subject).toBe('imha edildi');
     expect(t2.purgedAt).not.toBeNull();
     expect(t2.messages[0]?.body).toBe('');
+    // Eksik araç bildirimi: not ve kişi bağı gider, marka ve model kalır
+    expect(await db.catalogMissingReport.findUniqueOrThrow({ where: { id: e1.id } })).toMatchObject({
+      userId: null,
+      details: null,
+      staffNote: null,
+      make: 'Togg',
+      series: 'T10F',
+      purgedAt: expect.any(Date),
+    });
+    for (const e of [e2, e3])
+      expect(await db.catalogMissingReport.findUniqueOrThrow({ where: { id: e.id } })).toMatchObject({
+        userId: e.userId,
+        details: 'not 0533 000 00 00',
+        purgedAt: null,
+      });
     const kayit = await db.disposalRun.findUniqueOrThrow({ where: { id } });
     expect(kayit.status).toBe('calisti');
     const k = (await staffCall(app, 'GET', `/staff/retention/${id}/report`, undefined, sahip)).body;

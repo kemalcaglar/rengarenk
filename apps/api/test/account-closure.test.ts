@@ -115,6 +115,14 @@ describe('hesap kapatma (Karar 31, 39, 59; sahip kararı 9 Kasım 2026)', () => 
         createdBy: ayse.userId,
       },
     });
+    const eksik = await call(
+      app,
+      'POST',
+      '/catalog/eksik-arac',
+      { kategori: 'otomobil', marka: 'Togg', model: 'T10F', not: 'beni 0533 000 00 00 arayın' },
+      ayse.token,
+    );
+    expect(eksik.status).toBe(201);
     const p = await call(app, 'GET', '/me/close', undefined, ayse.token);
     expect(p.body).toMatchObject({
       engel: null,
@@ -149,6 +157,11 @@ describe('hesap kapatma (Karar 31, 39, 59; sahip kararı 9 Kasım 2026)', () => 
     expect(await db.session.count({ where: { userId: ayse.userId, revokedAt: null } })).toBe(0);
     const k = await db.accountClosure.findUniqueOrThrow({ where: { userId: ayse.userId } });
     expect(k.reason).toBe('buldum');
+    // Eksik araç bildiriminin serbest notu silinir; marka ve model katalog için kalır
+    expect(await db.catalogMissingReport.findUniqueOrThrow({ where: { id: eksik.body.id } })).toMatchObject({
+      details: null,
+      make: 'Togg',
+    });
     expect(k.phoneEnc).toBeTruthy();
     expect(k.phoneEnc).not.toContain('5334440001');
     expect(k.refundKurus).toBe(3_960n);

@@ -56,6 +56,18 @@ describe('KVKK: verilerimi indir, başvurular, rıza kayıtları (Karar 58, 59)'
         )
       ).status,
     ).toBe(401);
+    // Eksik araç bildirimi kopyada yer alır
+    expect(
+      (
+        await call(
+          app,
+          'POST',
+          '/catalog/eksik-arac',
+          { kategori: 'otomobil', marka: 'Togg', model: 'T10F', yil: 2025, not: 'V2 RWD' },
+          ayse.token,
+        )
+      ).status,
+    ).toBe(201);
     const k = await kod('+905332220001', ayse.token);
     const r = await call(app, 'POST', '/me/data-exports', k, ayse.token);
     expect(r.status).toBe(200);
@@ -81,6 +93,9 @@ describe('KVKK: verilerimi indir, başvurular, rıza kayıtları (Karar 58, 59)'
     const json = JSON.parse(d.body);
     expect(json.profil).toMatchObject({ telefon: '+905332220001', ad: 'Ayşe' });
     expect(json.rizalar.map((x: { kind: string }) => x.kind)).toContain('reklam_olcum');
+    expect(json.eksikAracBildirimleri).toEqual([
+      expect.objectContaining({ marka: 'Togg', model: 'T10F', yil: 2025, not: 'V2 RWD', durum: 'yeni' }),
+    ]);
     expect(await db.auditLog.count({ where: { action: 'veri_indirildi', actorId: ayse.userId } })).toBe(1);
 
     await db.dataExport.update({ where: { id }, data: { expiresAt: new Date(Date.now() - 1000) } });

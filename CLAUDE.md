@@ -773,7 +773,10 @@ pnpm format        # Biome ile biçimlendir
   menü rozeti `/staff/me` `newMissingReports`). İstemci bileşenleri web ve mobil `components/eksik-arac.tsx`
   `EksikAracDugmesi({ kategori, marka?, model?, yil? })`; giriş yoksa girişe gönderir. Düğme katalog seçicinin altında
   (web ve mobil), o ana kadar seçilen marka, model ve yılı forma taşır.
-  API'de testler `test/eksik-arac.test.ts`.
+  API'de testler `test/eksik-arac.test.ts`. KVKK: "Verilerimi indir"de `eksikAracBildirimleri`, hesap kapanınca not
+  silinir, periyodik imhada 1 yılı dolan bildirimin notu ve kişi bağı (`user_id` NULL, `purged_at`) gider (imha
+  kalemi `eksik_arac`, saklama kuralı `RETENTION_RULES`; göç `20261215000067_eksik_arac_imha`). Yeni kişisel veri
+  tablosu eklerken bu üç yere (dışa aktarma, `account-closure.service.ts`, `retention.service.ts`) de bağla.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

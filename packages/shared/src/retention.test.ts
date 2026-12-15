@@ -20,6 +20,7 @@ describe('saklama ve imha (Karar 59)', () => {
       'islem',
       'riza',
       'kvkk',
+      'eksik_arac',
     ]);
     expect(BREACH_STEPS).toHaveLength(5);
   });

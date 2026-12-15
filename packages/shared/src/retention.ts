@@ -76,6 +76,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     sure: '3 yıl',
     sonra: 'Silinir',
   },
+  {
+    key: 'eksik_arac',
+    ad: 'Eksik araç bildirimleri',
+    dayanak: 'Meşru menfaat (kataloğu geliştirme)',
+    sure: '1 yıl',
+    sonra: 'Not silinir ve kişiyle bağı kopar; marka, model ve yıl kalır',
+  },
 ];
 
 /** Süreler (gün) */
@@ -87,6 +94,7 @@ export const RETENTION_DAYS = {
   kvkk: 3 * 365,
   fatura: 10 * 365,
   islem: 2 * 365,
+  eksikArac: 365,
 } as const;
 
 /** İmha listesindeki kalemler (konsoldaki sıra) */
@@ -98,6 +106,7 @@ export const DISPOSAL_KINDS = {
   kvkk: '3 yılı dolan KVKK başvurusu',
   fatura: '10 yılı dolan fatura bilgisi',
   islem: 'İşlem kaydında 2 yılı dolan IP adresi',
+  eksik_arac: '1 yılı dolan eksik araç bildirimi',
 } as const;
 export type DisposalKind = keyof typeof DISPOSAL_KINDS;
 export const DISPOSAL_KIND_KEYS = Object.keys(DISPOSAL_KINDS) as DisposalKind[];

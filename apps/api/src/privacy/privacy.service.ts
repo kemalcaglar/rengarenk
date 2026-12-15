@@ -348,6 +348,29 @@ export class PrivacyService {
         durum: t.status,
         mesajlar: t.messages.map((m) => ({ taraf: m.side, metin: this.acik(m.body), zaman: m.createdAt })),
       })),
+      eksikAracBildirimleri: (
+        await this.db.catalogMissingReport.findMany({
+          where: { userId },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            category: true,
+            make: true,
+            series: true,
+            year: true,
+            details: true,
+            status: true,
+            createdAt: true,
+          },
+        })
+      ).map((r) => ({
+        kategori: r.category,
+        marka: r.make,
+        model: r.series,
+        yil: r.year,
+        not: r.details,
+        durum: r.status,
+        zaman: r.createdAt,
+      })),
       kvkkBasvurulari: kvkk.map((k) => ({
         no: `K-${k.no}`,
         tur: k.kind,
@@ -564,13 +587,14 @@ export class PrivacyService {
 
   /** Ajanın topladığı veriler (KVKK başvurusu ekranındaki etiketler) */
   private async veriOzeti(userId: string) {
-    const [talep, sohbet, odeme, riza, destek, uyelik] = await Promise.all([
+    const [talep, sohbet, odeme, riza, destek, uyelik, eksikArac] = await Promise.all([
       this.db.demand.count({ where: { userId } }),
       this.db.conversation.count({ where: { OR: [{ buyerUserId: userId }, { sellerUserId: userId }] } }),
       this.db.order.count({ where: { userId, status: 'PAID' } }),
       this.db.consent.count({ where: { userId } }),
       this.db.supportTicket.count({ where: { userId } }),
       this.db.accountMember.count({ where: { userId, account: { kind: 'BUSINESS' } } }),
+      this.db.catalogMissingReport.count({ where: { userId } }),
     ]);
     return [
       'Profil',
@@ -580,6 +604,7 @@ export class PrivacyService {
       ...(riza ? ['Rıza geçmişi'] : []),
       ...(destek ? [`${destek} destek talebi`] : []),
       ...(uyelik ? ['Galeri üyeliği'] : []),
+      ...(eksikArac ? [`${eksikArac} eksik araç bildirimi`] : []),
       'Paylaşılan taraflar',
     ];
   }

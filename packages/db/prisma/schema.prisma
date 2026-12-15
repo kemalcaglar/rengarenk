@@ -827,7 +827,8 @@ model CatalogSpecReport {
 /// bulamayan üye bildirir; konsolda Katalog › Eksik araç bildirimleri kuyruğuna düşer. Satırlar silinmez.
 model CatalogMissingReport {
   id        String    @id @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
+  /// İmhada kişiyle bağ koparılır (NULL)
+  userId    String?   @map("user_id") @db.Uuid
   /// Kategori kısa adı ("otomobil")
   category  String
   /// Kullanıcının yazdığı marka
@@ -843,9 +844,11 @@ model CatalogMissingReport {
   staffNote String?   @map("staff_note")
   handledBy String?   @map("handled_by") @db.Uuid
   handledAt DateTime? @map("handled_at") @db.Timestamptz(3)
+  /// Periyodik imha (1 yıl): not silinir, kişiyle bağ kopar
+  purgedAt  DateTime? @map("purged_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user User? @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([status, createdAt])
   @@index([userId, createdAt])

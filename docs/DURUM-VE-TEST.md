@@ -399,7 +399,9 @@ engarenksite-tanitim.zip`)
 - **15 Aralık 2026, "Aradığım araç burada yok" (sahip isteği):** Talep oluştururken aracını katalogda bulamayan üye
   marka, model, isteğe bağlı yıl ve kısa not yazıp bildirir; bildirim konsolda Katalog › Eksik araç bildirimleri'ne
   düşer (menüde "N yeni" rozeti), katalog sorumlusuna uyarı gider; "Eklendi" ya da "Reddet" ile (isteğe bağlı notla)
-  kapatılır. Göç `20261215000066_eksik_arac`. Düğme talep oluşturmanın Araç adımında, soruların altında.
+  kapatılır. Göç `20261215000066_eksik_arac` ve `20261215000067_eksik_arac_imha`. Düğme talep oluşturmanın Araç
+  adımında, soruların altında. KVKK'ya bağlı: veri kopyasında yer alır, hesap kapanınca not silinir, 1 yıl sonra
+  periyodik imhada notu ve kişiyle bağı silinir (konsol › Saklama ve imha'da ayrı kalem).
   **Nasıl denenir:** Araç adımında "Aradığım araç burada yok"a bas, formu gönder; konsolda Katalog › Eksik araç
   bildirimleri'nde görüp "Eklendi" ile kapat.
 

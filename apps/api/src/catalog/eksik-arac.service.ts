@@ -106,8 +106,10 @@ export class EksikAracService {
       durum: r.status as EksikAracDurumu,
       calisanNotu: r.staffNote,
       userId: r.userId,
-      // Kısa ad ("Ayşe Y."); tam kimlik kullanıcı kartında, yetkiyle açılır
-      kullanici: demandOwnerName(r.user.firstName, r.user.lastName, 'kisa'),
+      // Kısa ad ("Ayşe Y."); tam kimlik kullanıcı kartında, yetkiyle açılır. İmhadan sonra kişi bağı yok
+      kullanici: r.user
+        ? demandOwnerName(r.user.firstName, r.user.lastName, 'kisa')
+        : 'Kişi bilgisi imha edildi',
       zaman: r.createdAt.toISOString(),
       karar: r.handledAt?.toISOString() ?? null,
     }));

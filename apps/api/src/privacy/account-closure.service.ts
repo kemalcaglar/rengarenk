@@ -240,6 +240,8 @@ export class AccountClosureService {
       await tx.userAttribution.deleteMany({ where: { userId } });
       await tx.rating.updateMany({ where: { buyerUserId: userId }, data: { fingerprint: null } });
       await tx.supportTicket.updateMany({ where: { userId }, data: { email: null, agentDraft: null } });
+      // Eksik araç bildirimi: serbest not kişisel veri taşıyabilir; marka, model ve yıl katalog için kalır
+      await tx.catalogMissingReport.updateMany({ where: { userId }, data: { details: null } });
       await tx.dataExport.updateMany({
         where: { userId, status: { in: ['hazirlaniyor', 'hazir'] } },
         data: { status: 'suresi_doldu' },

@@ -146,6 +146,12 @@ export class RetentionService {
       select: { id: true, userId: true },
       take: PARTI,
     });
+    // Eksik araç bildirimi (1 yıl): not ve kişi bağı
+    const eksikArac = await this.db.catalogMissingReport.findMany({
+      where: { purgedAt: null, createdAt: { lt: once(RETENTION_DAYS.eksikArac) } },
+      select: { id: true, userId: true },
+      take: PARTI,
+    });
     const kisiBekle = (u: string | null) => !!u && hold.kisiler.has(u);
 
     // İşlem kaydındaki IP adresleri: dönemi 2 yılı dolan anahtar (satıra dokunulmaz, anahtar silinir)
@@ -184,6 +190,10 @@ export class RetentionService {
         bekle: fatura.filter((d) => kisiBekle(d.userId)).length,
       },
       islem: { anahtarlar, sayi: islemIp, bekle: 0 },
+      eksik_arac: {
+        imha: eksikArac.filter((d) => !kisiBekle(d.userId)).map((d) => d.id),
+        bekle: eksikArac.filter((d) => kisiBekle(d.userId)).length,
+      },
     };
   }
 
@@ -197,6 +207,7 @@ export class RetentionService {
       kvkk: a.kvkk.imha.length,
       fatura: a.fatura.imha.length,
       islem: a.islem.sayi,
+      eksik_arac: a.eksik_arac.imha.length,
     };
   }
 
@@ -340,7 +351,16 @@ export class RetentionService {
     });
     if (!r) return null;
     const a = await this.adaylar(now);
-    const imha: Sayim = { sohbet: 0, hesap: 0, erisim: 0, destek: 0, kvkk: 0, fatura: 0, islem: 0 };
+    const imha: Sayim = {
+      sohbet: 0,
+      hesap: 0,
+      erisim: 0,
+      destek: 0,
+      kvkk: 0,
+      fatura: 0,
+      islem: 0,
+      eksik_arac: 0,
+    };
 
     if (a.sohbet.imha.length) {
       imha.sohbet = a.sohbet.imha.length;
@@ -386,6 +406,15 @@ export class RetentionService {
         await this.db.order.updateMany({
           where: { id: { in: a.fatura.imha } },
           data: { billing: {}, userIp: null },
+        })
+      ).count;
+    }
+
+    if (a.eksik_arac.imha.length) {
+      imha.eksik_arac = (
+        await this.db.catalogMissingReport.updateMany({
+          where: { id: { in: a.eksik_arac.imha } },
+          data: { details: null, staffNote: null, userId: null, purgedAt: now },
         })
       ).count;
     }
