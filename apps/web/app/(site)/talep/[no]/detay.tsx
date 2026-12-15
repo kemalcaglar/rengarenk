@@ -4,6 +4,7 @@ import {
   boyaKabulMetni,
   type CategoryField,
   type CategoryRules,
+  motorGucuYaz,
   PAINT_PARTS,
   PAINT_STATES,
   saatYaz,
@@ -227,12 +228,18 @@ export function TalepDetay({
   // Aradığı araç kartının satırları (üç kolonlu tasarım, sahip onayı 15 Aralık 2026): talep bilgisi, ana araç,
   // alternatifin kriterleri (kasa, motor, versiyon ve araç katalogdan; seçilmemişse "Fark etmez"), hasar ve takas
   const katalogda = f.some((x) => x.key === 'kasa');
-  const tramer = t.data.alanlar.tramer as number | undefined;
+  // Tramer tek satır (sahip isteği, 15 Aralık 2026): şemada alternatife de talebe de bağlı olabilir; eski talepte
+  // değer öbür yerde kalmış olabilir
+  const tramer = (a.tramer ?? t.data.alanlar.tramer) as number | undefined;
   const kim = t.data.alanlar.kimden as string[] | undefined;
+  // Motor gücü: alıcının ölçütü, yoksa seçilen motorun katalogdaki gücü
+  // (motor seçilmemişse serinin bütün motorları gelir; o aralık yanıltıcı olduğu için gösterilmez)
+  const guc = motorGucuYaz(a.motorGucu, typeof a.motor === 'string' ? g?.motorlar : null);
+  /** Kendi satırı olan ya da kasayla aynı bilgiyi veren ölçütler kriter listesinde tekrar yazılmaz */
+  const ayri = new Set(['tramer', 'motorGucu', ...(katalogda ? ['kasaTipi'] : [])]);
   const satirlar = [
     { label: 'Talep no', value: String(t.no), vurgu: true },
-    t.publishedAt ? { label: 'Yayın tarihi', value: uzunTarih(t.publishedAt) } : null,
-    { label: 'Kategori', value: t.category.name },
+    t.publishedAt ? { label: 'Talep tarihi', value: uzunTarih(t.publishedAt) } : null,
     k.marka ? { label: 'Marka', value: k.marka } : null,
     k.seri ? { label: 'Model', value: k.seri } : null,
     ...f
@@ -245,14 +252,23 @@ export function TalepDetay({
       ? [
           { label: 'Kasa', value: g?.kasa.length ? g.kasa.map((x) => x.label).join(' veya ') : 'Fark etmez' },
           { label: 'Motor', value: g?.motor ?? 'Fark etmez' },
-          { label: 'Versiyon', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' },
+        ]
+      : []),
+    guc ? { label: 'Motor gücü', value: guc } : null,
+    ...(katalogda
+      ? [
+          { label: 'Paket', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' },
           { label: 'Araç', value: g?.arac ?? 'Fark etmez' },
         ]
       : []),
     ...f
       .filter(
         (x) =>
-          x.scope === 'alternatif' && x.key !== 'butce' && x.source !== 'katalog' && x.step === 'kriterler',
+          x.scope === 'alternatif' &&
+          x.key !== 'butce' &&
+          x.source !== 'katalog' &&
+          x.step === 'kriterler' &&
+          !ayri.has(x.key),
       )
       .map((x) => {
         const v = deger(x, a[x.key]);
@@ -260,12 +276,12 @@ export function TalepDetay({
       }),
     f.some((x) => x.key === 'tramer')
       ? {
-          label: 'Tramer',
+          label: 'Maksimum tramer',
           value:
             tramer === 0
               ? 'Tramersiz'
               : tramer !== undefined
-                ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
+                ? `${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
                 : 'Belirtilmedi',
         }
       : null,
@@ -482,7 +498,7 @@ export function TalepDetay({
                     ? `Kasa: ${g?.kasa.length ? g.kasa.map((x) => x.label).join(' ya da ') : 'fark etmez'}`
                     : null,
                   katalogda ? `Motor: ${g?.motor ?? 'fark etmez'}` : null,
-                  katalogda ? `Versiyon: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}` : null,
+                  katalogda ? `Paket: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}` : null,
                 ]}
               />
             }
@@ -493,12 +509,10 @@ export function TalepDetay({
         </section>
 
         <section aria-labelledby="kriterler" className={cx(stil.kart, stil.bilgi)}>
-          <div className={stil.bilgiBaslik}>
-            <h2 id="kriterler" className={stil.bilgiBaslikYazi}>
-              Aradığı araç
-            </h2>
-            {cokAlt ? <span className={stil.bilgiSayi}>{t.data.alternatifler.length} alternatif</span> : null}
-          </div>
+          {/* Görünür başlık yok (sahip isteği, 15 Aralık 2026); ekran okuyucu için kalır */}
+          <h2 id="kriterler" className="sr-only">
+            Aradığı araç
+          </h2>
           {cokAlt ? (
             <div role="tablist" aria-label="Alternatifler" className={stil.altSekmeler}>
               {t.data.alternatifler.map((_, i) => (
@@ -522,17 +536,12 @@ export function TalepDetay({
                 Bütçe
                 {t.takas ? <span className={stil.butceTakas}>Takaslı</span> : null}
               </span>
-              <strong className={stil.butceTutar}>{butceYazi}</strong>
+              <strong className={stil.butceTutar} title={butceYazi}>
+                {butceYazi}
+              </strong>
             </div>
           ) : null}
-          {t.il ? (
-            <p className={stil.konum}>
-              <Link href={`/talepler?kategori=${t.category.slug}&il=${encodeURIComponent(t.il)}`}>
-                {t.il}
-              </Link>
-              {t.ilce ? ` / ${t.ilce}` : ''}
-            </p>
-          ) : null}
+          {/* Kart sabit boyda; satırlar sığmazsa kart içinde kayar (kolonlar ilandan ilana aynı boyda kalır) */}
           <dl className={stil.satirlar}>
             {satirlar.map((r) => (
               <div key={r.label} className={stil.satir}>
@@ -544,7 +553,7 @@ export function TalepDetay({
         </section>
 
         <aside aria-label="Talep sahibi" className={stil.kisi}>
-          <section className={stil.kart}>
+          <section className={cx(stil.kart, stil.sahipKart)}>
             <div className={stil.sahip}>
               <span aria-hidden="true" className={stil.sahipHarf}>
                 {bas || '?'}
@@ -596,12 +605,21 @@ export function TalepDetay({
                     : `0 (5XX) XXX XX ${sahip.phone ? sahip.phone.slice(-2) : '••'}`}
                 </span>
                 {sahip.phone ? (
-                  <button type="button" onClick={() => setGoster(!goster)} className={stil.telefonGoster}>
-                    {goster ? 'Gizle' : 'Numarayı göster'}
+                  <button
+                    type="button"
+                    onClick={() => setGoster(!goster)}
+                    aria-label={goster ? 'Numarayı gizle' : 'Numarayı göster'}
+                    className={stil.telefonGoster}
+                  >
+                    {goster ? 'Gizle' : 'Göster'}
                   </button>
                 ) : (
-                  <Link href={`/giris?sonra=/talep/${t.no}`} className={stil.telefonGoster}>
-                    Görmek için giriş yap
+                  <Link
+                    href={`/giris?sonra=/talep/${t.no}`}
+                    aria-label="Numarayı görmek için giriş yap"
+                    className={stil.telefonGoster}
+                  >
+                    Göster
                   </Link>
                 )}
               </div>
@@ -657,7 +675,7 @@ export function TalepDetay({
           {garaj && giris && yayinda && !sahip.isYou ? (
             <GarajIletKutusu talepNo={t.no} talepBaslik={t.baslik} />
           ) : null}
-          {/* Kolonun kalan yerini güvenlik kutusu doldurur; şikâyet bağlantısı en altta */}
+          {/* Kolonun kalan yerini güvenlik kutusu doldurur; kolon sığmazsa kendi içinde kayar */}
           <section aria-labelledby="guvenlik" className={cx(stil.kart, stil.guvenlik)}>
             <h2 id="guvenlik" className={stil.guvenlikBaslik}>
               <svg

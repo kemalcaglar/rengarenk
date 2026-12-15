@@ -116,6 +116,10 @@ export class StaffMeController {
       openSpecReports: req.staff.grants['kategori.ayarla']
         ? await this.db.catalogSpecReport.count({ where: { status: 'acik' } })
         : 0,
+      /** Menüde Eksik araç bildirimleri rozeti: bakılmamış bildirimler (sahip isteği, 15 Aralık 2026) */
+      newMissingReports: req.staff.grants['kategori.ayarla']
+        ? await this.db.catalogMissingReport.count({ where: { status: 'yeni' } })
+        : 0,
       /** Menüde Galeri başvuruları rozeti: insan kararı bekleyenler (Karar 03) */
       pendingGalleryApplications: satisfies(req.staff.grants['galeri_basvuru.onayla'], 'tam')
         ? await this.db.galleryApplication.count({

@@ -1,5 +1,6 @@
 import {
   ASSISTANT_TEXT_MAX,
+  adimHatalari,
   alternatiftenSecim,
   BIREYSEL_FIYATLAR,
   boyaKabulMetni,
@@ -410,6 +411,65 @@ export default function TalepOlustur() {
     kaydirma.current?.scrollTo({ y: 0, animated: false });
   }
 
+  /** Bir adımın eksikleri: şemanın zorunlu alanları ve garajdan takasta araç ile fiyat (web ile aynı) */
+  function adimEksikleri(k: AdimKey): { path: string; message: string }[] {
+    if (!taslak?.schema) return [];
+    let h = adimHatalari(taslak.schema, veri, k);
+    if (k === 'konum_iletisim' && garajModu) {
+      h = h.filter((x) => !/^alternatifler\.\d+\.butce/.test(x.path));
+      if (!takasToplami(takasArac, takasAdaylari))
+        h.push({
+          path: 'alternatifler.0.butce',
+          message: !takasAdaylari?.some((a) => a.dogrulandi)
+            ? 'Garajında takasa verebileceğin doğrulanmış araç yok. Garajına araç ekle ya da başka bir takas seçeneği seç.'
+            : takasArac.aracId
+              ? 'Takas aracın için beklediğin fiyatı yaz'
+              : 'Garajından takasa vereceğin aracı seç',
+        });
+    }
+    return h;
+  }
+
+  /**
+   * İleri gitmeden önce aradaki adımların eksikleri denetlenir (sahip kuralı, 15 Aralık 2026: zorunlu bilgi eksikken
+   * sonraki adıma geçilmez). Eksik varsa o adımda kalınır, alanların altında yazılır. Geri gitmek serbest.
+   */
+  function ilerle(hedef: AdimKey) {
+    const i = gorunen.findIndex(([k]) => k === adim);
+    const j = gorunen.findIndex(([k]) => k === hedef);
+    if (taslak && i >= 0 && j > i) {
+      for (const [k] of gorunen.slice(i, j)) {
+        const h = adimEksikleri(k);
+        if (!h.length) continue;
+        setHatalar(h);
+        setUyari('Devam etmek için işaretli bilgileri tamamla.');
+        adimDenetimi.current = true;
+        const ilk = h[0]?.path.split('.') ?? [];
+        if (ilk[0] === 'alternatifler') setAlt(Number(ilk[1]) || 0);
+        if (k !== adim) setAdim(k);
+        kaydirma.current?.scrollTo({ y: 0, animated: true });
+        return;
+      }
+    }
+    adimDenetimi.current = false;
+    setHatalar([]);
+    setUyari(null);
+    git(hedef);
+  }
+
+  // Eksikler yazıldıktan sonra kullanıcı doldurdukça liste güncellenir; hepsi tamamlanınca uyarı kalkar
+  const adimDenetimi = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: adimEksikleri her çizimde yeniden kurulur; tetikleyen veri burada
+  useEffect(() => {
+    if (!adimDenetimi.current) return;
+    const h = adimEksikleri(adim);
+    setHatalar(h);
+    if (!h.length) {
+      adimDenetimi.current = false;
+      setUyari(null);
+    }
+  }, [veri, takasArac, takasAdaylari, adim]);
+
   async function kategoriSec(slug: string, segment?: string) {
     setUyari(null);
     if (duzenle) return setUyari('Yayındaki talebin kategorisi değiştirilemez.');
@@ -656,7 +716,7 @@ export default function TalepOlustur() {
             }}
           >
             <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 13.5 }}>{uyari}</T>
-            {hatalar.slice(1, 5).map((h) => (
+            {hatalar.slice(0, 5).map((h) => (
               <T key={h.path} style={{ color: '#A3271F', fontSize: 12.5, marginTop: 2 }}>
                 • {h.message}
               </T>
@@ -1229,7 +1289,7 @@ export default function TalepOlustur() {
         <Pressable
           accessibilityRole="button"
           disabled={busy || !taslak || yayinlanamaz}
-          onPress={() => (ileri ? bitir() : git(gorunen[sira + 1]?.[0] ?? 'onizleme'))}
+          onPress={() => (ileri ? bitir() : ilerle(gorunen[sira + 1]?.[0] ?? 'onizleme'))}
           style={{
             flex: 2,
             backgroundColor: colors.blue,

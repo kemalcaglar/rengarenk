@@ -110,12 +110,13 @@ export function TakasSecimi({
           {adaylar === null ? (
             <p className={stil.not}>Yükleniyor…</p>
           ) : adaylar.length === 0 ? (
-            <p className={stil.bos}>
-              Garajında etkin araç yok.{' '}
+            <p role="alert" className={stil.bos}>
+              <span className={stil.bosBaslik}>Garajında araç yok</span>
+              Bu seçenekle devam etmek için önce{' '}
               <Link href="/garajim/ekle" target="_blank" className={stil.bag}>
-                Garajına araç ekle
-              </Link>
-              ; e-Devlet ile doğruladıktan sonra burada seçebilirsin.
+                garajına araç ekle
+              </Link>{' '}
+              ve e-Devlet ile doğrula; ya da yukarıdan başka bir takas seçeneği seç.
             </p>
           ) : (
             <div className={stil.araclar}>
@@ -150,7 +151,16 @@ export function TakasSecimi({
               })}
             </div>
           )}
-          {adaylar?.some((a) => !a.dogrulandi) ? (
+          {adaylar?.length && !adaylar.some((a) => a.dogrulandi) ? (
+            <p role="alert" className={stil.bos}>
+              <span className={stil.bosBaslik}>Doğrulanmış aracın yok</span>
+              Takasa yalnızca e-Devlet ile doğrulanmış araç konabilir. Aracını{' '}
+              <Link href="/garajim" target="_blank" className={stil.bag}>
+                Garajım
+              </Link>
+              {"'dan doğrula ya da başka bir takas seçeneği seç."}
+            </p>
+          ) : adaylar?.some((a) => !a.dogrulandi) ? (
             <p className={stil.not}>
               Doğrulanmamış aracı{' '}
               <Link href="/garajim" target="_blank" className={stil.bag}>

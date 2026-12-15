@@ -70,6 +70,8 @@ export type EventType =
   | 'katalog.guncellendi'
   | 'katalog.fotograf_degisti'
   | 'katalog.teknik_bildirildi'
+  /** "Aradığım araç burada yok" bildirimi (sahip isteği, 15 Aralık 2026) */
+  | 'katalog.eksik_arac_bildirildi'
   /** Ajanın teknik özellik kontrolü sırada (sahip kararı, 7 Aralık 2026) */
   // Kategori şeması (Karar 45): yeni sürüm yayına girdi; arama eşlemesi ve önbellekler yenilenir
   | 'kategori.yayinlandi'

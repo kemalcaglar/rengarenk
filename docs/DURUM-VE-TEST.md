@@ -389,6 +389,19 @@ engarenksite-tanitim.zip`)
   (`test-45924b5`; göç yok).
   **Nasıl denenir:** bir talep sayfasını masaüstünde, telefon genişliğinde ve uygulamada aç; iki alternatifli bir
   talepte alternatif değiştir, sekmelere dokun, sayfayı aşağı kaydır (alt çubuk yerinde kalmalı).
+- **15 Aralık 2026, ikinci tur (sahip isteği):** Talep sayfasında görsel kısaldı ve her ilanda aynı boyda; bilgi kartı
+  sığmazsa kendi içinde kayar. "Aradığı araç" başlığı ve Kategori satırı kalktı, bütçe tek satırda, "Talep tarihi",
+  "Paket", tek "Maksimum tramer", "Kasa tipi" tekrar etmez, motor seçiliyse "Motor gücü", numara satırında "Göster".
+  Talep oluşturmada zorunlu bilgi eksikken sonraki adıma geçilmez; "Garajımdan araç vereceğim" seçilip garajda araç
+  yoksa uyarı çıkar ve ilerlenmez; yıl seçilince akış kendiliğinden ilerler (aralık için "Yıl aralığı seç").
+  **Nasıl denenir:** talep oluştururken marka seçmeden "Devam et"e bas (uyarı çıkmalı); yıl seç (Yakıt sorusuna
+  geçmeli); Konum adımında garajın boşken "Garajımdan araç vereceğim" seçip "Devam et"e bas (geçmemeli).
+- **15 Aralık 2026, "Aradığım araç burada yok" (sahip isteği):** Talep oluştururken aracını katalogda bulamayan üye
+  marka, model, isteğe bağlı yıl ve kısa not yazıp bildirir; bildirim konsolda Katalog › Eksik araç bildirimleri'ne
+  düşer (menüde "N yeni" rozeti), katalog sorumlusuna uyarı gider; "Eklendi" ya da "Reddet" ile (isteğe bağlı notla)
+  kapatılır. Göç `20261215000066_eksik_arac`. Düğme talep oluşturmanın Araç adımında, soruların altında.
+  **Nasıl denenir:** Araç adımında "Aradığım araç burada yok"a bas, formu gönder; konsolda Katalog › Eksik araç
+  bildirimleri'nde görüp "Eklendi" ile kapat.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

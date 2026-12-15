@@ -4,6 +4,7 @@ import {
   aralikOku,
   bosOzet,
   duzeltmeUygula,
+  motorGucuYaz,
   teknikBolumleri,
   teknikEksikleri,
   teknikOneCikanlar,
@@ -216,5 +217,17 @@ describe('satır gizleme ve ek satırlar (sahip isteği, 18 Kasım 2026)', () =>
     expect(teknikOneCikanlar(o).map((x) => x.etiket)).toEqual(['Güç', 'Tork']);
     expect(teknikOneCikanlar({ ...o, gizli: ['tork'] }).map((x) => x.etiket)).toEqual(['Güç']);
     expect(teknikSatirlari({ ...o, gizli: ['hp'] })).toEqual([]);
+  });
+});
+
+describe('motorGucuYaz', () => {
+  it('alıcının ölçütü önce gelir, yoksa motorların gücü', () => {
+    expect(motorGucuYaz({ min: 150, max: 200 }, [{ ozet: { hp: [90, 90] } }])).toBe('150–200 hp');
+    expect(motorGucuYaz({ min: 150 }, [])).toBe('En az 150 hp');
+    expect(motorGucuYaz(undefined, [{ ozet: { hp: [131, 131] } }, { ozet: { hp: [150, 150] } }])).toBe(
+      '131–150 hp',
+    );
+    expect(motorGucuYaz(undefined, [{ ozet: { hp: [150, 150] } }])).toBe('150 hp');
+    expect(motorGucuYaz(undefined, [{ ozet: { hp: null } }])).toBeNull();
   });
 });

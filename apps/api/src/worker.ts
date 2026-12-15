@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { TEKNIK_ALANLARI } from '@rengarenk/shared';
+import { maskPii, TEKNIK_ALANLARI } from '@rengarenk/shared';
 import { AdsService } from './ads/ads.service.js';
 import { AgentService } from './agent/agent.service.js';
 import { AnalyticsService } from './analytics/analytics.service.js';
@@ -171,6 +171,27 @@ await queue.consume<{ reportId: string }>(
       // Kullanıcının yazdığı açıklama uyarıya yazılmaz (kişisel veri olabilir); konsolda okunur
       body: `Talep #${Number(r.demand.no)} sayfasında ${arac}${alan ? ` için "${alan}"` : ''} değerinin yanlış olduğu bildirildi. Katalog › Teknik özellikler bölümünden bakıp düzeltebilir ya da reddedebilirsin.`,
       link: '/teknik-ozellikler',
+    });
+  },
+);
+// "Aradığım araç burada yok" bildirimi: katalog sorumlusuna uyarı (Katalog › Eksik araç bildirimleri)
+await queue.consume<{ reportId: string }>(
+  'katalog.eksik_arac_bildirildi',
+  'uyari-eksik-arac',
+  async ({ reportId }) => {
+    const r = await db.catalogMissingReport.findUnique({
+      where: { id: reportId },
+      select: { category: true, make: true, series: true, year: true },
+    });
+    if (!r) return;
+    // Marka ve model kullanıcının yazdığı metin: telefon, e-posta gibi bir şey yazılmışsa maskelenir (uyarı e-postayla gider)
+    const arac = maskPii(`${r.make} ${r.series}${r.year ? ` (${r.year})` : ''}`).text;
+    await uyarilar.raise('eksik_arac', {
+      dedupe: reportId,
+      // Kullanıcının notu ve kimliği uyarıya yazılmaz, konsolda okunur
+      title: `Katalogda bulunamayan araç: ${arac}`.slice(0, 200),
+      body: `Bir kullanıcı ${r.category} kategorisinde talep oluştururken "${arac}" aracını katalogda bulamadığını bildirdi. Katalog › Eksik araç bildirimleri bölümünden bakıp "Eklendi" ya da "Reddet" ile kapatabilirsin.`,
+      link: '/katalog/eksik-araclar',
     });
   },
 );

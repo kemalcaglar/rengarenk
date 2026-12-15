@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  adimHatalari,
   alternatiftenSecim,
   BIREYSEL_FIYATLAR,
   boyaKabulMetni,
@@ -473,6 +474,66 @@ export function Sihirbaz() {
     window.scrollTo({ top: 0 });
   }
 
+  /** Bir adımın eksikleri: şemanın zorunlu alanları ve garajdan takasta araç ile fiyat */
+  function adimEksikleri(k: AdimKey): { path: string; message: string }[] {
+    if (!taslak?.schema) return [];
+    let h = adimHatalari(taslak.schema, veri, k);
+    if (k === 'konum_iletisim' && garajModu) {
+      // Garajdan takasta bütçe sorulmaz; eksik bütçe yerine eksik takas aracı söylenir
+      h = h.filter((x) => !/^alternatifler\.\d+\.butce/.test(x.path));
+      if (!takasToplami(takasSecim, takasAdaylari))
+        h.push({
+          path: 'alternatifler.0.butce',
+          message: !takasAdaylari?.some((a) => a.dogrulandi)
+            ? 'Garajında takasa verebileceğin doğrulanmış araç yok. Garajına araç ekle ya da başka bir takas seçeneği seç.'
+            : takasSecim.aracId
+              ? 'Takas aracın için beklediğin fiyatı yaz'
+              : 'Garajından takasa vereceğin aracı seç',
+        });
+    }
+    return h;
+  }
+
+  /**
+   * İleri gitmeden önce aradaki adımların eksikleri denetlenir (sahip kuralı, 15 Aralık 2026: zorunlu bilgi eksikken
+   * sonraki adıma geçilmez). Eksik varsa o adımda kalınır ve alanların altında yazılır. Geri gitmek her zaman serbest.
+   */
+  function ilerle(hedef: AdimKey) {
+    const i = gorunen.findIndex((a) => a.key === adim);
+    const j = gorunen.findIndex((a) => a.key === hedef);
+    if (taslak && i >= 0 && j > i) {
+      for (const a of gorunen.slice(i, j)) {
+        const h = adimEksikleri(a.key);
+        if (!h.length) continue;
+        setHatalar(h);
+        setUyari('Devam etmek için işaretli bilgileri tamamla.');
+        adimDenetimi.current = true;
+        const ilk = h[0]?.path.split('.') ?? [];
+        if (ilk[0] === 'alternatifler') setAlt(Number(ilk[1]) || 0);
+        if (a.key !== adim) setAdim(a.key);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
+    adimDenetimi.current = false;
+    setHatalar([]);
+    setUyari(null);
+    git(hedef);
+  }
+
+  // Eksikler yazıldıktan sonra kullanıcı doldurdukça liste güncellenir; hepsi tamamlanınca uyarı kalkar
+  const adimDenetimi = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: adimEksikleri her çizimde yeniden kurulur; tetikleyen veri burada
+  useEffect(() => {
+    if (!adimDenetimi.current) return;
+    const h = adimEksikleri(adim);
+    setHatalar(h);
+    if (!h.length) {
+      adimDenetimi.current = false;
+      setUyari(null);
+    }
+  }, [veri, takasSecim, takasAdaylari, adim]);
+
   async function yayinla() {
     if (!taslak) return;
     setUyari(null);
@@ -617,7 +678,7 @@ export function Sihirbaz() {
                 <li key={a.key}>
                   <button
                     type="button"
-                    onClick={() => git(a.key)}
+                    onClick={() => ilerle(a.key)}
                     aria-current={cur ? 'step' : undefined}
                     className={stil.dugme1}
                   >
@@ -674,7 +735,7 @@ export function Sihirbaz() {
             {uyari ? (
               <div role="alert" className={stil.kutu7}>
                 {uyari}
-                {hatalar.length > 1 ? (
+                {hatalar.length > 0 ? (
                   <ul className={stil.liste2}>
                     {hatalar.slice(0, 6).map((h) => (
                       <li key={h.path}>{h.message}</li>
@@ -1045,7 +1106,7 @@ export function Sihirbaz() {
                 <button
                   type="button"
                   disabled={!taslak || busy}
-                  onClick={() => git(gorunen[sira + 1]?.key ?? 'onizleme')}
+                  onClick={() => ilerle(gorunen[sira + 1]?.key ?? 'onizleme')}
                   className={cx(stil.dugme19, taslak ? stil.dugme20 : stil.dugme21)}
                 >
                   Devam et
@@ -1618,7 +1679,9 @@ function Ozet({
       );
       const yil = y
         ? y.min && y.max
-          ? `${y.min}–${y.max}`
+          ? y.min === y.max
+            ? String(y.min)
+            : `${y.min}–${y.max}`
           : y.min
             ? `${y.min} ve sonrası`
             : `${y.max} ve öncesi`

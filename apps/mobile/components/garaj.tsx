@@ -545,12 +545,27 @@ export function TakasSecimi({
         <View style={{ marginTop: 14 }}>
           <T style={{ fontSize: 13.5, fontWeight: '700', marginBottom: 8 }}>Garajından takas aracı</T>
           {adaylar === null ? null : adaylar.length === 0 ? (
-            <View style={{ gap: 8 }}>
-              <T style={{ fontSize: 13, color: colors.muted }}>Garajında etkin araç yok.</T>
+            // Garajda araç yok: uyarı (sahip isteği, 15 Aralık 2026); seçim değişmeden ya da araç eklenmeden ilerlenmez
+            <View
+              accessibilityRole="alert"
+              style={{
+                gap: 6,
+                backgroundColor: '#FFF6DF',
+                borderWidth: 1,
+                borderColor: '#F2C46B',
+                borderRadius: butonOran(12),
+                padding: 12,
+              }}
+            >
+              <T style={{ fontSize: 14, fontWeight: '800', color: '#6B3A00' }}>Garajında araç yok</T>
+              <T style={{ fontSize: 13.5, color: '#6B3A00', lineHeight: 19 }}>
+                Bu seçenekle devam etmek için önce garajına araç ekle ve e-Devlet ile doğrula; ya da yukarıdan
+                başka bir takas seçeneği seç.
+              </T>
               <T
                 accessibilityRole="link"
                 onPress={() => router.push('/garaj/ekle')}
-                style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}
+                style={{ fontSize: 14, fontWeight: '800', color: colors.link, paddingVertical: 4 }}
               >
                 Garajıma araç ekle
               </T>

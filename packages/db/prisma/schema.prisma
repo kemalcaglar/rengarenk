@@ -115,6 +115,7 @@ model User {
   priceExposures      PriceExperimentExposure[]
   uiExperimentEvents  UiExperimentEvent[]
   specReports         CatalogSpecReport[]
+  missingReports      CatalogMissingReport[]
   iysRecords          IysRecord[]
 
   garageVehicles GarageVehicle[]
@@ -820,6 +821,35 @@ model CatalogSpecReport {
 
   @@index([status, createdAt])
   @@map("catalog_spec_reports")
+}
+
+/// "Aradığım araç burada yok" bildirimi (sahip isteği, 15 Aralık 2026): talep oluştururken katalog seçicide aracını
+/// bulamayan üye bildirir; konsolda Katalog › Eksik araç bildirimleri kuyruğuna düşer. Satırlar silinmez.
+model CatalogMissingReport {
+  id        String    @id @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// Kategori kısa adı ("otomobil")
+  category  String
+  /// Kullanıcının yazdığı marka
+  make      String
+  /// Kullanıcının yazdığı model (seri)
+  series    String
+  year      Int?
+  /// @pii Motor, paket ya da ek bilgi (serbest metin; kişisel veri yazılmış olabilir)
+  details   String?
+  /// yeni | eklendi | reddedildi
+  status    String    @default("yeni")
+  /// Çalışanın notu (kullanıcıya gösterilmez)
+  staffNote String?   @map("staff_note")
+  handledBy String?   @map("handled_by") @db.Uuid
+  handledAt DateTime? @map("handled_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("catalog_missing_reports")
 }
 
 /// Dosyadaki Versiyon (Joy, Touch, M Sport); anahtar motorun altında, `seriesId` modeli gösterir

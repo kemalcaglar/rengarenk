@@ -1,4 +1,10 @@
-import type { CategoryField } from './category-schema.js';
+import {
+  type CategoryDefinition,
+  type CategoryField,
+  type CategoryRules,
+  demandSchema,
+  effectiveFields,
+} from './category-schema.js';
 import { SUTUN_ALANI } from './katalog.js';
 
 /**
@@ -158,3 +164,41 @@ export type SihirbazAdimi = keyof typeof SIHIRBAZ_TANITIM;
 /** Tanıtım anahtarı: `sihirbaz.kriterler` */
 export const tanitimAnahtari = (adim: SihirbazAdimi) => `sihirbaz.${adim}`;
 export const TANITIM_ANAHTARLARI = (Object.keys(SIHIRBAZ_TANITIM) as SihirbazAdimi[]).map(tanitimAnahtari);
+
+/** Sihirbazda gösterilen alan hatası (sunucunun `issues` biçimi: "alanlar.konum", "alternatifler.0.yil") */
+export interface AdimHatasi {
+  path: string;
+  message: string;
+}
+
+/**
+ * Bir adımdaki eksik ya da hatalı bilgiler (sahip kuralı, 15 Aralık 2026: "zorunlu bir veri varken bir sonraki adıma
+ * geçememeliyim"). Yayındaki doğrulamanın (`demandSchema`) aynısı çalışır; yalnızca o adımın alanlarına ait hatalar
+ * döner, sonraki adımların eksikleri ilerlemeyi engellemez. Katalog seçicinin sorduğu alanlar Araç adımına sayılır. Web ve uygulama sihirbazı "Devam et"te bunu kullanır.
+ */
+export function adimHatalari(
+  sema: { fields: CategoryField[]; rules: CategoryRules } & Partial<Pick<CategoryDefinition, 'baseWeights'>>,
+  veri: { alanlar: Record<string, unknown>; alternatifler: Record<string, unknown>[] },
+  adim: string,
+): AdimHatasi[] {
+  const def = { baseWeights: { konum: 0, butce: 0 }, ...sema } as CategoryDefinition;
+  const r = demandSchema(def).safeParse(veri);
+  if (r.success) return [];
+  const alanlar = effectiveFields(def);
+  const adimi = new Map<string, string>(alanlar.map((f) => [f.key, f.step]));
+  // Katalogu olan kategoride yıl, yakıt, kasa, motor, paket ve araç Araç adımındaki seçiciden sorulur
+  if (alanlar.some((f) => f.type === 'catalog'))
+    for (const k of ['yil', ...Object.values(SUTUN_ALANI)]) if (adimi.has(k)) adimi.set(k, 'ana_arac');
+  const gorulen = new Set<string>();
+  return r.error.issues
+    .map((i) => ({ path: i.path.join('.'), message: i.message }))
+    .filter((h) => {
+      // Aynı hata doğrulayıcının iki katmanından gelebilir; bir kez yazılır
+      const anahtar = `${h.path}|${h.message}`;
+      if (gorulen.has(anahtar)) return false;
+      gorulen.add(anahtar);
+      const p = h.path.split('.');
+      const key = p[0] === 'alanlar' ? p[1] : p[0] === 'alternatifler' ? p[2] : undefined;
+      return key !== undefined && adimi.get(key) === adim;
+    });
+}

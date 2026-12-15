@@ -196,6 +196,13 @@ export const STAFF_ALERT_RULES = {
     izin: 'kategori.ayarla',
     yol: '/teknik-ozellikler',
   },
+  eksik_arac: {
+    ad: 'Aradığı aracı katalogda bulamayan kullanıcı',
+    kosul: 'Bir kullanıcı talep oluştururken aradığı aracın katalogda olmadığını bildirirse',
+    kritik: false,
+    izin: 'kategori.ayarla',
+    yol: '/katalog/eksik-araclar',
+  },
   talep_gorseli: {
     ad: 'Talep görselsiz yayına girdi',
     kosul:

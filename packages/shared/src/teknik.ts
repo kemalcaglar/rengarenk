@@ -684,3 +684,23 @@ export function teknikEksikleri(o: TeknikOzet | null | undefined): string[] {
   const gizli = new Set(o?.gizli ?? []);
   return EKSIK_KONTROL.filter(([, key, var_]) => !gizli.has(key) && (!o || !var_(o))).map(([ad]) => ad);
 }
+
+/**
+ * Talep sayfasındaki "Motor gücü" satırı (sahip isteği, 15 Aralık 2026): alıcı güç aralığı yazdıysa o, yoksa seçime uyan
+ * motorların katalogdaki gücü ("150 hp", "131–150 hp"). Veri yoksa null (satır gösterilmez).
+ */
+export function motorGucuYaz(
+  olcut: unknown,
+  motorlar: readonly { ozet: Pick<TeknikOzet, 'hp'> }[] | null | undefined,
+): string | null {
+  const o = olcut as { min?: number | null; max?: number | null } | null | undefined;
+  const f = (n: number) => sayi(n, 0);
+  if (o && (o.min || o.max)) {
+    if (o.min && o.max) return o.min === o.max ? `${f(o.min)} hp` : `${f(o.min)}–${f(o.max)} hp`;
+    return o.min ? `En az ${f(o.min)} hp` : `En çok ${f(o.max as number)} hp`;
+  }
+  const hp = (motorlar ?? []).flatMap((m) => m.ozet.hp ?? []);
+  if (!hp.length) return null;
+  const [lo, hi] = [Math.min(...hp), Math.max(...hp)];
+  return lo === hi ? `${f(lo)} hp` : `${f(lo)}–${f(hi)} hp`;
+}

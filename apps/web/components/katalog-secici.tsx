@@ -17,6 +17,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { cx } from '../lib/cx';
 import { API } from '../lib/istemci';
+import { EksikAracDugmesi } from './eksik-arac';
 import stil from './katalog-secici.module.css';
 
 /** Aynı sorgu bir kez istenir (sayfa açık kaldıkça); katalog yalnızca sütun sütun okunur */
@@ -112,6 +113,8 @@ export function KatalogSecici({
   const [arama, setArama] = useState('');
   /** Kullanıcının döndüğü soru; yoksa sıradaki soru sorulur */
   const [odak, setOdak] = useState<KatalogSutunu | null>(null);
+  /** Yıl aralığı seçiliyor: ilk dokunuş başlangıç, ikincisi bitiş (sonra kendiliğinden sıradaki soruya geçilir) */
+  const [aralik, setAralik] = useState<{ bas: number | null } | null>(null);
 
   const secildi = (k: KatalogSutunu) => Boolean(k === 'yil' ? secim.yil : secim[k]);
   const gecildi = (k: KatalogSutunu) => secim.farketmez?.includes(k) ?? false;
@@ -165,9 +168,11 @@ export function KatalogSecici({
     };
   }, [anahtar]);
 
-  // Soru değişince arama kutusu temizlenir
-  // biome-ignore lint/correctness/useExhaustiveDependencies: yalnızca soru değişince
-  useEffect(() => setArama(''), [aktif]);
+  // Soru değişince arama kutusu temizlenir, yarım kalan yıl aralığı bırakılır
+  useEffect(() => {
+    setArama('');
+    if (aktif !== 'yil') setAralik(null);
+  }, [aktif]);
 
   const ekiBul = (s: KatalogSecimi): SecimEki => {
     const kasa = durumlar.kasa?.secenekler.find((x) => x.deger === s.kasa);
@@ -185,16 +190,24 @@ export function KatalogSecici({
     if (sutun === 'arac' && secenek?.vites) ek.vites = secenek.vites;
     onChange(s, ek);
   };
+  /**
+   * Yıl seçilince sıradaki soruya kendiliğinden geçilir (sahip isteği, 15 Aralık 2026: "otomatik ilerlemeli"). Aralık
+   * isteyen "Yıl aralığı seç" der: ilk dokunuş başlangıç, ikincisi bitiş yılı, sonra yine kendiliğinden geçilir.
+   */
   const yilSec = (yil: number) => {
-    const y = tekYil
-      ? secim.yil?.min === yil && secim.yil.max === yil
-        ? undefined
-        : { min: yil, max: yil }
-      : yilTikla(secim.yil, yil);
     const s = secimiDegistir(secim, 'yil', '');
-    if (y) s.yil = y;
-    // Aralık seçilebilsin diye yıl sorusunda kalınır ("Sıradaki soru" ile geçilir); tek yılda hemen geçilir
-    setOdak(tekYil || !y ? null : 'yil');
+    if (aralik && !tekYil) {
+      if (aralik.bas === null) {
+        setAralik({ bas: yil });
+        s.yil = { min: yil, max: yil };
+        setOdak('yil');
+        onChange(s, ekiBul(s));
+        return;
+      }
+      s.yil = yilTikla({ min: aralik.bas, max: aralik.bas }, yil) ?? { min: yil, max: yil };
+    } else s.yil = { min: yil, max: yil };
+    setAralik(null);
+    setOdak(null);
     onChange(s, ekiBul(s));
   };
   const hepsiniGec = () => {
@@ -275,7 +288,13 @@ export function KatalogSecici({
               </div>
               <h3 className={stil.soruBaslik}>{KATALOG_SORULARI[aktif].soru}</h3>
               <p className={stil.ipucu}>
-                {aktif === 'yil' && tekYil ? 'Aracın model yılını seç.' : KATALOG_SORULARI[aktif].ipucu}
+                {aktif === 'yil' && tekYil
+                  ? 'Aracın model yılını seç.'
+                  : aktif === 'yil' && aralik
+                    ? aralik.bas === null
+                      ? 'Önce başlangıç yılına dokun.'
+                      : `Başlangıç ${aralik.bas}. Şimdi bitiş yılına dokun.`
+                    : KATALOG_SORULARI[aktif].ipucu}
               </p>
             </div>
             {sira > 0 ? (
@@ -346,7 +365,9 @@ export function KatalogSecici({
                 const y = Number(x.deger);
                 const on =
                   aktif === 'yil'
-                    ? Boolean(secim.yil && y >= secim.yil.min && y <= secim.yil.max)
+                    ? aralik
+                      ? aralik.bas === y
+                      : Boolean(secim.yil && y >= secim.yil.min && y <= secim.yil.max)
                     : secim[aktif] === x.deger;
                 return (
                   <button
@@ -363,11 +384,21 @@ export function KatalogSecici({
             </div>
           )}
 
-          {aktif === 'yil' && !tekYil && secim.yil ? (
+          {aktif === 'yil' && !tekYil ? (
             <div className={stil.alt}>
-              <button type="button" onClick={() => setOdak(null)} className={stil.birincil}>
-                Sıradaki soru →
+              <button
+                type="button"
+                aria-pressed={Boolean(aralik)}
+                onClick={() => setAralik(aralik ? null : { bas: null })}
+                className={cx(stil.farketmez, aralik && stil.secili)}
+              >
+                {aralik ? 'Tek yıl seçeceğim' : 'Yıl aralığı seç'}
               </button>
+              <span className={stil.ipucu}>
+                {aralik
+                  ? 'İki yıla dokun; aradaki bütün yıllar seçilir.'
+                  : 'Birden çok yıl olabilirse aralık seç.'}
+              </span>
             </div>
           ) : null}
           {zorunlu ? null : (
@@ -407,6 +438,16 @@ export function KatalogSecici({
           </button>
         </div>
       ) : null}
+
+      {/* Katalogda olmayan araç bildirilir, konsoldaki kuyruğa düşer (sahip isteği, 15 Aralık 2026) */}
+      <div className={stil.eksik}>
+        <EksikAracDugmesi
+          kategori={kategori}
+          marka={adi('marka') ?? undefined}
+          model={adi('model') ?? undefined}
+          yil={secim.yil?.min}
+        />
+      </div>
     </div>
   );
 }

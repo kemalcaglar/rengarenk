@@ -749,7 +749,31 @@ pnpm format        # Biome ile biçimlendir
   at), kaydırmalı galeri (sayaç, tam ekranda önceki/sonraki), talep sahibi şeridi, yol ve konum, çerçeveli Bilgiler |
   Açıklama | Teknik sekmeleri; bütçe satırların en üstünde. Alternatif düğmeleri en az 112 birim, sığmazsa yana kayar.
   Sahip kuralı: dar ekranda öğe alt satıra kaymaz, kolonların altında boşluk kalmaz, görsel ya da sahip bilgisi
-  artınca düzen bozulmaz.
+  artınca düzen bozulmaz. İkinci tur (aynı gün): satırın boyunu görsel kolonu belirler (`.galeri` 4:3, şerit varsa
+  görsel kısalır); bilgi ve kişi kolonu `contain: size` ile aynı boya uzar, sığmayan kart içinde kayar; 1180 px altı iki
+  kolon. "Aradığı araç" başlığı görünmez, bütçe tek satır (etiket başta, tutar sonda), "Talep tarihi", Kategori satırı
+  yok, Versiyon → "Paket", katalogda kasa varken "Kasa tipi" yazılmaz, tramer tek satır "Maksimum tramer" (değer
+  `a.tramer ?? alanlar.tramer`: şemada alternatife de talebe de bağlı olabilir), "Motor gücü" ortak `motorGucuYaz`
+  (alıcının ölçütü, yoksa yalnızca motor seçiliyse katalog gücü), numara satırında "Göster". Telefonda sıra görsel, talep sahibi, araç
+  bilgileri, güvenlik (`.kisi` `display: contents`). Uygulamada aynı satırlar.
+- **Talep oluşturmada zorunlu bilgi (15 Aralık 2026, sahip kuralı):** "Devam et" ve ileri adım düğmeleri aradaki
+  adımların eksiklerine bakar: ortak `adimHatalari(sema, veri, adim)` yayındaki `demandSchema` doğrulamasını çalıştırır,
+  yalnızca o adımın alanlarını döner (katalog seçicinin sorduğu yıl, yakıt, kasa, motor, paket, araç Araç adımına
+  sayılır). Garajdan takasta araç ya da fiyat yoksa ilerlenmez; garajda araç yoksa sarı uyarı (web `takas.tsx`, mobil
+  `garaj.tsx`). Web `sihirbaz.tsx` `ilerle`, mobil `talep-olustur.tsx` `ilerle`; yeni bir ileri düğmesi eklersen bunu
+  kullan. Katalog seçicide yıl seçilince sıradaki soruya kendiliğinden geçilir; aralık için "Yıl aralığı seç" (iki
+  dokunuş, sonra yine kendiliğinden geçer).
+- **"Aradığım araç burada yok" (15 Aralık 2026, sahip isteği):** talep oluştururken katalogda aracını bulamayan üye
+  bildirir: `POST /catalog/eksik-arac { kategori, marka, model, yil?, not? }` (giriş gerekir, şema ortak
+  `eksik-arac.ts` `eksikAracSchema`, kullanıcı başına 24 saatte `EKSIK_ARAC_GUNLUK` = 10), tablo
+  `catalog_missing_reports` (`details` @pii, satır silinmez; durum yeni/eklendi/reddedildi), servis
+  `apps/api/src/catalog/eksik-arac.service.ts`; işlem kaydı ve `katalog.eksik_arac_bildirildi` aynı işlemde, işçi
+  `eksik_arac` uyarısı verir (not ve kullanıcı uyarıya yazılmaz, marka/model `maskPii`'den geçer). Konsol Katalog ›
+  Eksik araç bildirimleri (`/katalog/eksik-araclar`, uçlar `GET/POST staff/catalog/eksik-arac[/:id]`, `kategori.ayarla`,
+  menü rozeti `/staff/me` `newMissingReports`). İstemci bileşenleri web ve mobil `components/eksik-arac.tsx`
+  `EksikAracDugmesi({ kategori, marka?, model?, yil? })`; giriş yoksa girişe gönderir. Düğme katalog seçicinin altında
+  (web ve mobil), o ana kadar seçilen marka, model ve yılı forma taşır.
+  API'de testler `test/eksik-arac.test.ts`.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

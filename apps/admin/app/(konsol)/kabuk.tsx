@@ -21,7 +21,16 @@ type Item =
       href: string;
       ad: string;
       izin?: Permission;
-      rozet?: 'onay' | 'entegrasyon' | 'basvuru' | 'moderasyon' | 'destek' | 'kvkk' | 'gorsel' | 'teknik';
+      rozet?:
+        | 'onay'
+        | 'entegrasyon'
+        | 'basvuru'
+        | 'moderasyon'
+        | 'destek'
+        | 'kvkk'
+        | 'gorsel'
+        | 'teknik'
+        | 'eksik';
     }
   | { ad: string; sonra: true };
 
@@ -95,6 +104,13 @@ const MENU: { grup: string; ogeler: Item[] }[] = [
       },
       // Kullanıcıların "yanlış" bildirimleri ve elle düzeltme (sahip isteği, 17 Kasım 2026)
       { href: '/teknik-ozellikler', ad: 'Teknik özellikler', izin: 'kategori.ayarla', rozet: 'teknik' },
+      // Talep oluştururken katalogda aracını bulamayan kullanıcıların bildirimleri (sahip isteği, 15 Aralık 2026)
+      {
+        href: '/katalog/eksik-araclar',
+        ad: 'Eksik araç bildirimleri',
+        izin: 'kategori.ayarla',
+        rozet: 'eksik',
+      },
       { href: '/eslestirme', ad: 'Eşleştirme ayarı', izin: 'kategori.ayarla' },
     ],
   },
@@ -270,6 +286,11 @@ export function Kabuk({ me: initial, logo, children }: { me: Me; logo: ReactNode
                         {i.rozet === 'teknik' && (me.openSpecReports ?? 0) > 0 ? (
                           <span className={stil.metin5} title="Açık teknik özellik bildirimleri">
                             {me.openSpecReports} bildirim
+                          </span>
+                        ) : null}
+                        {i.rozet === 'eksik' && (me.newMissingReports ?? 0) > 0 ? (
+                          <span className={stil.metin5} title="Bakılmamış eksik araç bildirimleri">
+                            {me.newMissingReports} yeni
                           </span>
                         ) : null}
                         {i.rozet === 'entegrasyon' && me.integrationWarnings > 0 ? (

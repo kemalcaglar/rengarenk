@@ -35,6 +35,8 @@ export interface Me {
   pendingImages?: number;
   /** Açık teknik özellik bildirimleri (menüde Teknik özellikler rozeti) */
   openSpecReports?: number;
+  /** Bakılmamış "Aradığım araç burada yok" bildirimleri (menüde Eksik araç bildirimleri rozeti) */
+  newMissingReports?: number;
   pendingGalleryApplications: number;
   overdueReports: number;
   openSupport: number;

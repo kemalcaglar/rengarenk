@@ -162,14 +162,21 @@
   color: var(--rr-soluk, #5a6073);
   line-height: 1.5;
 }
+/* Garajda takasa konabilecek araç yok: uyarı (sahip isteği, 15 Aralık 2026); seçim değişmeden ilerlenmez */
 .bos {
   margin: 0;
-  font-size: 13.5px;
-  color: #3a4052;
-  border: 1px dashed #c9cfdb;
+  font-size: 14px;
+  color: #6b3a00;
+  background: #fff6df;
+  border: 1px solid #f2c46b;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 14px;
   line-height: 1.5;
+}
+.bosBaslik {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 2px;
 }
 .bag {
   font-weight: 700;

@@ -3,6 +3,7 @@ import { DEFAULT_CATEGORIES } from './category-defaults.js';
 import { effectiveFields } from './category-schema.js';
 import {
   acikSoruSayisi,
+  adimHatalari,
   elleYaz,
   gecilenEkle,
   kasaTipiOf,
@@ -56,5 +57,26 @@ describe('taslakta sihirbaz durumu (sahip bildirimi, 7 Aralık 2026)', () => {
     expect(d.elle).toEqual([false, true]);
     expect(sihirbazAltSil(d, 0)).toEqual({ gecilen: [['km']], elle: [true] });
     expect(sihirbazAltSil(undefined, 0)).toBeUndefined();
+  });
+});
+
+describe('adimHatalari', () => {
+  const tanim = DEFAULT_CATEGORIES.find((c) => c.slug === 'otomobil')?.definition;
+  if (!tanim) throw new Error('otomobil');
+  it('yalnızca o adımın eksiklerini döner', () => {
+    const veri = {
+      alanlar: { model: { make: 'bmw', series: 'bmw/3-serisi' } } as Record<string, unknown>,
+      alternatifler: [{ yil: { min: 2020, max: 2023 } }] as Record<string, unknown>[],
+    };
+    // Araç adımı tamam; konum ve bütçe sonraki adımda eksik ama burada engel olmaz
+    expect(adimHatalari(tanim, veri, 'ana_arac')).toEqual([]);
+    const sonraki = adimHatalari(tanim, veri, 'konum_iletisim').map((h) => h.path);
+    expect(sonraki).toContain('alanlar.konum');
+    expect(sonraki).toContain('alternatifler.0.butce');
+  });
+  it('araç adımında yıl ya da model eksikse engeller', () => {
+    const veri = { alanlar: {}, alternatifler: [{}] };
+    const yollar = adimHatalari(tanim, veri, 'ana_arac').map((h) => h.path);
+    expect(yollar.some((p) => p.endsWith('.yil'))).toBe(true);
   });
 });

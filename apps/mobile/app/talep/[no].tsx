@@ -6,6 +6,7 @@ import {
   colors,
   ekle,
   kartOran,
+  motorGucuYaz,
   PAINT_PARTS,
   PAINT_STATES,
   radii,
@@ -216,13 +217,18 @@ export default function TalepDetay() {
   // Bütçe alternatife göre değişebilir: seçili alternatifin bütçesi, satırların en üstünde
   const butce = a.butce as { min?: number; max?: number } | undefined;
   const butceYazi = t.takas ? takasButcesi(t.takas.nakit) : butceAraligi(butce?.min, butce?.max);
-  const tramer = t.data.alanlar.tramer as number | undefined;
+  // Tramer tek satır (sahip isteği, 15 Aralık 2026): şemada alternatife de talebe de bağlı olabilir
+  const tramer = (a.tramer ?? t.data.alanlar.tramer) as number | undefined;
+  // Motor gücü: alıcının ölçütü, yoksa seçilen motorun katalogdaki gücü
+  // (motor seçilmemişse serinin bütün motorları gelir; o aralık yanıltıcı olduğu için gösterilmez)
+  const guc = motorGucuYaz(a.motorGucu, typeof a.motor === 'string' ? g?.motorlar : null);
+  /** Kendi satırı olan ya da kasayla aynı bilgiyi veren ölçütler kriter listesinde tekrar yazılmaz */
+  const ayri = new Set(['tramer', 'motorGucu', ...(katalogda ? ['kasaTipi'] : [])]);
   const kim = t.data.alanlar.kimden as string[] | undefined;
   const satirlar = [
     butceYazi ? { label: t.takas ? 'Bütçe (takaslı)' : 'Bütçe', value: butceYazi, tur: 'butce' } : null,
     { label: 'Talep no', value: String(t.no), tur: 'vurgu' },
-    t.publishedAt ? { label: 'Yayın tarihi', value: uzunTarih(t.publishedAt) } : null,
-    { label: 'Kategori', value: t.category.name },
+    t.publishedAt ? { label: 'Talep tarihi', value: uzunTarih(t.publishedAt) } : null,
     k.marka ? { label: 'Marka', value: k.marka } : null,
     k.seri ? { label: 'Model', value: k.seri } : null,
     ...f
@@ -236,14 +242,23 @@ export default function TalepDetay() {
       ? [
           { label: 'Kasa', value: g?.kasa.length ? g.kasa.map((x) => x.label).join(' veya ') : 'Fark etmez' },
           { label: 'Motor', value: g?.motor ?? 'Fark etmez' },
-          { label: 'Versiyon', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' },
+        ]
+      : []),
+    guc ? { label: 'Motor gücü', value: guc } : null,
+    ...(katalogda
+      ? [
+          { label: 'Paket', value: g?.paket.length ? g.paket.join(' veya ') : 'Fark etmez' },
           { label: 'Araç', value: g?.arac ?? 'Fark etmez' },
         ]
       : []),
     ...f
       .filter(
         (x) =>
-          x.scope === 'alternatif' && x.key !== 'butce' && x.source !== 'katalog' && x.step === 'kriterler',
+          x.scope === 'alternatif' &&
+          x.key !== 'butce' &&
+          x.source !== 'katalog' &&
+          x.step === 'kriterler' &&
+          !ayri.has(x.key),
       )
       .map((x) => {
         const v = deger(x, a[x.key]);
@@ -251,12 +266,12 @@ export default function TalepDetay() {
       }),
     f.some((x) => x.key === 'tramer')
       ? {
-          label: 'Tramer',
+          label: 'Maksimum tramer',
           value:
             tramer === 0
               ? 'Tramersiz'
               : tramer !== undefined
-                ? `En fazla ${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
+                ? `${new Intl.NumberFormat('tr-TR').format(tramer)} TL`
                 : 'Belirtilmedi',
         }
       : null,
@@ -414,7 +429,7 @@ export default function TalepDetay() {
                   ? `Kasa: ${g?.kasa.length ? g.kasa.map((x) => x.label).join(' ya da ') : 'fark etmez'}`
                   : null,
                 katalogda ? `Motor: ${g?.motor ?? 'fark etmez'}` : null,
-                katalogda ? `Versiyon: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}` : null,
+                katalogda ? `Paket: ${g?.paket.length ? g.paket.join(' ya da ') : 'fark etmez'}` : null,
               ]}
             />
           )}

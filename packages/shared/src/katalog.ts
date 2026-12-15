@@ -41,7 +41,7 @@ export const KATALOG_SORULARI: Record<KatalogSutunu, { soru: string; ipucu: stri
   model: { soru: 'Hangi model?', ipucu: 'Bu markanın Türkiye’de satılmış modelleri.' },
   yil: {
     soru: 'Hangi model yılı?',
-    ipucu: 'Bir yıl seç. Birkaç yıla açıksan ikinci bir yıla dokunarak aralık yap.',
+    ipucu: 'Bir yıl seç. Birkaç yıla açıksan aşağıdan “Yıl aralığı seç”e dokun.',
   },
   yakit: { soru: 'Yakıt türü?', ipucu: 'Yalnızca bu model ve yılda satılanlar.' },
   kasa: { soru: 'Hangi kasa?', ipucu: 'Kasayı seçince kasa tipini ayrıca sormuyoruz.' },

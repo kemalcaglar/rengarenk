@@ -1,7 +1,7 @@
 /*
  * Talep detayı, üç kolonlu tasarım (sahip onayı 15 Aralık 2026; tasarım tuvali "Talep sayfası – üç kolonlu yeni
  * tasarım"): görsel | aradığı araç | talep sahibi yan yana ve aynı yükseklikte; altında açıklama ve teknik özellikler,
- * onun altında boya ve değişen. Genişlik sayfanın kendi genişliğine göre (@container): 1060 px altı iki kolon, 700 px
+ * onun altında boya ve değişen. Genişlik sayfanın kendi genişliğine göre (@container): 1180 px altı iki kolon, 700 px
  * altı tek kolon (sıra: görsel, talep sahibi, aradığı araç) ve alt çubuk ekranda sabit.
  */
 .sayfa {
@@ -129,7 +129,11 @@
   cursor: pointer;
 }
 
-/* Üç kolon: aynı yükseklik (stretch); görsel alanı ve güvenlik kutusu esner */
+/*
+ * Üç kolon (sahip isteği, 15 Aralık 2026: ilandan ilana değişmesin, boşluk kalmasın): satırın boyunu görsel kolonu
+ * belirler (4:3 galeri + not). Diğer iki kolon `contain: size` ile boya katkı vermez, aynı boya uzar; içerik sığmazsa
+ * kart içinde kayar.
+ */
 .ilan3 {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.85fr);
@@ -143,20 +147,30 @@
   flex-direction: column;
 }
 .bilgi {
+  contain: size;
   display: flex;
   flex-direction: column;
-  padding-bottom: 8px;
+  padding: 16px 18px 6px;
+  min-height: 0;
 }
 .kisi {
+  contain: size;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sahipKart {
+  flex: none;
 }
 
 /* Galeri */
 .galeri {
-  flex: 1;
+  /* Galeri her ilanda aynı boyda: küçük resim şeridi varsa görsel alanı kısalır */
+  flex: none;
+  aspect-ratio: 4 / 3;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -164,7 +178,7 @@
 .gorselAlan {
   position: relative;
   flex: 1 1 auto;
-  min-height: 320px;
+  min-height: 0;
   background: #eef3ff;
   overflow: hidden;
 }
@@ -255,14 +269,14 @@
 .seritler {
   display: flex;
   gap: 8px;
-  padding: 10px;
+  padding: 8px 10px;
   overflow-x: auto;
   flex: none;
 }
 .serit {
   flex: none;
-  width: 76px;
-  height: 56px;
+  width: 64px;
+  height: 46px;
   padding: 0;
   border: 2px solid transparent;
   border-radius: calc(var(--rr-buton-kose) * 6 / 14);
@@ -281,34 +295,18 @@
 }
 .gorselNot {
   margin: 0;
-  padding: 10px 16px 14px;
-  font-size: 13px;
+  padding: 10px 16px 12px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   flex: none;
 }
 
-/* Aradığı araç */
-.bilgiBaslik {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.bilgiBaslikYazi {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-}
-.bilgiSayi {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--rr-soluk, #5a6073);
-  white-space: nowrap;
-}
+/* Aradığı araç (görünür başlık yok) */
 .altSekmeler {
+  flex: none;
   display: flex;
   gap: 4px;
-  margin-top: 12px;
+  margin-bottom: 10px;
   padding: 4px;
   border-radius: var(--rr-buton-kose);
   background: color-mix(in srgb, var(--rr-zemin, #f6f7fb) 60%, #e3e6ef);
@@ -317,7 +315,7 @@
 .altSekme {
   flex: 1 0 auto;
   min-width: 112px;
-  min-height: 40px;
+  min-height: 36px;
   border: 0;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 0 12px;
@@ -337,21 +335,23 @@
   color: var(--rr-baglanti, #2450c8);
   box-shadow: 0 1px 3px rgb(30 35 51 / 0.12);
 }
+/* Bütçe tek satır: etiket başta, tutar sonda (sahip isteği, 15 Aralık 2026) */
 .butce {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  margin-top: 12px;
-  padding: 12px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
   border-radius: calc(var(--rr-kart-kose) * 14 / 18);
   background: color-mix(in srgb, var(--rr-mavi, #3d6bff) 9%, var(--rr-kart, #ffffff));
   border: 1px solid color-mix(in srgb, var(--rr-mavi, #3d6bff) 22%, transparent);
 }
 .butceEtiket {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 13.5px;
   font-weight: 700;
   color: #3a4052;
@@ -365,27 +365,34 @@
   color: #a3236a;
 }
 .butceTutar {
-  font-size: 21px;
+  min-width: 0;
+  font-size: 16.5px;
   font-weight: 800;
   line-height: 1.25;
   color: var(--rr-baglanti, #2450c8);
   font-variant-numeric: tabular-nums;
-  text-wrap: balance;
-}
-.konum {
-  margin: 12px 0 2px;
-  font-size: 14px;
-  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .satirlar {
-  margin: 4px 0 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 6px -6px 0 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .satir {
   display: flex;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid #eef0f5;
-  font-size: 14px;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eef0f5;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.satir:last-child {
+  border-bottom: 0;
 }
 .satirEtiket {
   flex: 0 0 42%;
@@ -469,26 +476,30 @@
 .kapali {
   opacity: 0.55;
 }
+/* Numara ve "Göster" aynı satırda; dar kolonda numara kısalır, düğme alt satıra kaymaz */
 .telefon {
   margin-top: 10px;
   border: 1px solid var(--rr-cizgi, #e3e6ef);
   border-radius: var(--rr-buton-kose);
-  padding: 8px 8px 8px 14px;
+  padding: 4px 4px 4px 12px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 10px;
+  gap: 8px;
 }
 .telefonNo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 15.5px;
+  gap: 7px;
+  font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
 }
 .telefonGoster {
+  flex: none;
   border: 0;
   background: transparent;
   color: var(--rr-baglanti, #2450c8);
@@ -530,7 +541,7 @@
   color: var(--rr-soluk, #5a6073);
 }
 .guvenlik {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -775,11 +786,13 @@
   color: var(--rr-maviYazi, #1e2333);
 }
 
-@container (max-width: 1060px) {
+@container (max-width: 1180px) {
   .ilan3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kisi {
+    contain: none;
+    overflow: visible;
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -794,17 +807,30 @@
   .gorselKol {
     order: 1;
   }
+  /* Telefonda sıra: görsel, talep sahibi, araç bilgileri, güvenlik ipuçları */
   .kisi {
+    display: contents;
+  }
+  .sahipKart {
     order: 2;
-    display: flex;
   }
   .bilgi {
     order: 3;
+    contain: none;
+  }
+  .guvenlik {
+    order: 4;
+  }
+  .satirlar {
+    overflow: visible;
   }
   .gorselAlan {
     flex: none;
     min-height: 0;
     aspect-ratio: 4 / 3;
+  }
+  .galeri {
+    aspect-ratio: auto;
   }
   .baslik {
     font-size: 24px;
