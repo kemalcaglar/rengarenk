@@ -50,7 +50,12 @@ kategoriler kapandı (silinmedi; eski talepler durur).
   'turkiye'`: il elemesi yok, yakın il skoru artırır).
 - **Var olan veritabanı:** `kategori:esitle` (sunucuda `node dist/cli/kategori-esitle.js`) ağacı, adları ve sırayı
   düzeltir, listede olmayanı kapatır (işlem kaydıyla); şeması farklı kategoriyi Sahip adına Onay kuyruğuna gönderir.
-  Açık taslağı olan kategoriye dokunmaz.
+  Açık taslağı olan kategoriye dokunmaz. `kategori:esitle --yenile`: Sahip adına onayda bekleyen taslak güncel
+  varsayılandan farklıysa istek geri çekilir ve güncel tanım yeniden onaya gider (konsolda açık taslağa ve başka
+  çalışanın isteğine dokunmaz; onayı yine Sahip verir).
+- **Etiketler:** görseldeki adlar bire bir ("Yıl", "Kilometre", "Vites tipi", "Yakıt tipi", "Motor hacmi" cm³, "Hız"
+  km/h, "Ağır hasar kaydı"); görselde olmayan "Kimden" sorulmaz. Ticari alt kategoriler (kamyon, çekici, dorse…) de
+  aynı adları kullanır. Karavanın kataloğu yok: "Karavan türü" Araç adımında, marka elle yazılır.
 
 ## Veritabanındaki karşılığı
 

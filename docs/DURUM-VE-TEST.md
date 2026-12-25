@@ -311,6 +311,9 @@ engarenksite-tanitim.zip`)
   katalogları var. Ayrıntı `docs/KATALOG-YENI.md`.
 - Talep akışları sahibin görsellerine göre (motosiklet, otobüs/minibüs, hasarlı, ATV, elektrikli, engelli, karavan,
   klasik, traktör, tarım ve iş makineleri); yedek parçanın akışını biz kurduk (konum kapsamı bütün Türkiye).
+- Düzeltmeler (sahip bildirimi, aynı gün): etiketler görsellerle bire bir, "Kimden" kaldırıldı; karavanda Araç adımı
+  kilitleniyordu (yıl orada isteniyordu), modelsiz markada seçici model sorusunda kalıyordu, yedek parçada Tercihler'de
+  seçici yeniden açılıyordu. Yerel onay kuyruğundaki eski taslaklar `kategori:esitle --yenile` ile yenilendi.
 - Mobil kategori ızgarası 14 kategori; "Satın almak / Kiralamak" seçimi yalnızca Kiralık açıkken görünür.
 - Test: konsolda Onay kuyruğundaki kategori şemalarını onayla; web ya da uygulamada Talep oluştur › Motosiklet › marka,
   model, yıl seç › Tercihler'de motosiklet tipi, vites, yakıt, motor hacmi, gücü… sorulur. Yedek Parça › Otomotiv

@@ -231,8 +231,13 @@ export const secimTamam = (s: KatalogSecimi) => Boolean(s.marka && s.model && s.
 /** Türkçe sıralama (veritabanı Ş'yi S'nin önüne koyar) */
 export const trCompare = (a: string, b: string) => a.localeCompare(b, 'tr', { numeric: true });
 
-/** Seçicinin sütunu ile talep alternatifindeki alan (yıl, marka ve model ayrı yazılır) */
+/**
+ * Seçicinin sütunu ile talep alternatifindeki alan (yıl, marka ve model ayrı yazılır). `seri`: modeli olmayan markada
+ * (kickscooter "BMW", modelsiz traktör markası) seçicinin kendiliğinden geçtiği model sütunu; yalnızca "Fark etmez"
+ * listesinde durur, yoksa seçici model sorusunda kalıyordu (sahip bildirimi, 25 Aralık 2026).
+ */
 export const SUTUN_ALANI: Partial<Record<KatalogSutunu, string>> = {
+  model: 'seri',
   yakit: 'yakit',
   kasa: 'kasa',
   motor: 'motor',

@@ -153,9 +153,11 @@ export class CategoryService implements OnModuleInit, OnApplicationBootstrap {
    * komut `kategori:esitle`). Ağaç işlemleri doğrudan yapılır ve işlem kaydına girer: eksik kategori açılır, üst
    * kategori, ad ve sıra listeye uyar, listede olmayan vasıta kategorisi kapanır (silinmez; eski talepler durur).
    * Şeması farklı olan kategoride taslak açılır ve Sahip adına dört göz onayına gönderilir: yayına Sahip onaylayınca
-   * girer. Açık ya da onayda bekleyen taslağı olan kategoriye dokunulmaz (`atlanan`).
+   * girer. Açık ya da onayda bekleyen taslağı olan kategoriye dokunulmaz (`atlanan`). `yenile` ile Sahip adına onaya
+   * gönderilmiş ama tanımı güncel varsayılandan farklı taslağın isteği geri çekilir ve güncel tanım yeniden onaya
+   * gönderilir (`yenilenen`); konsolda açık taslağa ve başka çalışanın isteğine yine dokunulmaz. Onayı yine Sahip verir.
    */
-  async varsayilanlaraEsitle(ip?: string) {
+  async varsayilanlaraEsitle(ip?: string, secenek: { yenile?: boolean } = {}) {
     await this.ensureDefaults();
     const sahip = await this.db.staffMember.findFirst({ where: { role: 'OWNER', status: 'ACTIVE' } });
     if (!sahip) throw new ConflictException('Etkin Sahip hesabı yok');
@@ -166,6 +168,7 @@ export class CategoryService implements OnModuleInit, OnApplicationBootstrap {
       agac: [] as string[],
       kapatilan: [] as string[],
       onaya: [] as string[],
+      yenilenen: [] as string[],
       atlanan: [] as string[],
     };
 
@@ -211,18 +214,35 @@ export class CategoryService implements OnModuleInit, OnApplicationBootstrap {
       const c = bySlug.get(d.slug);
       if (!c) continue;
       // Konsolda açık taslak (ya da onayda bekleyen) varsa ezilmez
-      const acik = await this.db.categorySchemaVersion.count({
+      await this.reconcile(c.id);
+      const acik = await this.db.categorySchemaVersion.findFirst({
         where: { categoryId: c.id, status: { in: ['DRAFT', 'PENDING'] } },
       });
+      let yenilendi = false;
       if (acik) {
-        sonuc.atlanan.push(d.slug);
-        continue;
+        const onay = acik.approvalId
+          ? await this.db.approval.findUnique({ where: { id: acik.approvalId } })
+          : null;
+        const eski =
+          acik.status === 'PENDING' &&
+          onay?.status === 'PENDING' &&
+          onay.requestedBy === sahip.id &&
+          diffDefinitions(this.definitionOf(acik), categoryDefinitionSchema.parse(d.definition)).changes
+            .length > 0;
+        if (!secenek.yenile || !eski || !onay) {
+          sonuc.atlanan.push(d.slug);
+          continue;
+        }
+        // İsteyen (Sahip adına bu komut) kendi isteğini geri çeker; taslak yeniden düzenlenebilir olur
+        await this.approvals.cancel(actor, onay.id, ip);
+        await this.reconcile(c.id);
+        yenilendi = true;
       }
       try {
         const kayit = await this.saveDraft(actor, c.id, d.definition, ip);
         if (kayit.version === null) continue;
         await this.submit(actor, c.id, ip);
-        sonuc.onaya.push(d.slug);
+        (yenilendi ? sonuc.yenilenen : sonuc.onaya).push(d.slug);
       } catch (err) {
         if (!(err instanceof ConflictException)) throw err;
         sonuc.atlanan.push(d.slug);

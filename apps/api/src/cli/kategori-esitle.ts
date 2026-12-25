@@ -10,14 +10,17 @@ import { DatabaseModule } from '../database/database.module.js';
  * açılır, ağaç ve sıra düzelir, listede olmayanlar kapanır; şeması değişen kategoriler Sahip adına Onay kuyruğuna
  * düşer (yayına Sahip onaylayınca girer).
  *
- *   pnpm --filter @rengarenk/api kategori:esitle
+ *   pnpm --filter @rengarenk/api kategori:esitle            (onayda bekleyen taslağa dokunmaz)
+ *   pnpm --filter @rengarenk/api kategori:esitle --yenile   (Sahip adına bekleyen eski taslağı güncel tanımla yeniler)
  *   sunucuda: docker compose ... run --rm --no-deps api node dist/cli/kategori-esitle.js
  */
 @Module({ imports: [DatabaseModule, CategoriesWorkerModule] })
 class CliModule {}
 
 const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] });
-const r = await app.get(CategoryService).varsayilanlaraEsitle();
+const r = await app
+  .get(CategoryService)
+  .varsayilanlaraEsitle(undefined, { yenile: process.argv.includes('--yenile') });
 console.log(JSON.stringify(r, null, 2));
 await app.close();
 process.exit(0);

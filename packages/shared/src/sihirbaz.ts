@@ -189,6 +189,8 @@ export function adimHatalari(
   sema: { fields: CategoryField[]; rules: CategoryRules } & Partial<Pick<CategoryDefinition, 'baseWeights'>>,
   veri: { alanlar: Record<string, unknown>; alternatifler: Record<string, unknown>[] },
   adim: string,
+  /** Katalog seçicisi var mı (dosyası olmayan kategoride marka ve model elle yazılır, yıl Tercihler'de sorulur) */
+  secicili = true,
 ): AdimHatasi[] {
   const def = { baseWeights: { konum: 0, butce: 0 }, ...sema } as CategoryDefinition;
   const r = demandSchema(def).safeParse(veri);
@@ -196,7 +198,7 @@ export function adimHatalari(
   const alanlar = effectiveFields(def);
   const adimi = new Map<string, string>(alanlar.map((f) => [f.key, f.step]));
   // Katalogu olan kategoride yıl, yakıt, kasa, motor, paket ve araç Araç adımındaki seçiciden sorulur
-  if (alanlar.some((f) => f.type === 'catalog'))
+  if (secicili && alanlar.some((f) => f.type === 'catalog'))
     for (const k of ['yil', ...Object.values(SUTUN_ALANI)]) if (adimi.has(k)) adimi.set(k, 'ana_arac');
   const gorulen = new Set<string>();
   return r.error.issues

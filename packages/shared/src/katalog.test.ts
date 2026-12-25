@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { kalanlariGec, kasaDegerleri, katalogKesin, katalogSutunlari, paketDegerleri } from './katalog.js';
+import {
+  alternatiftenSecim,
+  kalanlariGec,
+  kasaDegerleri,
+  katalogKesin,
+  katalogSutunlari,
+  paketDegerleri,
+  secimiAlternatifeYaz,
+} from './katalog.js';
 
 describe('kasaDegerleri', () => {
   it('eski katalogun kasa anahtarlarını göstermez (sahip bildirimi, 14 Aralık 2026)', () => {
@@ -77,5 +85,18 @@ describe('kategoriye göre seçici sütunları (25 Aralık 2026)', () => {
     ]);
     expect(katalogSutunlari('motosiklet')).toEqual(['marka', 'model', 'yil', 'motor', 'versiyon', 'arac']);
     expect(katalogSutunlari('otomotiv-ekipmanlari')).toEqual(['marka', 'model', 'motor', 'versiyon', 'arac']);
+  });
+});
+
+describe('modelsiz marka', () => {
+  it('kendiliğinden geçilen model sütunu "Fark etmez" olarak kalır (seçici model sorusunda takılmaz)', () => {
+    const { alternatif, gecilen } = secimiAlternatifeYaz(
+      {},
+      { marka: 'bmw', farketmez: ['model'], yil: { min: 2024, max: 2024 } },
+    );
+    expect(gecilen).toContain('seri');
+    const s = alternatiftenSecim({ make: 'bmw' }, alternatif, gecilen);
+    expect(s.farketmez).toContain('model');
+    expect(s.yil).toEqual({ min: 2024, max: 2024 });
   });
 });

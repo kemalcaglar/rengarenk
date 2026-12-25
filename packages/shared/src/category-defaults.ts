@@ -238,6 +238,20 @@ const def = (
 // Görseller satıcı formudur; alıcının talebinde fiyat bütçe, kilometre "en çok", sayısal teknik değerler aralık ya da
 // "en az" olur. Plaka, ilan başlığı ve ilan süresi alıcıya sorulmaz (plaka galerinin EİDS doğrulamasında).
 
+/** Görseldeki adlarla ortak alanlar (sahip: "görsellerle bire bir") */
+const gYil = () => yil('Yıl');
+const gKm = (weight = 6): CategoryField => ({
+  ...km(weight),
+  label: 'Kilometre',
+  help: 'En çok kaç kilometre?',
+});
+const gVites = (options?: FieldOption[]): CategoryField => ({ ...vites(options), label: 'Vites tipi' });
+const gYakit = (options?: FieldOption[], weight?: number): CategoryField => ({
+  ...yakit(options, weight),
+  label: 'Yakıt tipi',
+});
+const gMotorHacmi = (): CategoryField => ({ ...motorHacmi(), unit: 'cm³' });
+
 const agirHasar = () =>
   liste({
     key: 'agirHasar',
@@ -280,7 +294,7 @@ const ATV_UYARI =
 /** ATV & UTV (görsel: atvUtv) */
 const atvAlanlari = (): CategoryField[] => [
   model('Marka, model'),
-  yil(),
+  gYil(),
   liste({
     key: 'tip',
     label: 'Araç türü',
@@ -288,14 +302,13 @@ const atvAlanlari = (): CategoryField[] => [
     weight: 10,
     options: opts('atv:ATV', 'utv:UTV'),
   }),
-  km(6),
-  vites(opts('manuel:Manuel', 'otomatik:Otomatik', 'yari_otomatik:Yarı otomatik')),
-  yakit(opts('benzin:Benzin', 'dizel:Dizel', 'elektrik:Elektrik'), 4),
-  field({ key: 'hacim', label: 'Motor hacmi', type: 'range', weight: 8, unit: 'cc', min: 0, max: 3000 }),
+  gKm(6),
+  gVites(opts('manuel:Manuel', 'otomatik:Otomatik', 'yari_otomatik:Yarı otomatik')),
+  gYakit(opts('benzin:Benzin', 'dizel:Dizel', 'elektrik:Elektrik'), 4),
+  field({ key: 'hacim', label: 'Motor hacmi', type: 'range', weight: 8, unit: 'cm³', min: 0, max: 3000 }),
   cekis(opts('x42:4x2', 'x44:4x4'), 6),
   liste({ key: 'fren', label: 'Fren', type: 'multiselect', options: opts('disk:Disk', 'kampana:Kampana') }),
   liste({ key: 'sogutma', label: 'Soğutma sistemi', type: 'multiselect', filter: false, options: SOGUTMA }),
-  kimden(),
 ];
 
 // ── Ağaç ──────────────────────────────────────────────────────
@@ -310,17 +323,18 @@ export interface DefaultCategory {
   definition: CategoryDefinition;
 }
 
-const ticariTaban = (): CategoryField[] => [model('Marka, model'), yil()];
+const ticariTaban = (): CategoryField[] => [model('Marka, model'), gYil()];
 
 /** Otobüs, minibüs ve midibüs (görsel: ticariAraclar) */
 const yolcuTasitiAlanlari = (): CategoryField[] => [
-  ...ticariTaban(),
-  km(),
-  vites(),
+  model('Marka, model'),
+  gYil(),
+  gKm(),
+  gVites(),
   field({ key: 'vitesSayisi', label: 'Vites sayısı', type: 'range', filter: false, min: 4, max: 24 }),
   field({
     key: 'yakitHacmi',
-    label: 'Yakıt deposu (en az)',
+    label: 'Yakıt hacmi',
     type: 'number',
     filter: false,
     unit: 'L',
@@ -339,7 +353,7 @@ const yolcuTasitiAlanlari = (): CategoryField[] => [
   field({ key: 'ekran', label: 'Koltuk arkası ekran', type: 'boolean', filter: false }),
   field({
     key: 'lastik',
-    label: 'Lastik durumu (en az)',
+    label: 'Lastik durumu',
     type: 'number',
     filter: false,
     unit: '%',
@@ -347,20 +361,18 @@ const yolcuTasitiAlanlari = (): CategoryField[] => [
     max: 100,
   }),
   agirHasar(),
-  kimden(),
 ];
 
 /** Klasik araçlar (görsel: klasikAraclar) */
 const klasikAlanlari = (): CategoryField[] => [
   model('Marka, model'),
-  yil(),
-  km(4),
-  vites(),
-  yakit(),
+  gYil(),
+  gKm(4),
+  gVites(),
+  gYakit(),
   renk(),
-  motorHacmi(),
+  gMotorHacmi(),
   motorGucu(),
-  kimden(),
 ];
 
 /** Elektrikli araçlar (görseller: elektrikli motosiklet, scooter, kickscooter, ATV, hizmet araçları) */
@@ -368,11 +380,11 @@ const elektrikliHafif = (
   tur: 'motosiklet' | 'scooter' | 'kickscooter' | 'atv' | 'hizmet',
 ): CategoryField[] =>
   tur === 'kickscooter'
-    ? [model('Marka, model'), yil(), kimden()]
+    ? [model('Marka, model'), gYil()]
     : [
         model('Marka, model'),
-        yil(),
-        km(4),
+        gYil(),
+        gKm(4),
         field({ key: 'guc', label: 'Motor gücü', type: 'range', weight: 6, unit: 'kW', min: 0, max: 500 }),
         field({
           key: 'voltaj',
@@ -386,7 +398,7 @@ const elektrikliHafif = (
         ...(tur === 'motosiklet' ? [motosikletTipi(8)] : []),
         field({
           key: 'menzil',
-          label: 'Sürüş mesafesi (en az)',
+          label: 'Sürüş mesafesi',
           type: 'number',
           weight: 8,
           unit: 'km',
@@ -395,10 +407,10 @@ const elektrikliHafif = (
         }),
         field({
           key: 'azamiHiz',
-          label: 'Hız (en az)',
+          label: 'Hız',
           type: 'number',
           weight: 4,
-          unit: 'km/sa',
+          unit: 'km/h',
           min: 0,
           max: 400,
         }),
@@ -427,27 +439,25 @@ const elektrikliHafif = (
               }),
             ]
           : []),
-        kimden(),
       ];
 
 /** Engelli araçları (görsel: engelliAraclari) */
 const engelliAlanlari = (): CategoryField[] => [
   model('Marka, model'),
-  yil(),
-  km(10),
-  vites(),
-  yakit(),
+  gYil(),
+  gKm(10),
+  gVites(),
+  gYakit(),
   liste({ key: 'kasaTipi', label: 'Kasa tipi', type: 'multiselect', options: BINEK_KASA }),
   renk(),
-  motorHacmi(),
+  gMotorHacmi(),
   motorGucu(),
-  kimden(),
 ];
 
 /** Traktör (görsel: traktor) */
 const traktorAlanlari = (): CategoryField[] => [
   model('Marka, model'),
-  yil(),
+  gYil(),
   liste({
     key: 'tip',
     label: 'Traktör tipi',
@@ -458,11 +468,10 @@ const traktorAlanlari = (): CategoryField[] => [
   field({ key: 'guc', label: 'Motor gücü', type: 'range', weight: 10, unit: 'hp', min: 0, max: 700 }),
   cekis(opts('x42:4x2', 'x44:4x4'), 8),
   vites(opts('mekanik:Mekanik', 'senkromec:Senkromeç', 'powershift:Powershift', 'hidrostatik:Hidrostatik')),
-  kimden(),
 ];
 
 /** Tarım ve iş makineleri (görsel: tarimveismakineleri): katalogda önce makinenin türü, sonra marka */
-const makineAlanlari = (): CategoryField[] => [model('Makine türü, marka'), yil('Yapım yılı'), kimden()];
+const makineAlanlari = (): CategoryField[] => [model('Makine türü, marka'), gYil()];
 
 /**
  * Yedek parça, aksesuar, donanım ve tuning (sahibin görseli yok; akışı biz kurduk, 25 Aralık 2026): katalogda ürün
@@ -585,17 +594,17 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
     definition: def(
       [
         model('Marka, model'),
-        yil(),
+        gYil(),
         motosikletTipi(),
-        km(8),
-        vites(opts('manuel:Manuel', 'otomatik:Otomatik', 'yari_otomatik:Yarı otomatik')),
-        yakit(opts('benzin:Benzin', 'elektrik:Elektrik', 'hibrit:Hibrit'), 4),
+        gKm(8),
+        gVites(opts('manuel:Manuel', 'otomatik:Otomatik', 'yari_otomatik:Yarı otomatik')),
+        gYakit(opts('benzin:Benzin', 'elektrik:Elektrik', 'hibrit:Hibrit'), 4),
         field({
           key: 'hacim',
           label: 'Motor hacmi',
           type: 'range',
           weight: 10,
-          unit: 'cc',
+          unit: 'cm³',
           min: 0,
           max: 3000,
         }),
@@ -611,7 +620,6 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           options: opts('iki:2 zamanlı', 'dort:4 zamanlı'),
         }),
         agirHasar(),
-        kimden(),
       ],
       { catalog: 'motosiklet' },
     ),
@@ -669,11 +677,11 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
     definition: def(
       [
         ...ticariTaban(),
-        km(),
-        yakit(
+        gKm(),
+        gYakit(
           opts('dizel:Dizel', 'benzin:Benzin', 'lpg_benzin:LPG & Benzin', 'lng:LNG', 'elektrik:Elektrik'),
         ),
-        vites(),
+        gVites(),
         liste({
           key: 'kasaTipi',
           label: 'Kasa tipi',
@@ -703,9 +711,8 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           weight: 6,
           options: opts('x42:4x2', 'x44:4x4', 'x62:6x2', 'x64:6x4', 'x84:8x4'),
         }),
-        hasar(),
+        agirHasar(),
         renk(0),
-        kimden(),
         takas(),
       ],
       { catalog: 'ticari' },
@@ -719,8 +726,8 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
     definition: def(
       [
         ...ticariTaban(),
-        km(),
-        yakit(opts('dizel:Dizel', 'lng:LNG', 'elektrik:Elektrik')),
+        gKm(),
+        gYakit(opts('dizel:Dizel', 'lng:LNG', 'elektrik:Elektrik')),
         field({
           key: 'azamiAgirlik',
           label: 'Azami yüklü ağırlık',
@@ -760,8 +767,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
         }),
         field({ key: 'retarder', label: 'Retarder', type: 'boolean', filter: false }),
         field({ key: 'pto', label: 'PTO', type: 'boolean', filter: false }),
-        hasar(),
-        kimden(),
+        agirHasar(),
         takas(),
       ],
       { catalog: 'ticari' },
@@ -805,7 +811,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           ),
         }),
         model('Marka, model', 'kullanıcı girdileri', false),
-        yil('Yapım yılı'),
+        gYil(),
         liste({
           key: 'aks',
           label: 'Aks sayısı',
@@ -815,7 +821,6 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
         }),
         field({ key: 'uzunluk', label: 'Uzunluk', type: 'range', weight: 6, unit: 'm', min: 0, max: 30 }),
         field({ key: 'dingil', label: 'Dingil markası', type: 'text', filter: false }),
-        kimden(),
         takas(),
       ],
       { catalog: 'ticari' },
@@ -844,7 +849,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           ),
         }),
         model('Marka, model', 'kullanıcı girdileri', false),
-        yil('Yapım yılı'),
+        gYil(),
         liste({
           key: 'aks',
           label: 'Aks sayısı',
@@ -854,7 +859,6 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
         }),
         field({ key: 'uzunluk', label: 'Uzunluk', type: 'range', weight: 6, unit: 'm', min: 0, max: 30 }),
         field({ key: 'dingil', label: 'Dingil markası', type: 'text', filter: false }),
-        kimden(),
         takas(),
       ],
       { catalog: 'ticari' },
@@ -885,9 +889,8 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           ),
         }),
         model('Marka, model', 'kullanıcı girdileri', false),
-        yil('Yapım yılı'),
+        gYil(),
         field({ key: 'olcu', label: 'Kasa ölçüleri', type: 'text', filter: false }),
-        kimden(),
       ],
       { catalog: 'ticari' },
     ),
@@ -931,8 +934,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           min: 0,
           max: 60,
         }),
-        km(),
-        kimden(),
+        gKm(),
         takas(),
       ],
       { catalog: 'ticari' },
@@ -1029,10 +1031,10 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           ),
         }),
         model('Marka, seri, model', 'araç türünün kataloğu'),
-        yil(),
-        km(6),
-        vites(),
-        yakit(),
+        gYil(),
+        gKm(6),
+        gVites(),
+        gYakit(),
         renk(0),
         liste({
           key: 'parkUcreti',
@@ -1077,7 +1079,6 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           options: BINEK_KASA,
           when: { field: 'aracTuru', in: ['otomobil', 'arazi', 'minivan'] },
         }),
-        kimden(),
       ],
       {
         catalog: 'ana',
@@ -1148,7 +1149,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
       [
         liste({
           key: 'tip',
-          label: 'Karavan',
+          label: 'Karavan türü',
           type: 'select',
           required: true,
           hard: 'yes',
@@ -1156,19 +1157,20 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
           scope: 'talep',
           options: opts('cekme:Çekme karavan', 'motokaravan:Motokaravan'),
         }),
-        model('Marka', undefined, false),
-        yil(),
-        { ...km(6), when: { field: 'tip', in: ['motokaravan'] } },
+        gYil(),
+        { ...gKm(6), when: { field: 'tip', in: ['motokaravan'] } },
         field({
           key: 'koltuk',
-          label: 'Koltuk sayısı (en az)',
+          label: 'Koltuk sayısı',
           type: 'number',
           weight: 6,
           min: 1,
           max: 12,
           when: { field: 'tip', in: ['motokaravan'] },
         }),
-        { ...vites(), when: { field: 'tip', in: ['motokaravan'] } },
+        // Karavan kataloğu yok; görseldeki gibi yalnızca marka (talep sahibi yazar)
+        field({ key: 'marka', label: 'Marka', type: 'text', filter: false }),
+        { ...gVites(), when: { field: 'tip', in: ['motokaravan'] } },
         liste({
           key: 'motoTip',
           label: 'Karavan tipi',
@@ -1192,14 +1194,13 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
         }),
         field({
           key: 'yatak',
-          label: 'Yatak kapasitesi (en az)',
+          label: 'Yatak kapasitesi',
           type: 'number',
           weight: 10,
           min: 1,
           max: 12,
           when: { field: 'tip', in: ['cekme'] },
         }),
-        kimden(),
       ],
       {
         catalog: 'kullanici',

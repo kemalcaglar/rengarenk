@@ -479,7 +479,7 @@ export function Sihirbaz() {
   /** Bir adımın eksikleri: şemanın zorunlu alanları ve garajdan takasta araç ile fiyat */
   function adimEksikleri(k: AdimKey): { path: string; message: string }[] {
     if (!taslak?.schema) return [];
-    let h = adimHatalari(taslak.schema, veri, k);
+    let h = adimHatalari(taslak.schema, veri, k, katalogVar !== false);
     if (k === 'konum_iletisim' && garajModu) {
       // Garajdan takasta bütçe sorulmaz; eksik bütçe yerine eksik takas aracı söylenir
       h = h.filter((x) => !/^alternatifler\.\d+\.butce/.test(x.path));
@@ -1284,7 +1284,10 @@ function Kriterler({
   const gecilen = veri.sihirbaz?.gecilen?.[alt] ?? [];
   const secim = alternatiftenSecim(v, a, gecilen);
   const secicili = Boolean(katalogVar && v && !v.elle && kategori);
-  const [secici, setSecici] = useState(!secim.yil);
+  // Yılsız katalogda (yedek parça) seçim yılla değil markayla başlar
+  const secimVar =
+    kategori && YILSIZ_KATALOGLAR.includes(kategori) ? Boolean(secim.marka) : Boolean(secim.yil);
+  const [secici, setSecici] = useState(!secimVar);
   const adlar = useKatalogAdlari(v, { motor: secim.motor, versiyon: secim.versiyon });
   const gec = (key: string) => durumYaz((d) => gecilenEkle(d, alt, key));
   const yilAlani = alanlar.find((f) => f.key === 'yil');
@@ -1347,7 +1350,7 @@ function Kriterler({
     <div className={stil.kutu25}>
       {secicili && kategori ? (
         <div className={stil.kutu26}>
-          {secici || !secim.yil ? (
+          {secici || !secimVar ? (
             <KatalogSecici
               kategori={kategori}
               secim={secim}

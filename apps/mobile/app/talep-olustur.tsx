@@ -419,7 +419,7 @@ export default function TalepOlustur() {
   /** Bir adımın eksikleri: şemanın zorunlu alanları ve garajdan takasta araç ile fiyat (web ile aynı) */
   function adimEksikleri(k: AdimKey): { path: string; message: string }[] {
     if (!taslak?.schema) return [];
-    let h = adimHatalari(taslak.schema, veri, k);
+    let h = adimHatalari(taslak.schema, veri, k, katalogVar !== false);
     if (k === 'konum_iletisim' && garajModu) {
       h = h.filter((x) => !/^alternatifler\.\d+\.butce/.test(x.path));
       if (!takasToplami(takasArac, takasAdaylari))
@@ -1403,7 +1403,10 @@ function Kriterler({
   const gecilen = durum?.gecilen?.[alt] ?? [];
   const secim = alternatiftenSecim(v, a, gecilen);
   const secicili = Boolean(katalogVar && v && !v.elle && kategori);
-  const [secici, setSecici] = useState(!secim.yil);
+  // Yılsız katalogda (yedek parça) seçim yılla değil markayla başlar
+  const secimVar =
+    kategori && YILSIZ_KATALOGLAR.includes(kategori) ? Boolean(secim.marka) : Boolean(secim.yil);
+  const [secici, setSecici] = useState(!secimVar);
   const adlar = useKatalogAdlari(v, { motor: secim.motor, versiyon: secim.versiyon });
   const gec = (key: string) => durumYaz((d) => gecilenEkle(d, alt, key));
   const yilAlani = alanlar.find((f) => f.key === 'yil');
@@ -1473,7 +1476,7 @@ function Kriterler({
   return (
     <>
       {secicili && kategori ? (
-        secici || !secim.yil ? (
+        secici || !secimVar ? (
           kart(
             <KatalogSecici
               kategori={kategori}

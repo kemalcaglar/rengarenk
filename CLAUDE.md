@@ -834,8 +834,12 @@ pnpm format        # Biome ile biçimlendir
   `TAM_KATALOGLAR`'da (otomobil, arazi, minivan) seçiciden gelir; diğerlerinde Tercihler'de sorulur
   (`kriterSirasi(alanlar, kategori)`, `sihirbazdaSorulmaz`). Akışlar sahibin görsellerinden (`category-defaults.ts`;
   satıcı formu alıcıya çevrildi: fiyat → bütçe, km "en çok", plaka/başlık sorulmaz); yedek parça bizim tasarım, konum
-  kapsamı `turkiye` (`konumHerYer`). Var olan veritabanında `kategori:esitle` ağacı düzeltir, şemaları Sahip adına
-  onaya gönderir. Diğer dosyalarının adı `rengarenksite_diger_*`. Ayrıntı `docs/KATALOG-YENI.md`.
+  kapsamı `turkiye` (`konumHerYer`). Görseldeki etiketler bire bir (`gYil`, `gKm`, `gVites`, `gYakit`: "Yıl",
+  "Kilometre", "Vites tipi", "Yakıt tipi"; birim cm³, km/h, "Ağır hasar kaydı"); görselde olmayan "Kimden" yok (ticari
+  altlar dahil). Karavanda katalog yok: marka elle yazılır, yıl Tercihler'de (`adimHatalari(..., secicili)`). Yalnızca
+  markası olan araçta (kickscooter, bazı traktör markaları) model sütunu kendiliğinden geçilir ve `SUTUN_ALANI.model =
+  'seri'` ile "Fark etmez" kalır. Var olan veritabanında `kategori:esitle` ağacı düzeltir, şemaları Sahip adına onaya
+  gönderir; `--yenile` Sahip adına bekleyen eski taslağın isteğini geri çekip güncel tanımı yeniden gönderir. Diğer dosyalarının adı `rengarenksite_diger_*`. Ayrıntı `docs/KATALOG-YENI.md`.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

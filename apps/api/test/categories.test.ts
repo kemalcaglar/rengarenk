@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { StaffRole } from '@rengarenk/db';
 import { uuidv7 } from '@rengarenk/db';
-import { type CategoryDefinition, DOTS } from '@rengarenk/shared';
+import { type CategoryDefinition, DEFAULT_CATEGORIES, DOTS } from '@rengarenk/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ApprovalExecutor } from '../src/approvals/approval-executor.js';
 import { CategoryService } from '../src/categories/category.service.js';
@@ -297,5 +297,37 @@ describe('kategoriler (Karar 23, 45)', () => {
     const ikinci = await servis.varsayilanlaraEsitle();
     expect(ikinci).toMatchObject({ agac: [], kapatilan: [], onaya: [] });
     expect(ikinci.atlanan).toEqual(expect.arrayContaining(r.onaya));
+
+    // Yenile: bekleyen taslak güncel tanımla aynıysa dokunulmaz
+    const ucuncu = await servis.varsayilanlaraEsitle(undefined, { yenile: true });
+    expect(ucuncu.yenilenen).toEqual([]);
+
+    // Bekleyen taslak eskiyse (varsayılan sonradan değişti) istek geri çekilir, güncel tanım yeniden onaya gider
+    const slug = r.onaya[0] as string;
+    const kat = await db.category.findUniqueOrThrow({ where: { slug } });
+    const bekleyen = await db.categorySchemaVersion.findFirstOrThrow({
+      where: { categoryId: kat.id, status: 'PENDING' },
+    });
+    const varsayilan = DEFAULT_CATEGORIES.find((d) => d.slug === slug);
+    if (!varsayilan) throw new Error('varsayılan yok');
+    const eskiTanim = varsayilan.definition;
+    varsayilan.definition = {
+      ...eskiTanim,
+      fields: eskiTanim.fields.map((f, i) => (i === 0 ? { ...f, label: 'Yeni ad' } : f)),
+    };
+    const dorduncu = await servis.varsayilanlaraEsitle(undefined, { yenile: true }).finally(() => {
+      varsayilan.definition = eskiTanim;
+    });
+    expect(dorduncu.yenilenen).toEqual([slug]);
+    expect(
+      (await db.approval.findUniqueOrThrow({ where: { id: bekleyen.approvalId as string } })).status,
+    ).toBe('CANCELLED');
+    const yeni = await db.categorySchemaVersion.findFirstOrThrow({
+      where: { categoryId: kat.id, status: 'PENDING' },
+    });
+    expect(yeni.approvalId).not.toBe(bekleyen.approvalId);
+    expect((yeni.definition as { fields: { label: string }[] }).fields[0]?.label).toBe('Yeni ad');
+    // Konsolda açık taslağı olan kategoriye yenilemede de dokunulmaz
+    expect(dorduncu.atlanan).toEqual(expect.arrayContaining(['motosiklet', 'karavan']));
   });
 });

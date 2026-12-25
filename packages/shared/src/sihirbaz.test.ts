@@ -92,4 +92,13 @@ describe('adimHatalari', () => {
     const yollar = adimHatalari(tanim, veri, 'ana_arac').map((h) => h.path);
     expect(yollar.some((p) => p.endsWith('.yil'))).toBe(true);
   });
+  it('katalog seçicisi yoksa (karavan) yıl Tercihler adımında istenir, Araç adımını kilitlemez', () => {
+    const karavan = DEFAULT_CATEGORIES.find((c) => c.slug === 'karavan')?.definition;
+    if (!karavan) throw new Error('karavan');
+    const veri = { alanlar: { tip: 'cekme' } as Record<string, unknown>, alternatifler: [{}] };
+    expect(adimHatalari(karavan, veri, 'ana_arac', false)).toEqual([]);
+    expect(adimHatalari(karavan, veri, 'kriterler', false).map((h) => h.path)).toContain(
+      'alternatifler.0.yil',
+    );
+  });
 });
