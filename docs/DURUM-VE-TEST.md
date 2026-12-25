@@ -317,6 +317,18 @@ engarenksite-tanitim.zip`)
 - Test sunucusuna aynı gün sahip talimatıyla kuruldu (`test-442e2cf`; EİDS göçü uygulandı, öncesinde yedek
   `~/aktarim/surum-oncesi-442e2cf-20261225.dump`). Diğer ve arazi katalog dosyaları yüklendi, `kategori:esitle --yenile`
   çalıştı ve bekleyen 10 kategori şeması sahibin talimatıyla Sahip adına onaylanıp yayına alındı (yerelde de 32 şema).
+
+### Talep sayfası yeni tasarım (25 Aralık 2026, sahip onayı; Karar 08, 11, 22, 24)
+
+- Tasarım tuvali "Talep sayfası – yeni tasarım (masaüstü ve mobil)"; web'e masaüstü hali uygulandı (mobil uygulama ayrı iş).
+- Başlıkta durum, talep no ve tarih; galeri üyesine "Portföyündeki N araç bu talebe uyuyor" şeridi (yalnızca ona
+  görünür, `GET /talepler/:no/uyanlar`) ve "Araç kartıyla mesaj at" (ilk mesaj penceresi o araçla açılır).
+- Üst sıra iki kart, aynı boyda: solda görsel ve alternatif kartları (Alternatif N · yıl · bütçe), sağda talep sahibi,
+  bütçe ve takas durumu, öne çıkan tercihler, "Uygun aracım var, mesaj at", numara satırı, güvenlik kutusu.
+- Altında "Aradığı araç" üç grupta (Araç, Tercihler, Hasar ve takas; her ilanda aynı satırlar), sonra boya ve değişen
+  (sahibin şeması değişmedi), açıklama ve teknik özellikler sekmeleri. Köşeler bu sayfada kısık (kart ve düğme 8 px).
+- **Nasıl denenir:** bir talebi masaüstünde ve telefonda aç; iki üst kart aynı boyda olmalı, telefonda bütçe tam
+  görünmeli. Galeri hesabıyla, portföyündeki araca uyan bir talepte yeşil şerit çıkmalı.
 - Mobil kategori ızgarası 14 kategori; "Satın almak / Kiralamak" seçimi yalnızca Kiralık açıkken görünür.
 - Test: konsolda Onay kuyruğundaki kategori şemalarını onayla; web ya da uygulamada Talep oluştur › Motosiklet › marka,
   model, yıl seç › Tercihler'de motosiklet tipi, vites, yakıt, motor hacmi, gücü… sorulur. Yedek Parça › Otomotiv

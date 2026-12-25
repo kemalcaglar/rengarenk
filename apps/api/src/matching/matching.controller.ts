@@ -63,6 +63,11 @@ export class MyMatchesController {
     return this.matching.home(req.user.sub);
   }
 
+  @Get('talepler/:no/uyanlar')
+  forDemand(@Req() req: AuthedRequest, @Param('no', new ParseIntPipe()) no: number) {
+    return this.matching.forDemandViewer(no, req.user.sub);
+  }
+
   @Get('araclar/:no/uyum')
   fit(@Req() req: AuthedRequest, @Param('no', new ParseIntPipe()) no: number) {
     return this.matching.fitForViewer(no, req.user.sub);

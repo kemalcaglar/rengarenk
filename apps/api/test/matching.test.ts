@@ -214,6 +214,18 @@ describe('eşleştirme motoru (Karar 06.2, 22; Teknik tasarım §6)', () => {
     expect(uy.body.uyan.metin).toMatch(/^\d+ kriterin \d+’.+ tutuyor: /);
     expect((await call(app, 'GET', `/araclar/${v1.no}/uyum`)).status).toBe(401);
 
+    // Talep sayfası: galeri üyesine o talebe uyan kendi araçları; alıcıya ve misafire görünmez
+    const uyan = await call(app, 'GET', `/talepler/${t.no}/uyanlar`, undefined, a.token);
+    expect(uyan.body.araclar).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: v1.id, hesap: a.accountId, ad: expect.stringContaining('2020 BMW') }),
+      ]),
+    );
+    expect(
+      (await call(app, 'GET', `/talepler/${t.no}/uyanlar`, undefined, alici.token)).body.araclar,
+    ).toEqual([]);
+    expect((await call(app, 'GET', `/talepler/${t.no}/uyanlar`)).status).toBe(401);
+
     // Araçtan taleplere (kayıtlı sorgu): sonradan yayına giren araç talebi bulur
     const v5 = await yayindaArac(a, { plaka: '34 ABC 105', renk: 'siyah', km: 95_000 });
     const m5 = await db.match.findFirstOrThrow({ where: { vehicleId: v5.id } });

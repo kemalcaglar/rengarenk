@@ -526,6 +526,50 @@ export class MatchingService {
     };
   }
 
+  /**
+   * Talep sayfasındaki "Portföyündeki N araç bu talebe uyuyor" şeridi (talep sayfası yeni tasarımı, sahip onayı
+   * 25 Aralık 2026): yalnızca kullanıcının üyesi olduğu ve eşleştirmesi açık galerilerin bu talepteki eşleşmeleri.
+   * Başkasının eşleşmesi görünmez; en iyi skor önce.
+   */
+  async forDemandViewer(no: number, userId: string) {
+    const ms = await this.db.accountMember.findMany({
+      where: { userId, account: { gallery: { isNot: null } } },
+      select: { accountId: true, account: { select: { status: true, gallery: true } } },
+    });
+    const accounts = ms
+      .filter((m) => m.account.gallery && matchingEnabled(m.account.gallery, m.account.status))
+      .map((m) => m.accountId);
+    if (!accounts.length) return { araclar: [] };
+    const rows = await this.db.match.findMany({
+      where: {
+        accountId: { in: accounts },
+        active: true,
+        demand: { no: BigInt(no), status: 'PUBLISHED' },
+        vehicle: { status: 'PUBLISHED' },
+      },
+      orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
+      take: 20,
+      include: { vehicle: true },
+    });
+    const n = await vehicleNames(
+      this.db,
+      rows.map((r) => r.vehicle),
+    );
+    return {
+      araclar: rows.map((r) => {
+        const ad = n(r.vehicle);
+        return {
+          id: r.vehicleId,
+          hesap: r.accountId,
+          ad: [r.vehicle.year, ad.marka, ad.model ?? ad.seri, ad.paket].filter(Boolean).join(' '),
+          km: r.vehicle.km,
+          skor: r.score,
+          uyum: matchSummary(r.criteria as unknown as MatchCriterion[]),
+        };
+      }),
+    };
+  }
+
   /** Araç sayfasındaki "talebine uyuyor" bandı (PortfoyArac.dc.html): girişli alıcının yayındaki talepleriyle */
   async fitForViewer(no: number, userId: string) {
     const [v] = await this.db.portfolioVehicle.findMany({

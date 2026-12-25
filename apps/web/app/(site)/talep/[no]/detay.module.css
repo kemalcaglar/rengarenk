@@ -1,8 +1,9 @@
 /*
- * Talep detayı, üç kolonlu tasarım (sahip onayı 15 Aralık 2026; tasarım tuvali "Talep sayfası – üç kolonlu yeni
- * tasarım"): görsel | aradığı araç | talep sahibi yan yana ve aynı yükseklikte; altında açıklama ve teknik özellikler,
- * onun altında boya ve değişen. Genişlik sayfanın kendi genişliğine göre (@container): 1180 px altı iki kolon, 700 px
- * altı tek kolon (sıra: görsel, talep sahibi, aradığı araç) ve alt çubuk ekranda sabit.
+ * Talep detayı (talep sayfası yeni tasarımı, sahip onayı 25 Aralık 2026; tasarım tuvali "Talep sayfası – yeni tasarım
+ * (masaüstü ve mobil)"): başlık, galeri üyesine uyan araç şeridi, üst sırada görsel ve alternatifler | talep sahibi,
+ * bütçe, öne çıkanlar ve iletişim (iki kart aynı boyda), altında aradığı araç üç grupta, takas ve garaj kutuları, boya
+ * ve değişen, açıklama ve teknik özellikler. Köşeler bu sayfada kısık (sahip isteği): kart 8, düğme 8, etiket 6 px
+ * (tasarım değerine oranla). 1000 px altı tek kolon, 700 px altı alt çubuk ekranda sabit.
  */
 .sayfa {
   container-type: inline-size;
@@ -16,7 +17,7 @@
 .kart {
   background: var(--rr-kart, #ffffff);
   border: 1px solid var(--rr-cizgi, #e3e6ef);
-  border-radius: var(--rr-kart-kose);
+  border-radius: calc(var(--rr-kart-kose) * 8 / 18);
   padding: 20px;
   min-width: 0;
 }
@@ -55,8 +56,12 @@
   align-items: center;
   gap: 8px 14px;
 }
+.baslikMeta {
+  font-size: 13.5px;
+  color: var(--rr-soluk, #5a6073);
+}
 .baslik {
-  margin: 0;
+  margin: 8px 0 0;
   font-size: 30px;
   line-height: 1.2;
   font-weight: 800;
@@ -71,7 +76,7 @@
   font-size: 13px;
   font-weight: 800;
   padding: 5px 11px;
-  border-radius: var(--rr-etiket-kose);
+  border-radius: calc(var(--rr-buton-kose) * 6 / 14);
   white-space: nowrap;
 }
 .durumNokta {
@@ -129,50 +134,125 @@
   cursor: pointer;
 }
 
-/*
- * Üç kolon (sahip isteği, 15 Aralık 2026: kaydırma çubuğu yok, kolonların boyu ve içeriği ilandan ilana değişmez):
- * bilgi ve kişi kolonu her ilanda aynı satırları taşır ve tam boyunda görünür; satırın boyunu onlar belirler. Görsel
- * kolonu `contain: size` ile boya katkı vermez, aynı boya uzar ve galeri bu alanı doldurur (kırpmadan, kenarı bulanık).
- */
-.ilan3 {
+/* Galeri üyesine bu talebe uyan kendi araçları (yalnızca ona görünür) */
+.uyan {
+  display: flex;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 14px 18px;
+  border-radius: calc(var(--rr-kart-kose) * 8 / 18);
+  background: #e7faf0;
+  border: 1px solid #bdefd3;
+}
+.uyanIsaret {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--rr-yesil, #3dd68c);
+  color: var(--rr-yesilYazi, #1e2333);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.uyanMetin {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.uyanBaslik {
+  font-size: 16px;
+  font-weight: 800;
+}
+.uyanAlt {
+  font-size: 14px;
+  color: #3a4052;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uyanNot {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #11683f;
+  white-space: nowrap;
+}
+.uyanDugme {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
+  background: var(--rr-murekkep, #1e2333);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Üst sıra: görsel ve alternatifler | talep sahibi ve iletişim; iki kart aynı boyda */
+.ust2 {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 20px;
   align-items: stretch;
 }
-.gorselKol {
-  contain: size;
+.gorselKart {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ozet {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ozetBaslik {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #3a4052;
+}
+.cipler {
+  list-style: none;
+  margin: 0;
   padding: 0;
-  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cip {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: calc(var(--rr-buton-kose) * 6 / 14);
+  background: #f3f5fa;
+  border: 1px solid var(--rr-cizgi, #e3e6ef);
+  white-space: nowrap;
+}
+.iletisim {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
-.bilgi {
-  display: flex;
-  flex-direction: column;
-  padding: 16px 18px 6px;
-  min-height: 0;
-}
-.kisi {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-/* Takas kartı ve garajdan iletme kolonların altında */
+/* Takas kartı ve garajdan iletme üst sıranın altında */
 .ekKutular {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
   align-items: start;
 }
-.sahipKart {
-  flex: none;
-}
 
 /* Galeri */
 .galeri {
-  /* Galeri kolonun boyunu doldurur; küçük resim şeridi varsa görsel alanı kısalır */
+  /* Galeri kartın boyunu doldurur; küçük resim şeridi varsa görsel alanı kısalır */
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -181,8 +261,9 @@
 .gorselAlan {
   position: relative;
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 320px;
   background: #eef3ff;
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   overflow: hidden;
 }
 .gorselEtiket,
@@ -195,7 +276,7 @@
   font-size: 12.5px;
   font-weight: 800;
   padding: 5px 10px;
-  border-radius: var(--rr-etiket-kose);
+  border-radius: calc(var(--rr-buton-kose) * 6 / 14);
   pointer-events: none;
 }
 .gorselEtiket {
@@ -272,7 +353,7 @@
 .seritler {
   display: flex;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 0 0;
   overflow-x: auto;
   flex: none;
 }
@@ -298,164 +379,249 @@
 }
 .gorselNot {
   margin: 0;
-  padding: 10px 16px 12px;
+  padding: 0 2px;
   font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   flex: none;
 }
 
-/* Alternatif sekmeleri kolonların üstünde */
-.altSekmeler {
+/* Alternatifler görselin altında: seçilen alternatif görseli, bütçeyi ve bilgileri değiştirir */
+.altAlan {
   flex: none;
-  display: flex;
-  gap: 4px;
-  max-width: 100%;
-  width: max-content;
-  padding: 4px;
-  border-radius: var(--rr-buton-kose);
-  background: color-mix(in srgb, var(--rr-zemin, #f6f7fb) 60%, #e3e6ef);
-  overflow-x: auto;
 }
-.altSekme {
-  flex: 1 0 auto;
-  min-width: 112px;
-  min-height: 36px;
-  border: 0;
-  border-radius: calc(var(--rr-buton-kose) * 10 / 14);
-  padding: 0 12px;
-  background: transparent;
-  color: #3a4052;
-  font: inherit;
+.altBaslik {
+  margin: 0 0 8px;
   font-size: 14px;
   font-weight: 800;
+  color: #3a4052;
+}
+.altKartlar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.altKart {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--rr-cizgi, #e3e6ef);
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
+  background: var(--rr-kart, #ffffff);
+  color: var(--rr-murekkep, #1e2333);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+}
+.altKart:hover {
+  border-color: var(--rr-mavi, #5b8cff);
+}
+.altKartOn {
+  border: 2px solid var(--rr-mavi, #5b8cff);
+  padding: 9px 11px;
+  background: color-mix(in srgb, var(--rr-mavi, #5b8cff) 10%, var(--rr-kart, #ffffff));
+}
+.altSira {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: calc(var(--rr-buton-kose) * 6 / 14);
+  background: #eef3ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #3a4052;
+}
+.altYazi {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.altAd {
+  font-size: 14.5px;
+  font-weight: 800;
   white-space: nowrap;
 }
-.altSekme:hover {
-  color: var(--rr-murekkep, #1e2333);
+.altBilgi {
+  font-size: 12.5px;
+  color: var(--rr-soluk, #5a6073);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.altSekmeOn {
-  background: var(--rr-kart, #ffffff);
-  color: var(--rr-baglanti, #2450c8);
-  box-shadow: 0 1px 3px rgb(30 35 51 / 0.12);
-}
-/* Bütçe tek satır: etiket başta, tutar sonda (sahip isteği, 15 Aralık 2026) */
+/* Bütçe kutusu: etiket ve tutar solda, takas durumu sağda */
 .butce {
   flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: calc(var(--rr-kart-kose) * 14 / 18);
-  background: color-mix(in srgb, var(--rr-mavi, #3d6bff) 9%, var(--rr-kart, #ffffff));
-  border: 1px solid color-mix(in srgb, var(--rr-mavi, #3d6bff) 22%, transparent);
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
+  background: color-mix(in srgb, var(--rr-mavi, #3d6bff) 10%, var(--rr-kart, #ffffff));
+}
+.butceSol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .butceEtiket {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-size: 13.5px;
   font-weight: 700;
   color: #3a4052;
 }
 .butceTakas {
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: var(--rr-etiket-kose);
-  background: #ffeef6;
-  color: #a3236a;
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: calc(var(--rr-buton-kose) * 6 / 14);
+  background: var(--rr-kart, #ffffff);
+  color: #3a4052;
+  white-space: nowrap;
 }
 .butceTutar {
   min-width: 0;
-  font-size: 16.5px;
+  font-size: 26px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   color: var(--rr-baglanti, #2450c8);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Aradığı araç: üç grup yan yana, her grupta satırlar */
+.arananUst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+}
+.arananAlt {
+  font-weight: 600;
+  color: var(--rr-soluk, #5a6073);
+}
+.gruplar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.grup {
+  min-width: 0;
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
+  background: var(--rr-zemin, #f6f8fd);
+  padding: 14px 16px 8px;
+}
+.grupBaslik {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.grupNokta {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
 .satirlar {
-  flex: none;
-  margin: 6px 0 0;
+  margin: 0;
 }
 .satir {
   display: flex;
-  gap: 10px;
-  padding: 5px 0;
-  border-bottom: 1px solid #eef0f5;
-  font-size: 13px;
-  line-height: 1.3;
-}
-.satir:last-child {
-  border-bottom: 0;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #e6e9f1;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .satirEtiket {
-  flex: 0 0 42%;
+  flex: none;
   color: var(--rr-soluk, #5a6073);
 }
 .satirDeger {
   margin: 0;
-  flex: 1;
   min-width: 0;
   font-weight: 700;
+  text-align: right;
   /* Tek satır: uzun değer "…" ile kısalır, satır yüksekliği ilandan ilana değişmez */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.satirVurgu {
-  color: #b83a1d;
+.satirEsnek {
+  color: var(--rr-soluk, #5a6073);
+  font-weight: 600;
 }
 
-/* Talep sahibi */
+/* Talep sahibi: kartın en üstünde */
 .sahip {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eef0f5;
 }
 .sahipHarf {
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: #eef3ff;
-  color: var(--rr-baglanti, #2450c8);
+  background: #ffeef6;
+  color: #a3195b;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 18px;
+  font-size: 17px;
+}
+.sahipYazi {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sahipYazi .soluk {
+  margin-top: 0;
 }
 .sahipAd {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   overflow-wrap: anywhere;
 }
 .dogrulandi {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  font-size: 13.5px;
-  font-weight: 700;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
   color: #11683f;
 }
 .kendi {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 16px;
   min-height: 50px;
   border: 1px solid #d5dae5;
   color: var(--rr-murekkep, #1e2333);
   font-weight: 800;
   font-size: 15px;
-  border-radius: var(--rr-buton-kose);
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   text-decoration: none;
   text-align: center;
 }
@@ -465,13 +631,12 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  margin-top: 16px;
-  min-height: 52px;
+  min-height: 54px;
   background: var(--rr-mavi, #5b8cff);
   color: var(--rr-maviYazi, #1e2333);
   font-weight: 800;
   font-size: 17px;
-  border-radius: var(--rr-buton-kose);
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   border: 0;
   cursor: pointer;
   font-family: inherit;
@@ -481,10 +646,9 @@
 }
 /* Numara ve "Göster" aynı satırda; dar kolonda numara kısalır, düğme alt satıra kaymaz */
 .telefon {
-  margin-top: 10px;
   min-height: 46px;
   border: 1px solid var(--rr-cizgi, #e3e6ef);
-  border-radius: var(--rr-buton-kose);
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   padding: 2px 4px 2px 12px;
   display: flex;
   align-items: center;
@@ -529,7 +693,7 @@
   color: #11683f;
 }
 .mesajNot {
-  margin: 12px 0 0;
+  margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--rr-soluk, #5a6073);
@@ -541,21 +705,23 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 12px 14px;
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
+  background: #fff6df;
 }
 .guvenlikBaslik {
   margin: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
-  color: var(--rr-baglanti, #2450c8);
+  color: #6b4500;
 }
-.guvenlikListe {
+.guvenlikMetin {
   margin: 0;
-  padding-left: 18px;
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.5;
   color: #3a4052;
 }
 .yasal {
@@ -563,8 +729,8 @@
   font-size: 12.5px;
   line-height: 1.55;
   color: #3a4052;
-  background: #f3f5fa;
-  border-radius: var(--rr-buton-kose);
+  background: rgb(255 255 255 / 0.6);
+  border-radius: calc(var(--rr-buton-kose) * 6 / 14);
   padding: 10px 12px;
 }
 .sikayet {
@@ -573,10 +739,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding-top: 8px;
+  min-height: 40px;
+  padding-top: 6px;
   border: 0;
-  border-top: 1px solid #eef0f5;
+  border-top: 1px solid rgb(107 69 0 / 0.15);
   background: transparent;
   font-size: 13.5px;
   font-weight: 600;
@@ -695,7 +861,7 @@
 }
 .hasar {
   border: 1px solid #eef0f5;
-  border-radius: var(--rr-buton-kose);
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   padding: 14px;
 }
 .hasarAd {
@@ -761,7 +927,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: var(--rr-buton-kose);
+  border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   font: inherit;
   font-size: 16px;
   font-weight: 800;
@@ -782,43 +948,60 @@
   color: var(--rr-maviYazi, #1e2333);
 }
 
-@container (max-width: 1180px) {
-  .ilan3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@container (max-width: 1000px) {
+  .ust2 {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .kisi {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    align-items: stretch;
+  .gruplar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @container (max-width: 700px) {
-  .ilan3 {
-    grid-template-columns: minmax(0, 1fr);
+  .ust2 {
     gap: 14px;
   }
-  .gorselKol {
-    order: 1;
-    contain: none;
-  }
-  /* Telefonda sıra: görsel, talep sahibi, araç bilgileri, güvenlik ipuçları */
-  .kisi {
-    display: contents;
-  }
-  .sahipKart {
-    order: 2;
-  }
-  .bilgi {
-    order: 3;
-  }
-  .guvenlik {
-    order: 4;
+  .gruplar {
+    grid-template-columns: minmax(0, 1fr);
   }
   .gorselAlan {
     flex: none;
     min-height: 0;
     aspect-ratio: 4 / 3;
+  }
+  /* Alternatifler yana kayar, alt satıra inmez */
+  .altKartlar {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .altKart {
+    flex: none;
+    min-width: 150px;
+  }
+  /* Uyan araç şeridi: düğme metnin altında tam genişlik */
+  .uyan {
+    flex-wrap: wrap;
+  }
+  .uyanMetin {
+    flex-basis: calc(100% - 62px);
+  }
+  .uyanNot {
+    display: none;
+  }
+  .uyanDugme {
+    flex: 1 1 100%;
+  }
+  .ozet {
+    padding: 16px;
+  }
+  /* Bütçe telefonda tam görünür: takas durumu tutarın üstünde, tutar biraz küçük */
+  .butce {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .butceTutar {
+    font-size: 20px;
   }
   .galeri {
     aspect-ratio: auto;
@@ -830,9 +1013,6 @@
     padding: 16px;
   }
   .detay {
-    padding: 0;
-  }
-  .gorselKol {
     padding: 0;
   }
   .sekmeIcerik {

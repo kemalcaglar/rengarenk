@@ -797,6 +797,15 @@ pnpm format        # Biome ile biçimlendir
   silinir, periyodik imhada 1 yılı dolan bildirimin notu ve kişi bağı (`user_id` NULL, `purged_at`) gider (imha
   kalemi `eksik_arac`, saklama kuralı `RETENTION_RULES`; göç `20261215000067_eksik_arac_imha`). Yeni kişisel veri
   tablosu eklerken bu üç yere (dışa aktarma, `account-closure.service.ts`, `retention.service.ts`) de bağla.
+- **Talep sayfası yeni tasarım (25 Aralık 2026, sahip onayı; tasarım tuvali "Talep sayfası – yeni tasarım (masaüstü ve
+  mobil)"):** yukarıdaki üç kolon düzeninin yerine geçti (web). Başlıkta durum ve talep no; galeri üyesine uyan araç
+  şeridi (`MatchingService.forDemandViewer`, `GET /talepler/:no/uyanlar`; `IlkMesaj` `hesap` ve `arac` ile açılır); üst
+  sıra iki kart aynı boyda (`.ust2`: görsel + alternatif kartları | talep sahibi en üstte, bütçe, öne çıkanlar, iletişim,
+  güvenlik); "Aradığı araç" satırları gruplu (`Satir.grup`: arac, tercih, hasar; `GRUPLAR`), sonra boya ve değişen,
+  sonra Açıklama | Teknik sekmeleri. Bu sayfada köşeler kısık: `calc(var(--rr-kart-kose) * 8 / 18)`, düğmede
+  `* 8 / 14`, etikette `* 6 / 14`. Sahip: boya şeması değişmez; tuvaldeki mobil sekmeler renkli (Bilgiler mavi,
+  Açıklama pembe, Teknik yeşil), sarı sekme ilan sitelerine benzediği için mobilde kullanılmaz. Telefon taraması
+  scratchpad `betik/telefon.mjs` (CDP ile cihaz öykünmesi, port 9471; 9333 SeaweedFS'in).
 - **Site kök alan adında (25 Aralık 2026, sahip kararı):** tanıtım sayfası (Güzel Hosting) kapandı; site
   `rengarenksite.com`'da, `www` ve `beta` oraya kalıcı yönlenir (Caddy `YONLENDIRME_HOSTS`; `.env.prod`'da
   `WEB_HOSTS=rengarenksite.com`, `WEB_ORIGIN=https://rengarenksite.com`). Tanıtım sitesinin eski `.html` adresleri
