@@ -21,11 +21,13 @@ import type {
   SocialLoginResult,
   TokenPair,
 } from '@rengarenk/shared';
+import { UYELIK_KAPALI_METNI } from '@rengarenk/shared';
 import { AdsService, olayPlatformu } from '../ads/ads.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ENV, type Env } from '../config/env.js';
 import { ConsentService, channelOf } from '../consents/consent.service.js';
 import { type Db, PRISMA } from '../database/prisma.js';
+import { FeatureFlagService } from '../flags/feature-flag.service.js';
 import { blockHash } from '../moderation/blocklist.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { RateLimiter } from '../ratelimit/rate-limiter.js';
@@ -90,6 +92,7 @@ export class SignupService {
     private readonly outbox: OutboxService,
     private readonly limiter: RateLimiter,
     private readonly consents: ConsentService,
+    private readonly flags: FeatureFlagService,
     @Optional() private readonly ads?: AdsService,
     @Optional() @Inject(APPLE_TOKENS) private readonly appleTokens?: AppleTokens | null,
   ) {
@@ -100,10 +103,21 @@ export class SignupService {
   // ── Üye ol ────────────────────────────────────────────────────────────────────
 
   /**
+   * Yeni üyelik bakımda mı (bakım alanı `uyelik`; ana alan adında KVKK bildirimi gelene kadar kapalı, sahip kararı
+   * 25 Aralık 2026). Kapalıyken hesap açılmaz; mevcut üyelerin girişi ve Google/Apple ile girişi sürer.
+   */
+  private async uyelikAcik() {
+    if ((await this.flags.maintenance('uyelik')).on) {
+      throw new ServiceUnavailableException({ message: UYELIK_KAPALI_METNI, bakim: 'uyelik' });
+    }
+  }
+
+  /**
    * 1. adım: bilgiler denetlenir, telefona kod gider. E-posta, numara ya da Google/Apple hesabı başka bir üyelikte
    * varsa kod gönderilmez. Bilgiler kod doğrulanana kadar `pending_signups`'ta durur (şifre yalnızca özetiyle).
    */
   async start(b: RegisterStart & { platform: Platform }, ip?: string): Promise<RegisterStarted> {
+    await this.uyelikAcik();
     if (ip) await this.limiter.hit(`kayit:ip:${ip}`, 20, 3600);
     let sosyal: KayitJetonu | null = null;
     if (b.kayitJetonu) sosyal = await this.kayitJetonuAc(b.kayitJetonu);
@@ -143,6 +157,7 @@ export class SignupService {
 
   /** Kodu yeniden gönder: aynı üyelik isteği yeni koda taşınır */
   async resend(challengeId: string, ip?: string): Promise<RegisterStarted> {
+    await this.uyelikAcik();
     const p = await this.db.pendingSignup.findUnique({ where: { id: challengeId } });
     const ch = await this.db.otpChallenge.findUnique({ where: { id: challengeId } });
     if (!p || !ch || p.expiresAt < new Date()) {
@@ -163,6 +178,7 @@ export class SignupService {
     ip?: string,
     kurulum?: string,
   ): Promise<TokenPair & { isNewUser: true }> {
+    await this.uyelikAcik();
     if (ip) await this.limiter.hit(`verify:ip:${ip}`, 60, 3600);
     const ch = await this.auth.checkCode(challengeId, code);
     const p = await this.db.pendingSignup.findUnique({ where: { id: ch.id } });
@@ -458,6 +474,8 @@ export class SignupService {
       });
       return { tip: 'giris', ...pair };
     }
+    // Hesabı olmayan kişi üyeliğe yönlenir; üyelik kapalıysa burada söylenir
+    await this.uyelikAcik();
     const jeton: KayitJetonu = {
       tur: 'kayit',
       saglayici,

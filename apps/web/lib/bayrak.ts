@@ -1,6 +1,6 @@
 'use client';
 
-import type { ClientFlags, FeatureFlagKey } from '@rengarenk/shared';
+import type { ClientFlags, FeatureFlagKey, MaintenanceArea } from '@rengarenk/shared';
 import { useEffect, useState } from 'react';
 import { istek } from './istemci';
 
@@ -24,5 +24,18 @@ export function useBayrak(key: FeatureFlagKey): boolean {
       canli = false;
     };
   }, [key]);
+  return acik;
+}
+
+/** Bakım alanı açık mı (ör. `uyelik`)? Bakılırken ve okunamazsa `false` */
+export function useBakim(alan: MaintenanceArea): boolean {
+  const [acik, setAcik] = useState(false);
+  useEffect(() => {
+    let canli = true;
+    bayraklar().then((f) => canli && setAcik(Boolean(f?.bakim[alan])));
+    return () => {
+      canli = false;
+    };
+  }, [alan]);
   return acik;
 }

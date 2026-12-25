@@ -304,6 +304,10 @@ yapar, ama her biri için önce senin onayını ister.
    yayında, ticari ileti kararı verilmiş (bölüm 1 › İYS).
 2. [ ] **Test verisinin silinmesi** (geri alınamaz): sunucudaki veritabanının yedeği alınır. Veritabanı sıfırlanır,
    katalog ve ayarlar yeniden aktarılır (`deploy/veri-aktar.py`). Sahip hesabı yeniden açılır.
+   **25 Aralık 2026'da bir kez yapıldı** (sahip kararı, site kök alan adına geçerken): katalog, ayarlar, yasal metinler
+   ve çalışan hesapları yerelden değil sunucunun kendisinden taşındı (`veri-aktar.py` + çalışan tabloları, fiyat
+   listesi, zamanlanmış raporlar). O günden sonra yeni üyelik kapalı; açılışta yalnızca o tarihten sonraki test
+   hesapları kalır.
 3. [ ] **Sunucu ayarları (`.env.prod`):**
    - `WEB_HOSTS=rengarenksite.com`
    - `WEB_ORIGIN=https://rengarenksite.com`
@@ -315,7 +319,7 @@ yapar, ama her biri için önce senin onayını ister.
    - Google girişi `USER_AUTH_PROVIDER=google` olarak kalır (dönüş adresi `WEB_ORIGIN`'den; kök adres Google'a eklendi)
    - Ayrıca hazır olan sağlayıcılar açılır.
 
-   `www.rengarenksite.com` kök adrese yönlendirilir; bu Caddy'de küçük bir ek, Claude yapar.
+   `www.rengarenksite.com` ve `beta.` kök adrese yönlendirilir (Caddy `YONLENDIRME_HOSTS`, 25 Aralık 2026'da eklendi).
 4. [ ] **DNS:** alan adı firmasının panelinde yalnızca `rengarenksite.com` ve `www` **A kayıtları** (bugün
    104.247.165.131, Güzel Hosting) `63.184.9.173` olur. Güzel Hosting'deki tanıtım sayfası bununla kapanır.
    **MX kaydına** (Google Workspace e-postası, `smtp.google.com`) ve SES ile Google'ın TXT/CNAME doğrulama kayıtlarına

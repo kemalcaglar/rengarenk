@@ -31,7 +31,13 @@ export const MAINTENANCE_AREAS = [
   { key: 'odeme', ad: 'Ödemeler', not: 'Satın alma düğmeleri kapanır, haklar kullanılmaya devam eder' },
   { key: 'mesaj', ad: 'Mesajlaşma', not: 'Yeni mesaj gönderilemez, mevcut sohbetler okunur' },
   { key: 'talep', ad: 'Talep oluşturma', not: 'Yeni talep açılamaz, mevcut talepler yayında kalır' },
+  // KVKK standart sözleşmesi ve bildirimi gelene kadar ana alan adında yeni üyelik kapalı (sahip kararı, 25 Aralık 2026)
+  { key: 'uyelik', ad: 'Yeni üyelik', not: 'Yeni hesap açılamaz, mevcut üyeler giriş yapar' },
 ] as const;
+
+/** Yeni üyelik kapalıyken üye ol ekranlarında ve API yanıtında gösterilen metin */
+export const UYELIK_KAPALI_METNI =
+  'Rengarenksite yakında herkese açılacak; yeni üyelik şu an kapalı. Hesabın varsa giriş yapabilirsin.';
 
 export type MaintenanceArea = (typeof MAINTENANCE_AREAS)[number]['key'];
 export const MAINTENANCE_KEYS = MAINTENANCE_AREAS.map((a) => a.key) as MaintenanceArea[];

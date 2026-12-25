@@ -414,6 +414,13 @@ engarenksite-tanitim.zip`)
   uydurma bilgiyle yeniden denendi, canlı Nilvera anahtarı okuma sorgusuyla doğrulandı.
   **Nasıl denenir:** Araç adımında "Aradığım araç burada yok"a bas, formu gönder; konsolda Katalog › Eksik araç
   bildirimleri'nde görüp "Eklendi" ile kapat.
+- **25 Aralık 2026, site kök alan adında:** tanıtım sayfası kapandı, site `rengarenksite.com`'da (`www` ve `beta`
+  oraya yönlenir). Test kullanıcıları ve talepler silindi; katalog, ayarlar, yasal metinler ve çalışan hesapları
+  korundu. Yeni üyelik ve satın alma kapalı (bakım alanları `uyelik`, `odeme`), ilan verme açık. Tanıtım sitesindeki
+  fiyatlar sayfası uygulamaya taşındı (`/fiyatlar`, fiyat listesinden). EİDS Firma Kodu geldi; servis kullanıcı adı ve
+  şifresi bekleniyor.
+  **Nasıl denenir:** `rengarenksite.com/uye-ol` "yeni üyelik şu an kapalı" der; mevcut hesapla giriş yapılır;
+  `rengarenksite.com/fiyatlar.html` `/fiyatlar`'a, `beta.rengarenksite.com` kök adrese gider.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).

@@ -1,5 +1,6 @@
-# Caddy TLS sertifikalarını otomatik alır ve yeniler. WEB_HOSTS compose.prod.yml'den gelir (kapalı test ortamında
-# beta.rengarenksite.com; kök alan adı canlıya geçene kadar tanıtım sayfasında).
+# Caddy TLS sertifikalarını otomatik alır ve yeniler. WEB_HOSTS ve YONLENDIRME_HOSTS compose.prod.yml'den (.env.prod)
+# gelir. 25 Aralık 2026'dan beri site kök alan adında (tanıtım sayfası kapandı); www ve eski test adresi beta kök
+# adrese kalıcı olarak yönlenir. Alan adı A kaydı bu sunucuya dönmeden Caddy bu adlar için sertifika alamaz.
 {$WEB_HOSTS} {
   # Sayfalar tarayıcıda eski haliyle gösterilmesin (sahip bildirimi, 14 Aralık 2026: sürüm kurulduktan sonra talep
   # oluşturma eski haliyle açıldı). Next.js önceden üretilmiş sayfaya "stale-while-revalidate" (1 yıl) yazar; tarayıcı
@@ -8,6 +9,10 @@
   @sayfa not path /_next/static/*
   header @sayfa >Cache-Control "no-cache"
   reverse_proxy web:3000
+}
+
+{$YONLENDIRME_HOSTS} {
+  redir https://rengarenksite.com{uri} permanent
 }
 
 api.rengarenksite.com {

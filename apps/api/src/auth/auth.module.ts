@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuditService } from '../audit/audit.service.js';
 import { ENV, type Env } from '../config/env.js';
+import { FeatureFlagService } from '../flags/feature-flag.service.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { APPLE_TOKENS, createAppleTokens } from './apple-tokens.js';
 import { AuthController } from './auth.controller.js';
@@ -26,6 +27,8 @@ import {
   providers: [
     AuthService,
     SignupService,
+    // Yeni üyelik bakım alanı (`uyelik`); FlagsModule AuthModule'ü içe aktardığı için modül değil sağlayıcı
+    FeatureFlagService,
     AuthGuard,
     AuditService,
     OutboxService,

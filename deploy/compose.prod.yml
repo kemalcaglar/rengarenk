@@ -1,6 +1,7 @@
 # Canlı ortam: tek uygulama sunucusu (AWS Lightsail, eu-central-1; Karar 37), PostgreSQL aynı sunucuda.
 # Kullanım (sunucuda): docker compose -f compose.prod.yml --env-file .env.prod up -d
-# --env-file ile gelenler: TAG, POSTGRES_PASSWORD, WEB_HOSTS (Caddy'nin sitesi açtığı adlar).
+# --env-file ile gelenler: TAG, POSTGRES_PASSWORD, WEB_HOSTS (Caddy'nin sitesi açtığı adlar), YONLENDIRME_HOSTS
+# (kök adrese yönlenen adlar).
 name: rengarenk
 x-app: &app
   restart: unless-stopped
@@ -14,8 +15,10 @@ services:
     image: caddy:2.10
     restart: unless-stopped
     ports: ["80:80", "443:443"]
-    # Kapalı test ortamında site beta.rengarenksite.com'da, kök alan adı tanıtım sayfasında kalır.
-    environment: { WEB_HOSTS: "${WEB_HOSTS:-rengarenksite.com, www.rengarenksite.com}" }
+    # Site kök alan adında; www ve eski test adresi (beta) oraya yönlenir (Caddyfile).
+    environment:
+      WEB_HOSTS: "${WEB_HOSTS:-rengarenksite.com}"
+      YONLENDIRME_HOSTS: "${YONLENDIRME_HOSTS:-www.rengarenksite.com, beta.rengarenksite.com}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

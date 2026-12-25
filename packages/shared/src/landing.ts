@@ -119,6 +119,7 @@ export const LANDING_RESERVED = [
   'destek',
   'eposta-dogrula',
   'favoriler',
+  'fiyatlar',
   'galeri',
   'galeri-paneli',
   'galeri-sozlesmesi',

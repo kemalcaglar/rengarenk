@@ -10,6 +10,7 @@ const SUTUNLAR: { baslik: string; baglantilar: { ad: string; href: string }[] }[
       { ad: 'Talep oluştur', href: '/talep-olustur' },
       { ad: 'Talepler', href: '/talepler' },
       { ad: 'Hakkımızda', href: '/hakkimizda' },
+      { ad: 'Fiyatlar', href: '/fiyatlar' },
       { ad: 'Yardım ve destek', href: '/yardim' },
       { ad: 'İletişim', href: '/iletisim' },
     ],

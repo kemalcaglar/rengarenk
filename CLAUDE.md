@@ -797,6 +797,18 @@ pnpm format        # Biome ile biçimlendir
   silinir, periyodik imhada 1 yılı dolan bildirimin notu ve kişi bağı (`user_id` NULL, `purged_at`) gider (imha
   kalemi `eksik_arac`, saklama kuralı `RETENTION_RULES`; göç `20261215000067_eksik_arac_imha`). Yeni kişisel veri
   tablosu eklerken bu üç yere (dışa aktarma, `account-closure.service.ts`, `retention.service.ts`) de bağla.
+- **Site kök alan adında (25 Aralık 2026, sahip kararı):** tanıtım sayfası (Güzel Hosting) kapandı; site
+  `rengarenksite.com`'da, `www` ve `beta` oraya kalıcı yönlenir (Caddy `YONLENDIRME_HOSTS`; `.env.prod`'da
+  `WEB_HOSTS=rengarenksite.com`, `WEB_ORIGIN=https://rengarenksite.com`). Tanıtım sitesinin eski `.html` adresleri
+  `apps/web/next.config.ts` `TANITIM_ADRESLERI` ile yönlenir; fiyatlar web `/fiyatlar` (fiyat listesinden, `GET /fiyatlar`).
+  Test verisi aynı gün silindi: veritabanı sıfırlandı, katalog, ayarlar, yasal metinler ve çalışan hesapları sunucunun
+  kendisinden taşındı (`~/aktarim/tasinan-20261225.sql`; önceki döküm `~/aktarim/sifirlama-oncesi-20261225.dump`,
+  anlık görüntü `rengarenk-1-sifirlama-oncesi-20261225`; doğrulandıktan sonra silinecek). Yeni üyelik bakım alanı
+  `uyelik` (`SignupService.uyelikAcik`, metin `UYELIK_KAPALI_METNI`): KVKK standart sözleşmesi ve bildirimi gelene
+  kadar açık; Google/Apple ile hesabı olmayan da aynı mesajı alır. Satın alma `bakim.odeme` ile kapalı. İlan verme
+  açık (sahip EİDS'i deneyecek). EİDS Firma Kodu geldi (gizli klasörde `eids-donus-arac.txt`, `eids-donus-tasinmaz.txt`;
+  e-Devlet yönlendirmesi doğrulandı), servis kullanıcı adı ve şifresi (Basic Authentication) bekleniyor; Bakanlıkta
+  kayıtlı dönüş adresi `https://rengarenksite.com/eids/donus`.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

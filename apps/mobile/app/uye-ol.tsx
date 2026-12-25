@@ -1,5 +1,5 @@
 import type { RegisterStarted } from '@rengarenk/shared';
-import { butonOran, colors, radii, tints } from '@rengarenk/shared';
+import { butonOran, colors, radii, tints, UYELIK_KAPALI_METNI } from '@rengarenk/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -8,6 +8,7 @@ import { Alan, AppleDugmesi, Ayrac, birincil, etiket, GoogleDugmesi, Hata } from
 import { Ikon } from '../components/ikon';
 import { T, TInput } from '../components/t';
 import { kurulumKimligi, post } from '../lib/api';
+import { useClientFlags } from '../lib/bakim';
 import { useOturum } from '../lib/oturum';
 import { appleIle, appleVar, googleIle } from '../lib/sosyal';
 
@@ -58,6 +59,8 @@ export default function UyeOl() {
   const [apple, setApple] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Yeni üyelik bakımda (KVKK bildirimi gelene kadar; API de reddeder)
+  const kapali = useClientFlags()?.bakim.uyelik ?? false;
 
   useEffect(() => {
     appleVar().then(setApple);
@@ -172,7 +175,28 @@ export default function UyeOl() {
             </Pressable>
           ) : null}
 
-          {adim === 1 ? (
+          {adim === 1 && kapali ? (
+            <>
+              <T
+                accessibilityRole="header"
+                style={{ marginTop: 8, marginBottom: 12, fontSize: 26, fontWeight: '800' }}
+              >
+                Üye ol
+              </T>
+              <View style={{ backgroundColor: tints.blue, borderRadius: radii.buton, padding: 14 }}>
+                <T style={{ fontSize: 14.5, lineHeight: 21 }}>{UYELIK_KAPALI_METNI}</T>
+              </View>
+              <T style={{ marginTop: 16, fontSize: 14.5, color: colors.muted }}>
+                Zaten üye misin?{' '}
+                <T
+                  style={{ fontSize: 14.5, fontWeight: '700', color: colors.link }}
+                  onPress={() => router.replace('/giris')}
+                >
+                  Giriş yap
+                </T>
+              </T>
+            </>
+          ) : adim === 1 ? (
             <>
               <T
                 accessibilityRole="header"

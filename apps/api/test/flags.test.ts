@@ -1,7 +1,8 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { uuidv7 } from '@rengarenk/db';
-import { rolloutBucket } from '@rengarenk/shared';
+import { rolloutBucket, UYELIK_KAPALI_METNI } from '@rengarenk/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SignupService } from '../src/auth/signup.service.js';
 import type { Db } from '../src/database/prisma.js';
 import { FeatureFlagService } from '../src/flags/feature-flag.service.js';
 import { call, createTestApp, uyeOl } from './helpers.js';
@@ -47,7 +48,7 @@ describe('özellik anahtarları (T13)', () => {
     const list = await staffCall(app, 'GET', '/staff/flags', undefined, owner);
     expect(list.status).toBe(200);
     expect(list.body.flags.map((x: { key: string }) => x.key)).toContain('ajan');
-    expect(list.body.maintenance).toHaveLength(4);
+    expect(list.body.maintenance).toHaveLength(5);
 
     const support = await loginAs(app, await createStaff(db, 'SUPPORT'));
     expect((await staffCall(app, 'GET', '/staff/flags', undefined, support.token)).status).toBe(403);
@@ -181,6 +182,33 @@ describe('bakım modu', () => {
       404,
     );
     await staffCall(app, 'PUT', '/staff/flags/bakim/odeme', { enabled: false }, owner);
+  });
+
+  it('yeni üyelik bakımdayken hesap açılmaz, mevcut üye giriş yapar (sahip kararı, 25 Aralık 2026)', async () => {
+    // Üyelik servisinin kendi önbelleği (AuthModule'deki sağlayıcı) beklemeden yenilensin
+    const uyelikBayragi = (app.get(SignupService) as unknown as { flags: FeatureFlagService }).flags;
+    await uyeOl(app, '+905551112233');
+    await staffCall(app, 'PUT', '/staff/flags/bakim/uyelik', { enabled: true, note: '' }, owner);
+    await uyelikBayragi.invalidate();
+
+    const r = await call(app, 'POST', '/auth/register', {
+      ad: 'Yeni',
+      soyad: 'Kişi',
+      eposta: 'kapali@ornek.com',
+      telefon: '+905551112244',
+      sifre: 'Deneme1234',
+      consents: { kullanimKosullari: true, kvkkAydinlatma: true },
+    });
+    expect(r.status).toBe(503);
+    expect(r.body.message).toBe(UYELIK_KAPALI_METNI);
+    expect(await db.pendingSignup.count({ where: { email: 'kapali@ornek.com' } })).toBe(0);
+    expect((await clientFlags()).bakim.uyelik).toBe(true);
+    // Mevcut üyenin girişi sürer
+    expect((await uyeOl(app, '+905551112233')).accessToken).toBeTruthy();
+
+    await staffCall(app, 'PUT', '/staff/flags/bakim/uyelik', { enabled: false }, owner);
+    await uyelikBayragi.invalidate();
+    expect((await uyeOl(app, '+905551112244')).accessToken).toBeTruthy();
   });
 });
 

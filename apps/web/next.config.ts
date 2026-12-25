@@ -27,10 +27,30 @@ const CSP = [
   'report-to csp',
 ].join('; ');
 
+/**
+ * Tanıtım sitesinin (Güzel Hosting, 25 Aralık 2026'ya kadar kök alan adında) eski adresleri: iyzico başvurusunda ve
+ * arama motorlarında bu adresler duruyor. Kalıcı yönlendirme (308).
+ */
+const TANITIM_ADRESLERI: [string, string][] = [
+  ['/index.html', '/'],
+  ['/fiyatlar.html', '/fiyatlar'],
+  ['/hakkimizda.html', '/hakkimizda'],
+  ['/kullanim-kosullari.html', '/kullanim-kosullari'],
+  ['/gizlilik.html', '/kvkk'],
+  ['/on-bilgilendirme.html', '/on-bilgilendirme'],
+  ['/mesafeli-satis-sozlesmesi.html', '/mesafeli-sozlesme'],
+  ['/galeri-sozlesmesi.html', '/galeri-sozlesmesi'],
+  ['/kunye.html', '/kunye'],
+  ['/teslimat-ve-iade.html', '/teslimat-ve-iade'],
+];
+
 const config: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    return TANITIM_ADRESLERI.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   // Geliştirmede Next.js eval ve anlık yenileme kullanır; politika yalnızca üretim derlemesinde gönderilir
   async headers() {
     if (process.env.NODE_ENV !== 'production') return [];

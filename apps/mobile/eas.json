@@ -17,7 +17,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rengarenksite.com",
-        "EXPO_PUBLIC_WEB_URL": "https://beta.rengarenksite.com"
+        "EXPO_PUBLIC_WEB_URL": "https://rengarenksite.com"
       }
     },
     "production": {
@@ -40,7 +40,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rengarenksite.com",
-        "EXPO_PUBLIC_WEB_URL": "https://beta.rengarenksite.com"
+        "EXPO_PUBLIC_WEB_URL": "https://rengarenksite.com"
       }
     }
   },

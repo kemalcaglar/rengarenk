@@ -1,12 +1,13 @@
 'use client';
 
 import type { RegisterStarted, TicariKanallar } from '@rengarenk/shared';
-import { TICARI_ILETI_KUTU } from '@rengarenk/shared';
+import { TICARI_ILETI_KUTU, UYELIK_KAPALI_METNI } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, Fragment, useEffect, useState } from 'react';
-import { Ayrac, GirisDuzeni, GoogleDugmesi, Hata, post, sonraAdresi } from '../../components/giris-ui';
+import { Ayrac, Bilgi, GirisDuzeni, GoogleDugmesi, Hata, post, sonraAdresi } from '../../components/giris-ui';
 import { OnayKutusu } from '../../components/onay-kutusu';
+import { useBakim } from '../../lib/bayrak';
 import { cx } from '../../lib/cx';
 import { type GoogleKayit, kayitOku } from '../../lib/google';
 import { olcumOlayi, temasGonder } from '../../lib/olcum';
@@ -58,6 +59,8 @@ export default function UyeOl() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sonra, setSonra] = useState<string | null>(null);
+  // Yeni üyelik bakımda (KVKK bildirimi gelene kadar; API de reddeder)
+  const kapali = useBakim('uyelik');
 
   useEffect(() => {
     setSonra(sonraAdresi());
@@ -153,6 +156,23 @@ export default function UyeOl() {
     kod?.kanal === 'ekran'
       ? 'numarasının doğrulama kodu bu ekrana yazıldı (kapalı test; WhatsApp gelene kadar kod gönderilmiyor).'
       : `numarasına ${kanalAdi} 6 haneli kod gönderdik.`;
+
+  if (kapali && step === 1) {
+    return (
+      <GirisDuzeni baslikId="form-baslik">
+        <h1 id="form-baslik" className={stil.baslik1}>
+          Üye ol
+        </h1>
+        <Bilgi>{UYELIK_KAPALI_METNI}</Bilgi>
+        <p className={stil.metin4}>
+          Zaten üye misin?{' '}
+          <Link href={`/giris${sonra ? `?sonra=${encodeURIComponent(sonra)}` : ''}`} className={stil.bag1}>
+            Giriş yap
+          </Link>
+        </p>
+      </GirisDuzeni>
+    );
+  }
 
   return (
     <GirisDuzeni baslikId="form-baslik">

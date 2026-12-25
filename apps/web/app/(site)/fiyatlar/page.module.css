@@ -1,0 +1,116 @@
+.kutu1 {
+  max-width: 1080px;
+  background: var(--rr-kart, #ffffff);
+  border: 1px solid var(--rr-cizgi, #e3e6ef);
+  border-radius: var(--rr-kart-kose);
+  padding: 28px 32px;
+}
+.giris {
+  margin: 10px 0 0;
+  max-width: 760px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--rr-soluk, #5a6073);
+}
+.bolum {
+  margin-top: 28px;
+}
+.baslik2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.not {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--rr-soluk, #5a6073);
+}
+.paketler {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.paket {
+  border: 1px solid var(--rr-cizgi, #e3e6ef);
+  border-radius: calc(var(--rr-kart-kose) * 16 / 18);
+  padding: 18px;
+}
+.paketAd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.fiyat {
+  margin: 10px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.birim {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rr-soluk, #5a6073);
+}
+.kucuk {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--rr-soluk, #5a6073);
+}
+.liste {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.gruplar {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.grup {
+  border: 1px solid var(--rr-cizgi, #e3e6ef);
+  border-radius: calc(var(--rr-kart-kose) * 16 / 18);
+  padding: 16px 18px;
+}
+.grupAd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.satirlar {
+  margin: 10px 0 0;
+}
+.satir {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rr-cizgi, #e3e6ef);
+  font-size: 13.5px;
+}
+.satir dt {
+  min-width: 0;
+}
+.satir dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .paketler {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gruplar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .kutu1 {
+    padding: 20px 18px;
+  }
+}
