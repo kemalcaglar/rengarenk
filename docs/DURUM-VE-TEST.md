@@ -31,7 +31,7 @@ kararlar `docs/kapsam/01-urun-kapsami.md` (Karar 01–64), teknik tasarım `02-t
 | | |
 | --- | --- |
 | Aşama | Aşama 0–9'un kodu bitti (planda lansman 14 Ocak 2028; kod tarafı plandan çok önde) |
-| Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-910ec7c`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
+| Sunucu | AWS Frankfurt'ta kapalı test sunucusu `rengarenk-1` çalışıyor (`beta.rengarenksite.com`, yalnızca izinli IP adresleri; sürüm `test-442e2cf`). Açılıştan önce bu sunucu canlı olur (Karar 37) |
 | Sıradaki büyük adım | Yedek, izleme, sırların şifrelenmesi (SOPS) ve dış hesaplar. Açılış listesi: `docs/CANLIYA-GECIS.md` |
 | Bekleyen | Dış hesaplar ve sözleşmeler (WhatsApp/Meta, AWS ile KVKK standart sözleşmesi, Apple/Google Play, PayTR, e-Arşiv, EİDS, İYS kaydı, avukat, EEA; TSB izni gerekmedi) |
 | Testler | API 273, ortak paket 171, katalog 5 test (14 Aralık 2026: eski katalog testleri kodla birlikte kaldırıldı); hepsi geçiyor. Lint ve tür denetimi temiz |
@@ -314,6 +314,9 @@ engarenksite-tanitim.zip`)
 - Düzeltmeler (sahip bildirimi, aynı gün): etiketler görsellerle bire bir, "Kimden" kaldırıldı; karavanda Araç adımı
   kilitleniyordu (yıl orada isteniyordu), modelsiz markada seçici model sorusunda kalıyordu, yedek parçada Tercihler'de
   seçici yeniden açılıyordu. Yerel onay kuyruğundaki eski taslaklar `kategori:esitle --yenile` ile yenilendi.
+- Test sunucusuna aynı gün sahip talimatıyla kuruldu (`test-442e2cf`; EİDS göçü uygulandı, öncesinde yedek
+  `~/aktarim/surum-oncesi-442e2cf-20261225.dump`). Diğer ve arazi katalog dosyaları yüklendi, `kategori:esitle --yenile`
+  çalıştı ve bekleyen 10 kategori şeması sahibin talimatıyla Sahip adına onaylanıp yayına alındı (yerelde de 32 şema).
 - Mobil kategori ızgarası 14 kategori; "Satın almak / Kiralamak" seçimi yalnızca Kiralık açıkken görünür.
 - Test: konsolda Onay kuyruğundaki kategori şemalarını onayla; web ya da uygulamada Talep oluştur › Motosiklet › marka,
   model, yıl seç › Tercihler'de motosiklet tipi, vites, yakıt, motor hacmi, gücü… sorulur. Yedek Parça › Otomotiv

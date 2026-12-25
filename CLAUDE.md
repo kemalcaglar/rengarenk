@@ -839,7 +839,7 @@ pnpm format        # Biome ile biçimlendir
   altlar dahil). Karavanda katalog yok: marka elle yazılır, yıl Tercihler'de (`adimHatalari(..., secicili)`). Yalnızca
   markası olan araçta (kickscooter, bazı traktör markaları) model sütunu kendiliğinden geçilir ve `SUTUN_ALANI.model =
   'seri'` ile "Fark etmez" kalır. Var olan veritabanında `kategori:esitle` ağacı düzeltir, şemaları Sahip adına onaya
-  gönderir; `--yenile` Sahip adına bekleyen eski taslağın isteğini geri çekip güncel tanımı yeniden gönderir. Diğer dosyalarının adı `rengarenksite_diger_*`. Ayrıntı `docs/KATALOG-YENI.md`.
+  gönderir; `--yenile` Sahip adına bekleyen eski taslağın isteğini geri çekip güncel tanımı yeniden gönderir. Diğer dosyalarının adı `rengarenksite_diger_*`. Ayrıntı `docs/KATALOG-YENI.md`. Test sunucusunda `test-442e2cf` (25 Aralık 2026): diğer ve arazi dosyaları `~/katalog-verisi/`'de yüklü, şemalar yayında.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.
