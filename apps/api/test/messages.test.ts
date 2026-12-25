@@ -5,8 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
 import { EntitlementService } from '../src/entitlements/entitlement.service.js';
 import { RealtimeService } from '../src/messages/realtime.service.js';
-import { PortfolioService } from '../src/portfolio/portfolio.service.js';
-import { call, createTestApp, uyeOl } from './helpers.js';
+import { call, createTestApp, eidsDogrula, uyeOl } from './helpers.js';
 
 let app: NestFastifyApplication;
 let db: Db;
@@ -112,8 +111,9 @@ async function arac(
       headers: { authorization: `Bearer ${g.token}`, 'content-type': 'image/jpeg' },
     });
   }
+  await eidsDogrula(app, g.token, g.accountId);
   const s = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
-  await app.get(PortfolioService).processEids(id);
+  expect(s.body.durum).toBe('PUBLISHED');
   return { id, no: s.body.no as number };
 }
 

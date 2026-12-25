@@ -50,10 +50,10 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   },
   {
     key: 'kimlik',
-    ad: 'Kimlik ve telefon doğrulama kayıtları',
+    ad: 'Kimlik, e-Devlet (EİDS) ve telefon doğrulama kayıtları',
     dayanak: 'Motorlu Kara Taşıtları Ticareti Yön. m.22',
-    sure: '5 yıl',
-    sonra: 'Silinir',
+    sure: '5 yıl (e-Devlet kaydında geçerlilik bitiminden)',
+    sonra: 'Silinir; e-Devlet kaydında ad, soyad, telefon ve kullanıcı kodu silinir, satır kalır',
   },
   {
     key: 'islem',
@@ -107,6 +107,7 @@ export const DISPOSAL_KINDS = {
   fatura: '10 yılı dolan fatura bilgisi',
   islem: 'İşlem kaydında 2 yılı dolan IP adresi',
   eksik_arac: '1 yılı dolan eksik araç bildirimi',
+  eids_kimlik: '5 yılı dolan e-Devlet kimlik kaydı',
 } as const;
 export type DisposalKind = keyof typeof DISPOSAL_KINDS;
 export const DISPOSAL_KIND_KEYS = Object.keys(DISPOSAL_KINDS) as DisposalKind[];

@@ -152,6 +152,12 @@ export class RetentionService {
       select: { id: true, userId: true },
       take: PARTI,
     });
+    // e-Devlet kimlik kaydı (EİDS, m.22): geçerlilik bitiminden 5 yıl
+    const eidsKimlik = await this.db.eidsIdentity.findMany({
+      where: { purgedAt: null, expiresAt: { lt: once(RETENTION_DAYS.kimlik) } },
+      select: { id: true, userId: true },
+      take: PARTI,
+    });
     const kisiBekle = (u: string | null) => !!u && hold.kisiler.has(u);
 
     // İşlem kaydındaki IP adresleri: dönemi 2 yılı dolan anahtar (satıra dokunulmaz, anahtar silinir)
@@ -194,6 +200,10 @@ export class RetentionService {
         imha: eksikArac.filter((d) => !kisiBekle(d.userId)).map((d) => d.id),
         bekle: eksikArac.filter((d) => kisiBekle(d.userId)).length,
       },
+      eids_kimlik: {
+        imha: eidsKimlik.filter((d) => !kisiBekle(d.userId)).map((d) => d.id),
+        bekle: eidsKimlik.filter((d) => kisiBekle(d.userId)).length,
+      },
     };
   }
 
@@ -208,6 +218,7 @@ export class RetentionService {
       fatura: a.fatura.imha.length,
       islem: a.islem.sayi,
       eksik_arac: a.eksik_arac.imha.length,
+      eids_kimlik: a.eids_kimlik.imha.length,
     };
   }
 
@@ -360,6 +371,7 @@ export class RetentionService {
       fatura: 0,
       islem: 0,
       eksik_arac: 0,
+      eids_kimlik: 0,
     };
 
     if (a.sohbet.imha.length) {
@@ -415,6 +427,15 @@ export class RetentionService {
         await this.db.catalogMissingReport.updateMany({
           where: { id: { in: a.eksik_arac.imha } },
           data: { details: null, staffNote: null, userId: null, purgedAt: now },
+        })
+      ).count;
+    }
+
+    if (a.eids_kimlik.imha.length) {
+      imha.eids_kimlik = (
+        await this.db.eidsIdentity.updateMany({
+          where: { id: { in: a.eids_kimlik.imha } },
+          data: { userCode: null, firstName: null, lastName: null, phone: null, purgedAt: now },
         })
       ).count;
     }

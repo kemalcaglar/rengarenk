@@ -88,7 +88,6 @@ export type EventType =
   | 'galeri.deneme_bitiyor'
   | 'galeri.deneme_bitti'
   // Portföy (Karar 07, 17): EİDS işçide; yayın ve değişiklikler eşleştirmeye (Aşama 5)
-  | 'portfoy.eids_istendi'
   | 'portfoy.eids_reddedildi'
   | 'portfoy.yayinlandi'
   | 'portfoy.guncellendi'

@@ -14,6 +14,7 @@ import { ENV, type Env } from './config/env.js';
 import { ScheduledReportService } from './dashboard/scheduled-report.service.js';
 import { type Db, PRISMA } from './database/prisma.js';
 import { DemandService } from './demands/demand.service.js';
+import { EidsService } from './eids/eids.service.js';
 import { GalleryService } from './galleries/gallery.service.js';
 import { GalleryApplicationService } from './galleries/gallery-application.service.js';
 import { GarageService } from './garage/garage.service.js';
@@ -83,6 +84,7 @@ const uyarilar = app.get(StaffAlertService);
 const mesajGuvenligi = app.get(MessageSafety);
 const iys = app.get<IysProvider>(IYS);
 const garaj = app.get(GarageService);
+const eidsOturum = app.get(EidsService);
 await queue.start();
 
 await queue.consume<{ approvalId: string }>('onay.onaylandi', 'onay-yurut', async ({ approvalId }) => {
@@ -100,10 +102,8 @@ await queue.consume<{ applicationId: string }>(
   },
 );
 
-// EİDS (Karar 17): istek açılınca hemen sorulur; bekleyenler beş dakikada bir yeniden sorulur
-await queue.consume<{ vehicleId: string }>('portfoy.eids_istendi', 'portfoy-eids', async ({ vehicleId }) => {
-  await portfolio.processEids(vehicleId);
-});
+// EİDS (Karar 17): araç sorgusu artık anında yanıt verir; eski "istek aç, bekle" kuyruğu kaldırıldı
+await queue.retire('portfoy.eids_istendi', 'portfoy-eids');
 
 // Talep araması: talep olaylarında indeks güncellenir (Teknik tasarım §12)
 for (const event of [
@@ -393,10 +393,10 @@ while (!stopping) {
       const reminded = await demands.remindDue();
       if (passive || reminded) log.log(`talepler: ${passive} süresi doldu, ${reminded} hatırlatma`);
       // Galeri denemesi (Karar 12.5): bitişe 7/3/1 gün kala ve bitince olay
-      const eids = await portfolio.processEids();
-      if (eids) log.log(`EİDS: ${eids} araç sonuçlandı`);
-      // Garajım (Karar 60): onay bekleyen e-Devlet doğrulamaları
-      await garaj.bekleyenler();
+      // EİDS (Karar 17): ilan süresi dolan yayındaki araçlar yeniden sorulur, yetki yoksa yayından kalkar
+      const eids = await portfolio.eidsSuresi();
+      if (eids) log.log(`EİDS: ${eids} aracın ilan yetkisi sona erdi`);
+      await eidsOturum.temizle();
       const trials = await galleries.remindTrials();
       if (trials) log.log(`galeri denemesi: ${trials} hatırlatma`);
       // Ödemeler: bekleyen e-Arşiv faturaları yeniden denenir, süresi geçen ödenmemiş siparişler iptal sayılır
@@ -513,8 +513,10 @@ while (!stopping) {
       .gunluk()
       .then(
         (r) =>
-          (r.beklemede || r.hatirlatma) &&
-          log.log(`garaj: ${r.beklemede} beklemeye, ${r.hatirlatma} hatırlatma`),
+          (r.beklemede || r.hatirlatma || r.eidsDustu) &&
+          log.log(
+            `garaj: ${r.beklemede} beklemeye, ${r.hatirlatma} hatırlatma, ${r.eidsDustu} EİDS yetkisi sona erdi`,
+          ),
       )
       .catch((err: Error) => log.error(`garaj günlük: ${err.message}`));
     await bildirimOlaylari

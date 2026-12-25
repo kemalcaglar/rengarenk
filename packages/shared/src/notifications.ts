@@ -434,8 +434,8 @@ export const NOTIFY_TEMPLATES = {
     ad: 'Garaj: araç doğrulanamadı',
     konu: 'garaj',
     grup: 'garaj',
-    baslik: 'Aracın doğrulanamadı',
-    metin: '{{arac}} için e-Devlet onayı gelmedi: {{not}}',
+    baslik: 'Aracının e-Devlet doğrulaması düştü',
+    metin: '{{arac}}: {{not}}',
     url: '/garajim',
   },
   'eslesme.bulundu': {
@@ -720,11 +720,12 @@ export const NOTIFY_TEMPLATES = {
     ekip: true,
   },
   'portfoy.eids_reddedildi': {
-    ad: 'EİDS doğrulaması reddedildi',
+    ad: 'EİDS ilan yetkisi sona erdi',
     konu: 'galeri',
     grup: 'galeri',
-    baslik: 'Aracın EİDS doğrulamasından geçmedi',
-    metin: '{{arac}} alıcılara görünmüyor. Ayrıntı portföyünde.',
+    baslik: 'Aracının EİDS ilan yetkisi sona erdi',
+    metin:
+      '{{arac}} yayından kalktı. Araç sahibi e-Devlet’te yetkiyi uzatınca portföyünden yeniden yayına al.',
     url: '/galeri-paneli?bolum=portfoy',
     ekip: true,
   },

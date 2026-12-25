@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { tcknGecerli } from './gallery.js';
 import { COLOR_KEYS, damageSchema, FUEL_KEYS, GEAR_KEYS, normalizePlate } from './portfolio.js';
 
 /**
@@ -148,17 +147,13 @@ export const garageSettingsSchema = z
   })
   .strict();
 
-/** e-Devlet doğrulaması: plaka ve ruhsat sahibinin T.C. kimlik numarası */
+/** EİDS araç sorgusu: yalnızca plaka (kişi önce e-Devlet ile kimliğini doğrular; T.C. kimlik no alınmaz) */
 export const garageVerifySchema = z.object({
   plaka: z
     .string()
     .trim()
     .max(12)
     .refine((p) => normalizePlate(p) !== null, 'Plaka geçerli değil (ör. 34 ABC 123)'),
-  tckn: z
-    .string()
-    .trim()
-    .refine((t) => tcknGecerli(t), 'T.C. kimlik numarası geçerli değil'),
 });
 
 /** Garajdan talebe iletme (Karar 61) */

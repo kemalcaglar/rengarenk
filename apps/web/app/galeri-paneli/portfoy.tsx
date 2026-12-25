@@ -2,6 +2,7 @@
 
 import { BULK_COLUMNS } from '@rengarenk/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { EidsKimlikKutusu, useEidsKimlik } from '../../components/eids-kimlik';
 import { cx } from '../../lib/cx';
 import { API, ApiHatasi, binlik, erisim, istek, yenile } from '../../lib/istemci';
 import stil from './portfoy.module.css';
@@ -35,7 +36,7 @@ const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0', '#F3EFFF', '#FFF0EA']
 const EIDS: Record<string, [string, string, string]> = {
   APPROVED: ['Doğrulandı', '#E7FAF0', '#11683F'],
   PENDING: ['Bekliyor', '#FFF6DF', '#7A5300'],
-  REJECTED: ['Reddedildi', '#FDECEC', '#A3271F'],
+  REJECTED: ['Yetki yok', '#FDECEC', '#A3271F'],
 };
 
 /** Portföy listesi (GaleriPanel.dc.html › Portföy) */
@@ -55,6 +56,8 @@ export function Portfoy({
   const [l, setL] = useState<PortfoyListesi | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const base = `/gallery/${accountId}/portfolio`;
+  // Galerinin yetkilisi e-Devlet ile doğrulanır (EİDS Faz 1); araç sorguları bu kayıtla yapılır
+  const kimlik = useEidsKimlik(accountId);
   const yukle = useCallback(() => {
     istek<PortfoyListesi>(base)
       .then(setL)
@@ -78,8 +81,8 @@ export function Portfoy({
         <div>
           <h1 className={stil.baslik1}>Portföy</h1>
           <p className={stil.metin1}>
-            {l ? `${l.aktif} / ${l.sinir ?? 'sınırsız'} araç` : '…'} · Alıcılara yalnızca EİDS doğrulanmış
-            araçlar görünür
+            {l ? `${l.aktif} / ${l.sinir ?? 'sınırsız'} araç` : '…'} · Kara taşıtı, araç sahibi galerine
+            e-Devlet'te ilan yetkisi verdiyse yayına girer (EİDS)
           </p>
         </div>
         <div className={stil.kutu2}>
@@ -93,6 +96,7 @@ export function Portfoy({
           </button>
         </div>
       </div>
+      <EidsKimlikKutusu durum={kimlik.durum} hesap={accountId} hedef="/galeri-paneli?bolum=portfoy" />
       {hata ? (
         <p role="alert" className={stil.metin2}>
           {hata}

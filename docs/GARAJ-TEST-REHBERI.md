@@ -9,7 +9,7 @@ görüntüsüyle Claude'a söyle.
 | Parça | Test sunucusunda |
 | --- | --- |
 | Özellik anahtarı `garaj` | Açık (herkese). Konsol › Özellik anahtarları ve bakım'dan kapatılabilir; kapanınca menüden kaybolur, uçlar kapanır |
-| e-Devlet doğrulaması (EİDS) | **Sahte.** Sonucu plakanın son rakamı belirler: **0** reddedilir, **9** onay bekler (hiç sonuçlanmaz), diğerleri hemen onaylanır |
+| e-Devlet doğrulaması (EİDS) | **Sahte.** Önce kimlik: "e-Devlet ile doğrula" sahte e-Devlet sayfasını açar (`/gelistirme/eids`). Sonra plaka: son rakam **0** ise yetki yok, **9** ise "e-Devlet doğrulamasına şu an ulaşılamıyor", diğerleri hemen doğrulanır |
 | Ek garaj yeri ödemesi | Web'de sahte ödeme sayfası (kart istemez, para hareketi ve fatura yok). Mobilde mağaza ödemesi kapalı |
 | Bildirimler | Uygulama içi (zil) ve e-posta. Garaj bildirimleri WhatsApp'tan gitmez |
 | Hatırlatmalar | Her sabah 09.00'dan sonra bir kez çalışır (anında görülmez, bkz. bölüm 8) |
@@ -23,10 +23,9 @@ Canlıda EİDS erişimi Ticaret Bakanlığı'ndan gelene kadar `garaj` kapalı k
   - **A: Satıcı.** Garajına araç ekler, talebe iletir.
   - **B: Alıcı.** Talep açar; takas denemesinde kendi garajındaki aracı takasa koyar.
   - Üyelikte kod WhatsApp'tan gelir; numara WhatsApp'ta yoksa kod ekranda görünür.
-- [ ] **Deneme T.C. kimlik numarası:** `10000000146`. Gerçek bir kişinin numarası değildir ama biçimi geçerlidir.
-  Kendi ya da başkasının gerçek kimlik numarasını yazma.
-- [ ] **Deneme plakaları:** `34 TST 101` (onaylanır), `34 TST 100` (reddedilir), `34 TST 109` (bekler). Aynı plaka aynı
-  kişinin garajında iki kez doğrulanamaz.
+- [ ] **T.C. kimlik numarası sorulmaz.** Kimlik e-Devlet girişinden gelir (test sunucusunda sahte sayfa).
+- [ ] **Deneme plakaları:** `34 TST 101` (doğrulanır), `34 TST 100` (yetki yok), `34 TST 109` (Bakanlığa ulaşılamadı).
+  Aynı plaka aynı kişinin garajında iki kez doğrulanamaz.
 - [ ] **Fotoğraflar:** araç başına en az 4, en çok 20; JPG, PNG ya da WEBP, her biri en çok 8 MB. Plakanın göründüğü
   fotoğraf kullanma (otomatik bulanıklaştırma yok).
 - [ ] **İsteğe bağlı ekspertiz:** PDF ya da fotoğraf, en çok 10 MB.
@@ -56,12 +55,18 @@ Canlıda EİDS erişimi Ticaret Bakanlığı'ndan gelene kadar `garaj` kapalı k
 
 ## 5. e-Devlet doğrulaması (A)
 
-1. İlk aracın kartında **Doğrula**.
-2. Önce plakayı `34 TST 100` yaz, kimlik no `10000000146`. **Beklenen:** "Doğrulanamadı" ve neden.
-3. Yeniden dene: `34 TST 101`. **Beklenen:** hemen "e-Devlet ile doğrulandı" rozeti ve zilde "Aracın e-Devlet ile
-   doğrulandı" bildirimi.
-4. İkinci araçta `34 TST 109` dene. **Beklenen:** "e-Devlet onayı bekleniyor"; "Onay verdim, kontrol et" bekler kalır
-   (sahte EİDS 9'u hiç sonuçlandırmaz).
+1. İlk aracın kartında **e-Devlet ile doğrula**.
+2. Adımdaki **e-Devlet ile doğrula** düğmesi sahte e-Devlet sayfasını açar. Önce "Süresi dolmuş yetki kodu (TB-0002)"u
+   seç. **Beklenen:** "e-Devlet doğrulamasının süresi doldu; yeniden başlat" uyarısı; plaka alanı çıkmaz.
+3. Yeniden **e-Devlet ile doğrula** › "Giriş yap (doğrulama başarılı)". **Beklenen:** aynı adıma dönülür, "e-Devlet ile
+   doğrulandı · DENEME KULLANICI · … tarihine kadar geçerli" (bir yıl sonra); plaka alanı açılır. Mobilde sayfa uygulama içi
+   tarayıcıda açılır ve kendiliğinden kapanır.
+4. Plakayı `34 TST 100` yaz, **Plakayla doğrula**. **Beklenen:** "Doğrulanamadı" ve "e-Devlet'te ilan yetkisi
+   bulunamadı" açıklaması.
+5. Yeniden dene: `34 TST 101`. **Beklenen:** hemen "e-Devlet ile doğrulandı" rozeti, EİDS kaydındaki marka, model ve
+   yıl; zilde "Aracın e-Devlet ile doğrulandı" bildirimi. Bundan sonra aracın yılı değiştirilemez.
+6. İkinci araçta `34 TST 109` dene. **Beklenen:** "e-Devlet doğrulamasına şu an ulaşılamıyor" uyarısı; araç doğrulanmamış kalır,
+   sonra yeniden denenebilir.
 
 ## 6. Alıcı talep açar: "alıcı var" ve talip olanlar (B → A)
 
@@ -129,8 +134,8 @@ Mobilde ek garaj yeri mağaza ödemesiyle alınır; test sunucusunda mağaza öd
 - Fotoğraflarda plaka otomatik bulanıklaştırılmaz; kullanıcıya "Fotoğraflarda plakan görünmesin" denir.
 - Bildirim kanalları araç eklemede sorulmaz; Ayarlar'daki tercihler geçerlidir.
 - Web'de araç kaydı 2. adımın sonunda oluşur; mobilde 1. adımın sonunda.
-- e-Devlet adımında dış bağlantı yerine "e-Devlet'i aç" ve "Onay verdim, kontrol et" düğmeleri var (gerçek EİDS'in
-  akışı Bakanlığın belgesi gelince netleşecek).
+- e-Devlet kimliği hesap başına bir kez alınır ve bir yıl geçerlidir; süre dolunca "e-Devlet ile doğrula" yeniden çıkar
+  (ayrı hatırlatma bildirimi yok).
 - "Takaslı" süzgeci eski "takasa açığım" taleplerini de getirir.
 
 ## 13. Sorun olursa

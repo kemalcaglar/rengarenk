@@ -28,6 +28,11 @@ export function loggingModule() {
           '*.code',
           '*.refreshToken',
           '*.accessToken',
+          // e-Devlet (EİDS): yetki kodu, oturum jetonu ve kullanıcı kodu
+          '*.yetkiKodu',
+          '*.kullaniciKodu',
+          '*.userCode',
+          '*.token',
         ],
         censor: '[gizli]',
       },

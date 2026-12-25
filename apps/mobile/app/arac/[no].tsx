@@ -40,6 +40,9 @@ interface Arac {
   aciklama: string | null;
   fiyat: number;
   dogrulamalar: string[];
+  eids: { marka: string | null; model: string | null; yil: string | null } | null;
+  /** Aynı aracın başka galerilerdeki ilanları (Bakanlık esası; plaka gösterilmez) */
+  digerIlanlar?: { no: number; galeri: string | null; galeriSlug: string | null; fiyat: number }[];
 }
 
 const DURUM_AD: Record<string, string> = {
@@ -349,6 +352,22 @@ export default function AracEkrani() {
               </T>
             </View>
 
+            {arac.digerIlanlar?.length ? (
+              <View style={{ ...kart, marginTop: 10, marginHorizontal: 12, padding: 14 }}>
+                <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 6 }}>Bu aracın diğer ilanları</T>
+                {arac.digerIlanlar.map((d) => (
+                  <T
+                    key={d.no}
+                    accessibilityRole="link"
+                    onPress={() => router.push(`/arac/${d.no}`)}
+                    style={{ paddingVertical: 6, fontSize: 13, fontWeight: '700', color: colors.link }}
+                  >
+                    {d.galeri ?? 'Galeri'} · {new Intl.NumberFormat('tr-TR').format(d.fiyat)} TL
+                  </T>
+                ))}
+              </View>
+            ) : null}
+
             {arac.aciklama ? (
               <View style={{ ...kart, marginTop: 10, marginHorizontal: 12, padding: 14 }}>
                 <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 6 }}>Galerinin açıklaması</T>
@@ -363,6 +382,11 @@ export default function AracEkrani() {
                   ✓ {d}
                 </T>
               ))}
+              {arac.eids ? (
+                <T style={{ marginBottom: 6, fontSize: 12, color: colors.muted, lineHeight: 17 }}>
+                  EİDS kaydı: {[arac.eids.marka, arac.eids.model, arac.eids.yil].filter(Boolean).join(' · ')}
+                </T>
+              ) : null}
               <T
                 style={{
                   marginTop: 4,

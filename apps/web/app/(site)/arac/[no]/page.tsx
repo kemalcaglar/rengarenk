@@ -34,6 +34,10 @@ interface Arac {
   fiyat: number;
   yayin: string;
   dogrulamalar: string[];
+  /** EİDS'ten gelen, değiştirilemeyen marka, ticari ad ve model yılı (yönetmelik m.21/1-a) */
+  eids: { marka: string | null; model: string | null; yil: string | null } | null;
+  /** Aynı aracın başka galerilerdeki ilanları (Bakanlık esası; plaka gösterilmez) */
+  digerIlanlar: { no: number; galeri: string | null; galeriSlug: string | null; fiyat: number }[];
 }
 
 async function al(no: string): Promise<Arac | null> {
@@ -210,7 +214,26 @@ export default async function AracSayfasi({ params }: { params: Promise<{ no: st
                 <li key={d}>✓ {d}</li>
               ))}
             </ul>
+            {a.eids ? (
+              <p className={stil.metin18}>
+                EİDS kaydı: {[a.eids.marka, a.eids.model, a.eids.yil].filter(Boolean).join(' · ')}
+              </p>
+            ) : null}
           </section>
+          {a.digerIlanlar?.length ? (
+            <section className={stil.kutu19}>
+              <h2 className={stil.baslik4}>Bu aracın diğer ilanları</h2>
+              <ul className={stil.liste1}>
+                {a.digerIlanlar.map((d) => (
+                  <li key={d.no}>
+                    <Link href={`/arac/${d.no}`} className={stil.bag2}>
+                      {d.galeri ?? 'Galeri'} · {binlik(d.fiyat)} TL
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <section className={stil.kutu20}>
             <strong className={stil.metin19}>Güvenli alışveriş</strong>
             Aracı görmeden kapora veya ön ödeme gönderme. Ödemeyi noterde satış sırasında yap.

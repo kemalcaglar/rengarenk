@@ -14,6 +14,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { EidsKimlikKutusu, useEidsKimlik } from '../../../../components/eids-kimlik';
 import { Anahtar, tl, YerPenceresi } from '../../../../components/garaj';
 import { FotoBuyutucu, FotoCerceve, KucukFoto } from '../../../../components/garaj-foto';
 import { KatalogSecici } from '../../../../components/katalog-secici';
@@ -32,7 +33,7 @@ const BASLIK: [string, string][] = [
   ['Aracının durumu', 'Talep sahipleri iletilen kartta bunları görür.'],
   ['Fotoğraf ve ekspertiz', 'İlettiğin kişi aracını bu fotoğraflarla görür.'],
   ['Fiyat ve bildirim', 'Beklediğin fiyatı ve ne zaman haber vereceğimizi seç.'],
-  ['e-Devlet ile doğrula', 'Aracın gerçekten senin olduğunu Ticaret Bakanlığı üzerinden doğrularız.'],
+  ['e-Devlet ile doğrula', 'Aracın ilanı için yetkin olduğunu Ticaret Bakanlığı üzerinden doğrularız.'],
 ];
 const KATEGORI: Record<(typeof GARAGE_CATEGORIES)[number], [string, string]> = {
   otomobil: ['Otomobil', '#5B8CFF'],
@@ -139,7 +140,6 @@ export default function AracEkle() {
   const [yer, setYer] = useState(false);
   const [talip, setTalip] = useState<Talipler | null>(null);
   const [plaka, setPlaka] = useState('');
-  const [tckn, setTckn] = useState('');
   const [sonra, setSonra] = useState(false);
   const [raporTarihi, setRaporTarihi] = useState('');
   /** Büyütülen fotoğrafın sırası (aynı sayfada tam ekran, yeni sekme yok) */
@@ -249,20 +249,22 @@ export default function AracEkle() {
       if (son) setD(son);
     });
 
+  // e-Devlet kimlik doğrulaması (EİDS Faz 1): bir kez, bir yıl geçerli; sonra plakayla anında sorgu
+  const kimlik = useEidsKimlik(null, Boolean(giris) && adim === 5);
   const dogrula = () =>
     calis('dogrula', async () => {
       if (!id) return;
-      setD(await istek<GarajArac>(`/garaj/${id}/dogrula`, { method: 'POST', body: { plaka, tckn } }));
-      setTckn('');
-    });
-  const kontrol = () =>
-    calis('kontrol', async () => {
-      if (!id) return;
-      setD(await istek<GarajArac>(`/garaj/${id}/dogrula/kontrol`, { method: 'POST' }));
+      try {
+        setD(await istek<GarajArac>(`/garaj/${id}/dogrula`, { method: 'POST', body: { plaka } }));
+      } catch (e) {
+        // Kişinin e-Devlet kaydı bitmiş ya da Bakanlık reddetmiş: kutu yeniden "doğrula"yı gösterir
+        if (e instanceof ApiHatasi && e.body.code === 'eids_kimlik') await kimlik.yenile();
+        throw e;
+      }
     });
 
   const e = d?.dogrulama;
-  const sonuc = adim === 5 && (sonra || e === 'BEKLIYOR' || e === 'DOGRULANDI');
+  const sonuc = adim === 5 && (sonra || e === 'DOGRULANDI');
   const fotoSinir = o?.fotoSinir ?? { min: 4, max: 20 };
   const fotolar = d?.fotolar ?? [];
   const parcaSay = Object.values(v.hasar.parcalar).filter((x) => x && x !== 'orijinal').length;
@@ -282,13 +284,11 @@ export default function AracEkle() {
       'e-Devlet',
       e === 'DOGRULANDI'
         ? 'Doğrulandı'
-        : e === 'BEKLIYOR'
-          ? 'Onay bekleniyor'
-          : e === 'REDDEDILDI'
-            ? 'Doğrulanamadı'
-            : id
-              ? 'Taslak'
-              : 'Henüz değil',
+        : e === 'REDDEDILDI'
+          ? 'Doğrulanamadı'
+          : id
+            ? 'Taslak'
+            : 'Henüz değil',
       e === 'DOGRULANDI' ? '#11683F' : e ? '#7A5300' : '#5A6073',
     ],
   ];
@@ -781,46 +781,40 @@ export default function AracEkle() {
 
           {adim === 5 && !sonuc ? (
             <>
-              {e === 'REDDEDILDI' ? (
-                <p className={stil.hata}>
-                  Doğrulanamadı{d?.eidsNot ? `: ${d.eidsNot}` : ''}. Bilgileri kontrol edip yeniden dene.
-                </p>
+              {e === 'REDDEDILDI' && d?.eidsNot ? <p className={stil.hata}>{d.eidsNot}</p> : null}
+              <EidsKimlikKutusu
+                durum={kimlik.durum}
+                hedef={id ? `/garajim/ekle?id=${id}&adim=5` : '/garajim'}
+              />
+              {kimlik.durum?.gecerli ? (
+                <div className={stil.izgara}>
+                  <Alan id="g-plaka" ad="Plaka">
+                    <input
+                      id="g-plaka"
+                      placeholder="34 ABC 123"
+                      value={plaka}
+                      autoComplete="off"
+                      onChange={(x) => setPlaka(x.target.value.toLocaleUpperCase('tr-TR'))}
+                      className={stil.girdi}
+                    />
+                    <span className={stil.ipucu}>
+                      Senin, eşinin ya da 1.–2. derece yakınının aracı olabilir; araç senin adına değilse
+                      sahibi e-Devlet'te sana ilan yetkisi vermeli.
+                    </span>
+                  </Alan>
+                </div>
               ) : null}
-              <div className={stil.izgara}>
-                <Alan id="g-plaka" ad="Plaka">
-                  <input
-                    id="g-plaka"
-                    placeholder="34 ABC 123"
-                    value={plaka}
-                    autoComplete="off"
-                    onChange={(x) => setPlaka(x.target.value.toLocaleUpperCase('tr-TR'))}
-                    className={stil.girdi}
-                  />
-                </Alan>
-                <Alan id="g-tckn" ad="T.C. kimlik numaran">
-                  <input
-                    id="g-tckn"
-                    inputMode="numeric"
-                    maxLength={11}
-                    autoComplete="off"
-                    value={tckn}
-                    onChange={(x) => setTckn(x.target.value.replace(/\D/g, ''))}
-                    className={stil.girdi}
-                  />
-                  <span className={stil.ipucu}>Ruhsatta sahip olarak sen yazılı olmalısın.</span>
-                </Alan>
-              </div>
               <ol className={stil.yol}>
                 {[
                   [
-                    'İsteği biz açarız',
-                    "Plaka ve kimlik numaranla Ticaret Bakanlığı'nın ilan doğrulama sistemine (EİDS).",
+                    "e-Devlet'e bir kez girersin",
+                    'Kimliğini Ticaret Bakanlığı doğrular; bir yıl geçerlidir.',
                   ],
                   [
-                    "e-Devlet'te onaylarsın",
-                    '"İlan Doğrulama" ekranında Rengarenksite\'nin isteğine onay ver.',
+                    'Plakayı yazarsın',
+                    'Bakanlığın ilan doğrulama sistemi (EİDS) ilan yetkini anında söyler.',
                   ],
-                  ['Garajına döner', 'Aracın "doğrulandı" olur; iletebilir ve takasa koyabilirsin.'],
+                  ['Garajında doğrulanır', 'Aracın "doğrulandı" olur; iletebilir ve takasa koyabilirsin.'],
                 ].map(([b, a], i) => (
                   <li key={b} className={stil.yolAdim}>
                     <span className={stil.yolNo}>{i + 1}</span>
@@ -831,8 +825,8 @@ export default function AracEkle() {
               </ol>
               <div className={stil.bilgi}>
                 <span>
-                  Plakan ve kimlik numaran şifreli saklanır, hiçbir ekranda ve kartta gösterilmez; yalnızca
-                  doğrulama için kullanılır. Karar gelince kimlik numaran silinir.{' '}
+                  Plakan şifreli saklanır, hiçbir ekranda ve kartta gösterilmez; yalnızca e-Devlet sorgusu
+                  için kullanılır ve araç garajından çıkınca silinir. T.C. kimlik numaran bize gelmez.{' '}
                   <Link href="/kvkk" className={stil.bag}>
                     Aydınlatma metni
                   </Link>
@@ -841,11 +835,11 @@ export default function AracEkle() {
               <div className={stil.dugmeler}>
                 <button
                   type="button"
-                  disabled={mesgul === 'dogrula' || !plaka || tckn.length !== 11}
+                  disabled={mesgul === 'dogrula' || !plaka || !kimlik.durum?.gecerli}
                   onClick={dogrula}
                   className={stil.birincil}
                 >
-                  {mesgul === 'dogrula' ? 'Gönderiliyor…' : "e-Devlet'e gönder ve onayla"}
+                  {mesgul === 'dogrula' ? 'Sorgulanıyor…' : 'Plakayla doğrula'}
                 </button>
                 <button type="button" onClick={() => setSonra(true)} className={stil.ikincil}>
                   Sonra doğrula
@@ -865,23 +859,20 @@ export default function AracEkle() {
                 style={{ background: e === 'DOGRULANDI' ? '#E7FAF0' : '#FFF6DF' }}
                 aria-hidden="true"
               >
-                {e === 'DOGRULANDI' ? '✓' : e === 'BEKLIYOR' ? '…' : '•'}
+                {e === 'DOGRULANDI' ? '✓' : '•'}
               </span>
               {e === 'DOGRULANDI' ? (
                 <>
                   <h2 className={stil.sonucBaslik}>Aracın garajında, e-Devlet ile doğrulandı</h2>
+                  {d?.eids ? (
+                    <p className={stil.sonucMetin}>
+                      EİDS kaydı: {[d.eids.marka, d.eids.model, d.eids.yil].filter(Boolean).join(' · ')}
+                    </p>
+                  ) : null}
                   <p className={stil.sonucMetin}>
                     {talip?.sayi
                       ? `Aracına uyan ${talip.sayi} talep var. Uygun olanlara aracını garajından iletebilirsin.`
                       : 'Aracına uyan bir talep açıldığında haber veririz.'}
-                  </p>
-                </>
-              ) : e === 'BEKLIYOR' ? (
-                <>
-                  <h2 className={stil.sonucBaslik}>e-Devlet onayın bekleniyor</h2>
-                  <p className={stil.sonucMetin}>
-                    {d?.eidsNot ??
-                      'e-Devlet\'te onay verdiysen birkaç dakika içinde garajında "doğrulandı" görünür. Bu sayfayı kapatabilirsin; sonuç gelince haber veririz.'}
                   </p>
                 </>
               ) : (
@@ -894,27 +885,7 @@ export default function AracEkle() {
                 </>
               )}
               <div className={stil.dugmeler}>
-                {e === 'BEKLIYOR' ? (
-                  <button
-                    type="button"
-                    disabled={mesgul === 'kontrol'}
-                    onClick={kontrol}
-                    className={stil.birincil}
-                  >
-                    Onay verdim, kontrol et
-                  </button>
-                ) : null}
-                {e === 'BEKLIYOR' ? (
-                  <a
-                    href="https://www.turkiye.gov.tr"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={stil.ikincil}
-                  >
-                    e-Devlet'i aç
-                  </a>
-                ) : null}
-                <Link href="/garajim" className={e === 'BEKLIYOR' ? stil.metinDugme : stil.birincil}>
+                <Link href="/garajim" className={stil.birincil}>
                   {e === 'DOGRULANDI' ? 'Talip olanları gör' : 'Garajıma dön'}
                 </Link>
               </div>

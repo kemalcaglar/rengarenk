@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Banner } from '../components/banner';
 import { BirYildiz } from '../components/bir-yildiz';
+import { EidsKimlikKutusu, useEidsKimlik } from '../components/eids-kimlik';
 import { IlkMesaj } from '../components/ilk-mesaj';
 import { T } from '../components/t';
 import { API } from '../lib/api';
@@ -186,6 +187,7 @@ export default function GaleriPaneli() {
     }
   }
 
+  const eids = useEidsKimlik(p?.accountId ?? null, !!p);
   const deneme = p?.paket.key === 'deneme';
 
   function eslesmeAc() {
@@ -558,6 +560,7 @@ export default function GaleriPaneli() {
 
         {p && gorunum === 'portfoy' ? (
           <>
+            <EidsKimlikKutusu durum={eids.durum} hesap={p.accountId} yenile={eids.yenile} />
             <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 13, color: '#3A4052' }}>
               <T style={{ fontSize: 13, fontWeight: '800' }}>
                 {portfoy?.aktif ?? 0} / {portfoy?.sinir ?? '∞'}

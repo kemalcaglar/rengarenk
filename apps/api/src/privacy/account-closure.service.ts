@@ -203,8 +203,6 @@ export class AccountClosureService {
         data: {
           plateSealed: null,
           plateHash: null,
-          tcknSealed: null,
-          eidsReference: null,
           il: '',
           ilce: null,
           description: null,
@@ -242,6 +240,13 @@ export class AccountClosureService {
       await tx.supportTicket.updateMany({ where: { userId }, data: { email: null, agentDraft: null } });
       // Eksik araç bildirimi: serbest not kişisel veri taşıyabilir; marka, model ve yıl katalog için kalır
       await tx.catalogMissingReport.updateMany({ where: { userId }, data: { details: null } });
+      // e-Devlet kimlik kaydı (EİDS, yönetmelik m.22): kullanılamaz olur; ad, soyad, telefon ve kullanıcı kodu yasal
+      // süre (geçerlilik bitiminden 5 yıl) saklanır, sonra periyodik imhada silinir. Yarım oturumlar silinir.
+      await tx.eidsIdentity.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now, revokeReason: 'hesap_kapandi' },
+      });
+      await tx.eidsSession.deleteMany({ where: { userId } });
       await tx.dataExport.updateMany({
         where: { userId, status: { in: ['hazirlaniyor', 'hazir'] } },
         data: { status: 'suresi_doldu' },

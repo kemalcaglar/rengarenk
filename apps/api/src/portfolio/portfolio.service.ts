@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -36,10 +37,11 @@ import {
 import { AuditService } from '../audit/audit.service.js';
 import { sniff } from '../common/files.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
+import { EidsService, yetkiYokMetni } from '../eids/eids.service.js';
+import { type AracSonucu, yilOku } from '../eids/eids-provider.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { PricingService } from '../pricing/pricing.service.js';
 import { STORAGE, type Storage } from '../storage/storage.service.js';
-import { EidsFactory, type EidsProvider } from './eids.js';
 import { PHOTO_HASH_DISTANCE, photoHash } from './photo-hash.js';
 import { vehicleNames } from './vehicle-names.js';
 
@@ -63,8 +65,10 @@ export interface Ctx {
 }
 
 /**
- * Galeri portföyü (Karar 07, 17, 20). Araç taslak olarak eklenir; fotoğraf ve kurallar tamamlanınca "Kaydet ve EİDS'e
- * gönder" ile EİDS'e gider, ruhsat sahibi onaylayınca yayına girer ve alıcılara görünür. Satılan araç hemen kalkar.
+ * Galeri portföyü (Karar 07, 17, 20). Araç taslak olarak eklenir; fotoğraf ve kurallar tamamlanınca "Kaydet ve
+ * yayınla" ile EİDS'e sorulur (galerinin yetkilisi önce e-Devlet ile doğrulanır): araç sahibi galeriye e-Devlet'te
+ * yetki verdiyse araç anında yayına girer, EİDS'in marka, ticari ad ve model yılı ilanda değiştirilemez. Satılan araç
+ * hemen kalkar.
  */
 /** Galeriye gösterilen not: konsoldan kaldırıldıysa gerekçe, değilse durum notu (EİDS vb.) */
 const yonetimNotu = (v: {
@@ -78,18 +82,16 @@ const yonetimNotu = (v: {
 
 @Injectable()
 export class PortfolioService {
-  private readonly eids: EidsProvider;
+  private readonly log = new Logger(PortfolioService.name);
 
   constructor(
     @Inject(PRISMA) private readonly db: Db,
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
-    eids: EidsFactory,
+    private readonly eids: EidsService,
     private readonly pricing: PricingService,
-  ) {
-    this.eids = eids.create();
-  }
+  ) {}
 
   // ── Bağlam ve yetki ───────────────────────────────────────────
 
@@ -252,6 +254,17 @@ export class PortfolioService {
     const cols = this.columns(d);
     const plakaDegisti = (cols.plate ?? null) !== v.plate;
     const yeniden = plakaDegisti && ['PUBLISHED', 'PASSIVE', 'PENDING_EIDS'].includes(v.status);
+    // EİDS'ten gelen model yılı değiştirilemez (yönetmelik m.21/1-a); plaka değişirse yeni araç yeniden sorulur
+    const eidsYil = !plakaDegisti ? yilOku(v.eidsYear) : null;
+    if (eidsYil && d.yil !== eidsYil)
+      throw new UnprocessableEntityException(`Model yılı EİDS kaydından gelir (${eidsYil}); değiştirilemez`);
+    let sorgu: Extract<AracSonucu, { durum: 'yetkili' }> | null = null;
+    if (yeniden && cols.plate && eidsRequired(cat.root)) {
+      const r = await this.sorgula(c, v.no, cols.plate as string, d);
+      if (r.durum !== 'yetkili')
+        throw new UnprocessableEntityException(`Yeni plaka kaydedilmedi. ${yetkiYokMetni(true)}`);
+      sorgu = r;
+    }
     if (v.status !== 'DRAFT' && v.status !== 'REJECTED') {
       const engel = portfolioRules(d, { rootSlug: cat.root, ekspertizTarihi: v.reportDate }).find(
         (r) => r.engel,
@@ -264,16 +277,10 @@ export class PortfolioService {
         data: {
           ...cols,
           categoryId: cat.id,
-          ...(yeniden
-            ? {
-                status: 'PENDING_EIDS',
-                publishedAt: null,
-                statusNote: 'Plaka değişti; EİDS onayı yeniden isteniyor',
-              }
-            : {}),
+          ...(sorgu ? this.eidsKolonlari(sorgu) : {}),
         },
       });
-      if (yeniden) await this.openEids(tx, id, cols.plate as string);
+      if (sorgu) await this.eidsKaydi(tx, id, cols.plate as string, sorgu);
       await this.audit.record(
         {
           actorType: 'USER',
@@ -448,14 +455,54 @@ export class PortfolioService {
     };
   }
 
-  private async openEids(tx: Tx, vehicleId: string, plate: string) {
-    await tx.eidsCheck.create({ data: { id: uuidv7(), vehicleId, provider: this.eids.ad, plate } });
-    await this.outbox.add(tx, 'portfoy.eids_istendi', { vehicleId });
+  /**
+   * EİDS araç sorgusu (Faz 2) galerinin e-Devlet kaydıyla. Kimlik yoksa ya da yenilenmesi gerekiyorsa 409
+   * (`code: eids_kimlik`; panel "e-Devlet ile doğrula"yı gösterir), Bakanlığa ulaşılamazsa 503.
+   */
+  private async sorgula(
+    c: Ctx,
+    no: bigint,
+    plaka: string,
+    d: { marka?: string; seri?: string; markaAd?: string; modelAd?: string; yil: number },
+  ) {
+    const ipucu = { marka: d.markaAd ?? d.marka ?? null, model: d.modelAd ?? d.seri ?? null, yil: d.yil };
+    const r = await this.eids.aracSorgula(c.accountId, plaka, String(no), ipucu);
+    if (r.durum === 'kimlik') throw new ConflictException({ code: 'eids_kimlik', message: r.mesaj });
+    return r;
+  }
+
+  private eidsKolonlari(r: Extract<AracSonucu, { durum: 'yetkili' }>) {
+    const yil = yilOku(r.modelYili);
+    return {
+      eidsMake: r.marka || null,
+      eidsModel: r.ticariAd || null,
+      eidsYear: r.modelYili || null,
+      eidsUntil: r.ilanSuresi,
+      eidsVerifiedAt: new Date(),
+      ...(yil ? { year: yil } : {}),
+    };
+  }
+
+  /** Her sorgu bir satır (uyum kaydı) */
+  private async eidsKaydi(tx: Tx, vehicleId: string, plate: string, r: AracSonucu) {
+    await tx.eidsCheck.create({
+      data: {
+        id: uuidv7(),
+        vehicleId,
+        provider: this.eids.saglayici.ad,
+        plate,
+        status: r.durum === 'yetkili' ? 'APPROVED' : 'REJECTED',
+        note: r.durum === 'yetkili' ? null : (r.kod ?? r.mesaj).slice(0, 300),
+        attempts: 1,
+        decidedAt: new Date(),
+      },
+    });
   }
 
   /**
-   * "Kaydet ve EİDS'e gönder": kurallar (engel olanlar), en az 6 fotoğraf, plaka ve şasi. EİDS gerekmeyen
-   * kategoride (deniz, hava, kiralık) araç doğrudan yayına girer.
+   * "Kaydet ve yayınla": kurallar (engel olanlar), en az 6 fotoğraf ve plaka; EİDS'e anında sorulur. Yetki varsa araç
+   * yayına girer, yoksa "yayınlanamadı" olur ve galeriye araç sahibinden e-Devlet'te yetki istemesi söylenir. EİDS
+   * gerekmeyen kategoride (deniz, hava, kiralık) araç doğrudan yayına girer.
    */
   async submit(c: Ctx, id: string, ip?: string) {
     const v = await this.own(c, id);
@@ -473,14 +520,13 @@ export class PortfolioService {
     if (fotolar < PHOTO_MIN)
       throw new UnprocessableEntityException(`En az ${PHOTO_MIN} fotoğraf yükle (şu an ${fotolar})`);
     const eids = eidsRequired(root);
-    if (eids && (!v.plate || !v.chassisTail)) {
-      throw new UnprocessableEntityException(
-        'EİDS doğrulaması için plaka ve şasi numarasının son 6 hanesi gerekir',
-      );
-    }
+    if (eids && !v.plate) throw new UnprocessableEntityException('EİDS doğrulaması için plaka gerekir');
+    // Aynı araç başka galeride de ilanda olabilir (Bakanlık esası; ilanlar birbirini gösterir), galerinin kendi
+    // portföyünde iki kez olamaz
     const ayni = v.plate
       ? await this.db.portfolioVehicle.findFirst({
           where: {
+            accountId: c.accountId,
             plate: v.plate,
             id: { not: id },
             status: { in: ['PENDING_EIDS', 'PUBLISHED', 'PASSIVE'] },
@@ -488,14 +534,28 @@ export class PortfolioService {
           select: { id: true },
         })
       : null;
-    if (ayni) throw new ConflictException('Bu plakayla açık bir ilan zaten var');
+    if (ayni) throw new ConflictException('Bu plakayla portföyünde açık bir ilan zaten var');
+    const ad = eids ? (await this.names([v]))(v) : null;
+    const sorgu = eids
+      ? await this.sorgula(c, v.no, v.plate as string, {
+          marka: v.makeKey ?? undefined,
+          seri: v.seriesKey ?? undefined,
+          markaAd: ad?.marka ?? undefined,
+          modelAd: ad?.seri ?? undefined,
+          yil: v.year,
+        })
+      : null;
     await this.db.$transaction(async (tx) => {
-      if (eids) {
+      if (sorgu) {
+        const ok = sorgu.durum === 'yetkili';
         await tx.portfolioVehicle.update({
           where: { id },
-          data: { status: 'PENDING_EIDS', statusNote: null },
+          data: ok
+            ? { status: 'PUBLISHED', publishedAt: new Date(), statusNote: null, ...this.eidsKolonlari(sorgu) }
+            : { status: 'REJECTED', statusNote: yetkiYokMetni(true) },
         });
-        await this.openEids(tx, id, v.plate as string);
+        await this.eidsKaydi(tx, id, v.plate as string, sorgu);
+        if (ok) await this.outbox.add(tx, 'portfoy.yayinlandi', { vehicleId: id });
       } else {
         await tx.portfolioVehicle.update({
           where: { id },
@@ -507,7 +567,7 @@ export class PortfolioService {
         {
           actorType: 'USER',
           actorId: c.userId,
-          action: eids ? 'portfoy_eidse_gonderildi' : 'portfoy_yayinlandi',
+          action: !sorgu || sorgu.durum === 'yetkili' ? 'portfoy_yayinlandi' : 'portfoy_eids_reddedildi',
           entityType: 'portfolio_vehicle',
           entityId: id,
           ip,
@@ -531,7 +591,7 @@ export class PortfolioService {
     );
   }
 
-  /** Pasif araç yeniden yayına: son EİDS onayı geçerliyse doğrudan, değilse yeniden doğrulama */
+  /** Pasif araç yeniden yayına: EİDS ilan süresi sürüyorsa doğrudan, dolduysa yeniden sorgu */
   async activate(c: Ctx, id: string, ip?: string) {
     const v = await this.own(c, id);
     if (v.status !== 'PASSIVE') throw new ConflictException('Yalnızca pasif araç yeniden yayına alınır');
@@ -545,10 +605,17 @@ export class PortfolioService {
         'Araç Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yaz',
       );
     }
+    let eidsVeri = {};
+    if (v.plate && (await this.eidsGerekli(v.categoryId)) && !(v.eidsUntil && v.eidsUntil > new Date())) {
+      const r = await this.sorgula(c, v.no, v.plate, { yil: v.year });
+      await this.db.$transaction((tx) => this.eidsKaydi(tx, v.id, v.plate as string, r));
+      if (r.durum !== 'yetkili') throw new UnprocessableEntityException(yetkiYokMetni(true));
+      eidsVeri = this.eidsKolonlari(r);
+    }
     return this.change(
       c,
       v,
-      { status: 'PUBLISHED', passiveAt: null, publishedAt: new Date() },
+      { status: 'PUBLISHED', passiveAt: null, publishedAt: new Date(), statusNote: null, ...eidsVeri },
       'portfoy_yayinlandi',
       'portfoy.yayinlandi',
       ip,
@@ -590,73 +657,68 @@ export class PortfolioService {
     return this.detail(c, v.id);
   }
 
-  // ── EİDS (işçi) ───────────────────────────────────────────────
+  // ── EİDS ilan süresi (işçi) ───────────────────────────────────
 
-  /** Bekleyen EİDS isteklerini sağlayıcıya sorar; onaylanan araç yayına girer, reddedilen geri döner. */
-  async processEids(vehicleId?: string) {
-    const rows = await this.db.eidsCheck.findMany({
-      where: { status: 'PENDING', ...(vehicleId ? { vehicleId } : {}) },
-      include: { vehicle: { include: { account: { include: { gallery: { select: { taxNo: true } } } } } } },
-      orderBy: { requestedAt: 'asc' },
+  private async eidsGerekli(categoryId: string) {
+    const cat = await this.db.category.findUniqueOrThrow({
+      where: { id: categoryId },
+      include: { parent: { select: { slug: true } } },
+    });
+    return eidsRequired(cat.parent?.slug ?? cat.slug);
+  }
+
+  /**
+   * EİDS'in ilan süresi dolan yayındaki araçlar yeniden sorulur (Bakanlık esası: yetkinin bittiği tarihte sorgu,
+   * olumsuzsa ilan yayından kalkar). Yetki sürüyorsa yeni süre yazılır; değilse araç pasife düşer ve galeriye bildirim
+   * gider. Bakanlığa ulaşılamazsa bir sonraki turda yeniden denenir.
+   */
+  async eidsSuresi(now = new Date()) {
+    if (!this.eids.acik) return 0;
+    const vs = await this.db.portfolioVehicle.findMany({
+      where: { status: 'PUBLISHED', eidsUntil: { lt: now } },
       take: 100,
     });
-    let n = 0;
-    for (const ch of rows) {
-      // Araç bu arada değiştiyse (plaka, satış) eski istek kapanır
-      if (ch.vehicle.status !== 'PENDING_EIDS' || ch.vehicle.plate !== ch.plate) {
-        await this.db.eidsCheck.update({
-          where: { id: ch.id },
-          data: { status: 'REJECTED', note: 'Araç değişti', decidedAt: new Date() },
-        });
-        continue;
-      }
+    let kalkti = 0;
+    for (const v of vs) {
       try {
-        let ref = ch.reference;
-        if (!ref) {
-          ref = await this.eids.request({
-            plate: ch.plate,
-            chassisTail: ch.vehicle.chassisTail,
-            taxNo: ch.vehicle.account.gallery?.taxNo ?? '',
-          });
-          await this.db.eidsCheck.update({
-            where: { id: ch.id },
-            data: { reference: ref, attempts: { increment: 1 } },
-          });
-          if (!ref) continue;
-        }
-        const r = await this.eids.status(ref);
-        if (r.sonuc === 'bekliyor') continue;
-        const ok = r.sonuc === 'onaylandi';
+        const r = v.plate
+          ? await this.eids.aracSorgula(v.accountId, v.plate, String(v.no), { yil: v.year })
+          : ({ durum: 'yetkisiz', kod: null, mesaj: 'Plaka yok' } as const);
         await this.db.$transaction(async (tx) => {
-          await tx.eidsCheck.update({
-            where: { id: ch.id },
-            data: { status: ok ? 'APPROVED' : 'REJECTED', note: r.not ?? null, decidedAt: new Date() },
-          });
+          if (v.plate) await this.eidsKaydi(tx, v.id, v.plate, r);
+          if (r.durum === 'yetkili') {
+            await tx.portfolioVehicle.update({ where: { id: v.id }, data: this.eidsKolonlari(r) });
+            return;
+          }
           await tx.portfolioVehicle.update({
-            where: { id: ch.vehicleId },
-            data: ok
-              ? { status: 'PUBLISHED', publishedAt: new Date(), statusNote: null }
-              : { status: 'REJECTED', statusNote: r.not ?? 'EİDS onayı alınamadı' },
+            where: { id: v.id },
+            data: {
+              status: 'PASSIVE',
+              passiveAt: now,
+              statusNote:
+                r.durum === 'kimlik'
+                  ? 'Galerinin e-Devlet doğrulamasının süresi doldu; yeniden doğrulayıp aracı yeniden yayına al'
+                  : 'EİDS ilan yetkisinin süresi doldu; araç sahibi e-Devlet’te yetkiyi uzatınca yeniden yayına al',
+            },
           });
           await this.audit.record(
             {
               actorType: 'SYSTEM',
-              action: ok ? 'portfoy_eids_onaylandi' : 'portfoy_eids_reddedildi',
+              action: 'portfoy_eids_suresi_doldu',
               entityType: 'portfolio_vehicle',
-              entityId: ch.vehicleId,
+              entityId: v.id,
             },
             tx,
           );
-          await this.outbox.add(tx, ok ? 'portfoy.yayinlandi' : 'portfoy.eids_reddedildi', {
-            vehicleId: ch.vehicleId,
-          });
+          await this.outbox.add(tx, 'portfoy.kalkti', { vehicleId: v.id });
+          await this.outbox.add(tx, 'portfoy.eids_reddedildi', { vehicleId: v.id });
         });
-        n++;
-      } catch {
-        await this.db.eidsCheck.update({ where: { id: ch.id }, data: { attempts: { increment: 1 } } });
+        if (r.durum !== 'yetkili') kalkti++;
+      } catch (e) {
+        this.log.warn(`EİDS süresi ${v.id}: ${(e as Error).message}`);
       }
     }
-    return n;
+    return kalkti;
   }
 
   // ── Görünümler ────────────────────────────────────────────────
@@ -742,6 +804,16 @@ export class PortfolioService {
       kaldirildi: !!v.staffRemovedAt,
       eids: v.eidsChecks[0] ? { durum: v.eidsChecks[0].status, not: v.eidsChecks[0].note } : null,
       eidsGerekli: eidsRequired(root),
+      /** EİDS'ten gelen, ilanda değiştirilemeyen bilgiler (yönetmelik m.21/1-a) */
+      eidsBilgi: v.eidsVerifiedAt
+        ? {
+            marka: v.eidsMake,
+            model: v.eidsModel,
+            yil: v.eidsYear,
+            bitis: v.eidsUntil,
+            zaman: v.eidsVerifiedAt,
+          }
+        : null,
       veri: {
         kategori: v.category.slug,
         marka: v.makeKey ?? undefined,
@@ -903,6 +975,20 @@ export class PortfolioService {
     const gen = gecerliKasa(v.generationKey) ?? null;
     const hasar = v.damage as unknown as Damage;
     const temsilci = await this.contactOf(v);
+    // Aynı aracın başka galerilerdeki ilanları (Bakanlık esası): fiyat ve bağlantı; plaka gösterilmez
+    const digerleri = v.plate
+      ? await this.db.portfolioVehicle.findMany({
+          where: {
+            plate: v.plate,
+            id: { not: v.id },
+            status: 'PUBLISHED',
+            account: { status: 'ACTIVE' },
+          },
+          include: { account: { include: { gallery: { select: { displayName: true, slug: true } } } } },
+          orderBy: { priceTl: 'asc' },
+          take: 20,
+        })
+      : [];
     return {
       no: Number(v.no),
       ad: n.ad,
@@ -956,8 +1042,16 @@ export class PortfolioService {
       aciklama: v.description,
       fiyat: Number(v.priceTl),
       yayin: v.publishedAt,
+      /** "EİDS'den yetki doğrulaması yapıldı" ve EİDS'in değiştirilemeyen bilgileri */
+      eids: v.eidsVerifiedAt ? { marka: v.eidsMake, model: v.eidsModel, yil: v.eidsYear } : null,
+      digerIlanlar: digerleri.map((d) => ({
+        no: Number(d.no),
+        galeri: d.account.gallery?.displayName ?? null,
+        galeriSlug: d.account.gallery?.slug ?? null,
+        fiyat: Number(d.priceTl),
+      })),
       dogrulamalar: [
-        eidsRequired(v.category.slug) ? 'İlan, ruhsat sahibinin EİDS onayıyla yayında.' : null,
+        v.eidsVerifiedAt ? "EİDS'den yetki doğrulaması yapıldı." : null,
         g.authorityNo
           ? 'Galerinin yetki belgesi Bakanlık sisteminden doğrulandı.'
           : 'Galerinin ticari belgeleri Rengarenksite tarafından incelendi.',

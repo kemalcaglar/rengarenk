@@ -83,22 +83,26 @@ T.C. kimlik numarasını biz hiç görmeyiz ve istemeyiz. e-Devlet doğrular; bi
 
 ---
 
-## 4. Bugünkü kodla farklar (erişim gelince değişecek)
+## 4. Kodda nasıl yapıldı (25 Aralık 2026)
 
-Bugünkü kod EİDS'i "plakayı gönder, araç sahibi e-Devlet'te onaylasın, sonucu bekle" diye varsayıyor
-(`apps/api/src/portfolio/eids.ts`). Gerçek sistem böyle değil. Değişecekler:
+Eski "istek aç, araç sahibi onaylasın, bekle" kodu (`apps/api/src/portfolio/eids.ts`) silindi; gerçek akış yazıldı.
+Bakanlıktan servis kullanıcı adı ve şifresi gelene kadar test sunucusunda sahte sağlayıcı (`EIDS_PROVIDER=fake`) çalışır.
 
-| Konu | Bugün | Gerçek EİDS ile |
-|---|---|---|
-| Garaj aracı | Plaka **ve T.C. kimlik no** alınır, sonuç beklenir | Kişi bir kez e-Devlet'e girer, plaka sorgusu anında yanıt verir. **T.C. kimlik no artık alınmaz** (gereksiz kişisel veri); `tcknSealed` kalkar |
-| Garajda kimin aracı | Karar 60: "aracın sahibi kendisi olmalı" | Kendisinin, eşinin ya da 1.–2. derece kan hısımının aracı (sahip kararı, 9 Aralık 2026). Arayüz metinlerinde "ruhsat sahibi onayladı" yerine "e-Devlet ile doğrulandı" yazılır |
-| Galeri aracı | Plaka ve vergi no ile istek açılır, işçi beş dakikada bir sorar | Galerinin yetkilisi bir kez e-Devlet'le doğrulanır (vergi no ile; kullanıcı kodu saklanır). Araç eklenince anında sorgu. Yetki yoksa galeriye "araç sahibinden e-Devlet'te yetki iste" yönlendirmesi |
-| Araç bilgisi | Galerinin seçtiği katalog bilgisi | Marka, ticari ad, model yılı EİDS'ten gelir ve değiştirilemez; katalog seçimi bunlara uymalı |
-| İlan süresi | Bizim yayın süremiz | EİDS'in `ilanSuresi` gelince ilan kalkar; yenilemede yeniden sorgu |
-| İlanda işaret | Yok | "EİDS'den yetki doğrulaması yapıldı" ibaresi |
-| Aynı araç birden çok galeride | Gösterilmiyor | Diğer ilanların fiyatı ve bağlantısı gösterilir (plaka özetiyle eşleşir; plaka hiç görünmez) |
-| Kimlik (m.22/b) | Telefonla üyelik, kimlik doğrulama yok | İlan veren herkes (galeri yetkilisi, garaj kullanıcısı) Faz 1'den geçer; yılda bir yenilenir; ad, soyad, telefon ve kullanıcı kodu 5 yıl saklanır (`/// @pii`) |
-| Dönüş sayfası | Yok | Web `/eids/donus`; mobilde e-Devlet tarayıcıda açılır, dönüşten sonra uygulamaya geçilir |
+| Konu | Nasıl |
+|---|---|
+| Sağlayıcı | `apps/api/src/eids/eids-provider.ts`: `BakanlikEids` (Faz 1 `GetKullaniciKodu`, Faz 2 `EidsAracApi`, Basic Auth, 20 sn zaman aşımı, hata kodları), `FakeEids`, `NoEids` |
+| Faz 1 (kimlik) | "e-Devlet ile doğrula" → API `eids_sessions` satırı açar (yalnızca jeton özeti saklanır) → web `/eids/baslat` jetonu `rr_eids` çerezine koyar ve Bakanlığın giriş sayfasına yönlendirir → Bakanlık `/eids/donus?yetkiKodu=…` adresine döner → API kullanıcı kodunu alır, `eids_identities`'e yazar. Mobilde e-Devlet uygulama içi tarayıcıda açılır, sonuç `rengarenk://eids` ile uygulamaya döner |
+| Kimlik kaydı | Ad, soyad, telefon, kullanıcı kodu, vergi no (galeride); 1 yıl geçerli, süresi dolunca yeniden doğrulanır. Süresi dolduktan 5 yıl sonra kişisel alanlar imha edilir (imha kalemi `eids_kimlik`); hesap kapanınca kayıt geçersiz olur ama saklama süresince durur |
+| Telefon biçimi | Bakanlığa "5XXXXXXXXX" (10 hane, başında 0 ve +90 yok) gider. **Belgede örnek yok; ilk gerçek denemede kontrol edilecek** |
+| Galeri | Yalnızca galeri sahibi ya da yöneticisi doğrulamayı başlatır (vergi no galerininki); satış çalışanı durumu görür. Araç gönderilince anında sorgu: yetki varsa hemen yayında, yoksa "Yetki yok" ve galeriye "araç sahibinden e-Devlet'te yetki iste" yönlendirmesi |
+| Garaj | Yalnızca plaka sorulur, T.C. kimlik no alınmaz (sütun göçle kaldırıldı). Anında sonuç: doğrulandı ya da reddedildi |
+| Araç bilgisi | Marka, ticari ad, model yılı EİDS'ten gelir ve saklanır; model yılı değiştirilemez (422) |
+| İlan süresi | `ilanSuresi` dolunca işçi galeri ilanını pasife alır, garaj aracının doğrulamasını düşürür; yeniden yayına alırken yeniden sorgu |
+| İlanda işaret | "EİDS'den yetki doğrulaması yapıldı" ve EİDS kaydı (web ve mobil araç sayfası) |
+| Aynı araç birden çok galeride | Araç sayfasında "Bu aracın diğer ilanları" (galeri ve fiyat; plaka özetiyle eşleşir, plaka görünmez) |
+| Hatalar | Kimlik geçersizse (`ERR-200`, `ERR-400`) kayıt düşürülür ve yeniden doğrulama istenir; Bakanlığa ulaşılamazsa 503 ve araç taslakta kalır |
+| Ayarlar | `EIDS_PROVIDER` (none / bakanlik / fake; fake yalnızca `KAPALI_TEST=1`), `EIDS_FIRMA_KODU`, `EIDS_KULLANICI`, `EIDS_SIFRE`, isteğe bağlı `EIDS_API` (varsayılan `https://ws.gtb.gov.tr:8443`) ve `EIDS_OTURUM` (varsayılan `https://eids.ticaret.gov.tr/oturum`) |
+| Sahte sağlayıcı | Giriş sayfası `/gelistirme/eids`. Plaka 0 ile biterse yetki yok, 9 ile biterse Bakanlığa ulaşılamadı; diğerlerinde yetkili, ilan süresi 90 gün |
 
 Sunucunun IP adresi sabittir: Lightsail statik IP `rengarenk-ip` = 63.184.9.173, `rengarenk-1`'e bağlı (9 Aralık 2026'da
 kontrol edildi). Test ve canlı aynı sunucu olduğu için tek IP bildirilir. Sunucu taşınırsa ya da IP değişirse
@@ -144,18 +148,19 @@ Bakanlığa yeni adres bildirilmeden EİDS çalışmaz.
 5. [ ] **Avukata sor:** talep açan alıcı ve garaj aracını talebe ileten bireysel kapsamda mı; EİDS'ten gelen ad,
    soyad ve kullanıcı kodu için aydınlatma metni (5 yıl saklama).
 
-### Claude (belgeler gelince; yaklaşık 3 gün)
+### Claude (25 Aralık 2026'da yapıldı; yalnızca gerçek anahtarla deneme kaldı)
 
-1. [ ] `EidsProvider` yeni akışa göre: Faz 1 (yönlendirme, dönüş, `GetKullaniciKodu`), Faz 2 (anında araç sorgusu),
+1. [x] `EidsProvider` yeni akışa göre: Faz 1 (yönlendirme, dönüş, `GetKullaniciKodu`), Faz 2 (anında araç sorgusu),
    sağlık kontrolü, hata kodları. Sahte sağlayıcı da aynı akışla (test ve kapalı test).
-2. [ ] Kimlik kaydı tablosu (kullanıcı kodu, ad, soyad, telefon, doğrulama tarihi; 5 yıl; yılda bir yenileme
-   hatırlatması).
-3. [ ] Web `/eids/donus`, mobil dönüş; "e-Devlet ile doğrula" düğmesi galeri panelinde ve Garajım'da.
-4. [ ] Garajdan T.C. kimlik no alanının kaldırılması (göç; eski şifreli değerler silinir, sahibe sorularak).
-5. [ ] Portföy: anında sorgu, yetki yoksa yönlendirme, EİDS'ten gelen marka / ticari ad / model yılı kilidi,
+2. [x] Kimlik kaydı tablosu (kullanıcı kodu, ad, soyad, telefon, doğrulama tarihi; 5 yıl). Yılda bir yenileme için
+   ayrı hatırlatma bildirimi yok: süre dolunca "e-Devlet ile doğrula" düğmesi yeniden çıkar.
+3. [x] Web `/eids/donus`, mobil dönüş; "e-Devlet ile doğrula" düğmesi galeri panelinde ve Garajım'da.
+4. [x] Garajdan T.C. kimlik no alanının kaldırılması (göç `20261225000068_eids_gercek`; sütunla birlikte eski şifreli
+   değerler silinir, test sunucusuna kurulum sahibe sorularak).
+5. [x] Portföy: anında sorgu, yetki yoksa yönlendirme, EİDS'ten gelen marka / ticari ad / model yılı kilidi,
    `ilanSuresi` ile otomatik kaldırma, yenilemede yeniden sorgu, "EİDS'den yetki doğrulaması yapıldı" ibaresi, aynı
    araçtaki diğer ilanlar.
-6. [ ] Testler, `GARAJ-TEST-REHBERI.md` ve `GALERI-TEST-REHBERI.md` güncellemesi.
+6. [x] Testler (`test/eids.test.ts`), `GARAJ-TEST-REHBERI.md` ve `GALERI-TEST-REHBERI.md` güncellemesi.
 
 ### Deneme ve açılış
 

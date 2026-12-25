@@ -27,7 +27,7 @@ import { girdiStil, kartStil, ParcaSecimi, Secici } from '../components/talep/or
 import { API } from '../lib/api';
 import { useKatalogVar } from '../lib/katalog';
 import { useKategoriler } from '../lib/kategoriler';
-import { useOturum } from '../lib/oturum';
+import { IstekHatasi, useOturum } from '../lib/oturum';
 
 interface Detay {
   id: string;
@@ -37,6 +37,8 @@ interface Detay {
   durumAd: string;
   not: string | null;
   eidsGerekli: boolean;
+  /** EİDS'ten gelen, ilanda değiştirilemeyen bilgiler */
+  eidsBilgi: { marka: string | null; model: string | null; yil: string | null; bitis: string | null } | null;
   veri: PortfolioVehicleInput & { hasar: Damage };
   fotolar: { id: string; url: string }[];
   ekspertiz: { ad: string; tarih: string } | null;
@@ -398,9 +400,20 @@ export default function GaleriArac() {
           </View>
           {eidsYok ? null : (
             <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted }}>
-              Plaka EİDS ilan yetkilendirmesi için kullanılır; alıcılara gösterilmez.
+              Plaka EİDS ilan yetkisi sorgusu için kullanılır; alıcılara gösterilmez. Araç sahibi galerine
+              e-Devlet'te ilan yetkisi verdiyse araç hemen yayına girer.
             </T>
           )}
+          {d?.eidsBilgi ? (
+            <T style={{ marginTop: 8, fontSize: 12, color: '#11683F', fontWeight: '700' }}>
+              EİDS'den yetki doğrulaması yapıldı ·{' '}
+              {[d.eidsBilgi.marka, d.eidsBilgi.model, d.eidsBilgi.yil].filter(Boolean).join(' · ')} (marka,
+              ticari ad ve model yılı EİDS kaydından gelir, değiştirilemez)
+              {d.eidsBilgi.bitis
+                ? ` · yetki ${new Date(d.eidsBilgi.bitis).toLocaleDateString('tr-TR')} tarihine kadar`
+                : ''}
+            </T>
+          ) : null}
           <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: Boolean(v.fiyatBeyani) }}
@@ -589,11 +602,21 @@ export default function GaleriArac() {
               calis('gonder', async () => {
                 const x = await kaydet();
                 if (!x) return;
-                const s = await istek<Detay>(`${base}/${x.id}/submit`, { method: 'POST' });
-                Alert.alert(
-                  s.durum === 'PUBLISHED' ? 'Araç yayında' : "EİDS'e gönderildi",
-                  s.durum === 'PUBLISHED' ? undefined : 'Ruhsat sahibi onaylayınca alıcılara görünür.',
-                );
+                let s: Detay;
+                try {
+                  s = await istek<Detay>(`${base}/${x.id}/submit`, { method: 'POST' });
+                } catch (e) {
+                  if (e instanceof IstekHatasi && e.body.code === 'eids_kimlik')
+                    throw new Error(
+                      'Önce galerini e-Devlet ile doğrula: Portföy sayfasının üstündeki “e-Devlet ile doğrula” düğmesi. Araç taslak olarak kaydedildi.',
+                    );
+                  throw e;
+                }
+                if (s.durum !== 'PUBLISHED') {
+                  setD(s);
+                  throw new Error(s.not ?? 'Araç yayına alınamadı.');
+                }
+                Alert.alert('Araç yayında', "EİDS'den yetki doğrulaması yapıldı.");
                 router.back();
               })
             }
@@ -605,9 +628,7 @@ export default function GaleriArac() {
               alignItems: 'center',
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800' }}>
-              {eidsYok ? 'Kaydet ve yayınla' : "Kaydet ve EİDS'e gönder"}
-            </T>
+            <T style={{ fontSize: 15, fontWeight: '800' }}>Kaydet ve yayınla</T>
           </Pressable>
         )}
       </View>

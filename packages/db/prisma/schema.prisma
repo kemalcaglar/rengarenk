@@ -117,6 +117,8 @@ model User {
   specReports         CatalogSpecReport[]
   missingReports      CatalogMissingReport[]
   iysRecords          IysRecord[]
+  eidsIdentities      EidsIdentity[]
+  eidsSessions        EidsSession[]
 
   garageVehicles GarageVehicle[]
 
@@ -147,6 +149,8 @@ model Account {
   followers           GalleryFollow[]
   sellerStats         SellerStats?
   blockedBy           UserBlock[]
+  eidsIdentities      EidsIdentity[]
+  eidsSessions        EidsSession[]
 
   @@map("accounts")
 }
@@ -1481,6 +1485,13 @@ model PortfolioVehicle {
   reportKey         String?         @map("report_key")
   reportName        String?         @map("report_name")
   reportDate        DateTime?       @map("report_date") @db.Date
+  /// EİDS'ten gelen marka, ticari ad ve model yılı: ilanda değiştirilemez (yönetmelik m.21/1-a)
+  eidsMake          String?         @map("eids_make")
+  eidsModel         String?         @map("eids_model")
+  eidsYear          String?         @map("eids_year")
+  /// EİDS'in ilan süresi (araç sahibinin verdiği yetkinin sonu): bu tarihte yeniden sorulur, yetki yoksa ilan kalkar
+  eidsUntil         DateTime?       @map("eids_until") @db.Timestamptz(3)
+  eidsVerifiedAt    DateTime?       @map("eids_verified_at") @db.Timestamptz(3)
   publishedAt       DateTime?       @map("published_at") @db.Timestamptz(3)
   passiveAt         DateTime?       @map("passive_at") @db.Timestamptz(3)
   soldAt            DateTime?       @map("sold_at") @db.Timestamptz(3)
@@ -1527,7 +1538,8 @@ enum EidsStatus {
   REJECTED
 }
 
-/// EİDS (Elektronik İlan Doğrulama Sistemi) isteği: ruhsat sahibinin ilan onayı. İşçi sağlayıcıya sorar.
+/// EİDS (Elektronik İlan Doğrulama Sistemi) araç sorgusu: galerinin araç için yetkisi (Faz 2). Sorgu anında yanıt verir;
+/// her sorgu bir satır (yayına alma, plaka değişikliği, ilan süresi dolunca yeniden sorgu).
 model EidsCheck {
   id          String     @id @db.Uuid
   vehicleId   String     @map("vehicle_id") @db.Uuid
@@ -3387,16 +3399,19 @@ model GarageVehicle {
   il                String
   /// @pii
   ilce              String?
-  /// @pii Plaka (şifreli; yalnızca EİDS isteği)
+  /// @pii Plaka (şifreli; EİDS sorgusu ve ilan süresi dolunca yeniden sorgu için, araç çıkınca silinir)
   plateSealed       String?      @map("plate_sealed")
   /// @pii Plakanın anahtarlı özeti (aynı plaka garajda iki kez doğrulanmasın)
   plateHash         String?      @map("plate_hash")
-  /// @pii T.C. kimlik numarası (şifreli; yalnızca EİDS isteği)
-  tcknSealed        String?      @map("tckn_sealed")
   verify            GarageVerify @default(TASLAK)
   eidsProvider      String?      @map("eids_provider")
-  eidsReference     String?      @map("eids_reference")
   eidsNote          String?      @map("eids_note")
+  /// EİDS'ten gelen marka, ticari ad ve model yılı (değiştirilemez)
+  eidsMake          String?      @map("eids_make")
+  eidsModel         String?      @map("eids_model")
+  eidsYear          String?      @map("eids_year")
+  /// EİDS'in ilan süresi: bu tarihte yeniden sorulur
+  eidsUntil         DateTime?    @map("eids_until") @db.Timestamptz(3)
   verifyRequestedAt DateTime?    @map("verify_requested_at") @db.Timestamptz(3)
   verifiedAt        DateTime?    @map("verified_at") @db.Timestamptz(3)
   status            GarageStatus @default(AKTIF)
@@ -3496,4 +3511,70 @@ model GarageReminder {
 
   @@unique([ref, kind, dueDate, daysBefore])
   @@map("garage_reminders")
+}
+
+// ── e-Devlet kimlik doğrulaması (EİDS Faz 1; yönetmelik m.22/b) ───────
+
+/// İlan veren kişinin e-Devlet doğrulaması (EİDS Faz 1). Bireysel hesapta kişi kendisi, galeride yetkilisi vergi
+/// numarasıyla doğrulanır; EİDS kullanıcı kodu araç sorgusunda (Faz 2) kullanılır. Bir yıl geçerlidir, sonra yeniden
+/// doğrulanır. Ad, soyad, telefon ve kullanıcı kodu geçerlilik bitiminden 5 yıl saklanır (m.22), sonra imhada silinir;
+/// satır kalır. Hesap kapanınca kayıt iptal edilir ama yasal süre boyunca saklanır.
+model EidsIdentity {
+  id           String    @id @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  /// Bireysel ya da galeri hesabı
+  accountId    String    @map("account_id") @db.Uuid
+  /// Galeride vergi numarası; bireyselde boş
+  taxNo        String?   @map("tax_no")
+  /// @pii EİDS kullanıcı kodu (GUID)
+  userCode     String?   @map("user_code")
+  /// @pii e-Devlet'teki ad
+  firstName    String?   @map("first_name")
+  /// @pii e-Devlet'teki soyad
+  lastName     String?   @map("last_name")
+  /// @pii Doğrulamada gönderilen, kodla doğrulanmış telefon
+  phone        String?
+  provider     String
+  verifiedAt   DateTime  @map("verified_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Yeniden doğrulama, hesap kapanışı ya da EİDS'in "kullanıcı kodu hatalı" yanıtı
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason String?   @map("revoke_reason")
+  /// Periyodik imha: kişisel alanlar silindi
+  purgedAt     DateTime? @map("purged_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, revokedAt, expiresAt])
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("eids_identities")
+}
+
+/// e-Devlet doğrulama oturumu: kullanıcı "e-Devlet ile doğrula"ya basınca açılır, Bakanlığın dönüşüyle kapanır
+/// (15 dakika). Bakanlığın adresi durum değeri taşımadığı için dönüş, tarayıcı çerezindeki jetonla bu satıra bağlanır.
+model EidsSession {
+  id        String    @id @db.Uuid
+  /// Jetonun SHA-256 özeti (jeton yalnızca tarayıcı çerezinde)
+  tokenHash String    @unique @map("token_hash")
+  userId    String    @map("user_id") @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  /// web | mobil
+  platform  String
+  /// Web'de dönülecek sayfa
+  target    String?
+  /// bekliyor | tamam | hata
+  status    String    @default("bekliyor")
+  note      String?
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  doneAt    DateTime? @map("done_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("eids_sessions")
 }

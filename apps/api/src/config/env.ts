@@ -18,10 +18,18 @@ const schema = z.object({
    */
   GALLERY_VERIFY_PROVIDER: z.enum(['none', 'fake']).default('none'),
   /**
-   * EİDS (Karar 17, m.22/ç): portföy aracının ruhsat sahibi onayı. none: bağlantı yok, araç doğrulama bekler ve
-   * alıcılara görünmez. fake: geliştirme ve test; canlıda yalnızca KAPALI_TEST=1.
+   * EİDS (Karar 17, 60; m.22): e-Devlet kimlik doğrulaması ve aracın ilan yetkisi (`apps/api/src/eids/`). none:
+   * bağlantı yok, doğrulama açılmaz ve EİDS gereken ilan yayına giremez. bakanlik: Ticaret Bakanlığı (firma kodu,
+   * Basic Auth kullanıcı adı ve şifre; sunucunun IP'si Bakanlıkta kayıtlı). fake: geliştirme ve test (e-Devlet yerine
+   * web'de benzetim sayfası); canlıda yalnızca KAPALI_TEST=1.
    */
-  EIDS_PROVIDER: z.enum(['none', 'fake']).default('none'),
+  EIDS_PROVIDER: z.enum(['none', 'bakanlik', 'fake']).default('none'),
+  /** Bakanlığın verdiği firma kodu (GUID) */
+  EIDS_FIRMA_KODU: z.string().optional(),
+  EIDS_KULLANICI: z.string().optional(),
+  EIDS_SIFRE: z.string().optional(),
+  EIDS_API: z.string().url().default('https://ws.gtb.gov.tr:8443'),
+  EIDS_OTURUM: z.string().url().default('https://eids.ticaret.gov.tr/oturum'),
   /**
    * Web ödemesi (Karar 12.7): none ödeme kapalı (iyzico sözleşmesi gelene kadar canlı), iyzico gerçek ödeme formu
    * (8 Aralık 2026 sahip kararı: PayTR başvuruyu kabul etmedi), paytr eski bağdaştırıcı, fake geliştirme ve test için kendi
@@ -282,6 +290,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Ortam değişkenleri geçersiz:\n${lines}`);
   }
   const e = parsed.data;
+  if (e.EIDS_PROVIDER === 'bakanlik' && (!e.EIDS_FIRMA_KODU || !e.EIDS_KULLANICI || !e.EIDS_SIFRE))
+    throw new Error('Bakanlık EİDS için EIDS_FIRMA_KODU, EIDS_KULLANICI ve EIDS_SIFRE gerekli');
   if (e.EARSIV_PROVIDER === 'nilvera') {
     if (!e.NILVERA_API_KEY || !e.NILVERA_EARSIV_SERI || !e.NILVERA_EFATURA_SERI)
       throw new Error('Nilvera için NILVERA_API_KEY, NILVERA_EARSIV_SERI ve NILVERA_EFATURA_SERI gerekli');

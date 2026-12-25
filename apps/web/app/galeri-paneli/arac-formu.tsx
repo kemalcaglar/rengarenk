@@ -19,7 +19,7 @@ import { KatalogSecici } from '../../components/katalog-secici';
 import { type BoyaDegeri, BoyaSemasi } from '../../components/sihirbaz/boya';
 import { useKatalogVar } from '../../components/sihirbaz/katalog';
 import { cx } from '../../lib/cx';
-import { API, dosyaYukle, istek } from '../../lib/istemci';
+import { API, ApiHatasi, dosyaYukle, istek } from '../../lib/istemci';
 import stil from './arac-formu.module.css';
 
 export interface AracDetay {
@@ -31,6 +31,8 @@ export interface AracDetay {
   not: string | null;
   eids: { durum: string; not: string | null } | null;
   eidsGerekli: boolean;
+  /** EİDS'ten gelen, ilanda değiştirilemeyen bilgiler */
+  eidsBilgi: { marka: string | null; model: string | null; yil: string | null; bitis: string | null } | null;
   veri: PortfolioVehicleInput & { hasar: Damage };
   fotolar: { id: string; url: string }[];
   ekspertiz: { ad: string; tarih: string } | null;
@@ -163,8 +165,18 @@ export function AracFormu({
           ? `${d.durumAd}${d.not ? ` · ${d.not}` : ''} · Portföy no ${d.no}`
           : d?.eidsGerekli === false || katalogsuz || kok === 'kiralik'
             ? 'Araç, kaydedilip gönderilince alıcılara görünür.'
-            : 'Araç, kaydedildikten sonra EİDS doğrulamasına gönderilir; doğrulanınca alıcılara görünür ve eşleşmeye girer.'}
+            : "Araç kaydedilip yayınlanırken EİDS'e sorulur: araç sahibi galerine e-Devlet'te ilan yetkisi verdiyse hemen alıcılara görünür ve eşleşmeye girer."}
       </p>
+      {d?.eidsBilgi ? (
+        <p className={stil.metin1}>
+          EİDS'den yetki doğrulaması yapıldı ·{' '}
+          {[d.eidsBilgi.marka, d.eidsBilgi.model, d.eidsBilgi.yil].filter(Boolean).join(' · ')} (marka, ticari
+          ad ve model yılı EİDS kaydından gelir, değiştirilemez)
+          {d.eidsBilgi.bitis
+            ? ` · yetki ${new Date(d.eidsBilgi.bitis).toLocaleDateString('tr-TR')} tarihine kadar`
+            : ''}
+        </p>
+      ) : null}
       {hata ? (
         <p role="alert" className={stil.metin2}>
           {hata}
@@ -632,19 +644,25 @@ export function AracFormu({
                 calis('gonder', async () => {
                   const x = await kaydet();
                   if (!x) return;
-                  const s = await istek<AracDetay>(`${base}/${x.id}/submit`, { method: 'POST' });
-                  bitti(
-                    s.durum === 'PUBLISHED'
-                      ? 'Araç yayında.'
-                      : 'Araç EİDS doğrulamasına gönderildi; ruhsat sahibi onaylayınca yayına girer.',
-                  );
+                  let s: AracDetay;
+                  try {
+                    s = await istek<AracDetay>(`${base}/${x.id}/submit`, { method: 'POST' });
+                  } catch (e) {
+                    if (e instanceof ApiHatasi && e.body.code === 'eids_kimlik')
+                      throw new Error(
+                        'Önce galerini e-Devlet ile doğrula: Portföy sayfasının üstündeki “e-Devlet ile doğrula” düğmesi. Araç taslak olarak kaydedildi.',
+                      );
+                    throw e;
+                  }
+                  if (s.durum === 'PUBLISHED') bitti('Araç yayında.');
+                  else setD(s);
                 })
               }
               className={stil.dugme6}
             >
               {d?.eidsGerekli === false || katalogsuz || kok === 'kiralik'
                 ? 'Kaydet ve yayınla'
-                : "Kaydet ve EİDS'e gönder"}
+                : 'Kaydet ve yayınla'}
             </button>
           ) : null}
         </div>

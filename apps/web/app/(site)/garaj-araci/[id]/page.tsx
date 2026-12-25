@@ -36,6 +36,8 @@ interface Sayfa {
   ilce: string | null;
   ozet: string;
   dogrulandi: boolean;
+  /** EİDS'ten gelen, değiştirilemeyen bilgiler */
+  eids: { marka: string | null; model: string | null; yil: string | null } | null;
   satista: boolean;
   durum: 'AKTIF' | 'BEKLEMEDE' | 'CIKARILDI' | null;
   dogrulama: 'TASLAK' | 'BEKLIYOR' | 'DOGRULANDI' | 'REDDEDILDI' | null;
@@ -349,8 +351,13 @@ export default function GarajAraci() {
           ) : null}
 
           <p className={stil.dipNot}>
-            Plaka ve ruhsat bilgisi paylaşılmaz. Araç e-Devlet ile doğrulandıysa ruhsat sahibi ilanı
-            onaylamıştır.
+            Plaka ve ruhsat bilgisi paylaşılmaz.
+            {a.dogrulandi ? " EİDS'den yetki doğrulaması yapıldı" : ''}
+            {a.dogrulandi && a.eids
+              ? ` (${[a.eids.marka, a.eids.model, a.eids.yil].filter(Boolean).join(' · ')}).`
+              : a.dogrulandi
+                ? '.'
+                : ''}
           </p>
         </aside>
       </div>

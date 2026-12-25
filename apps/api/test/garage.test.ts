@@ -4,14 +4,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
 import { FeatureFlagService } from '../src/flags/feature-flag.service.js';
 import { GarageService } from '../src/garage/garage.service.js';
-import { call, createTestApp, uyeOl } from './helpers.js';
+import { call, createTestApp, eidsDogrula, uyeOl } from './helpers.js';
 
 let app: NestFastifyApplication;
 let db: Db;
 let garaj: GarageService;
 
 const JPG = (i: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, i, 9, 8, 7]);
-const TCKN = '10000000146';
 
 beforeAll(async () => {
   ({ app, db } = await createTestApp());
@@ -33,8 +32,9 @@ beforeAll(async () => {
 });
 afterAll(() => app.close());
 
-async function login(phone: string) {
+async function login(phone: string, eids = true) {
   const b = await uyeOl(app, phone);
+  if (eids) await eidsDogrula(app, b.accessToken as string);
   return { token: b.accessToken as string, userId: b.userId as string };
 }
 
@@ -151,22 +151,28 @@ describe('Garajım (Karar 60–64)', () => {
     expect((await app.inject({ method: 'GET', url })).statusCode).toBe(200);
     expect((await app.inject({ method: 'GET', url: url.replace(/s=[0-9a-f]/, 's=x') })).statusCode).toBe(404);
 
-    // Geçersiz kimlik numarası ve plaka reddedilir
-    expect(
-      (await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 123', tckn: '12345678901' }, u.token))
-        .status,
-    ).toBe(400);
-    // "0" ile biten plaka: ruhsat sahibi onaylamadı
-    const r = await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 120', tckn: TCKN }, u.token);
+    // Geçersiz plaka reddedilir; T.C. kimlik no artık istenmez (kişi e-Devlet ile doğrulandı)
+    expect((await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 AB' }, u.token)).status).toBe(400);
+    // "0" ile biten plaka: EİDS'te yetki yok (ERR-300); plaka saklanmaz
+    const r = await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 120' }, u.token);
     expect(r.body).toMatchObject({ dogrulama: 'REDDEDILDI' });
-    const d = await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 123', tckn: TCKN }, u.token);
+    expect(r.body.eidsNot).toContain('yetki');
+    expect((await db.garageVehicle.findUniqueOrThrow({ where: { id } })).plateSealed).toBeNull();
+    // "9" ile biten plaka: Bakanlığa ulaşılamadı, hiçbir şey değişmez
+    expect((await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 129' }, u.token)).status).toBe(
+      503,
+    );
+    const d = await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 ABC 123' }, u.token);
     expect(d.status).toBe(200);
-    expect(d.body).toMatchObject({ dogrulama: 'DOGRULANDI' });
+    expect(d.body).toMatchObject({ dogrulama: 'DOGRULANDI', eids: { marka: 'BMW', yil: '2020' } });
     const row = await db.garageVehicle.findUniqueOrThrow({ where: { id } });
-    expect(row.tcknSealed).toBeNull();
-    expect(row.plateSealed).toBeNull();
+    // Plaka ilan süresi dolunca yeniden sorgu için şifreli kalır; açık hâli hiçbir yerde yok
+    expect(row.plateSealed).not.toBeNull();
+    expect(row.plateSealed).not.toContain('34ABC123');
     expect(row.plateHash).not.toBeNull();
-    expect(await db.outboxEvent.count({ where: { type: 'garaj.dogrulandi' } })).toBeGreaterThan(0);
+    expect(row.eidsUntil).not.toBeNull();
+    // EİDS'in model yılı değiştirilemez
+    expect((await call(app, 'PUT', `/garaj/${id}`, { ...BMW, yil: 2018 }, u.token)).status).toBe(422);
   });
 
   it('uyan talebe iletme ilk mesaj hakkıyla ve araç kartıyla; alıcı bildirimi haftada en çok 3', async () => {
@@ -194,7 +200,7 @@ describe('Garajım (Karar 60–64)', () => {
       satici.token,
     );
     expect(once.status).toBe(422);
-    await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 DEF 456', tckn: TCKN }, satici.token);
+    await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 DEF 456' }, satici.token);
     const ilet = await call(
       app,
       'POST',
@@ -269,7 +275,7 @@ describe('Garajım (Karar 60–64)', () => {
     expect(
       (await call(app, 'PUT', `/garaj/takas/${t.id}`, { aracId: id, nakit: 400_000 }, u.token)).status,
     ).toBe(422);
-    await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 GHI 777', tckn: TCKN }, u.token);
+    await call(app, 'POST', `/garaj/${id}/dogrula`, { plaka: '34 GHI 777' }, u.token);
     const k = await call(app, 'PUT', `/garaj/takas/${t.id}`, { aracId: id, nakit: 400_000 }, u.token);
     expect(k.status).toBe(200);
     expect(k.body).toMatchObject({ aracId: id, nakit: 400_000, beklenenFiyat: 2_300_000 });
@@ -291,7 +297,7 @@ describe('Garajım (Karar 60–64)', () => {
     const f = await call(app, 'POST', '/garaj', { ...BMW, beklenenFiyat: null }, u2.token);
     expect(f.status).toBe(201);
     const fid = f.body.id as string;
-    await call(app, 'POST', `/garaj/${fid}/dogrula`, { plaka: '34 GHI 778', tckn: TCKN }, u2.token);
+    await call(app, 'POST', `/garaj/${fid}/dogrula`, { plaka: '34 GHI 778' }, u2.token);
     const t2 = await talep(u2.token);
     expect((await call(app, 'PUT', `/garaj/takas/${t2.id}`, { aracId: fid }, u2.token)).status).toBe(400);
     const k2 = await call(

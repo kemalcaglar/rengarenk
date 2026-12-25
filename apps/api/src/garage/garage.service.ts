@@ -48,8 +48,9 @@ import { AuditService } from '../audit/audit.service.js';
 import { sniff } from '../common/files.js';
 import { ENV, type Env } from '../config/env.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
+import { EidsService, yetkiYokMetni } from '../eids/eids.service.js';
+import { yilOku } from '../eids/eids-provider.js';
 import { OutboxService } from '../outbox/outbox.service.js';
-import { EidsFactory, type EidsProvider } from '../portfolio/eids.js';
 import { photoHash } from '../portfolio/photo-hash.js';
 import { vehicleNames } from '../portfolio/vehicle-names.js';
 import { PricingService } from '../pricing/pricing.service.js';
@@ -105,8 +106,8 @@ export interface Talip {
 }
 
 /**
- * Garajım (Karar 60–64). Araç sahibine aittir ve yalnızca ona görünür. Plaka ve T.C. kimlik numarası yalnızca EİDS isteği
- * için şifreli tutulur, karar gelince kimlik numarası silinir; plakadan yalnızca anahtarlı özeti kalır. Aynı anda 1 araç
+ * Garajım (Karar 60–64). Araç sahibine aittir ve yalnızca ona görünür. Plaka yalnızca EİDS sorgusu için şifreli tutulur
+ * (doğrulanmış araçta ilan süresi dolunca yeniden sorgu); aynı plakanın ikinci kez eklenmemesi için anahtarlı özeti kalır. Aynı anda 1 araç
  * ücretsiz, her ek araç için hak defterindeki "ek garaj yeri" (12 ay). Talip olanlar ve "alıcı çıkarsa haber ver",
  * eşleştirme motorunun skoruyla (aracın sahibi "sahibinden") hesaplanır.
  */
@@ -114,7 +115,6 @@ export interface Talip {
 export class GarageService {
   private readonly log = new Logger(GarageService.name);
   private readonly box: SecretBox;
-  private readonly eids: EidsProvider;
   private readonly defs = new Map<string, CategoryDefinition>();
 
   constructor(
@@ -124,10 +124,9 @@ export class GarageService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     private readonly pricing: PricingService,
-    eids: EidsFactory,
+    private readonly eids: EidsService,
   ) {
     this.box = SecretBox.forGarage(env);
-    this.eids = eids.create();
   }
 
   // ── Bağlam ────────────────────────────────────────────────────
@@ -271,7 +270,13 @@ export class GarageService {
   }
 
   async update(userId: string, id: string, d: GarageVehicleData, ip?: string) {
-    await this.own(userId, id);
+    const v = await this.own(userId, id);
+    // EİDS'ten gelen model yılı değiştirilemez (yönetmelik m.21/1-a)
+    const eidsYil = v.verify === 'DOGRULANDI' ? yilOku(v.eidsYear) : null;
+    if (eidsYil && d.yil !== eidsYil)
+      throw new UnprocessableEntityException(
+        `Model yılı e-Devlet kaydından gelir (${eidsYil}); değiştirilemez`,
+      );
     const cat = await this.kategori(d.kategori);
     await this.katalog(d);
     await this.db.$transaction(async (tx) => {
@@ -345,6 +350,11 @@ export class GarageService {
         dogrulama: v.verify,
         dogrulamaAd: GARAGE_VERIFY_NAMES[v.verify],
         eidsNot: v.eidsNote,
+        /** EİDS'ten gelen, değiştirilemeyen bilgiler (yönetmelik m.21/1-a) */
+        eids:
+          v.verify === 'DOGRULANDI'
+            ? { marka: v.eidsMake, model: v.eidsModel, yil: v.eidsYear, bitis: v.eidsUntil }
+            : null,
         ozet: [
           `${binlik(v.km)} km`,
           ad(GEARBOXES, v.gearbox),
@@ -499,6 +509,8 @@ export class GarageService {
       ilce: sahibi ? v.ilce : null,
       ozet: a.ozet,
       dogrulandi: v.verify === 'DOGRULANDI',
+      /** "EİDS'den yetki doğrulaması yapıldı" ve EİDS'in marka, ticari ad, model yılı */
+      eids: a.eids ? { marka: a.eids.marka, model: a.eids.model, yil: a.eids.yil } : null,
       satista,
       durum: sahibi ? a.durum : null,
       dogrulama: sahibi ? a.dogrulama : null,
@@ -646,10 +658,12 @@ export class GarageService {
   // ── e-Devlet doğrulaması (EİDS) ───────────────────────────────
 
   /**
-   * EİDS isteği (Karar 60): plaka ve ruhsat sahibinin T.C. kimlik numarasıyla açılır, ruhsat sahibi e-Devlet'te onaylar.
-   * Aynı plaka kişinin garajında ikinci kez doğrulanamaz.
+   * EİDS araç sorgusu (Karar 60; Bakanlık Faz 2): kişi e-Devlet ile kimliğini doğruladıysa plakayla anında sorulur.
+   * Kendisinin, eşinin ya da 1.–2. derece yakınının aracı olabilir (EİDS kuralı). Yetki varsa marka, ticari ad, model
+   * yılı ve ilan süresi kaydedilir; plaka şifreli kalır (süre dolunca yeniden sorgu), araç çıkınca silinir. Yetki
+   * yoksa plaka silinir. Aynı plaka kişinin garajında ikinci kez doğrulanamaz.
    */
-  async dogrula(userId: string, id: string, b: { plaka: string; tckn: string }, ip?: string) {
+  async dogrula(userId: string, id: string, b: { plaka: string }, ip?: string) {
     const v = await this.own(userId, id);
     if (v.verify === 'DOGRULANDI') throw new ConflictException('Araç zaten doğrulandı');
     const plaka = normalizePlate(b.plaka);
@@ -659,90 +673,117 @@ export class GarageService {
       where: { userId, plateHash: ozet, status: { not: 'CIKARILDI' }, id: { not: id } },
     });
     if (ayni) throw new ConflictException('Bu plakalı araç garajında zaten var');
-    const reference = await this.eids.request({ plate: plaka, chassisTail: null, taxNo: b.tckn });
+    const accountId = await this.kisisel(userId);
+    const isim = (await vehicleNames(this.db, [v]))(v);
+    const r = await this.eids.aracSorgula(accountId, plaka, null, {
+      marka: isim.marka,
+      model: isim.seri ?? isim.model,
+      yil: v.year,
+    });
+    if (r.durum === 'kimlik') throw new ConflictException({ code: 'eids_kimlik', message: r.mesaj });
+    const ok = r.durum === 'yetkili';
+    const yil = ok ? yilOku(r.modelYili) : null;
     await this.db.$transaction(async (tx) => {
       await tx.garageVehicle.update({
         where: { id },
-        data: {
-          plateSealed: this.box.seal(plaka),
-          plateHash: ozet,
-          tcknSealed: this.box.seal(b.tckn),
-          verify: 'BEKLIYOR',
-          eidsProvider: this.eids.ad,
-          eidsReference: reference,
-          eidsNote: reference
-            ? null
-            : 'e-Devlet bağlantısı henüz kurulmadı; bağlantı açılınca onayın istenecek',
-          verifyRequestedAt: new Date(),
-          verifiedAt: null,
-        },
+        data: ok
+          ? {
+              plateSealed: this.box.seal(plaka),
+              plateHash: ozet,
+              verify: 'DOGRULANDI',
+              eidsProvider: this.eids.saglayici.ad,
+              eidsNote: null,
+              eidsMake: r.marka || null,
+              eidsModel: r.ticariAd || null,
+              eidsYear: r.modelYili || null,
+              eidsUntil: r.ilanSuresi,
+              ...(yil ? { year: yil } : {}),
+              verifyRequestedAt: new Date(),
+              verifiedAt: new Date(),
+            }
+          : {
+              plateSealed: null,
+              plateHash: null,
+              verify: 'REDDEDILDI',
+              eidsProvider: this.eids.saglayici.ad,
+              eidsNote: yetkiYokMetni(false),
+              verifyRequestedAt: new Date(),
+              verifiedAt: null,
+            },
       });
       await this.audit.record(
         {
           actorType: 'USER',
           actorId: userId,
-          action: 'garaj_dogrulama_istendi',
+          action: ok ? 'garaj_dogrulandi' : 'garaj_dogrulanamadi',
           entityType: 'garage_vehicle',
           entityId: id,
+          after: ok ? { marka: r.marka, model: r.ticariAd, yil: r.modelYili } : { kod: r.kod },
           ip,
         },
         tx,
       );
+      if (ok && yil && yil !== v.year) await this.takasDizini(tx, id);
     });
-    await this.kontrol(id);
     return this.detail(userId, id);
   }
 
-  /** Kullanıcı "Onay verdim, kontrol et" der; işçi de beş dakikada bir sorar */
-  async kontrolEt(userId: string, id: string) {
-    await this.own(userId, id);
-    await this.kontrol(id);
-    return this.detail(userId, id);
-  }
-
-  /** EİDS sonucunu işler. Karar gelince kimlik numarası ve açık plaka silinir (yalnızca özet kalır). */
-  async kontrol(id: string) {
-    const v = await this.db.garageVehicle.findUnique({ where: { id } });
-    if (v?.verify !== 'BEKLIYOR' || !v.eidsReference) return;
-    const r = await this.eids.status(v.eidsReference);
-    if (r.sonuc === 'bekliyor') return;
-    const ok = r.sonuc === 'onaylandi';
-    await this.db.$transaction(async (tx) => {
-      await tx.garageVehicle.update({
-        where: { id },
-        data: {
-          verify: ok ? 'DOGRULANDI' : 'REDDEDILDI',
-          verifiedAt: ok ? new Date() : null,
-          eidsNote: ok ? null : (r.not ?? 'Ruhsat sahibi onaylamadı'),
-          tcknSealed: null,
-          plateSealed: null,
-          // Sahte sağlayıcının referansı plakayı taşır; karar gelince referans da silinir
-          eidsReference: null,
-          ...(ok ? {} : { plateHash: null }),
-        },
-      });
-      await this.outbox.add(tx, ok ? 'garaj.dogrulandi' : 'garaj.reddedildi', {
-        userId: v.userId,
-        vehicleId: id,
-        not: r.not ?? null,
-      });
-    });
-  }
-
-  /** İşçi: onay bekleyen bütün istekler */
-  async bekleyenler() {
+  /**
+   * İşçi (günlük): EİDS ilan süresi dolan doğrulanmış araçlar yeniden sorulur (Bakanlık esası: yetkinin sona erdiği
+   * tarihte sorgu, olumsuzsa ilan kalkar). Yetki sürüyorsa yeni süre yazılır; yoksa doğrulama düşer, araç iletilemez
+   * ve takastan çıkar, sahibine bildirim gider. Bakanlığa ulaşılamazsa ertesi gün yeniden denenir.
+   */
+  async eidsSuresi(now = new Date()) {
+    if (!this.eids.acik) return 0;
     const vs = await this.db.garageVehicle.findMany({
-      where: { verify: 'BEKLIYOR', eidsReference: { not: null }, status: { not: 'CIKARILDI' } },
-      select: { id: true },
+      where: { verify: 'DOGRULANDI', status: { not: 'CIKARILDI' }, eidsUntil: { lt: now } },
       take: 200,
     });
+    let dustu = 0;
     for (const v of vs) {
       try {
-        await this.kontrol(v.id);
+        const plaka = v.plateSealed ? this.box.open(v.plateSealed) : null;
+        const accountId = await this.kisisel(v.userId);
+        const r = plaka
+          ? await this.eids.aracSorgula(accountId, plaka, null, { yil: v.year })
+          : ({ durum: 'yetkisiz', kod: null, mesaj: '' } as const);
+        if (r.durum === 'yetkili') {
+          await this.db.garageVehicle.update({ where: { id: v.id }, data: { eidsUntil: r.ilanSuresi } });
+          continue;
+        }
+        const not =
+          r.durum === 'kimlik'
+            ? 'e-Devlet doğrulamanın süresi doldu; Garajım’dan yeniden doğrula'
+            : 'e-Devlet’teki ilan yetkisinin süresi doldu; yetki uzatılınca Garajım’dan yeniden doğrula';
+        await this.db.$transaction(async (tx) => {
+          await tx.garageVehicle.update({
+            where: { id: v.id },
+            data: {
+              verify: 'REDDEDILDI',
+              verifiedAt: null,
+              eidsNote: not,
+              plateSealed: null,
+              plateHash: null,
+            },
+          });
+          await this.takasiKaldir(tx, v.id, false);
+          await this.audit.record(
+            {
+              actorType: 'SYSTEM',
+              action: 'garaj_eids_suresi_doldu',
+              entityType: 'garage_vehicle',
+              entityId: v.id,
+            },
+            tx,
+          );
+          await this.outbox.add(tx, 'garaj.reddedildi', { userId: v.userId, vehicleId: v.id, not });
+        });
+        dustu++;
       } catch (e) {
-        this.log.warn(`garaj EİDS ${v.id}: ${(e as Error).message}`);
+        this.log.warn(`garaj EİDS süresi ${v.id}: ${(e as Error).message}`);
       }
     }
+    return dustu;
   }
 
   // ── Garajdan çıkarma ve etkin araç ────────────────────────────
@@ -762,8 +803,6 @@ export class GarageService {
           removedAt: new Date(),
           plateSealed: null,
           plateHash: null,
-          tcknSealed: null,
-          eidsReference: null,
         },
       });
       await this.takasiKaldir(tx, id, false);
@@ -1217,6 +1256,7 @@ export class GarageService {
     });
     let beklemede = 0;
     let hatirlatma = 0;
+    const eidsDustu = await this.eidsSuresi(now);
     for (const { userId } of kullanicilar) {
       try {
         beklemede += await this.fazlaBeklemeye(userId, now);
@@ -1257,7 +1297,7 @@ export class GarageService {
           hatirlatma++;
       }
     }
-    return { beklemede, hatirlatma };
+    return { beklemede, hatirlatma, eidsDustu };
   }
 
   private async hatirlatmaYaz(

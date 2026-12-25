@@ -8,7 +8,6 @@ import { loadEnv } from '../config/env.js';
 import { type Db, PRISMA } from '../database/prisma.js';
 import { EntitlementService } from '../entitlements/entitlement.service.js';
 import { GalleryApplicationService } from '../galleries/gallery-application.service.js';
-import { PortfolioService } from '../portfolio/portfolio.service.js';
 import { DemandSearchService } from '../search/demand-search.service.js';
 import { FakeIdentityProvider } from '../staff/identity.js';
 import { SecretBox } from '../staff/secret-box.js';
@@ -235,8 +234,25 @@ interface Arac {
   etiket: string;
   ton: [number, number, number];
 }
+/** e-Devlet doğrulaması (EİDS Faz 1) sahte sağlayıcıyla: oturum aç, Bakanlığın dönüşünü taklit et */
+async function eidsDogrula(token: string, hesap?: string) {
+  const k = await istek('GET', `/eids/kimlik${hesap ? `?hesap=${hesap}` : ''}`, undefined, token);
+  if (k.body?.gecerli) return;
+  const o = olmali(
+    await istek('POST', '/eids/oturum', { hesap, platform: 'web' }, token),
+    'e-Devlet oturumu',
+  );
+  const t = new URL(o.yol as string, 'http://x').searchParams.get('t');
+  const d = olmali(
+    await istek('POST', '/eids/donus', { token: t, yetkiKodu: 'SAHTEDEMO' }),
+    'e-Devlet dönüşü',
+  );
+  if (d.sonuc !== 'tamam') throw new Error(`e-Devlet doğrulaması: ${d.mesaj}`);
+}
+
 async function aracEkle(g: { accountId: string; token: string }, a: Arac) {
   const base = `/gallery/${g.accountId}/portfolio`;
+  await eidsDogrula(g.token, g.accountId);
   const plaka = a.plaka.replace(/\s/g, '').toUpperCase();
   const var_ = await db.portfolioVehicle.findFirst({
     where: { accountId: g.accountId, plate: plaka, status: { not: 'DRAFT' } },
@@ -293,7 +309,6 @@ async function aracEkle(g: { accountId: string; token: string }, a: Arac) {
     await istek('POST', `${base}/${c.id}/submit`, undefined, g.token),
     `yayına gönder ${a.etiket}`,
   );
-  await app.get(PortfolioService).processEids(c.id);
   return { id: c.id as string, no: s.no as number };
 }
 

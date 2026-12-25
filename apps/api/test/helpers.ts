@@ -200,3 +200,16 @@ export async function katalogYukle(app: NestFastifyApplication, satirlar: readon
   if (r.durum !== 'APPLIED') throw new Error(`katalog yüklenemedi: ${r.durum} ${r.hata ?? ''}`);
   return r;
 }
+
+/**
+ * e-Devlet doğrulaması (EİDS Faz 1) sahte sağlayıcıyla: oturum açılır, Bakanlığın dönüşü taklit edilir. `hesap`
+ * verilirse galeri (yetkili kişi, vergi no), verilmezse kişinin bireysel hesabı.
+ */
+export async function eidsDogrula(app: NestFastifyApplication, token: string, hesap?: string) {
+  const o = await call(app, 'POST', '/eids/oturum', { hesap, platform: 'web', hedef: '/garajim' }, token);
+  if (o.status !== 200) throw new Error(`e-Devlet oturumu: ${o.status} ${JSON.stringify(o.body)}`);
+  const t = new URL(o.body.yol as string, 'http://x').searchParams.get('t') as string;
+  const d = await call(app, 'POST', '/eids/donus', { token: t, yetkiKodu: 'SAHTE12345678901234' });
+  if (d.body?.sonuc !== 'tamam') throw new Error(`e-Devlet dönüşü: ${JSON.stringify(d.body)}`);
+  return d.body;
+}

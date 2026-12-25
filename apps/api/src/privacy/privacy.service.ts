@@ -371,6 +371,19 @@ export class PrivacyService {
         durum: r.status,
         zaman: r.createdAt,
       })),
+      eDevletDogrulamalari: (
+        await this.db.eidsIdentity.findMany({ where: { userId }, orderBy: { verifiedAt: 'asc' } })
+      ).map((k) => ({
+        hesap: k.taxNo ? 'galeri' : 'bireysel',
+        vergiNo: k.taxNo,
+        ad: k.firstName,
+        soyad: k.lastName,
+        telefon: k.phone,
+        eidsKullaniciKodu: k.userCode,
+        dogrulama: k.verifiedAt,
+        gecerlilik: k.expiresAt,
+        iptal: k.revokedAt,
+      })),
       kvkkBasvurulari: kvkk.map((k) => ({
         no: `K-${k.no}`,
         tur: k.kind,
@@ -587,7 +600,7 @@ export class PrivacyService {
 
   /** Ajanın topladığı veriler (KVKK başvurusu ekranındaki etiketler) */
   private async veriOzeti(userId: string) {
-    const [talep, sohbet, odeme, riza, destek, uyelik, eksikArac] = await Promise.all([
+    const [talep, sohbet, odeme, riza, destek, uyelik, eksikArac, eDevlet] = await Promise.all([
       this.db.demand.count({ where: { userId } }),
       this.db.conversation.count({ where: { OR: [{ buyerUserId: userId }, { sellerUserId: userId }] } }),
       this.db.order.count({ where: { userId, status: 'PAID' } }),
@@ -595,6 +608,7 @@ export class PrivacyService {
       this.db.supportTicket.count({ where: { userId } }),
       this.db.accountMember.count({ where: { userId, account: { kind: 'BUSINESS' } } }),
       this.db.catalogMissingReport.count({ where: { userId } }),
+      this.db.eidsIdentity.count({ where: { userId, purgedAt: null } }),
     ]);
     return [
       'Profil',
@@ -605,6 +619,7 @@ export class PrivacyService {
       ...(destek ? [`${destek} destek talebi`] : []),
       ...(uyelik ? ['Galeri üyeliği'] : []),
       ...(eksikArac ? [`${eksikArac} eksik araç bildirimi`] : []),
+      ...(eDevlet ? ['e-Devlet doğrulaması · 5 yıl saklanır'] : []),
       'Paylaşılan taraflar',
     ];
   }

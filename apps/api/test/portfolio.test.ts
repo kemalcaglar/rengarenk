@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
 import { PortfolioService } from '../src/portfolio/portfolio.service.js';
-import { call, createTestApp, uyeOl } from './helpers.js';
+import { call, createTestApp, eidsDogrula, uyeOl } from './helpers.js';
 import { createStaff, loginAs, staffCall } from './staff-helpers.js';
 
 let app: NestFastifyApplication;
@@ -45,7 +45,7 @@ async function login(phone: string) {
 }
 
 /** Onaylı galeri (başvuru akışı galeri testlerinde; burada doğrudan) */
-async function galeri(phone: string, ad: string, plan = 'deneme') {
+async function galeri(phone: string, ad: string, plan = 'deneme', eids = true) {
   const u = await login(phone);
   const userId = (await db.user.findUniqueOrThrow({ where: { phone } })).id;
   const accountId = uuidv7();
@@ -83,6 +83,8 @@ async function galeri(phone: string, ad: string, plan = 'deneme') {
       approvedAt: new Date(),
     },
   });
+  // Galerinin yetkilisi e-Devlet ile doğrulanır (EİDS Faz 1, vergi no ile)
+  if (eids) await eidsDogrula(app, u.token, accountId);
   return { token: u.token, accountId, userId };
 }
 
@@ -155,14 +157,16 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
     const rap = await raw(`${base}/${id}/report?tarih=2026-11-01`, g.token, PDF, 'application/pdf');
     expect(rap.body.ekspertiz).toMatchObject({ ad: 'ekspertiz.pdf' });
 
+    // EİDS anında yanıt verir: araç sahibi galeriye yetki verdiyse araç yayına girer
     const s = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
-    expect(s.body.durum).toBe('PENDING_EIDS');
-    expect((await call(app, 'GET', `/araclar/${s.body.no}`)).status).toBe(404); // doğrulanmadan görünmez
-
-    expect(await portfolio.processEids(id)).toBe(1);
+    expect(s.body).toMatchObject({ durum: 'PUBLISHED', eidsBilgi: { marka: 'BMW', yil: '2020' } });
     const no = s.body.no as number;
     const p = await call(app, 'GET', `/araclar/${no}`);
     expect(p.status).toBe(200);
+    expect(p.body.dogrulamalar).toContain("EİDS'den yetki doğrulaması yapıldı.");
+    expect(p.body.eids).toMatchObject({ marka: 'BMW', yil: '2020' });
+    // EİDS'in model yılı değiştirilemez
+    expect((await call(app, 'PUT', `${base}/${id}`, arac({ yil: 2019 }), g.token)).status).toBe(422);
     expect(p.body).toMatchObject({
       ad: '2020 BMW 3 Serisi 320i M Sport',
       fiyat: 2_390_000,
@@ -199,23 +203,87 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
     await expect(db.portfolioVehicle.delete({ where: { id } })).rejects.toThrow();
   });
 
-  it('EİDS reddi; plaka değişince yeniden doğrulama; EİDS gerektirmeyen kategori doğrudan yayında', async () => {
-    const g = await galeri('+905339990002', 'Kaya Motors');
+  it('e-Devlet kimliği gerekir; yetki yoksa yayınlanamaz; plaka değişince ve süre dolunca yeniden sorgu', async () => {
+    const g = await galeri('+905339990002', 'Kaya Motors', 'deneme', false);
     const base = `/gallery/${g.accountId}/portfolio`;
     const c = await call(app, 'POST', base, arac({ plaka: '06 AB 1230' }), g.token);
-    await fotolar(g.token, g.accountId, c.body.id);
-    await call(app, 'POST', `${base}/${c.body.id}/submit`, undefined, g.token);
-    await portfolio.processEids(c.body.id);
-    const red = await call(app, 'GET', `${base}/${c.body.id}`, undefined, g.token);
-    expect(red.body).toMatchObject({ durum: 'REJECTED', not: 'Ruhsat sahibi ilanı onaylamadı' });
-    await call(app, 'PUT', `${base}/${c.body.id}`, arac({ plaka: '06 AB 1231' }), g.token);
-    await call(app, 'POST', `${base}/${c.body.id}/submit`, undefined, g.token);
-    await portfolio.processEids(c.body.id);
-    expect((await call(app, 'GET', `${base}/${c.body.id}`, undefined, g.token)).body.durum).toBe('PUBLISHED');
+    const id = c.body.id as string;
+    await fotolar(g.token, g.accountId, id);
+    // Galerinin yetkilisi e-Devlet ile doğrulanmadan EİDS'e sorulamaz
+    const k = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
+    expect(k.status).toBe(409);
+    expect(k.body.code).toBe('eids_kimlik');
+    expect(
+      (await call(app, 'GET', `/eids/kimlik?hesap=${g.accountId}`, undefined, g.token)).body,
+    ).toMatchObject({
+      galeri: true,
+      gecerli: false,
+    });
+    await eidsDogrula(app, g.token, g.accountId);
+    const kim = await db.eidsIdentity.findFirstOrThrow({ where: { accountId: g.accountId } });
+    expect(kim).toMatchObject({ taxNo: '1234567890', phone: '+905339990002', firstName: 'DENEME' });
 
-    // Yayındaki aracın plakası değişirse yeniden EİDS
-    const u = await call(app, 'PUT', `${base}/${c.body.id}`, arac({ plaka: '06 AB 1232' }), g.token);
-    expect(u.body.durum).toBe('PENDING_EIDS');
+    // "0" ile biten plaka: araç sahibi galeriye yetki vermemiş (ERR-300)
+    const red = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
+    expect(red.body.durum).toBe('REJECTED');
+    expect(red.body.not).toContain('yetki');
+    expect(await db.eidsCheck.count({ where: { vehicleId: id, status: 'REJECTED' } })).toBe(1);
+    await call(app, 'PUT', `${base}/${id}`, arac({ plaka: '06 AB 1231' }), g.token);
+    expect((await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token)).body.durum).toBe(
+      'PUBLISHED',
+    );
+
+    // Yayındaki aracın plakası değişirse anında yeniden sorulur: yetki yoksa değişiklik kaydedilmez
+    expect((await call(app, 'PUT', `${base}/${id}`, arac({ plaka: '06 AB 1230' }), g.token)).status).toBe(
+      422,
+    );
+    const u = await call(app, 'PUT', `${base}/${id}`, arac({ plaka: '06 AB 1232' }), g.token);
+    expect(u.body.durum).toBe('PUBLISHED');
+
+    // Aynı araç başka galeride de ilanda olabilir; ilanlar birbirini fiyatıyla gösterir (plaka görünmez)
+    const g2 = await galeri('+905339990012', 'Deniz Oto');
+    const c2 = await call(
+      app,
+      'POST',
+      `/gallery/${g2.accountId}/portfolio`,
+      arac({ plaka: '06 AB 1232' }),
+      g2.token,
+    );
+    await fotolar(g2.token, g2.accountId, c2.body.id);
+    const s2 = await call(
+      app,
+      'POST',
+      `/gallery/${g2.accountId}/portfolio/${c2.body.id}/submit`,
+      undefined,
+      g2.token,
+    );
+    expect(s2.body.durum).toBe('PUBLISHED');
+    const sayfa = await call(app, 'GET', `/araclar/${u.body.no}`);
+    expect(sayfa.body.digerIlanlar).toEqual([
+      expect.objectContaining({ no: s2.body.no, galeri: 'Deniz Oto', fiyat: expect.any(Number) }),
+    ]);
+    expect(JSON.stringify(sayfa.body)).not.toContain('1232');
+
+    // EİDS ilan süresi dolunca yeniden sorulur: yetki sürüyorsa yeni süre, yoksa yayından kalkar
+    await db.portfolioVehicle.update({ where: { id }, data: { eidsUntil: new Date(Date.now() - 1000) } });
+    expect(await portfolio.eidsSuresi()).toBe(0);
+    expect(
+      (await db.portfolioVehicle.findUniqueOrThrow({ where: { id } })).eidsUntil?.getTime(),
+    ).toBeGreaterThan(Date.now());
+    await db.portfolioVehicle.update({
+      where: { id },
+      data: { eidsUntil: new Date(Date.now() - 1000), plate: '06AB1240' },
+    });
+    expect(await portfolio.eidsSuresi()).toBe(1);
+    const kalkti = await db.portfolioVehicle.findUniqueOrThrow({ where: { id } });
+    expect(kalkti.status).toBe('PASSIVE');
+    expect(await db.outboxEvent.count({ where: { type: 'portfoy.eids_reddedildi' } })).toBeGreaterThan(0);
+    // Yeniden yayına alırken süre dolmuşsa yeniden sorulur
+    expect((await call(app, 'POST', `${base}/${id}/activate`, undefined, g.token)).status).toBe(422);
+    await db.portfolioVehicle.update({ where: { id }, data: { plate: '06AB1232' } });
+    expect((await call(app, 'POST', `${base}/${id}/activate`, undefined, g.token)).body.durum).toBe(
+      'PUBLISHED',
+    );
 
     const tekne = await call(
       app,

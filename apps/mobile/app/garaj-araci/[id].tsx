@@ -441,7 +441,8 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
       ) : null}
 
       <T style={{ marginTop: 12, marginHorizontal: 16, fontSize: 11.5, color: colors.muted, lineHeight: 16 }}>
-        Plaka ve ruhsat bilgisi paylaşılmaz. Araç e-Devlet ile doğrulandıysa ruhsat sahibi ilanı onaylamıştır.
+        Plaka ve ruhsat bilgisi paylaşılmaz. Araç e-Devlet ile doğrulandıysa EİDS'den yetki doğrulaması
+        yapılmıştır.
       </T>
     </>
   );

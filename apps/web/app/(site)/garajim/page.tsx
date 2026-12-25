@@ -308,7 +308,7 @@ export default function Garajim() {
                       </button>
                     ) : !dogru ? (
                       <Link href={`/garajim/ekle?id=${a.id}&adim=5`} className={stil.mavi}>
-                        {a.dogrulama === 'BEKLIYOR' ? 'Onayı kontrol et' : 'e-Devlet ile doğrula'}
+                        e-Devlet ile doğrula
                       </Link>
                     ) : null}
                     <Link href={`/garajim/ekle?id=${a.id}`} className={stil.duzenle}>

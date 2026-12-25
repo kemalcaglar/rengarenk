@@ -14,6 +14,7 @@ import { DesignModule } from './content/design.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { DemandsModule } from './demands/demands.module.js';
+import { EidsModule } from './eids/eids.module.js';
 import { EntitlementsModule } from './entitlements/entitlements.module.js';
 import { FlagsModule } from './flags/flags.module.js';
 import { GalleriesModule } from './galleries/galleries.module.js';
@@ -68,6 +69,7 @@ import { TrustModule } from './trust/trust.module.js';
     GalleriesModule,
     PortfolioModule,
     GarageModule,
+    EidsModule,
     MatchingModule,
     MessagesModule,
     ModerationModule,

@@ -809,6 +809,23 @@ pnpm format        # Biome ile biçimlendir
   açık (sahip EİDS'i deneyecek). EİDS Firma Kodu geldi (gizli klasörde `eids-donus-arac.txt`, `eids-donus-tasinmaz.txt`;
   e-Devlet yönlendirmesi doğrulandı), servis kullanıcı adı ve şifresi (Basic Authentication) bekleniyor; Bakanlıkta
   kayıtlı dönüş adresi `https://rengarenksite.com/eids/donus`.
+- **Gerçek EİDS akışı (25 Aralık 2026, sahip "evet başla"; Karar 17, 60):** `apps/api/src/eids/` (`eids-provider.ts`:
+  `BakanlikEids` Faz 1 `GetKullaniciKodu` + Faz 2 `EidsAracApi`, `FakeEids`, `NoEids`; `eids.service.ts`; uçlar
+  `/eids/*`), tablolar `eids_identities` (kimlik, bir yıl geçerli; @pii, süresi dolduktan 5 yıl sonra imha kalemi
+  `eids_kimlik`; hesap kapanınca iptal) ve `eids_sessions` (yalnızca jeton özeti). Akış: `POST /eids/oturum` → web
+  `/eids/baslat?t=` jetonu `rr_eids` çerezine koyar, Bakanlığın giriş sayfasına yönlendirir → Bakanlık `/eids/donus`'e
+  döner → API kullanıcı kodunu alır; mobilde `openAuthSessionAsync` ve `rengarenk://eids`. Galeride yalnızca sahip ya
+  da yönetici başlatır (vergi no galerinin). Araç gönderilince anında sorgu (`EidsService.aracSorgula`; kimlik yoksa
+  409 `eids_kimlik`, Bakanlığa ulaşılamazsa 503); yetki yoksa `yetkiYokMetni`. EİDS'ten gelen marka/ticari ad/model
+  yılı `eids_make/model/year`, ilan süresi `eids_until` (işçi `eidsSuresi`: galeri ilanı pasif, garaj doğrulaması
+  düşer); model yılı değiştirilemez (422). Garajda T.C. kimlik no kaldırıldı (göç `20261225000068_eids_gercek`),
+  eski `portfolio/eids.ts` ve işçi yoklaması silindi. Aynı plaka başka galeride ilanda olabilir (`digerIlanlar`).
+  Web ve mobil `components/eids-kimlik.tsx` (`EidsKimlikKutusu`, `useEidsKimlik`); sahte e-Devlet sayfası web
+  `/gelistirme/eids`. Sahte sağlayıcı: plaka 0 → yetki yok, 9 → ulaşılamadı. Ayarlar `EIDS_PROVIDER`
+  (none/bakanlik/fake), `EIDS_FIRMA_KODU`, `EIDS_KULLANICI`, `EIDS_SIFRE`; Basic Auth gelene kadar test sunucusunda
+  fake. Telefon Bakanlığa "5XXXXXXXXX" gider (`gsmBicimi`; belgede örnek yok, ilk gerçek denemede kontrol). Testler
+  `test/eids.test.ts`; testte kimlik `eidsDogrula(app, token, hesap?)` (`test/helpers.ts`). API'de 282, ortak pakette
+  177 test.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

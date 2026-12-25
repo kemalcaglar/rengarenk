@@ -748,7 +748,7 @@ export class NotificationEvents {
         const isim = (await vehicleNames(this.db, [v]))(v);
         const arac = [isim.marka, isim.seri ?? isim.model, v.year].filter(Boolean).join(' ');
         const veri: Record<string, unknown> = { arac };
-        if (type === 'garaj.reddedildi') veri.not = s('not') || 'Ruhsat sahibi onaylamadı';
+        if (type === 'garaj.reddedildi') veri.not = s('not') || "e-Devlet'te ilan yetkisi bulunamadı";
         if (type === 'garaj.beklemede')
           veri.takas = p.takas ? ' Takasa koyduğun talep takassız sürüyor.' : '';
         if (type === 'garaj.hatirlatma') {

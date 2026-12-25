@@ -152,6 +152,7 @@ export const LANDING_RESERVED = [
   'sifremi-unuttum',
   'sifre-yenile',
   'gelistirme',
+  'eids',
 ] as const;
 
 export const landingSlugSchema = z

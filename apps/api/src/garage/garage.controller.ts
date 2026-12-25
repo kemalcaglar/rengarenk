@@ -179,7 +179,7 @@ export class GarageController {
     return this.garage.removeReport(req.user.sub, id);
   }
 
-  /** e-Devlet doğrulaması (EİDS) */
+  /** EİDS araç sorgusu (önce e-Devlet ile kimlik doğrulaması: `/eids/oturum`) */
   @Post(':id/dogrula')
   @HttpCode(200)
   verify(
@@ -188,12 +188,6 @@ export class GarageController {
     @Body(new ZodPipe(garageVerifySchema)) b: z.output<typeof garageVerifySchema>,
   ) {
     return this.garage.dogrula(req.user.sub, id, b, req.ip);
-  }
-
-  @Post(':id/dogrula/kontrol')
-  @HttpCode(200)
-  verifyCheck(@Req() req: AuthedRequest, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.garage.kontrolEt(req.user.sub, id);
   }
 
   /** Sattım / garajdan çıkar */

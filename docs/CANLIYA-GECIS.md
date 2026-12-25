@@ -235,7 +235,9 @@ Gelene kadar galeri başvuruları insana düşer; konsoldan sen ya da çalışan
 
 - [ ] **EİDS (Ticaret Bakanlığı).** Bakanlıktan entegrasyon erişimi iste (eids@ticaret.gov.tr'ye e-posta: Firma Kodu,
   Basic Authentication, sunucu IP'si ve `returnUrl`; ayrıntı ve e-posta taslağı `EIDS-REHBERI.md`, sıra
-  `YAPILACAKLAR.md` › 17. adım). Gelene kadar canlıda `EIDS_PROVIDER=none`
+  `YAPILACAKLAR.md` › 17. adım). Firma Kodu geldi, kod hazır (25 Aralık 2026). Servis kullanıcı adı ve şifresi gelince
+  `.env.prod`'a `EIDS_PROVIDER=bakanlik`, `EIDS_FIRMA_KODU`, `EIDS_KULLANICI`, `EIDS_SIFRE` yazılır ve kendi aracınla
+  denenir (kendi plakan yetkili, başka plaka yetkisiz). Gelene kadar canlıda `EIDS_PROVIDER=none`
   kalır ve galerinin portföy araçları alıcılara gösterilmez. Galeriler taleplere yine mesaj atabilir.
 - [ ] **Garajım (Karar 60–64).** Kullanıcının garaj aracı da EİDS ile doğrulanır; erişim gelene kadar canlıda `garaj`
   özellik anahtarı kapalı kalır. Garaj bildirimleri (alıcı var, hatırlatma) WhatsApp'tan gitmez; WhatsApp istenirse Meta'da

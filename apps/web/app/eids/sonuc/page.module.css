@@ -1,0 +1,32 @@
+.kutu {
+  max-width: 520px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.baslik {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+.metin {
+  margin: 0;
+  font-size: 14px;
+  color: var(--rr-soluk, #5a6073);
+}
+.tamam,
+.hata {
+  margin: 0;
+  border-radius: calc(var(--rr-buton-kose) * 10 / 14);
+  padding: 10px 14px;
+  font-size: 15px;
+}
+.tamam {
+  background: #e7faf0;
+  color: #11683f;
+}
+.hata {
+  background: #fff0ee;
+  color: #a3271f;
+}

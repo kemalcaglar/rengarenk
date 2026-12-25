@@ -21,6 +21,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EidsKimlikKutusu, useEidsKimlik } from '../../components/eids-kimlik';
 import { FotoGoruntuleyici } from '../../components/foto';
 import { Ikon } from '../../components/ikon';
 import { KatalogSecici } from '../../components/katalog-secici';
@@ -39,6 +40,8 @@ export interface GarajDetay {
   dogrulama: 'TASLAK' | 'BEKLIYOR' | 'DOGRULANDI' | 'REDDEDILDI';
   dogrulamaAd: string;
   eidsNot: string | null;
+  /** EİDS'ten gelen, değiştirilemeyen bilgiler */
+  eids: { marka: string | null; model: string | null; yil: string | null; bitis: string | null } | null;
   veri: Veri;
   fotolar: { id: string; url: string }[];
   ekspertiz: { ad: string; tarih: string | null; url: string } | null;
@@ -129,7 +132,6 @@ export default function GarajaEkle() {
     haberVer: true,
   });
   const [plaka, setPlaka] = useState('');
-  const [tckn, setTckn] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [buyuk, setBuyuk] = useState<number | null>(null);
@@ -260,15 +262,17 @@ export default function GarajaEkle() {
     await yukle(a.uri, a.mimeType ?? 'application/pdf', `ekspertiz?tarih=${bugun}`, a.name);
   }
 
+  // e-Devlet kimlik doğrulaması (EİDS Faz 1): bir kez, bir yıl geçerli; sonra plakayla anında sorgu
+  const kimlik = useEidsKimlik(null, adim === 5);
   const dogrula = () =>
     calis('dogrula', async () => {
       if (!id) return;
-      setD(await istek<GarajDetay>(`/garaj/${id}/dogrula`, { method: 'POST', body: { plaka, tckn } }));
-    });
-  const kontrol = () =>
-    calis('kontrol', async () => {
-      if (!id) return;
-      setD(await istek<GarajDetay>(`/garaj/${id}/dogrula/kontrol`, { method: 'POST' }));
+      try {
+        setD(await istek<GarajDetay>(`/garaj/${id}/dogrula`, { method: 'POST', body: { plaka } }));
+      } catch (e) {
+        if (e instanceof IstekHatasi && e.body.code === 'eids_kimlik') await kimlik.yenile();
+        throw e;
+      }
     });
 
   const ikili = { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' } as const;
@@ -726,36 +730,13 @@ export default function GarajaEkle() {
                 <T style={{ fontSize: 34 }}>✅</T>
                 <T style={{ fontSize: 17, fontWeight: '800', marginTop: 6 }}>Aracın garajında</T>
                 <T style={{ fontSize: 13.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
-                  e-Devlet ile doğrulandı. Uyan taleplere iletebilir, takasa koyabilirsin.
+                  EİDS'den yetki doğrulaması yapıldı. Uyan taleplere iletebilir, takasa koyabilirsin.
                 </T>
-              </View>
-            ) : e === 'BEKLIYOR' ? (
-              <View>
-                <T style={{ fontSize: 15, fontWeight: '800' }}>e-Devlet onayı bekleniyor</T>
-                <T style={{ fontSize: 13.5, color: '#3A4052', marginTop: 6, lineHeight: 20 }}>
-                  Ruhsat sahibi e-Devlet'e girip "İlan Doğrulama" bölümünden bu isteği onaylamalı. Onay
-                  gelince sana haber veririz.
-                </T>
-                {d?.eidsNot ? (
-                  <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6 }}>{d.eidsNot}</T>
-                ) : null}
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={kontrol}
-                  disabled={busy === 'kontrol'}
-                  style={{
-                    marginTop: 14,
-                    borderWidth: 1,
-                    borderColor: '#D5DAE5',
-                    borderRadius: radii.buton,
-                    paddingVertical: 12,
-                    alignItems: 'center',
-                  }}
-                >
-                  <T style={{ fontSize: 14, fontWeight: '800' }}>
-                    {busy === 'kontrol' ? 'Bakılıyor…' : 'Onay verdim, kontrol et'}
+                {d?.eids ? (
+                  <T style={{ fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
+                    EİDS kaydı: {[d.eids.marka, d.eids.model, d.eids.yil].filter(Boolean).join(' · ')}
                   </T>
-                </Pressable>
+                ) : null}
               </View>
             ) : (
               <View>
@@ -771,50 +752,47 @@ export default function GarajaEkle() {
                       padding: 10,
                     }}
                   >
-                    Doğrulanamadı{d?.eidsNot ? `: ${d.eidsNot}` : ''}. Bilgileri kontrol edip yeniden dene.
+                    {d?.eidsNot ?? 'Doğrulanamadı'}
                   </T>
                 ) : null}
-                <View style={ikili}>
-                  <Etiketli ad="Plaka" tam>
-                    <TInput
-                      autoCapitalize="characters"
-                      placeholder="34 ABC 123"
-                      value={plaka}
-                      onChangeText={(x) => setPlaka(x.toLocaleUpperCase('tr-TR'))}
-                      style={girdiStil}
-                    />
-                  </Etiketli>
-                  <Etiketli ad="Ruhsat sahibinin T.C. kimlik numarası" tam>
-                    <TInput
-                      keyboardType="number-pad"
-                      maxLength={11}
-                      value={tckn}
-                      onChangeText={(x) => setTckn(x.replace(/\D/g, ''))}
-                      style={girdiStil}
-                    />
-                  </Etiketli>
-                </View>
-                <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted, lineHeight: 17 }}>
-                  Plaka ve kimlik numarası yalnızca Ticaret Bakanlığı'na doğrulama isteği için kullanılır;
-                  kimseye gösterilmez, sonuç gelince kimlik numarası silinir.
-                </T>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={dogrula}
-                  disabled={busy === 'dogrula' || !plaka || tckn.length !== 11}
-                  style={{
-                    marginTop: 14,
-                    backgroundColor: colors.blue,
-                    borderRadius: radii.buton,
-                    paddingVertical: 13,
-                    alignItems: 'center',
-                    opacity: busy === 'dogrula' || !plaka || tckn.length !== 11 ? 0.55 : 1,
-                  }}
-                >
-                  <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
-                    e-Devlet ile doğrula
-                  </T>
-                </Pressable>
+                <EidsKimlikKutusu durum={kimlik.durum} yenile={kimlik.yenile} />
+                {kimlik.durum?.gecerli ? (
+                  <>
+                    <View style={ikili}>
+                      <Etiketli ad="Plaka" tam>
+                        <TInput
+                          autoCapitalize="characters"
+                          placeholder="34 ABC 123"
+                          value={plaka}
+                          onChangeText={(x) => setPlaka(x.toLocaleUpperCase('tr-TR'))}
+                          style={girdiStil}
+                        />
+                      </Etiketli>
+                    </View>
+                    <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted, lineHeight: 17 }}>
+                      Senin, eşinin ya da 1.–2. derece yakınının aracı olabilir; araç senin adına değilse
+                      sahibi e-Devlet'te sana ilan yetkisi vermeli. Plaka şifreli saklanır, kimseye
+                      gösterilmez ve araç garajından çıkınca silinir.
+                    </T>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={dogrula}
+                      disabled={busy === 'dogrula' || !plaka}
+                      style={{
+                        marginTop: 14,
+                        backgroundColor: colors.blue,
+                        borderRadius: radii.buton,
+                        paddingVertical: 13,
+                        alignItems: 'center',
+                        opacity: busy === 'dogrula' || !plaka ? 0.55 : 1,
+                      }}
+                    >
+                      <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
+                        {busy === 'dogrula' ? 'Sorgulanıyor…' : 'Plakayla doğrula'}
+                      </T>
+                    </Pressable>
+                  </>
+                ) : null}
               </View>
             )}
           </View>

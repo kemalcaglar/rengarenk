@@ -450,11 +450,7 @@ export default function Garajim() {
                           alignItems: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 14, fontWeight: '800' }}>
-                          {a.dogrulama === 'BEKLIYOR'
-                            ? 'e-Devlet onayını kontrol et'
-                            : 'e-Devlet ile doğrula'}
-                        </T>
+                        <T style={{ fontSize: 14, fontWeight: '800' }}>{'e-Devlet ile doğrula'}</T>
                         {a.eidsNot ? (
                           <T style={{ fontSize: 11.5, color: colors.muted, marginTop: 2 }}>{a.eidsNot}</T>
                         ) : null}

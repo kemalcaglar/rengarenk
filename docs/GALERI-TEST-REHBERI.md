@@ -14,7 +14,7 @@ henüz gerçek değil. Kapalı testte (`KAPALI_TEST=1`) bunların yerine **sahte
 | Bağlantı | Ne işe yarar | Test sunucusunda |
 | --- | --- | --- |
 | Bakanlık / GİB / MERSİS doğrulaması (`GALLERY_VERIFY_PROVIDER=fake`) | Başvurudaki yetki belgesi, vergi ve MERSİS numarasını kurumdan kontrol eder | Sonucu yazdığın numara belirler (bölüm 6) |
-| EİDS (`EIDS_PROVIDER=fake`) | Araç ilanını ruhsat sahibinin e-Devlet yetkisiyle doğrular | Sonucu plakanın son rakamı belirler |
+| EİDS (`EIDS_PROVIDER=fake`) | Galeri yetkilisinin e-Devlet kimliği (bir kez) ve araç ilanının e-Devlet yetkisi (her araçta, anında) | Kimlik sahte e-Devlet sayfasından (`/gelistirme/eids`); araç sonucunu plakanın son rakamı belirler |
 | Ödeme (`PAYMENT_PROVIDER=fake`) | Paket satın alma | Kart istemeyen sahte ödeme sayfası; para hareketi ve fatura yok |
 
 Herkese açılırken `KAPALI_TEST` kaldırılır. O zaman sahte değerlerle API hiç başlamaz, bu yüzden üçü de `none` yapılır
@@ -51,9 +51,9 @@ Herkese açılırken `KAPALI_TEST` kaldırılır. O zaman sahte değerlerle API 
   - JPG, PNG ya da WEBP; her biri en çok 8 MB.
   - İnternetten alınmış başka galerinin fotoğrafını kullanma; kopya fotoğraf kuralı şikâyet açar.
 - [ ] **İsteğe bağlı ekspertiz raporu:** yalnızca PDF, en çok 10 MB.
-- [ ] **Araç bilgileri:** kara taşıtında plaka, şasinin son 6 hanesi ve ilk tescil tarihi.
+- [ ] **Araç bilgileri:** kara taşıtında plaka ve ilk tescil tarihi (şasinin son 6 hanesi isteğe bağlı).
   - Tescilin üzerinden 6 ay geçmiş ve 6.000 km dolmuş bir araç seç; yoksa kural ilanı durdurur.
-  - Plakanın son rakamı sahte EİDS'in sonucunu belirler: 0 reddedilir, 9 bekler, diğerleri onaylanır.
+  - Plakanın son rakamı sahte EİDS'in sonucunu belirler: 0 yetki yok, 9 Bakanlığa ulaşılamadı, diğerleri yayına girer.
 - [ ] **Bilgisayar:** masaüstü tarayıcı.
   - Mobil uygulama mağazada olmadığı için galeri testini web'de yap.
   - Mobil panel ayrıca Expo ile denenebilir.
@@ -257,24 +257,25 @@ Kaynaklar:
 | Durum | Ne zaman |
 | --- | --- |
 | Taslak | "Taslak kaydet" ya da toplu yüklemeden gelen satır |
-| Doğrulama bekliyor | "Kaydet ve EİDS'e gönder"e basıldı; işçi hemen, sonra düzenli aralıkla EİDS'e sorar |
-| Yayında | EİDS onayladı (ya da araç EİDS'ten muaf kategoride). Alıcılar görür, eşleşme başlar, araç kartı olarak eklenebilir. |
-| EİDS reddetti | Ruhsat sahibinin yetkisi yok |
+| Yayında | "Kaydet ve yayınla"ya basıldı ve EİDS anında yetki verdi (ya da araç EİDS'ten muaf kategoride). Alıcılar görür, eşleşme başlar, araç kartı olarak eklenebilir. İlanda "EİDS'den yetki doğrulaması yapıldı". |
+| Yetki yok | Araç sahibi galeriye e-Devlet'te ilan yetkisi vermemiş. Galeriye "araç sahibinden yetki iste" denir; yetki verilince yeniden gönderilir |
 | Pasif / Satıldı | Galeri kaldırdı. Satıldı olan araç hemen yayından kalkar (m.21). |
 
-- Yayındaki aracın plakası değişince araç yeniden EİDS'e gider.
+- Göndermeden önce galeri sahibi ya da yöneticisi Portföy'ün üstündeki **e-Devlet ile doğrula** ile kimliğini bir kez
+  doğrular (vergi numarası galerininki; kayıt bir yıl geçerli). Doğrulanmadan gönderilen araç taslakta kalır.
+- Yayındaki aracın plakası değişince EİDS'e yeniden sorulur; yetki yoksa değişiklik kaydedilmez.
+- EİDS'ten gelen marka, ticari ad ve model yılı ilanda değiştirilemez. EİDS'in ilan süresi dolunca araç pasife düşer;
+  yeniden yayına alırken yeniden sorulur.
+- Aynı araç birden çok galeride ilanda olabilir; araç sayfasında "Bu aracın diğer ilanları" görünür (plaka görünmez).
 - Konsolda aracı EİDS'siz yayına alan bir düğme yok, olmamalı da.
 - EİDS'ten muaf kategoriler: Deniz Araçları, Hava Araçları ve Kiralık Araçlar.
 
 **Canlı için anlamı:**
 
-- Bakanlıktan EİDS entegrasyon erişimimiz yok.
-- Erişim gelmeden canlıda galerilerin kara taşıtı ilanları yayına giremez. Galeri yine onaylanır, talep açar ve
+- Bakanlığın belgesine göre gerçek EİDS bağlantısı yazıldı (25 Aralık 2026; `docs/EIDS-REHBERI.md`). Firma Kodu geldi;
+  servis kullanıcı adı ve şifresi bekleniyor.
+- Bunlar gelmeden canlıda galerilerin kara taşıtı ilanları yayına giremez. Galeri yine onaylanır, talep açar ve
   taleplere ilk mesajı yazabilir; ama portföydeki otomobili alıcıya görünmez, eşleşmez ve araç kartı olamaz.
-- Bu yüzden galeri açılışı EİDS erişimine bağlı.
-- Erişim gelince Claude, Bakanlığın entegrasyon belgesine göre sağlayıcıyı yazar (yaklaşık 2 gün).
-- Kod şu an "plaka ve şasinin son 6 hanesiyle sor, yetki varsa yayınla" diye kurulu. Bakanlık sorguyu galerinin yetki
-  belgesi numarasıyla istiyorsa o numara da elimizde (başvurudan).
 
 ### Portföy kuralları (araç gönderilirken)
 
@@ -284,7 +285,7 @@ Kaynaklar:
 | Üretici fiyatı (geçici m.2) | Bütün kategoriler | "Üretici tavsiye fiyatı" yazılı ve satış fiyatı bunu aşıyorsa durdurur. Yazılmamışsa "Satış fiyatı, aracın sıfır üretici tavsiye fiyatını aşmıyor" kutusu zorunlu. |
 | Ekspertiz (m.16) | 8 model yaşı ve 160.000 km altı | Son 10 günde alınmış rapor beklenir. Uyarıdır, durdurmaz. |
 | Fotoğraf | Hepsi | En az 6, en çok 30. Yayındaki araç 6'nın altına düşemez. İlk fotoğraf kapaktır. |
-| Plaka ve şasi | EİDS'li kategoriler | Plaka (ör. "34 ABC 123") ve şasinin son 6 hanesi zorunlu. Aynı plaka başka açık ilanda olamaz. |
+| Plaka | EİDS'li kategoriler | Plaka (ör. "34 ABC 123") zorunlu; şasinin son 6 hanesi isteğe bağlı. Aynı plaka galerinin portföyünde iki açık ilanda olamaz (başka galeride olabilir). |
 | Fiyat | Hepsi | En az 1.000 TL |
 | Portföy sınırı | Pakete göre | Taslak, bekleyen, yayında ve pasif araçlar sayılır. Deneme 15, Başlangıç 25, Profesyonel 100, Kurumsal sınırsız. |
 
@@ -403,11 +404,16 @@ Senaryoda üç kişi var: **A** galeri sahibi, **B** satış temsilcisi, **C** a
    - Üretici tavsiye fiyatını satış fiyatından düşük yaz → durdurur.
    - Üretici fiyatını boş bırak ve kutuyu işaretleme → kutu zorunlu.
    - 3 yıllık araçta ekspertiz yükleme → yalnızca uyarı, gönderilebilir.
-3. Kurallara uyan üç araç gönder; plakaların son rakamı farklı olsun (ör. 34 ABC 120, 34 ABC 129, 34 ABC 123).
-4. **Bak:**
-   - Plakası **0** ile biten araç: "EİDS reddetti" ("Ruhsat sahibi ilanı onaylamadı").
-   - Plakası **9** ile biten: "Doğrulama bekliyor"da kalır. Özet'te "EİDS doğrulaması bekleyen" 1 görünür.
-   - Diğeri: "Yayında". Araç sayfası `/arac/<no>` açılıyor ve plakanın yalnızca il kodu görünüyor.
+3. e-Devlet kimliği olmadan bir aracı **Kaydet ve yayınla**. **Beklenen:** "Önce galerini e-Devlet ile doğrula"; araç
+   taslakta kalır.
+4. Portföy'ün üstünde **e-Devlet ile doğrula** › sahte sayfada "Giriş yap (doğrulama başarılı)". **Beklenen:** "e-Devlet ile doğrulandı"
+   ve geçerlilik tarihi. B (satış çalışanı) aynı kutuyu görür ama doğrulamayı başlatamaz.
+5. Kurallara uyan üç araç gönder; plakaların son rakamı farklı olsun (ör. 34 ABC 120, 34 ABC 129, 34 ABC 123).
+6. **Bak:**
+   - Plakası **0** ile biten araç: "Yetki yok" ve "araç sahibinden e-Devlet'te yetki iste" açıklaması.
+   - Plakası **9** ile biten: "e-Devlet doğrulamasına şu an ulaşılamıyor"; araç taslakta kalır.
+   - Diğeri: "Yayında", formda "EİDS'den yetki doğrulaması yapıldı" ve EİDS kaydı. Araç sayfası `/arac/<no>` açılıyor,
+     plakanın yalnızca il kodu görünüyor.
 
 ### 5.7 Toplu yükleme (A)
 
@@ -502,9 +508,10 @@ Sonucu yazdığın numaranın ilk ya da son rakamı belirler; böylece her durum
 | | Vergi numarası **0** ile başlıyor | Vergi kontrolü kalır |
 | | MERSİS **0** ile bitiyor | MERSİS kontrolü kalır |
 | | Hepsi temiz | Beş kontrol geçer ve ajan kendisi onaylar. Ajan konsol › Ajan'dan durdurulursa karar yine insana kalır. |
-| EİDS | Plaka **0** ile bitiyor | "EİDS reddetti" ("Ruhsat sahibi ilanı onaylamadı") |
-| | Plaka **9** ile bitiyor | "Doğrulama bekliyor"da kalır |
-| | Diğer plakalar | Onaylanır, "Yayında" |
+| EİDS kimliği | Sahte e-Devlet sayfasında "Süresi dolmuş yetki kodu" ya da "Vazgeç" | Kimlik doğrulanmaz |
+| EİDS aracı | Plaka **0** ile bitiyor | "Yetki yok" |
+| | Plaka **9** ile bitiyor | "e-Devlet doğrulamasına şu an ulaşılamıyor", taslakta kalır |
+| | Diğer plakalar | Hemen "Yayında" |
 | Ödeme | Sahte ödeme sayfasında seçilen düğme | "Ödemeyi onayla (başarılı)", "Kartı kaydet ve öde (başarılı)", "Kaydet ve öde · yenilemede reddedilecek kart", "Ödemeyi reddet (başarısız)". Para hareketi yoktur, fatura kesilmez. |
 
 ### Bilinen eksikler
@@ -519,7 +526,7 @@ Sonucu yazdığın numaranın ilk ya da son rakamı belirler; böylece her durum
 | --- | --- | --- |
 | EİDS entegrasyon erişimi (Ticaret Bakanlığı) | Bu erişim olmadan galerilerin kara taşıtı ilanları yayına giremez (m.22/ç) | Sen başvurursun; erişim gelince sağlayıcıyı Claude yazar |
 | Yetki belgesi, GİB, MERSİS | Otomatik başvuru kontrolü için (m.22/a). Erişim yoksa başvurular elle incelenir | Sen sorarsın; "elle kontrol yeterli mi" sorusunu avukata da sor |
-| İlan verenin kimlik doğrulaması (m.22/b: ad, soyad, TCKN ve telefon; yılda bir yenileme, 5 yıl saklama) | Bizde bugün yalnızca telefon doğrulaması var. Galeride "ilan veren"in galerinin kendisi mi yoksa çalışanı mı olduğu avukatla netleşmeli | Avukat; karar gelince Claude yazar |
+| İlan verenin kimlik doğrulaması (m.22/b: ad, soyad ve telefon; yılda bir yenileme, 5 yıl saklama) | EİDS Faz 1 ile yapıldı (galeri sahibi ya da yöneticisi). Satış çalışanının ayrıca doğrulanması gerekir mi, avukata ve Bakanlığa sorulacak | Avukat |
 | PayTR ve e-Arşiv | Paket satışı ve fatura için | Şirket kurulunca sen başvurursun |
 | Galeri hizmet sözleşmesi | Başvuruda onaylanan metin | Avukat görsün; sonra konsol › Yasal metinler'den yayınlanır |
 | İnceleme ekibi | Başvurular insanda kaldıkça her gün bakılmalı | Sen ya da Operasyon rolünde bir çalışan |
@@ -536,8 +543,9 @@ Sonucu yazdığın numaranın ilk ya da son rakamı belirler; böylece her durum
 | Başvuru kendiliğinden onaylandı | Sahte doğrulamada her şey geçti, ajan onayladı | İnsan incelemesi için yetki no'yu 9 ile bitir |
 | Vergi numarası kabul edilmiyor | Sağlama hanesi tutmuyor | `1234567890` gibi geçerli bir numara yaz |
 | Davet edilen kişi daveti görmüyor | Davet kişinin doğrulanmış telefonuna bağlı; kişi zaten başka bir galeride olabilir | Numaranın aynı olduğunu kontrol et. Davet 7 günde düşer |
-| Araç "Doğrulama bekliyor"da kaldı | Sahte EİDS'te plaka 9 ile bitiyor | Plakayı değiştir |
-| "Kaydet ve EİDS'e gönder" hata veriyor | 6 fotoğraf, plaka, şasi son 6, ilk tescil, 6 ay / 6.000 km ya da üretici fiyatı kuralı | Hata metni hangi kural olduğunu yazar |
+| "e-Devlet doğrulamasına şu an ulaşılamıyor" | Sahte EİDS'te plaka 9 ile bitiyor | Plakayı değiştir |
+| "Önce galerini e-Devlet ile doğrula" | Galerinin e-Devlet kimliği yok ya da süresi dolmuş | Portföy'de **e-Devlet ile doğrula** (sahip ya da yönetici) |
+| "Kaydet ve yayınla" hata veriyor | 6 fotoğraf, plaka, ilk tescil, 6 ay / 6.000 km ya da üretici fiyatı kuralı | Hata metni hangi kural olduğunu yazar |
 | Eşleşmeler boş | Araç ya da talep yayında değil; marka, il ya da bütçe uymuyor; deneme bitti | İkisinin de "Yayında" olduğunu ve kriterlerin uyduğunu kontrol et |
 | "Mesaj at" kapalı ya da hata veriyor | Günlük ilk mesaj hakkı bitti (gece 00:00'da yenilenir), kişisel sınır doldu, deneme bitti, hesap askıda ya da alıcı "yalnızca sahibinden"i seçmiş | Hata metnine bak. Konsoldan "Hak tanımla" ile ek ilk mesaj verebilirsin |
 | Toplu yükleme düğmesi yok | Başlangıç paketi ya da satış temsilcisi | Deneme, Profesyonel ya da Kurumsal pakette sahip veya yönetici olarak dene |

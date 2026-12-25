@@ -211,13 +211,14 @@ Aşama ve sprint sırasıyla. Her madde API, web, mobil ve gerekiyorsa konsol ta
 - Kişi kendi aracını garajına ekler (yalnızca kendisi görür): araç, durum ve boya, fotoğraf ve ekspertiz, beklenen fiyat,
   muayene/trafik/kasko tarihleri. Aynı anda 1 araç ücretsiz; her ek araç için "Ek garaj yeri" (12 ay, 149 TL web,
   179,99 TL mağaza, kendiliğinden yenilenmez). Süre dolunca fazla araç silinmez, beklemeye düşer.
-- e-Devlet doğrulaması EİDS ile (plaka + ruhsat sahibinin T.C. kimlik no; kimlik no karar gelince silinir). Doğrulanan
+- e-Devlet doğrulaması EİDS ile: kişi bir kez e-Devlet'e girer (bir yıl geçerli), sonra plaka anında sorgulanır; T.C.
+  kimlik no alınmaz (25 Aralık 2026). Doğrulanan
   araç uyan taleplere ilk mesaj hakkıyla "Garajımdan ilet"ilir (Karar 61) ve talebe takas olarak konur (Karar 62).
 - "Aracına talip olanlar" ve "alıcı çıkarsa haber ver" (haftada en çok 3; Karar 63), 30 ve 7 gün kala hatırlatmalar (Karar 64).
 - Talep sihirbazında bütçe 5. adımda açıklamanın altında, önce takas seçimiyle; "Garajımdan araç vereceğim"de bütçe
   sorulmaz (aracın beklenen fiyatı + nakit, herkese "Takas aracı + nakit" görünür).
 - Özellik anahtarı `garaj`; canlıda EİDS erişimi gelene kadar kapalı. Test sunucusunda sahte EİDS ile açık
-  (plakası 0 ile biten araç reddedilir, 9 ile biten bekler).
+  (kimlik sahte e-Devlet sayfasından; plakası 0 ile biten aracın yetkisi yok, 9 ile bitende Bakanlığa ulaşılamaz).
 
 ### Teknik özellik ve donanım elle girilir (7 Aralık 2026, sahip kararı)
 - Ajanın teknik özellikleri internetten araştırması kaldırıldı ("yapay zekâ bunu iyi yapamıyor"). Teknik özellik ve
@@ -421,6 +422,14 @@ engarenksite-tanitim.zip`)
   şifresi bekleniyor.
   **Nasıl denenir:** `rengarenksite.com/uye-ol` "yeni üyelik şu an kapalı" der; mevcut hesapla giriş yapılır;
   `rengarenksite.com/fiyatlar.html` `/fiyatlar`'a, `beta.rengarenksite.com` kök adrese gider.
+- **25 Aralık 2026, gerçek EİDS akışı (Karar 17, 60):** Bakanlığın belgesine göre yazıldı. Kişi (garajda kendisi,
+  galeride sahip ya da yönetici) bir kez "e-Devlet ile doğrula"ya basar, e-Devlet'e girer, Bakanlık siteye döner;
+  kayıt bir yıl geçerli. Araç gönderilince plaka anında sorgulanır: yetki varsa hemen yayında ("EİDS'den yetki
+  doğrulaması yapıldı"), yoksa "araç sahibinden e-Devlet'te yetki iste". Garajda T.C. kimlik no artık alınmaz. EİDS'ten
+  gelen marka, ticari ad ve model yılı değiştirilemez; ilan süresi dolunca araç pasife düşer; aynı aracın başka
+  galerilerdeki ilanları araç sayfasında görünür. Gerçek bağlantı için servis kullanıcı adı ve şifresi bekleniyor; o
+  zamana kadar test sunucusunda sahte sağlayıcı. Rehber `docs/EIDS-REHBERI.md` › 4.
+  **Nasıl denenir:** `docs/GARAJ-TEST-REHBERI.md` › 5 ve `docs/GALERI-TEST-REHBERI.md` › 5.6.
 
 ### Bilinen teknik notlar
 - Docker'daki PostgreSQL **5433** portunda (5432'de bilgisayarda başka PostgreSQL var).
@@ -453,7 +462,7 @@ Kod hazır, sahte sağlayıcıyla çalışıyor; hesap açılınca gerçek bağd
 | Push | Hazır: Firebase (Android), APNs anahtarı (iPhone) | Kod hazır; iPhone'da gerçek cihaz denemesi ilk iPhone derlemesiyle | 0,5 gün |
 | PayTR | Üye işyeri sözleşmesi, mağaza anahtarları | Gerçek ödeme ve kart saklama denemesi, iade (`REFUND_PROVIDER=paytr`) | 2 gün |
 | e-Arşiv entegratörü (Nilvera) | Sözleşme, canlı API anahtarı, iki seri | Bağdaştırıcı hazır ve test ortamında denendi; kalan: canlı ayar. İade belgesi hazır (e-Arşiv iptali otomatik, diğerleri konsoldan) | 0,5 gün |
-| EİDS (Ticaret Bakanlığı) | Entegrasyon erişimi | `eids.ts` gerçek sağlayıcı | 2 gün |
+| EİDS (Ticaret Bakanlığı) | Firma Kodu geldi; servis kullanıcı adı ve şifresi (Basic Auth) bekleniyor | Kod hazır (`apps/api/src/eids/`, 25 Aralık 2026); kalan: anahtarla gerçek deneme, telefon biçiminin doğrulanması | 0,5 gün |
 | Yetki belgesi, GİB, MERSİS | Kurum erişimleri | `verification.ts` gerçek sağlayıcı (şimdi her başvuru insana) | 2–3 gün |
 | Amazon SES (Karar 50) | **Bitti**: alan adı doğrulandı, üretim erişimi verildi (19 Kasım 2026) | — | — |
 | İYS | İYS kaydı | Entegratör yok (sahip kararı 21 Kasım 2026): izinler Konsol › Rıza ve çerez kayıtları'ndan İYS'nin resmî CSV biçiminde (dosya başına 50 izin) elle yüklenir; kod hazır | — |

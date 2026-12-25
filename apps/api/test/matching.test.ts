@@ -4,12 +4,10 @@ import { type CategoryDefinition, gallerySlug } from '@rengarenk/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
 import { MatchingService } from '../src/matching/matching.service.js';
-import { PortfolioService } from '../src/portfolio/portfolio.service.js';
-import { call, createTestApp, uyeOl } from './helpers.js';
+import { call, createTestApp, eidsDogrula, uyeOl } from './helpers.js';
 
 let app: NestFastifyApplication;
 let db: Db;
-let portfolio: PortfolioService;
 let matching: MatchingService;
 
 const DAY = 86_400_000;
@@ -17,7 +15,6 @@ const JPG = (i: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, i, 9, 8, 7]);
 
 beforeAll(async () => {
   ({ app, db } = await createTestApp());
-  portfolio = app.get(PortfolioService);
   matching = app.get(MatchingService);
   const bmw = await db.catalogMake.create({ data: { id: uuidv7(), key: 'bmw', name: 'BMW' } });
   const s = await db.catalogSeries.create({
@@ -120,9 +117,9 @@ async function yayindaArac(g: { token: string; accountId: string }, ek: Record<s
       headers: { authorization: `Bearer ${g.token}`, 'content-type': 'image/jpeg' },
     });
   }
+  await eidsDogrula(app, g.token, g.accountId);
   const s = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
-  expect(s.body.durum).toBe('PENDING_EIDS');
-  await portfolio.processEids(id);
+  expect(s.body.durum).toBe('PUBLISHED');
   await matching.onVehicle(id);
   return { id, no: s.body.no as number };
 }
