@@ -158,4 +158,15 @@ describe('komşu il (Teknik tasarım §6: komşu il 0,5)', () => {
       'Konum kapsamı: Yalnızca alıcının ili → Komşu iller de (konum uyumu 0,5)',
     );
   });
+
+  it('konum kapsamı "bütün Türkiye" (yedek parça, kargo): uzak ildeki satıcı da eşleşir, aynı il önde', () => {
+    const her = { ...otomobil, konumKapsami: 'turkiye' as const };
+    const uzak = evaluateMatch(her, talep(), arac({ il: 'Van' }));
+    const yakin = evaluateMatch(her, talep(), arac());
+    expect(uzak.ok).toBe(true);
+    expect(yakin.ok).toBe(true);
+    if (uzak.ok && yakin.ok) expect(yakin.score).toBeGreaterThan(uzak.score);
+    const parca = DEFAULT_CATEGORIES.find((c) => c.slug === 'otomotiv-ekipmanlari')?.definition;
+    expect(parca?.konumKapsami).toBe('turkiye');
+  });
 });

@@ -285,14 +285,14 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
       'PUBLISHED',
     );
 
-    const tekne = await call(
+    const parca = await call(
       app,
       'POST',
       base,
       {
-        kategori: 'deniz',
-        markaAd: 'Beneteau',
-        modelAd: 'Oceanis 40',
+        kategori: 'otomotiv-ekipmanlari',
+        markaAd: 'Fren sistemi',
+        modelAd: 'Balata',
         yil: 2018,
         km: 0,
         fiyat: 3_000_000,
@@ -300,9 +300,9 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
       },
       g.token,
     );
-    expect(tekne.status).toBe(201);
-    await fotolar(g.token, g.accountId, tekne.body.id);
-    expect((await call(app, 'POST', `${base}/${tekne.body.id}/submit`, undefined, g.token)).body.durum).toBe(
+    expect(parca.status).toBe(201);
+    await fotolar(g.token, g.accountId, parca.body.id);
+    expect((await call(app, 'POST', `${base}/${parca.body.id}/submit`, undefined, g.token)).body.durum).toBe(
       'PUBLISHED',
     );
   });

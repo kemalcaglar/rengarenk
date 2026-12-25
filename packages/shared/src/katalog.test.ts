@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kalanlariGec, kasaDegerleri, katalogKesin, paketDegerleri } from './katalog.js';
+import { kalanlariGec, kasaDegerleri, katalogKesin, katalogSutunlari, paketDegerleri } from './katalog.js';
 
 describe('kasaDegerleri', () => {
   it('eski katalogun kasa anahtarlarını göstermez (sahip bildirimi, 14 Aralık 2026)', () => {
@@ -60,5 +60,22 @@ describe('kalanlariGec', () => {
     );
     expect(s.farketmez).toEqual(['yakit', 'motor']);
     expect(s.kasa).toBe('Sedan');
+  });
+});
+
+describe('kategoriye göre seçici sütunları (25 Aralık 2026)', () => {
+  it('tam katalog bütün sütunları, seviyeli katalog yakıt ve kasasız, yedek parça yılsız sorar', () => {
+    expect(katalogSutunlari('otomobil')).toEqual([
+      'marka',
+      'model',
+      'yil',
+      'yakit',
+      'kasa',
+      'motor',
+      'versiyon',
+      'arac',
+    ]);
+    expect(katalogSutunlari('motosiklet')).toEqual(['marka', 'model', 'yil', 'motor', 'versiyon', 'arac']);
+    expect(katalogSutunlari('otomotiv-ekipmanlari')).toEqual(['marka', 'model', 'motor', 'versiyon', 'arac']);
   });
 });

@@ -23,6 +23,8 @@ import {
   type SihirbazDurumu,
   secimiAlternatifeYaz,
   sihirbazAltSil,
+  TAM_KATALOGLAR,
+  YILSIZ_KATALOGLAR,
 } from '@rengarenk/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
@@ -56,19 +58,22 @@ import { useKategoriler } from '../lib/kategoriler';
 import { IstekHatasi, useOturum } from '../lib/oturum';
 
 const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0', '#F3EFFF', '#FFF0EA'];
-/** Kategori kartları (SihirbazMobilAkis: KAT); son üçü tasarımda yok, Karar 19'daki 14 kategori için eklendi */
+/** Kategori kartları (SihirbazMobilAkis: KAT): sahibin 14 kategorisi (25 Aralık 2026); alt kategorisi olan seçilince altları */
 const ALIM: { ad: string; alt: string; slug: string[] }[] = [
   { ad: 'Otomobil', alt: 'Sedan, hatchback, station', slug: ['otomobil'] },
-  { ad: 'Arazi, SUV & Pickup', alt: '4x4, crossover, pikap', slug: ['arazi-suv-pickup'] },
-  { ad: 'Elektrikli', alt: 'Tam elektrikli araçlar', slug: ['elektrikli'] },
+  { ad: 'Arazi, SUV & Pick-up', alt: '4x4, crossover, pikap', slug: ['arazi-suv-pickup'] },
   { ad: 'Motosiklet', alt: 'Scooter, naked, touring', slug: ['motosiklet'] },
-  { ad: 'Ticari', alt: 'Panelvan, kamyonet, minibüs', slug: ['minivan-panelvan', 'ticari'] },
-  { ad: 'Deniz', alt: 'Tekne, yat, jet ski', slug: ['deniz'] },
+  { ad: 'Minivan & Panelvan', alt: 'Minivan, panelvan, kombi', slug: ['minivan-panelvan'] },
+  { ad: 'Ticari', alt: 'Kamyon, çekici, otobüs, dorse', slug: ['ticari'] },
+  { ad: 'Elektrikli', alt: 'Motosiklet, scooter, hizmet', slug: ['elektrikli'] },
+  { ad: 'Hasarlı', alt: 'Kazalı, hasar kayıtlı', slug: ['hasarli'] },
+  { ad: 'Klasik', alt: 'Klasik otomobil ve motosiklet', slug: ['klasik'] },
+  { ad: 'Engelli Araçları', alt: 'Engelliye uygun araçlar', slug: ['engelli'] },
+  { ad: 'ATV & UTV', alt: 'Arazi araçları', slug: ['atv-utv'] },
   { ad: 'Karavan', alt: 'Çekme ve motokaravan', slug: ['karavan'] },
-  { ad: 'ATV & UTV', alt: 'Arazi motosikletleri', slug: ['atv', 'utv'] },
-  { ad: 'Hasarlı', alt: 'Pert, ağır ve orta hasarlı', slug: ['hasarli'] },
-  { ad: 'Klasik', alt: 'Yerli ve ithal klasikler', slug: ['klasik'] },
-  { ad: 'Hava', alt: 'Uçak, helikopter, drone', slug: ['hava'] },
+  { ad: 'Traktör', alt: 'Tarla, bahçe, bağ', slug: ['traktor'] },
+  { ad: 'Tarım & İş Makineleri', alt: 'Tarım, iş makinesi, sanayi', slug: ['tarim-is-makineleri'] },
+  { ad: 'Yedek Parça', alt: 'Parça, aksesuar, tuning', slug: ['yedek-parca'] },
 ];
 /** Kiralama (KATK): hepsi Kiralık Araçlar kategorisine, uygun olanlarda segment önceden seçilir */
 const KIRALAMA: { ad: string; alt: string; segment?: string }[] = [
@@ -765,43 +770,45 @@ export default function TalepOlustur() {
                 </T>
               </View>
             ) : null}
-            <View
-              accessibilityRole="radiogroup"
-              accessibilityLabel="İşlem"
-              style={{
-                flexDirection: 'row',
-                gap: 6,
-                backgroundColor: '#E9ECF4',
-                borderRadius: radii.buton,
-                padding: 4,
-              }}
-            >
-              {(
-                [
-                  ['al', 'Satın almak'],
-                  ['kirala', 'Kiralamak'],
-                ] as const
-              ).map(([key, ad]) => (
-                <Pressable
-                  key={key}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: islem === key }}
-                  onPress={() => {
-                    setIslem(key);
-                    setGrup(null);
-                  }}
-                  style={{
-                    flex: 1,
-                    borderRadius: butonOran(11),
-                    paddingVertical: 11,
-                    alignItems: 'center',
-                    backgroundColor: islem === key ? colors.surface : 'transparent',
-                  }}
-                >
-                  <T style={{ fontSize: 14, fontWeight: '800' }}>{ad}</T>
-                </Pressable>
-              ))}
-            </View>
+            {acik.has('kiralik') ? (
+              <View
+                accessibilityRole="radiogroup"
+                accessibilityLabel="İşlem"
+                style={{
+                  flexDirection: 'row',
+                  gap: 6,
+                  backgroundColor: '#E9ECF4',
+                  borderRadius: radii.buton,
+                  padding: 4,
+                }}
+              >
+                {(
+                  [
+                    ['al', 'Satın almak'],
+                    ['kirala', 'Kiralamak'],
+                  ] as const
+                ).map(([key, ad]) => (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: islem === key }}
+                    onPress={() => {
+                      setIslem(key);
+                      setGrup(null);
+                    }}
+                    style={{
+                      flex: 1,
+                      borderRadius: butonOran(11),
+                      paddingVertical: 11,
+                      alignItems: 'center',
+                      backgroundColor: islem === key ? colors.surface : 'transparent',
+                    }}
+                  >
+                    <T style={{ fontSize: 14, fontWeight: '800' }}>{ad}</T>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
               {(islem === 'al'
                 ? ALIM.filter((x) => x.slug.some((s) => acik.has(s)))
@@ -1411,13 +1418,16 @@ function Kriterler({
     if (kesin.tip && kasaTipiAlani && tekDeger(a.kasaTipi) !== kesin.tip) yaz(kasaTipiAlani)([kesin.tip]);
   }, [kesin, a.vites, a.kasaTipi, vitesAlani, kasaTipiAlani, yaz]);
 
-  const sorular = kriterSirasi(alanlar)
+  const tam = Boolean(kategori && TAM_KATALOGLAR.includes(kategori));
+  const sorular = kriterSirasi(alanlar, kategori)
     .filter(gorunur)
     .filter((f) => {
       if (f.source === 'katalog') return false;
       if (secicili) {
-        // Yıl ve yakıt seçicide; kasa tipi seçicinin kasa sütununda (dosyadaki kasa zaten kasa tipidir)
-        if (f.key === 'yil' || f.key === 'yakit' || f.key === 'kasaTipi') return false;
+        // Yıl seçicide; tam katalogda yakıt da seçicide, kasa tipi seçicinin kasa sütununda (dosyadaki kasa zaten kasa
+        // tipidir). Seviyeli katalogda (motosiklet, klasik…) yakıt ve kasa tipi burada sorulur.
+        if (f.key === 'yil' && kategori && !YILSIZ_KATALOGLAR.includes(kategori)) return false;
+        if (tam && (f.key === 'yakit' || f.key === 'kasaTipi')) return false;
         // Vites: araçtan ya da seçime uyan bütün araçların vitesi tekse kesin (yüklenirken de gösterilmez)
         if (f.key === 'vites' && (kesin === null || kesin.vites)) return false;
       }

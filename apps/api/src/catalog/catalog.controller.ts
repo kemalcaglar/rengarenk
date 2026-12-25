@@ -13,10 +13,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  KATALOG_ANAHTARLARI,
   KATALOG_SUTUNLARI,
   type KatalogSutunu,
   katalogSecimSorgusu,
-  VEHICLE_CATEGORIES,
 } from '@rengarenk/shared';
 import { z } from 'zod';
 import { ZodPipe } from '../common/zod.pipe.js';
@@ -28,7 +28,7 @@ import { CatalogPhotoService } from './catalog-photo.service.js';
 import { KatalogSecimService } from './secim.service.js';
 import { CSV_MIME } from './xlsx-body.js';
 
-const kategoriSchema = z.enum(VEHICLE_CATEGORIES.map((c) => c.slug) as [string, ...string[]]);
+const kategoriSchema = z.enum(KATALOG_ANAHTARLARI as [string, ...string[]]);
 const sutunSchema = z.enum(KATALOG_SUTUNLARI);
 const anahtar = z.string().trim().min(1).max(200).optional();
 const adlarSchema = z.object({ marka: anahtar, model: anahtar, motor: anahtar, versiyon: anahtar }).strip();

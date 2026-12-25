@@ -1,5 +1,6 @@
 'use client';
 
+import { katalogAdi } from '@rengarenk/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { tarih, yonetim } from '../../../../lib/istemci';
 import stil from './page.module.css';
@@ -25,7 +26,7 @@ interface Ozet {
 interface Sonuc {
   id: string;
   durum: 'APPLIED' | 'SKIPPED' | 'FAILED';
-  kategori?: string;
+  kategoriler?: string[];
   ozet?: Ozet;
   hatalar?: { satir: number; neden: string }[];
   hata?: string;
@@ -37,7 +38,7 @@ interface Yukleme {
   fileName: string | null;
   trigger: string;
   status: 'APPLIED' | 'SKIPPED' | 'FAILED' | string;
-  stats: (Partial<Ozet> & { kategori?: string }) | null;
+  stats: (Partial<Ozet> & { kategori?: string; kategoriler?: string[] }) | null;
   quality: { hatalar?: { satir: number; neden: string }[] } | null;
   error: string | null;
   createdAt: string;
@@ -55,7 +56,9 @@ const DURUM_ADI: Record<string, string> = {
 };
 
 const sayi = (n: number | undefined) => (n ?? 0).toLocaleString('tr-TR');
-const buyukHarf = (s: string) => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
+/** Yüklemenin kategorileri: üçe kadar adıyla, fazlası sayıyla */
+const kategoriMetni = (l: string[]) =>
+  l.length <= 3 ? l.map(katalogAdi).join(', ') : `${l.length} kategori`;
 const mb = (b: number) => `${(b / 1024 / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB`;
 
 export default function KatalogDosyasi() {
@@ -129,7 +132,7 @@ export default function KatalogDosyasi() {
         <div className={stil.kartlar}>
           {durum.kategoriler.map((k) => (
             <div key={k.kategori} className={stil.kart}>
-              <div className={stil.kartBaslik}>{buyukHarf(k.kategori)}</div>
+              <div className={stil.kartBaslik}>{katalogAdi(k.kategori)}</div>
               <div className={stil.kartSayi}>{sayi(k.tip)} araç</div>
               <div className={stil.kartAlt}>
                 {sayi(k.marka)} marka · {sayi(k.model)} model
@@ -195,7 +198,13 @@ export default function KatalogDosyasi() {
                   {y.fileName ?? '—'}
                   {y.trigger === 'komut' ? <span className={stil.etiket}>komut</span> : null}
                 </td>
-                <td>{y.stats?.kategori ? buyukHarf(y.stats.kategori) : '—'}</td>
+                <td>
+                  {y.stats?.kategoriler?.length
+                    ? kategoriMetni(y.stats.kategoriler)
+                    : y.stats?.kategori
+                      ? katalogAdi(y.stats.kategori)
+                      : '—'}
+                </td>
                 <td>
                   <span className={stil[`durum${y.status}`] ?? stil.durum}>
                     {DURUM_ADI[y.status] ?? y.status}
@@ -228,7 +237,11 @@ function SonucKutusu({ sonuc }: { sonuc: Sonuc }) {
   return (
     <div className={stil.basari}>
       <strong>
-        {sonuc.kategori ? `${buyukHarf(sonuc.kategori)} kataloğu güncellendi.` : 'Katalog güncellendi.'}
+        {sonuc.kategoriler?.length === 1
+          ? `${katalogAdi(sonuc.kategoriler[0] ?? '')} kataloğu güncellendi.`
+          : sonuc.kategoriler?.length
+            ? `${sonuc.kategoriler.length} kategorinin kataloğu güncellendi.`
+            : 'Katalog güncellendi.'}
       </strong>
       {o ? (
         <ul>

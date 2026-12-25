@@ -1,8 +1,10 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { StaffRole } from '@rengarenk/db';
+import { uuidv7 } from '@rengarenk/db';
 import { type CategoryDefinition, DOTS } from '@rengarenk/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ApprovalExecutor } from '../src/approvals/approval-executor.js';
+import { CategoryService } from '../src/categories/category.service.js';
 import type { Db } from '../src/database/prisma.js';
 import { createTestApp } from './helpers.js';
 import { createStaff, loginAs, staffCall } from './staff-helpers.js';
@@ -51,7 +53,7 @@ describe('kategoriler (Karar 23, 45)', () => {
     expect(tree[0]).toMatchObject({ slug: 'otomobil', color: DOTS[0], version: 1 });
     expect(tree[7]?.color).toBe(DOTS[1]);
     const ticari = tree.find((c) => c.slug === 'ticari');
-    expect(ticari?.children.map((c) => c.slug)).toContain('kamyon-cekici');
+    expect(ticari?.children.map((c) => c.slug)).toContain('kamyon-kamyonet');
     // Ticari Hat & Plaka avukat görüşüne kadar kapalı (Karar 19)
     expect(ticari?.children.map((c) => c.slug)).not.toContain('ticari-hat-plaka');
 
@@ -219,12 +221,12 @@ describe('kategoriler (Karar 23, 45)', () => {
     expect(open.status).toBe(409);
 
     const moto = await categoryId(owner.token, 'motosiklet');
-    const ev = await categoryId(owner.token, 'elektrikli');
-    const moved = await staffCall(app, 'PATCH', `/staff/categories/${moto}`, { move: 'up' }, owner.token);
+    const van = await categoryId(owner.token, 'minivan-panelvan');
+    const moved = await staffCall(app, 'PATCH', `/staff/categories/${van}`, { move: 'up' }, owner.token);
     expect(moved.status).toBe(200);
     const tree = (await app.inject({ method: 'GET', url: '/categories' })).json() as { slug: string }[];
-    expect(tree.slice(2, 4).map((c) => c.slug)).toEqual(['motosiklet', 'elektrikli']);
-    await staffCall(app, 'PATCH', `/staff/categories/${ev}`, { move: 'up' }, owner.token);
+    expect(tree.slice(2, 4).map((c) => c.slug)).toEqual(['minivan-panelvan', 'motosiklet']);
+    await staffCall(app, 'PATCH', `/staff/categories/${moto}`, { move: 'up' }, owner.token);
 
     const off = await staffCall(app, 'PATCH', `/staff/categories/${moto}`, { enabled: false }, owner.token);
     expect(off.body.enabled).toBe(false);
@@ -261,5 +263,39 @@ describe('kategoriler (Karar 23, 45)', () => {
         ),
     ).rejects.toSatisfy((e) => pgCode(e) === 'RR032');
     await expect(db.category.delete({ where: { id } })).rejects.toSatisfy((e) => pgCode(e) === 'RR001');
+  });
+
+  it('varsayılanlara eşitleme: ağaç ve sıra, listede olmayan kapanır, şeması farklı olan Sahip adına onaya (25 Aralık 2026)', async () => {
+    await token('OWNER');
+    const arazi = await db.category.findUniqueOrThrow({ where: { slug: 'arazi-suv-pickup' } });
+    await db.category.update({ where: { id: arazi.id }, data: { name: 'Arazi, SUV & Pickup', sort: 40 } });
+    await db.category.create({
+      data: {
+        id: uuidv7(),
+        slug: 'kiralik',
+        name: 'Kiralık Araçlar',
+        sort: 50,
+        enabled: true,
+        publishedVersion: 1,
+      },
+    });
+    const servis = app.get(CategoryService);
+    const r = await servis.varsayilanlaraEsitle();
+    expect(r.agac).toContain('arazi-suv-pickup');
+    expect(r.kapatilan).toEqual(['kiralik']);
+    // Açık taslağı olan kategoriye dokunulmaz (önceki testlerde motosiklet ve karavan)
+    expect(r.atlanan).toEqual(expect.arrayContaining(['motosiklet', 'karavan']));
+    expect(r.onaya.length).toBeGreaterThan(0);
+    const onay = await db.approval.findMany({ where: { kind: 'CATEGORY_SCHEMA', status: 'PENDING' } });
+    expect(onay.length).toBeGreaterThanOrEqual(r.onaya.length);
+    const a = await db.category.findUniqueOrThrow({ where: { id: arazi.id } });
+    expect(a).toMatchObject({ name: 'Arazi, SUV & Pick-up', sort: 1 });
+    expect((await db.category.findUniqueOrThrow({ where: { slug: 'kiralik' } })).enabled).toBe(false);
+    expect(await db.auditLog.count({ where: { action: 'kategori_esitlendi' } })).toBeGreaterThanOrEqual(2);
+
+    // İkinci çalıştırmada değişecek bir şey kalmaz; onaya gönderilenler bekliyor
+    const ikinci = await servis.varsayilanlaraEsitle();
+    expect(ikinci).toMatchObject({ agac: [], kapatilan: [], onaya: [] });
+    expect(ikinci.atlanan).toEqual(expect.arrayContaining(r.onaya));
   });
 });

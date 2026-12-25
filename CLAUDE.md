@@ -826,6 +826,16 @@ pnpm format        # Biome ile biçimlendir
   fake. Telefon Bakanlığa "5XXXXXXXXX" gider (`gsmBicimi`; belgede örnek yok, ilk gerçek denemede kontrol). Testler
   `test/eids.test.ts`; testte kimlik `eidsDogrula(app, token, hesap?)` (`test/helpers.ts`). API'de 282, ortak pakette
   177 test.
+- **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
+  kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
+  Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];
+  Hasarlı'nın kendi katalogları (`hasarli-*`, `katalogAnahtari(slug, aracTuru)`), yılsız araç her yılı karşılar,
+  yedek parçada yıl yok (`YILSIZ_KATALOGLAR`), okunur ad `katalogAdi`. Yakıt, kasa ve teknik bilgi yalnızca
+  `TAM_KATALOGLAR`'da (otomobil, arazi, minivan) seçiciden gelir; diğerlerinde Tercihler'de sorulur
+  (`kriterSirasi(alanlar, kategori)`, `sihirbazdaSorulmaz`). Akışlar sahibin görsellerinden (`category-defaults.ts`;
+  satıcı formu alıcıya çevrildi: fiyat → bütçe, km "en çok", plaka/başlık sorulmaz); yedek parça bizim tasarım, konum
+  kapsamı `turkiye` (`konumHerYer`). Var olan veritabanında `kategori:esitle` ağacı düzeltir, şemaları Sahip adına
+  onaya gönderir. Diğer dosyalarının adı `rengarenksite_diger_*`. Ayrıntı `docs/KATALOG-YENI.md`.
 - **Sahibin yürüttüğü dış işler:** avukat görüşmesi, EEA veri erişimi (TSB yazılı izni gerekmedi, 6 Aralık 2026: herkese açık veri; kasko bedeli yine saklanmaz), hesaplar (Apple, Google
   Play, AWS ile KVKK standart sözleşmesi, WhatsApp (Meta İşletme hesabı ve şablonlar), PayTR, e-Arşiv, İYS kaydı). Bunlar gelmeden ilgili entegrasyonu
   gerçek anahtarla deneme; test/sahte sağlayıcı kullan.

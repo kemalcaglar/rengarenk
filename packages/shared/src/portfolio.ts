@@ -22,7 +22,8 @@ export const PORTFOLIO_STATUS_NAMES: Record<PortfolioStatus, string> = {
 };
 
 /** EİDS gerekmeyen kategoriler: deniz ve hava araçları (EİDS motorlu kara taşıtı ilanları içindir), kiralık filo */
-const EIDS_YOK = new Set(['deniz', 'hava', 'kiralik']);
+// Yedek parça taşıt değildir; deniz, hava ve kiralık kapalı kategoriler (eski ilanlar için)
+const EIDS_YOK = new Set(['deniz', 'hava', 'kiralik', 'yedek-parca']);
 /** Kategori (kök) EİDS ve 6 ay / 6.000 km kuralına tabi mi (yönetmelik m.22/ç, geçici m.2) */
 export const eidsRequired = (rootSlug: string) => !EIDS_YOK.has(rootSlug);
 

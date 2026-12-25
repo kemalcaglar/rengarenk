@@ -1,30 +1,17 @@
 'use client';
 
-import type { KatalogAlanDegeri } from '@rengarenk/shared';
+import { type KatalogAlanDegeri, katalogAnahtari } from '@rengarenk/shared';
 import { useEffect, useState } from 'react';
 import { API } from '../../lib/istemci';
 
 export type KatalogDegeri = KatalogAlanDegeri;
 
 /**
- * Talep kategorisinin katalog kategorisi. Ticari alt kategoriler ticari kataloğu, hasarlı talep seçilen araç
- * türünün kataloğunu kullanır.
+ * Talep kategorisinin katalog anahtarı (`katalogAnahtari`): kategorinin ya da alt kategorinin kendisi; hasarlı talepte
+ * seçilen araç türünün hasarlı kataloğu.
  */
-export function katalogKategorisi(slug: string, ust: string | null, aracTuru?: unknown): string | undefined {
-  if (ust === 'ticari') return 'ticari';
-  if (slug === 'hasarli') {
-    const m: Record<string, string> = {
-      otomobil: 'otomobil',
-      arazi: 'arazi-suv-pickup',
-      elektrikli: 'elektrikli',
-      motosiklet: 'motosiklet',
-      minivan: 'minivan-panelvan',
-      ticari: 'ticari',
-    };
-    return typeof aracTuru === 'string' ? m[aracTuru] : undefined;
-  }
-  if (slug === 'kiralik') return 'otomobil';
-  return slug;
+export function katalogKategorisi(slug: string, _ust: string | null, aracTuru?: unknown): string | undefined {
+  return katalogAnahtari(slug, aracTuru);
 }
 
 const varOnbellek = new Map<string, Promise<boolean>>();

@@ -27,6 +27,19 @@ describe('sihirbaz 3. adım (sahip isteği, 17 Kasım 2026)', () => {
     expect(s).not.toContain('cekis');
   });
 
+  it('seviyeli katalogda (klasik, engelli, motosiklet…) motor hacmi, gücü ve çekiş sorulur (akış görselleri, 25 Aralık 2026)', () => {
+    const tanim = (slug: string) => {
+      const d = DEFAULT_CATEGORIES.find((c) => c.slug === slug)?.definition;
+      if (!d) throw new Error(slug);
+      return effectiveFields(d).filter((f) => f.step === 'kriterler');
+    };
+    const klasik = kriterSirasi(tanim('klasik-arabalar'), 'klasik').map((f) => f.key);
+    expect(klasik).toEqual(expect.arrayContaining(['motorHacmi', 'motorGucu', 'yakit', 'vites']));
+    expect(kriterSirasi(tanim('traktor'), 'traktor').map((f) => f.key)).toContain('cekis');
+    // Tam katalogda yine sorulmaz
+    expect(kriterSirasi(tanim('engelli'), 'otomobil').map((f) => f.key)).not.toContain('motorHacmi');
+  });
+
   it('adım adım açılır: yanıtlanan sorunun bir sonrasına kadar; "Fark etmez" de yanıttır', () => {
     const s = kriterSirasi(kriterler);
     const v: Record<string, unknown> = {};

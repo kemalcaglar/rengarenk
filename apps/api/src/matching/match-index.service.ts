@@ -1,5 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type CategoryDefinition, effectiveFields, fieldVisible, konumKomsulari } from '@rengarenk/shared';
+import {
+  type CategoryDefinition,
+  effectiveFields,
+  fieldVisible,
+  konumHerYer,
+  konumKomsulari,
+} from '@rengarenk/shared';
 import { ENV, type Env } from '../config/env.js';
 
 /** Portföy aracının arama belgesi: yalnızca sert koşullarda kullanılan alanlar (kişisel veri yok) */
@@ -53,7 +59,9 @@ export function demandQuery(
   const konum = alanlar.konum as { il?: string } | undefined;
   const fields = effectiveFields(def);
   // Konum sert koşul değilse komşu illerdeki araçlar da aday (skoru `evaluateMatch` verir)
-  if (konum?.il) filter.push({ terms: { il: [konum.il, ...konumKomsulari(fields)(konum.il)] } });
+  // "Bütün Türkiye" kapsamında (yedek parça) il süzgeci yok
+  if (konum?.il && !konumHerYer(def))
+    filter.push({ terms: { il: [konum.il, ...konumKomsulari(fields)(konum.il)] } });
   const model = fields.find((f) => f.type === 'catalog');
   const make = model ? (alanlar[model.key] as { make?: string } | undefined)?.make : undefined;
   if (make) filter.push({ term: { marka: make } });

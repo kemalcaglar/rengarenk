@@ -5,7 +5,7 @@ import {
   demandSchema,
   effectiveFields,
 } from './category-schema.js';
-import { SUTUN_ALANI } from './katalog.js';
+import { SUTUN_ALANI, TAM_KATALOGLAR } from './katalog.js';
 
 /**
  * Talep sihirbazının 3. adımı (Kriterler) ve tanıtımı (sahip isteği, 17 Kasım 2026). Web ve uygulama aynı kuralları
@@ -26,11 +26,20 @@ export const SIHIRBAZDA_SORULMAZ: Readonly<Record<string, string>> = {
   cekis: 'Seçilen araçtan gelir (sahip isteği, 14 Aralık 2026)',
 };
 
+/**
+ * Kategorinin katalog anahtarında sorulmayan alanlar: yalnızca dosyası teknik bilgi taşıyan kataloglarda (otomobil,
+ * arazi, minivan) ya da katalogsuz eski çağrılarda; motosiklet, klasik, engelli… katalogunda motor hacmi, gücü ve
+ * çekiş sorulur (sahibin akış görselleri, 25 Aralık 2026).
+ */
+export const sihirbazdaSorulmaz = (kategori?: string): Readonly<Record<string, string>> =>
+  kategori === undefined || TAM_KATALOGLAR.includes(kategori) ? SIHIRBAZDA_SORULMAZ : {};
+
 const ONDE = ['kasa', 'paket', 'yil'];
 
 /** 3. adımdaki sorular, açılış sırasıyla: kasa ve makyaj, donanım paketi, model yılı, diğerleri; bütçe en sonda */
-export function kriterSirasi(fields: readonly CategoryField[]): CategoryField[] {
-  const kalan = fields.filter((f) => !(f.key in SIHIRBAZDA_SORULMAZ));
+export function kriterSirasi(fields: readonly CategoryField[], kategori?: string): CategoryField[] {
+  const sorulmaz = sihirbazdaSorulmaz(kategori);
+  const kalan = fields.filter((f) => !(f.key in sorulmaz));
   return [
     ...ONDE.flatMap((k) => kalan.filter((f) => f.key === k)),
     ...kalan.filter((f) => !ONDE.includes(f.key) && f.key !== 'butce'),

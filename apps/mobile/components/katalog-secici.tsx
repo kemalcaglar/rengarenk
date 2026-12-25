@@ -1,8 +1,6 @@
 import {
   butonOran,
   colors,
-  KATALOG_SORULARI,
-  KATALOG_SUTUN_ADLARI,
   KATALOG_SUTUNLARI,
   KATALOG_ZORUNLU,
   type KatalogSecenek,
@@ -12,6 +10,9 @@ import {
   kartOran,
   katalogKesin,
   katalogSorgusu,
+  katalogSorusu,
+  katalogSutunAdi,
+  katalogSutunlari,
   radii,
   secimiDegistir,
   yilTikla,
@@ -100,7 +101,7 @@ export function KatalogSecici({
   kategori,
   secim,
   onChange,
-  sutunlar = KATALOG_SUTUNLARI,
+  sutunlar: sutunlarVerilen = KATALOG_SUTUNLARI,
   tekYil = false,
   kilitli,
 }: {
@@ -113,6 +114,8 @@ export function KatalogSecici({
   /** Gösterilmeyen önceki sütunların adları (çiplerin başında yazılır: "Renault Clio") */
   kilitli?: string;
 }) {
+  // Yedek parçada yıl sorulmaz (`katalogSutunlari`)
+  const sutunlar = katalogSutunlari(kategori, sutunlarVerilen);
   const [durumlar, setDurumlar] = useState<Partial<Record<KatalogSutunu, Durum>>>({});
   const [aramalar, setAramalar] = useState<Partial<Record<KatalogSutunu, string>>>({});
   // Kullanıcının döndüğü sütun; yoksa sıradaki (seçilmemiş, "Fark etmez" denmemiş ilk sütun)
@@ -227,12 +230,29 @@ export function KatalogSecici({
   };
 
   const d = aktif ? durumlar[aktif] : undefined;
+  // Seçeneği olmayan sütun (dosyada o seviye yok: motosiklette motor ya da versiyon, yalnızca markası olan kickscooter'da
+  // model) kendiliğinden geçilir; marka hariç
+  const aktifSorgu = aktif ? sorgular.find(([k]) => k === aktif)?.[1] : undefined;
+  const bosSutun =
+    aktif !== null &&
+    aktif !== 'marka' &&
+    d !== undefined &&
+    d.sorgu === aktifSorgu &&
+    !d.yukleniyor &&
+    !d.hata &&
+    d.secenekler.length === 0 &&
+    !secildi(aktif) &&
+    !gecildi(aktif);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yalnızca boş sütun belirince
+  useEffect(() => {
+    if (bosSutun && aktif) sec(aktif, null);
+  }, [bosSutun, aktif]);
   const zorunlu = aktif ? KATALOG_ZORUNLU.includes(aktif) : false;
   const arama = aktif ? (aramalar[aktif] ?? '') : '';
   const ara = arama.trim().toLocaleLowerCase('tr');
   const liste = (d?.secenekler ?? []).filter((x) => !ara || x.ad.toLocaleLowerCase('tr').includes(ara));
   const sira = aktif ? sutunlar.indexOf(aktif) : -1;
-  const hazir = KATALOG_ZORUNLU.every((k) => !sutunlar.includes(k) || secildi(k));
+  const hazir = KATALOG_ZORUNLU.every((k) => !sutunlar.includes(k) || secildi(k) || gecildi(k));
   const kalanVar = sutunlar.some((k) => !KATALOG_ZORUNLU.includes(k) && !secildi(k) && !gecildi(k));
   const yol = [kilitli, ...sutunlar.map(adi)].filter((x): x is string => Boolean(x));
   const sutunSayisi = aktif === 'yil' ? 4 : aktif === 'arac' || aktif === 'kasa' || aktif === 'motor' ? 1 : 2;
@@ -282,7 +302,7 @@ export function KatalogSecici({
               disabled={!ulasildi}
               accessibilityRole="button"
               accessibilityState={{ selected: simdi, disabled: !ulasildi }}
-              accessibilityLabel={`${KATALOG_SUTUN_ADLARI[k]}: ${deger ?? (fe ? 'Fark etmez' : 'seçilmedi')}`}
+              accessibilityLabel={`${katalogSutunAdi(kategori, k)}: ${deger ?? (fe ? 'Fark etmez' : 'seçilmedi')}`}
               onPress={() => setOdak(k)}
               style={{
                 minHeight: 44,
@@ -296,7 +316,7 @@ export function KatalogSecici({
               }}
             >
               <T style={{ fontSize: 10.5, fontWeight: '700', color: colors.muted }}>
-                {KATALOG_SUTUN_ADLARI[k]}
+                {katalogSutunAdi(kategori, k)}
               </T>
               <T
                 numberOfLines={1}
@@ -343,7 +363,9 @@ export function KatalogSecici({
                 <T style={{ fontSize: 11.5, fontWeight: '700' }}>{zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}</T>
               </View>
             </View>
-            <T style={{ fontSize: 19, fontWeight: '800', marginTop: 6 }}>{KATALOG_SORULARI[aktif].soru}</T>
+            <T style={{ fontSize: 19, fontWeight: '800', marginTop: 6 }}>
+              {katalogSorusu(kategori, aktif).soru}
+            </T>
             <T style={{ fontSize: 13.5, color: colors.muted, marginTop: 3, lineHeight: 19 }}>
               {aktif === 'yil' && tekYil
                 ? 'Aracın model yılını seç.'
@@ -351,15 +373,15 @@ export function KatalogSecici({
                   ? aralik.bas === null
                     ? 'Önce başlangıç yılına dokun.'
                     : `Başlangıç ${aralik.bas}. Şimdi bitiş yılına dokun.`
-                  : KATALOG_SORULARI[aktif].ipucu}
+                  : katalogSorusu(kategori, aktif).ipucu}
             </T>
           </View>
           {(d?.secenekler.length ?? 0) > ARAMA_ESIGI ? (
             <TInput
               value={arama}
               onChangeText={(x) => setAramalar((a) => ({ ...a, [aktif]: x }))}
-              placeholder={`${KATALOG_SUTUN_ADLARI[aktif]} ara`}
-              accessibilityLabel={`${KATALOG_SUTUN_ADLARI[aktif]} ara`}
+              placeholder={`${katalogSutunAdi(kategori, aktif)} ara`}
+              accessibilityLabel={`${katalogSutunAdi(kategori, aktif)} ara`}
               autoCorrect={false}
               style={{
                 borderWidth: 1,

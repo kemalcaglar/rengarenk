@@ -1,6 +1,12 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@rengarenk/db';
-import { KATALOG_SUTUNLARI, type KatalogSecenek, type KatalogSutunu, trCompare } from '@rengarenk/shared';
+import {
+  KATALOG_SUTUNLARI,
+  type KatalogSecenek,
+  type KatalogSutunu,
+  trCompare,
+  YILSIZ_KATALOGLAR,
+} from '@rengarenk/shared';
 import { type Db, PRISMA } from '../database/prisma.js';
 
 /** Seçicinin süzgeçleri: anahtarlar (marka, model, motor, versiyon), yıllar, yakıt anahtarı, kasa adı */
@@ -16,6 +22,8 @@ export interface SecimSuzgeci {
 }
 
 const YAKIT_SIRASI = ['benzin', 'lpg_benzin', 'dizel', 'hibrit', 'elektrik'];
+/** Yılı olmayan katalogda yıl listesinin en eskisi */
+const YILSIZ_EN_ESKI = 1950;
 
 /**
  * Çok sütunlu seçicinin verisi (sahip kararı, 14 Aralık 2026): her istek yalnızca bir sütunun seçeneklerini verir.
@@ -29,17 +37,21 @@ export class KatalogSecimService {
   async secenekler(sutun: KatalogSutunu, s: SecimSuzgeci): Promise<KatalogSecenek[]> {
     const sira = KATALOG_SUTUNLARI.indexOf(sutun);
     if (sira >= 1 && !s.marka) throw new BadRequestException('Önce marka seçilmeli');
-    if (sira >= 2 && !s.model) throw new BadRequestException('Önce model seçilmeli');
-    if (sira >= 3 && !s.yil) throw new BadRequestException('Önce yıl seçilmeli');
+    // Seviyeli dosyada yalnızca markası olan araç var (ör. kickscooter markası): o markada model sorulmaz
+    if (sira >= 2 && !s.model && (await this.modeliVar(s.kategori, s.marka as string)))
+      throw new BadRequestException('Önce model seçilmeli');
+    if (sira >= 3 && !s.yil && !YILSIZ_KATALOGLAR.includes(s.kategori))
+      throw new BadRequestException('Önce yıl seçilmeli');
 
     // Sütunun kendisi ve sonrakiler süzgeç olarak uygulanmaz (yıl sütunu bütün yılları gösterir)
     const once = (k: KatalogSutunu) => KATALOG_SUTUNLARI.indexOf(k) < sira;
     const kosul: Prisma.Sql[] = [Prisma.sql`v.in_latest`, Prisma.sql`${s.kategori} = ANY(v.categories)`];
     if (s.marka && once('marka')) kosul.push(Prisma.sql`m.key = ${s.marka}`);
     if (s.model && once('model')) kosul.push(Prisma.sql`sr.key = ${s.model}`);
+    // Yılı olmayan araç (seviyeli dosya: motosiklet, traktör …) her yılda seçilebilir
     if (s.yil && once('yil'))
       kosul.push(
-        Prisma.sql`EXISTS (SELECT 1 FROM unnest(v.years) y WHERE y BETWEEN ${s.yil[0]} AND ${s.yil[1]})`,
+        Prisma.sql`(cardinality(v.years) = 0 OR EXISTS (SELECT 1 FROM unnest(v.years) y WHERE y BETWEEN ${s.yil[0]} AND ${s.yil[1]}))`,
       );
     if (s.yakit && once('yakit')) kosul.push(Prisma.sql`v.fuel = ${s.yakit}`);
     if (s.kasa && once('kasa')) kosul.push(Prisma.sql`v.kasa = ${s.kasa}`);
@@ -65,9 +77,14 @@ export class KatalogSecimService {
       case 'model':
         return adli(Prisma.sql`sr.key`, Prisma.sql`sr.name`);
       case 'yil': {
-        const rows = await this.db.$queryRaw<{ yil: number }[]>`
-          SELECT DISTINCT y AS yil FROM ${from}, unnest(v.years) y WHERE ${where} ORDER BY y DESC`;
-        return rows.map((r) => ({ deger: String(r.yil), ad: String(r.yil) }));
+        // Dosyada yılı olmayan araçta (seviyeli dosya) yıl listesi bu yıldan 1950'ye; yıl talebin ölçütüdür
+        const [y] = await this.db.$queryRaw<{ yillar: number[] | null; yilsiz: boolean }[]>`
+          SELECT array_agg(DISTINCT y.y ORDER BY y.y DESC) FILTER (WHERE y.y IS NOT NULL) AS yillar,
+            bool_or(cardinality(v.years) = 0) AS yilsiz
+          FROM ${from} LEFT JOIN LATERAL unnest(v.years) y(y) ON true WHERE ${where}`;
+        const yillar = new Set(y?.yillar ?? []);
+        if (y?.yilsiz) for (let n = new Date().getFullYear() + 1; n >= YILSIZ_EN_ESKI; n--) yillar.add(n);
+        return [...yillar].sort((a, b) => b - a).map((n) => ({ deger: String(n), ad: String(n) }));
       }
       case 'yakit': {
         const rows = await adli(Prisma.sql`v.fuel`, Prisma.sql`v.fuel_name`);
@@ -111,6 +128,14 @@ export class KatalogSecimService {
           .sort((a, b) => trCompare(a.ad, b.ad));
       }
     }
+  }
+
+  /** Markanın bu katalogda modeli olan aracı var mı */
+  private async modeliVar(kategori: string, marka: string) {
+    const r = await this.db.$queryRaw<{ var: boolean }[]>`
+      SELECT EXISTS (SELECT 1 FROM catalog_variants v JOIN catalog_makes m ON m.id = v.make_id
+        WHERE v.in_latest AND ${kategori} = ANY(v.categories) AND m.key = ${marka} AND v.series_id IS NOT NULL) AS var`;
+    return Boolean(r[0]?.var);
   }
 
   /** Seçilen anahtarların adları (talep başlığı, taslağa dönüş, talep sayfası) */

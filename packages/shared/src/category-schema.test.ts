@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VEHICLE_CATEGORIES } from './categories.js';
+import { kategoriAdresi, SUB_CATEGORIES, VEHICLE_CATEGORIES } from './categories.js';
 import { DEFAULT_CATEGORIES } from './category-defaults.js';
 import {
   type CategoryDefinition,
@@ -41,7 +41,20 @@ describe('başlangıç kategorileri', () => {
     expect(top).toEqual(VEHICLE_CATEGORIES.map((c) => c.slug));
     for (const c of DEFAULT_CATEGORIES.filter((x) => x.parent)) expect(slugs).toContain(c.parent);
     expect(DEFAULT_CATEGORIES.find((c) => c.slug === 'ticari-hat-plaka')?.enabled).toBe(false);
-    expect(byslug('hava').rules.listingDays).toBe(90);
+    // Alt kategoriler katalog dosyasındaki ikinci seviyeyle aynı (sahip kararı, 25 Aralık 2026)
+    for (const a of SUB_CATEGORIES)
+      expect(DEFAULT_CATEGORIES.find((c) => c.slug === a.slug)?.parent, a.slug).toBe(a.parent);
+    expect(DEFAULT_CATEGORIES.filter((c) => c.parent).map((c) => c.slug)).toEqual(
+      SUB_CATEGORIES.map((c) => c.slug),
+    );
+  });
+
+  it('katalog dosyasındaki kategori adları adrese çevrilir', () => {
+    expect(kategoriAdresi('Arazi, SUV, Pick-up')).toBe('arazi-suv-pickup');
+    expect(kategoriAdresi('Tarım & İş Makineleri')).toBe('tarim-is-makineleri');
+    expect(kategoriAdresi('Yedek Parça, Aksesuar, Donanım & Tuning')).toBe('yedek-parca');
+    expect(kategoriAdresi('Engelli Araçları')).toBe('engelli');
+    expect(kategoriAdresi('Kiralık Araçlar')).toBeNull();
   });
 
   it('otomobil ağırlıkları tasarımdaki eşleştirme ayarıyla aynı', () => {

@@ -235,33 +235,8 @@ describe('talepler (Karar 04, 05, 09, 10, 12, 21)', () => {
     expect(paid.body).toMatchObject({ code: 'hak_yetersiz', kind: 'uzatma' });
   });
 
-  it('kiralık talep alış tarihinde biter; taslak kapatılabilir; talep silinmez', async () => {
+  it('taslak kapatılabilir; talep silinmez', async () => {
     const t = await login('+905327771005');
-    const d = await call(app, 'POST', '/demands', { kategori: 'kiralik' }, t);
-    const from = new Date(Date.now() + 5 * DAY).toISOString();
-    const to = new Date(Date.now() + 9 * DAY).toISOString();
-    await call(
-      app,
-      'PATCH',
-      `/demands/${d.body.id}`,
-      {
-        data: {
-          alanlar: {
-            tarih: { from, to },
-            alisYeri: 'havalimani',
-            surucuYas: 34,
-            ehliyetYil: 12,
-            konum: { il: 'Antalya' },
-          },
-          alternatifler: [{ butce: { max: 2_500 }, segment: ['suv'] }],
-        },
-      },
-      t,
-    );
-    const pub = await call(app, 'POST', `/demands/${d.body.id}/publish`, {}, t);
-    expect(pub.status).toBe(200);
-    expect(Math.abs(new Date(pub.body.expiresAt).getTime() - new Date(from).getTime())).toBeLessThan(1000);
-
     const draft = await call(app, 'POST', '/demands', { kategori: 'otomobil' }, t);
     expect((await call(app, 'POST', `/demands/${draft.body.id}/close`, {}, t)).body.status).toBe('CLOSED');
     await expect(db.demand.delete({ where: { id: draft.body.id } })).rejects.toThrow(/RR001/);

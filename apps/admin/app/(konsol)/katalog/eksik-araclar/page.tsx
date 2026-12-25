@@ -1,6 +1,6 @@
 'use client';
 
-import { EKSIK_ARAC_DURUM_AD, type EksikAracDurumu, VEHICLE_CATEGORIES } from '@rengarenk/shared';
+import { EKSIK_ARAC_DURUM_AD, type EksikAracDurumu, katalogAdi } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { tarih, yonetim } from '../../../../lib/istemci';
@@ -29,7 +29,7 @@ const SEKMELER: [Sekme, string][] = [
   ['reddedildi', 'Reddedildi'],
   ['hepsi', 'Hepsi'],
 ];
-const kategoriAdi = (slug: string) => VEHICLE_CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
+const kategoriAdi = katalogAdi;
 
 /**
  * Eksik araç bildirimleri (sahip isteği, 15 Aralık 2026): talep oluştururken katalog seçicide aradığı aracı bulamayan

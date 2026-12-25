@@ -26,7 +26,10 @@ export interface DosyaMeta {
 export interface DosyaSonucu {
   id: string;
   durum: 'APPLIED' | 'SKIPPED' | 'FAILED';
-  kategori?: string;
+  /** Dosyadaki katalog anahtarları */
+  kategoriler?: string[];
+  /** Katalog olarak yüklenmeyen kategorilerin satır sayısı */
+  atlanan?: Record<string, number>;
   ozet?: {
     satir: number;
     ayniSatir: number;
@@ -131,7 +134,12 @@ export class CatalogImportService {
               sha256,
               trigger: meta.trigger,
               status: 'APPLIED',
-              stats: { ...ozet, kategori: okuma.kategori, parser: SAHIP_PARSER },
+              stats: {
+                ...ozet,
+                kategoriler: okuma.kategoriler,
+                atlanan: okuma.atlanan,
+                parser: SAHIP_PARSER,
+              },
               quality: { hatalar: okuma.hatalar.slice(0, 200) } as Prisma.InputJsonValue,
               createdBy: meta.staffId ?? null,
             },
@@ -154,7 +162,7 @@ export class CatalogImportService {
               entityType: 'catalog_import',
               entityId: id,
               after: {
-                kategori: okuma.kategori,
+                kategoriler: okuma.kategoriler,
                 surum,
                 tip: ozet.tip,
                 yeni: ozet.yeni,
@@ -167,7 +175,7 @@ export class CatalogImportService {
           await this.outbox.add(tx, 'katalog.guncellendi', {
             importId: id,
             source: SAHIP,
-            category: okuma.kategori,
+            categories: okuma.kategoriler,
             version: surum,
             added: ozet.yeni,
             missing: ozet.dosyadanDusen,
@@ -182,12 +190,20 @@ export class CatalogImportService {
       return {
         id,
         durum: 'APPLIED',
-        kategori: okuma.kategori,
+        kategoriler: okuma.kategoriler,
+        atlanan: okuma.atlanan,
         ozet: sonuc.ozet,
         hatalar: okuma.hatalar.slice(0, 50),
       };
     } catch (e) {
-      return this.kaydet('FAILED', meta, sha256, surum, { kategori: okuma.kategori }, (e as Error).message);
+      return this.kaydet(
+        'FAILED',
+        meta,
+        sha256,
+        surum,
+        { kategoriler: okuma.kategoriler },
+        (e as Error).message,
+      );
     }
   }
 
@@ -206,16 +222,22 @@ export class CatalogImportService {
 
     // Yeni kayıtlar: anahtar → ad (ve üst anahtar)
     const yeniMarka = new Map<string, string>();
-    const yeniSeri = new Map<string, { ad: string; marka: string }>();
+    const yeniSeri = new Map<string, { ad: string; marka: string; kategoriler: string[] }>();
     const yeniMotor = new Map<string, { ad: string; marka: string; seri: string }>();
     const yeniVersiyon = new Map<string, { ad: string; marka: string; seri: string }>();
-    const seriler = new Set<string>();
+    /** Katalog anahtarı → o anahtardaki modeller (bir model birden çok kategoride olabilir) */
+    const seriler = new Map<string, Set<string>>();
     const satirlar = o.tipler.map((t: SahipTipi) => {
       const [mk, ym] = mA.al('', t.marka);
       if (ym) yeniMarka.set(mk, t.marka);
+      if (!t.model) return { t, mk, sk: null, mok: null, tk: null };
       const [sk, ys] = sA.al(mk, t.model);
-      if (ys) yeniSeri.set(sk, { ad: t.model, marka: mk });
-      seriler.add(sk);
+      if (ys) yeniSeri.set(sk, { ad: t.model, marka: mk, kategoriler: t.kategoriler });
+      for (const k of t.kategoriler) {
+        const x = seriler.get(k) ?? new Set<string>();
+        x.add(sk);
+        seriler.set(k, x);
+      }
       let mok: string | null = null;
       let tk: string | null = null;
       if (t.motor) {
@@ -254,15 +276,19 @@ export class CatalogImportService {
       await tx.$executeRaw`INSERT INTO catalog_series (id, key, make_id, name, categories) VALUES ${Prisma.join(
         p.map(
           ([k, s]) =>
-            Prisma.sql`(${uuidv7()}::uuid, ${k}, ${makeId.get(s.marka)}::uuid, ${s.ad}, ${[o.kategori]}::text[])`,
+            Prisma.sql`(${uuidv7()}::uuid, ${k}, ${makeId.get(s.marka)}::uuid, ${s.ad}, ${s.kategoriler}::text[])`,
         ),
       )}`;
     }
-    // Var olan modellere kategori eklenir (bir model iki kategoride olabilir: otomobil ve elektrikli)
-    await tx.$executeRaw`
-      UPDATE catalog_series SET categories = array_append(categories, ${o.kategori})
-      WHERE key = ANY(${[...seriler]}::text[]) AND NOT (${o.kategori} = ANY(categories))`;
-    const seriesId = await idler('catalog_series', [...seriler]);
+    // Var olan modellere kategori eklenir (bir model birden çok kategoride olabilir: otomobil ve hasarlı otomobil)
+    for (const [k, keys] of seriler) {
+      await tx.$executeRaw`
+        UPDATE catalog_series SET categories = array_append(categories, ${k})
+        WHERE key = ANY(${[...keys]}::text[]) AND NOT (${k} = ANY(categories))`;
+    }
+    const seriesId = await idler('catalog_series', [
+      ...new Set([...seriler.values()].flatMap((x) => [...x])),
+    ]);
     for (const p of parcala([...yeniMotor])) {
       await tx.$executeRaw`INSERT INTO catalog_models (id, key, make_id, series_id, name) VALUES ${Prisma.join(
         p.map(
@@ -293,8 +319,8 @@ export class CatalogImportService {
         VALUES ${Prisma.join(
           p.map(
             ({ t, mk, sk, mok, tk }) => Prisma.sql`(${uuidv7()}::uuid, ${SAHIP}, ${t.kimlik},
-              ${makeId.get(mk)}::uuid, ${seriesId.get(sk)}::uuid, ${mok ? modelId.get(mok) : null}::uuid,
-              ${tk ? trimId.get(tk) : null}::uuid, ${[t.kategori]}::text[], ${t.kasa}, ${t.kasaTipi}, ${t.kasaTipiAd},
+              ${makeId.get(mk)}::uuid, ${sk ? seriesId.get(sk) : null}::uuid, ${mok ? modelId.get(mok) : null}::uuid,
+              ${tk ? trimId.get(tk) : null}::uuid, ${t.kategoriler}::text[], ${t.kasa}, ${t.kasaTipi}, ${t.kasaTipiAd},
               ${t.yakit}, ${t.yakitAd}, ${t.vites}, ${t.vitesAd}, ${t.gucHp}::int, ${t.hacimCc}::int, ${t.uretimAd},
               ${t.uretimBas}::int, ${t.uretimSon}::int, ${t.detay}, ${t.yillar}::int[], ${t.arac}, true, ${surum},
               ${surum}, now())`,
@@ -308,7 +334,8 @@ export class CatalogImportService {
     }
     const dosyadanDusen = await tx.$executeRaw`
       UPDATE catalog_variants SET in_latest = false, updated_at = now()
-      WHERE source = ${SAHIP} AND ${o.kategori} = ANY(categories) AND in_latest AND last_version <> ${surum}`;
+      WHERE source = ${SAHIP} AND categories[1] = ANY(${o.kategoriler}::text[]) AND in_latest
+        AND last_version <> ${surum}`;
     return { yeni, dosyadanDusen };
   }
 
@@ -364,8 +391,9 @@ export class CatalogImportService {
         },
       }),
       this.db.$queryRaw<{ kategori: string; tip: bigint; marka: bigint; model: bigint }[]>`
-        SELECT k AS kategori, count(*) AS tip, count(DISTINCT make_id) AS marka, count(DISTINCT series_id) AS model
-        FROM catalog_variants, unnest(categories) k WHERE in_latest GROUP BY k ORDER BY k`,
+        SELECT categories[1] AS kategori, count(*) AS tip, count(DISTINCT make_id) AS marka,
+          count(DISTINCT series_id) AS model
+        FROM catalog_variants WHERE in_latest GROUP BY 1 ORDER BY 1`,
     ]);
     return {
       yuklemeler,

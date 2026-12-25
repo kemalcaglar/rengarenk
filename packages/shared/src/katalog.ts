@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { KATALOG_ETIKETLERI } from './categories.js';
 
 /**
  * Çok sütunlu katalog seçicisi (Cascading Multi-Column Selector; sahip kararı, 14 Aralık 2026; docs/KATALOG-YENI.md).
@@ -49,6 +50,41 @@ export const KATALOG_SORULARI: Record<KatalogSutunu, { soru: string; ipucu: stri
   versiyon: { soru: 'Donanım paketi?', ipucu: 'Paket adı ilanlarda yazar; emin değilsen geç.' },
   arac: { soru: 'Tam olarak hangisi?', ipucu: 'Vites bu seçimden gelir, sonra sorulmaz.' },
 };
+
+/**
+ * Yılı sorulmayan kataloglar (yedek parça ve ekipman): seçicide yıl sütunu yok, sonraki sütunlar yılsız istenir.
+ */
+export const YILSIZ_KATALOGLAR: readonly string[] = [
+  'otomotiv-ekipmanlari',
+  'motosiklet-ekipmanlari',
+  'yedek-parca',
+];
+
+/**
+ * Dosyası yakıt, kasa ve teknik bilgi taşıyan kataloglar (sahibin düz biçimli dosyaları: otomobil, arazi, minivan).
+ * Diğerlerinde (seviyeli dosya) seçici yalnızca marka, model, yıl, motor ve versiyonu sorar; yakıt, kasa tipi, motor
+ * hacmi, gücü ve çekiş Tercihler adımında sorulur (sahibin akış görselleri, 25 Aralık 2026).
+ */
+export const TAM_KATALOGLAR: readonly string[] = ['otomobil', 'arazi-suv-pickup', 'minivan-panelvan'];
+
+/** Kategorinin seçicide sorulan sütunları (verilen sırayla); yılsız katalogda yıl, seviyeli katalogda yakıt ve kasa yok */
+export const katalogSutunlari = (kategori: string, sutunlar: readonly KatalogSutunu[] = KATALOG_SUTUNLARI) =>
+  sutunlar.filter(
+    (k) =>
+      !(k === 'yil' && YILSIZ_KATALOGLAR.includes(kategori)) &&
+      !((k === 'yakit' || k === 'kasa') && !TAM_KATALOGLAR.includes(kategori)),
+  );
+
+/** Sütunun kategorideki adı (Tarım Makineleri'nde "Marka" yerine "Makine türü" …) */
+export const katalogSutunAdi = (kategori: string, k: KatalogSutunu) =>
+  (KATALOG_ETIKETLERI[kategori] as Partial<Record<KatalogSutunu, string>> | undefined)?.[k] ??
+  KATALOG_SUTUN_ADLARI[k];
+
+/** Sütunun kategorideki sorusu; adı değişen sütunda "Makine türü?" gibi kısa soru ve genel ipucu */
+export function katalogSorusu(kategori: string, k: KatalogSutunu): { soru: string; ipucu: string } {
+  const ad = (KATALOG_ETIKETLERI[kategori] as Partial<Record<KatalogSutunu, string>> | undefined)?.[k];
+  return ad ? { soru: `${ad}?`, ipucu: 'Listeden seç; emin değilsen “Fark etmez” de.' } : KATALOG_SORULARI[k];
+}
 
 /** "Kalanları geç": verilen sütunlardan seçilmemiş ve zorunlu olmayanlar "Fark etmez" sayılır */
 export function kalanlariGec(s: KatalogSecimi, sutunlar: readonly KatalogSutunu[]): KatalogSecimi {

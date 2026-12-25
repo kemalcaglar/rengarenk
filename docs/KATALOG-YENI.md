@@ -25,6 +25,33 @@ Dosyadaki veri olduğu gibi kullanılır: sahibin gözünde hata ya da eksik de�
 Üretim Yılları; Vites; Kasa Tipi; Motor Gücü; Motor Hacmi; Detay. Motor, versiyon ve araç boş olabilir (yalnızca
 marka ve model bilinen araç).
 
+### Diğer kategoriler (25 Aralık 2026)
+
+Sahibin "bütün kategorilerimiz bunlar olacak" kararıyla kategori ağacı dosyalardaki 14 kategori oldu
+(`packages/shared/src/categories.ts`: `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`). Kiralık, Deniz, Hava ve eski ticari alt
+kategoriler kapandı (silinmedi; eski talepler durur).
+
+- **Düz dosya** (yukarıdaki sütunlar): Otomobil, Arazi/SUV/Pick-up. Bunlar ve Minivan & Panelvan "tam katalog"tur
+  (`TAM_KATALOGLAR`): seçici yakıt ve kasayı da sorar, motor hacmi, gücü, çekiş ve hasar kaydı Tercihler'de sorulmaz.
+- **Seviyeli dosya** (`Kategori; Seviye 2 … Seviye 8; Araç; Üretim Yılları; Vites; Kasa Tipi; Motor Gücü; Motor Hacmi;
+  Detay`): diğer kategoriler. Alt kategorisi olanda Seviye 2 alt kategori, Hasarlı'da araç türüdür; kalan seviyeler
+  marka › model › motor › versiyon olur. Tarım'da "marka" makine türü, "model" marka; yedek parçada ürün grubu › tür ›
+  alt tür › ürün (`KATALOG_ETIKETLERI`). Yalnızca markası olan satır (kickscooter "TNE") ve yılsız satır geçerlidir:
+  yılsız araç her yılı karşılar, seçicinin yıl listesi 1950'ye kadar iner. Yedek parça ve ekipmanlarda yıl sorulmaz
+  (`YILSIZ_KATALOGLAR`). Karavan satırları katalog değildir (atlanır, `atlanan`).
+- **Katalog anahtarı:** her aracın `categories` dizisi [alt, üst] (`['cekici', 'ticari']`); üst anahtar portföy ve garaj
+  formlarında bütün altları kapsar. Hasarlı listeleri ana kataloglarda yok, kendi anahtarları var
+  (`hasarli-otomobil`, `hasarli-arazi`, `hasarli-minivan`, `hasarli-motosiklet`, `hasarli-ticari`); talepteki
+  "Araç türü" seçer (`katalogAnahtari`). Okunur ad `katalogAdi`.
+- **Kategori akışları:** sahibin görselleri (`KatalogVerisi\kategoriSecimiSonrasiIlerlemeGorselleri`) satıcı formudur;
+  alıcı talebinde fiyat bütçe, kilometre "en çok", sayısal değerler aralık ya da "en az" oldu, plaka, ilan başlığı ve
+  süresi sorulmaz (`category-defaults.ts`). Yedek parçanın akışını biz kurduk: ürün seçimi, takılacağı araç, parça
+  numarası, durum, orijinallik, adet, garanti, teslimat, fatura; konum kapsamı "Bütün Türkiye" (`konumKapsami:
+  'turkiye'`: il elemesi yok, yakın il skoru artırır).
+- **Var olan veritabanı:** `kategori:esitle` (sunucuda `node dist/cli/kategori-esitle.js`) ağacı, adları ve sırayı
+  düzeltir, listede olmayanı kapatır (işlem kaydıyla); şeması farklı kategoriyi Sahip adına Onay kuyruğuna gönderir.
+  Açık taslağı olan kategoriye dokunmaz.
+
 ## Veritabanındaki karşılığı
 
 | Dosya | Tablo |

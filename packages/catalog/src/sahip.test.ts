@@ -9,7 +9,8 @@ const satir = (yil: number, yakit = 'Dizel', guc = '54hp') =>
 describe('sahibin katalog dosyası', () => {
   it('aynı aracın yıllarını tek tipte birleştirir, değerleri olduğu gibi alır', () => {
     const o = sahipDosyasiOku(`﻿${BASLIK}\n${satir(1982)}\n${satir(1981)}\n${satir(1982)}\n`);
-    expect(o.kategori).toBe('otomobil');
+    expect(o.kategoriler).toEqual(['otomobil']);
+    expect(o.tipler[0]?.kategoriler).toEqual(['otomobil']);
     expect(o.ayniSatir).toBe(1);
     expect(o.tipler).toHaveLength(1);
     const t = o.tipler[0];
@@ -51,10 +52,66 @@ describe('sahibin katalog dosyası', () => {
     expect(o.hatalar.map((h) => h.satir)).toEqual([3, 4]);
   });
 
-  it('eksik sütunda ve birden çok kategoride durur', () => {
+  it('eksik sütunda durur; bilinmeyen kategoriyi hatalarda gösterir; dosyadaki adı adrese çevirir', () => {
     expect(() => sahipDosyasiOku('Kategori;Yıl\nOtomobil;2020')).toThrow(SahipDosyaHatasi);
-    const o = sahipDosyasiOku(`${BASLIK}\n${satir(1982)}\n${satir(1982).replace('Otomobil', 'Motosiklet')}`);
-    expect(o.hatalar).toEqual([{ satir: 3, neden: 'Dosyada birden çok kategori var' }]);
+    const o = sahipDosyasiOku(
+      `${BASLIK}\n${satir(1982)}\n${satir(1982).replace('Otomobil', 'Arazi, SUV, Pick-up')}\n${satir(1982).replace('Otomobil', 'Deniz Araçları')}`,
+    );
+    expect(o.kategoriler).toEqual(['otomobil', 'arazi-suv-pickup']);
+    expect(o.hatalar).toEqual([{ satir: 4, neden: 'Bilinmeyen kategori: Deniz Araçları' }]);
+  });
+
+  it('seviyeli dosya: alt kategori, marka, model, motor; yıl yok; Minivan düz sütunları seviyelerde taşır', () => {
+    const SEVIYE =
+      'Kategori;Seviye 2;Seviye 3;Seviye 4;Seviye 5;Seviye 6;Seviye 7;Seviye 8;Araç;Üretim Yılları;Vites;Kasa Tipi;Motor Gücü;Motor Hacmi;Detay';
+    const o = sahipDosyasiOku(
+      [
+        SEVIYE,
+        'Motosiklet;Honda;CBR 650R;;;;;;;;;;;;',
+        'Ticari Araçlar;Kamyon & Kamyonet;Ford;Cargo;1838;;;;;;;;;;',
+        'Elektrikli Araçlar;Elektrikli Kickscooter;TNE;;;;;;;;;;;;',
+        'Ticari Araçlar;Uzay Gemisi;X;Y;;;;;;;;;;;',
+        'Hasarlı Araçlar;Otomobil;Fiat;Egea;;;;;;;;;;;',
+        'Karavan;Motokaravan;;;;;;;;;;;;;',
+        'Minivan & Panelvan;2014;Dizel;Ford;Transit Connect;Minivan;1.8 TDCI;GLX;Transit Connect 1.8 TDCI GLX Manuel;2013 - 2014;Düz;Minivan;110hp;1753cc;2013 - 2014',
+        'Tarım & İş Makineleri;İş Makineleri;Silindir;Çukurova Makina;;;;;;;;;;;',
+      ].join('\n'),
+    );
+    expect(o.kategoriler).toEqual([
+      'motosiklet',
+      'kamyon-kamyonet',
+      'elektrikli-kickscooter',
+      'hasarli-otomobil',
+      'minivan-panelvan',
+      'is-makineleri',
+    ]);
+    expect(o.atlanan).toEqual({ karavan: 1 });
+    expect(o.hatalar).toEqual([{ satir: 5, neden: 'Bilinmeyen alt kategori: Ticari Araçlar › Uzay Gemisi' }]);
+    const t = (k: string) => o.tipler.find((x) => x.kategori === k);
+    expect(t('motosiklet')).toMatchObject({ marka: 'Honda', model: 'CBR 650R', motor: null, yillar: [] });
+    expect(t('kamyon-kamyonet')).toMatchObject({
+      kategoriler: ['kamyon-kamyonet', 'ticari'],
+      marka: 'Ford',
+      model: 'Cargo',
+      motor: '1838',
+    });
+    expect(t('elektrikli-kickscooter')).toMatchObject({ marka: 'TNE', model: null });
+    expect(t('minivan-panelvan')).toMatchObject({
+      marka: 'Ford',
+      model: 'Transit Connect',
+      kasa: 'Minivan',
+      motor: '1.8 TDCI',
+      versiyon: 'GLX',
+      yakit: 'dizel',
+      gucHp: 110,
+      yillar: [2014],
+    });
+    expect(t('is-makineleri')).toMatchObject({ marka: 'Silindir', model: 'Çukurova Makina' });
+    expect(t('hasarli-otomobil')).toMatchObject({
+      kategoriler: ['hasarli-otomobil', 'hasarli'],
+      marka: 'Fiat',
+      model: 'Egea',
+    });
   });
 
   it('üretim yıllarını okur', () => {

@@ -1,8 +1,6 @@
 'use client';
 
 import {
-  KATALOG_SORULARI,
-  KATALOG_SUTUN_ADLARI,
   KATALOG_SUTUNLARI,
   KATALOG_ZORUNLU,
   type KatalogSecenek,
@@ -11,6 +9,9 @@ import {
   kalanlariGec,
   katalogKesin,
   katalogSorgusu,
+  katalogSorusu,
+  katalogSutunAdi,
+  katalogSutunlari,
   secimiDegistir,
   yilTikla,
 } from '@rengarenk/shared';
@@ -96,7 +97,7 @@ export function KatalogSecici({
   kategori,
   secim,
   onChange,
-  sutunlar = KATALOG_SUTUNLARI,
+  sutunlar: sutunlarVerilen = KATALOG_SUTUNLARI,
   tekYil = false,
   kilitli,
 }: {
@@ -109,6 +110,8 @@ export function KatalogSecici({
   /** Sorulmayan önceki sütunların adları (kutuların başında yazılır: "Renault Clio") */
   kilitli?: string;
 }) {
+  // Yedek parçada yıl sorulmaz (`katalogSutunlari`)
+  const sutunlar = katalogSutunlari(kategori, sutunlarVerilen);
   const [durumlar, setDurumlar] = useState<Partial<Record<KatalogSutunu, Durum>>>({});
   const [arama, setArama] = useState('');
   /** Kullanıcının döndüğü soru; yoksa sıradaki soru sorulur */
@@ -227,12 +230,29 @@ export function KatalogSecici({
     if (!d) return null;
     return durumlar[sutun]?.secenekler.find((x) => x.deger === d)?.ad ?? d;
   };
-  const hazir = KATALOG_ZORUNLU.every((k) => !sutunlar.includes(k) || secildi(k));
+  const hazir = KATALOG_ZORUNLU.every((k) => !sutunlar.includes(k) || secildi(k) || gecildi(k));
   const kalanVar = sutunlar.some((k) => !KATALOG_ZORUNLU.includes(k) && !secildi(k) && !gecildi(k));
   const yol = [kilitli, ...sutunlar.map(adi)].filter((x): x is string => Boolean(x));
   const sira = aktif ? sutunlar.indexOf(aktif) : -1;
 
   const d = aktif ? durumlar[aktif] : undefined;
+  // Seçeneği olmayan sütun (dosyada o seviye yok: motosiklette motor ya da versiyon, yalnızca markası olan kickscooter'da
+  // model) kendiliğinden geçilir; marka hariç
+  const aktifSorgu = aktif ? sorgular.find(([k]) => k === aktif)?.[1] : undefined;
+  const bosSutun =
+    aktif !== null &&
+    aktif !== 'marka' &&
+    d !== undefined &&
+    d.sorgu === aktifSorgu &&
+    !d.yukleniyor &&
+    !d.hata &&
+    d.secenekler.length === 0 &&
+    !secildi(aktif) &&
+    !gecildi(aktif);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: yalnızca boş sütun belirince
+  useEffect(() => {
+    if (bosSutun && aktif) sec(aktif, null);
+  }, [bosSutun, aktif]);
   const ara = arama.toLocaleLowerCase('tr');
   const liste = (d?.secenekler ?? []).filter((x) => !ara || x.ad.toLocaleLowerCase('tr').includes(ara));
   const zorunlu = aktif ? KATALOG_ZORUNLU.includes(aktif) : false;
@@ -262,7 +282,7 @@ export function KatalogSecici({
                 simdi ? stil.kutuSimdi : deger ? stil.kutuSecili : gecildi(k) ? stil.kutuGecildi : undefined,
               )}
             >
-              <span className={stil.kutuAd}>{KATALOG_SUTUN_ADLARI[k]}</span>
+              <span className={stil.kutuAd}>{katalogSutunAdi(kategori, k)}</span>
               <span className={stil.kutuDeger}>
                 {simdi
                   ? 'Şimdi soruluyor'
@@ -275,7 +295,7 @@ export function KatalogSecici({
       </fieldset>
 
       {aktif ? (
-        <section className={stil.soru} aria-label={KATALOG_SORULARI[aktif].soru}>
+        <section className={stil.soru} aria-label={katalogSorusu(kategori, aktif).soru}>
           <div className={stil.soruUst}>
             <div>
               <div className={stil.soruSatir}>
@@ -286,7 +306,7 @@ export function KatalogSecici({
                   {zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}
                 </span>
               </div>
-              <h3 className={stil.soruBaslik}>{KATALOG_SORULARI[aktif].soru}</h3>
+              <h3 className={stil.soruBaslik}>{katalogSorusu(kategori, aktif).soru}</h3>
               <p className={stil.ipucu}>
                 {aktif === 'yil' && tekYil
                   ? 'Aracın model yılını seç.'
@@ -294,7 +314,7 @@ export function KatalogSecici({
                     ? aralik.bas === null
                       ? 'Önce başlangıç yılına dokun.'
                       : `Başlangıç ${aralik.bas}. Şimdi bitiş yılına dokun.`
-                    : KATALOG_SORULARI[aktif].ipucu}
+                    : katalogSorusu(kategori, aktif).ipucu}
               </p>
             </div>
             {sira > 0 ? (
@@ -313,8 +333,8 @@ export function KatalogSecici({
               type="search"
               value={arama}
               onChange={(e) => setArama(e.target.value)}
-              placeholder={`${KATALOG_SUTUN_ADLARI[aktif]} ara`}
-              aria-label={`${KATALOG_SUTUN_ADLARI[aktif]} ara`}
+              placeholder={`${katalogSutunAdi(kategori, aktif)} ara`}
+              aria-label={`${katalogSutunAdi(kategori, aktif)} ara`}
               className={stil.arama}
             />
           ) : null}

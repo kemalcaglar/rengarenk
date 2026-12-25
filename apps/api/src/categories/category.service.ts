@@ -24,6 +24,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { grafikNotu } from '../dashboard/dashboard.service.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { OutboxService } from '../outbox/outbox.service.js';
+import { grantsFor } from '../staff/permissions.js';
 
 const SUBJECT = 'category_schema_version';
 
@@ -145,6 +146,89 @@ export class CategoryService implements OnModuleInit, OnApplicationBootstrap {
       if (n) await this.outbox.add(tx, 'kategori.degisti', { tanimlanan: n });
       return n;
     });
+  }
+
+  /**
+   * Var olan kategori ağacını `DEFAULT_CATEGORIES`'e eşitler (sahibin 14 kategorisi ve akış görselleri, 25 Aralık 2026;
+   * komut `kategori:esitle`). Ağaç işlemleri doğrudan yapılır ve işlem kaydına girer: eksik kategori açılır, üst
+   * kategori, ad ve sıra listeye uyar, listede olmayan vasıta kategorisi kapanır (silinmez; eski talepler durur).
+   * Şeması farklı olan kategoride taslak açılır ve Sahip adına dört göz onayına gönderilir: yayına Sahip onaylayınca
+   * girer. Açık ya da onayda bekleyen taslağı olan kategoriye dokunulmaz (`atlanan`).
+   */
+  async varsayilanlaraEsitle(ip?: string) {
+    await this.ensureDefaults();
+    const sahip = await this.db.staffMember.findFirst({ where: { role: 'OWNER', status: 'ACTIVE' } });
+    if (!sahip) throw new ConflictException('Etkin Sahip hesabı yok');
+    const actor: Actor = { staff: sahip, grants: grantsFor(sahip) };
+    const rows = await this.db.category.findMany({ where: { vertical: 'vasita' } });
+    const bySlug = new Map(rows.map((r) => [r.slug, r]));
+    const sonuc = {
+      agac: [] as string[],
+      kapatilan: [] as string[],
+      onaya: [] as string[],
+      atlanan: [] as string[],
+    };
+
+    await this.db.$transaction(async (tx) => {
+      const degistir = async (c: Category, data: Prisma.CategoryUncheckedUpdateInput, neden: string) => {
+        await tx.category.update({ where: { id: c.id }, data });
+        await this.audit.record(
+          {
+            actorType: 'SYSTEM',
+            action: 'kategori_esitlendi',
+            entityType: 'category',
+            entityId: c.id,
+            before: { ad: c.name, ust: c.parentId, sira: c.sort, durum: c.enabled ? 'açık' : 'kapalı' },
+            after: { ...(data as Record<string, Prisma.InputJsonValue>), neden },
+            ip,
+          },
+          tx,
+        );
+      };
+      for (const [i, d] of DEFAULT_CATEGORIES.entries()) {
+        const c = bySlug.get(d.slug);
+        if (!c) continue;
+        const parentId = d.parent ? (bySlug.get(d.parent)?.id ?? null) : null;
+        const data: Prisma.CategoryUncheckedUpdateInput = {};
+        if (c.parentId !== parentId) data.parentId = parentId;
+        if (c.name !== d.name) data.name = d.name;
+        if (c.sort !== i) data.sort = i;
+        if (Object.keys(data).length) {
+          await degistir(c, data, 'varsayılan ağaç');
+          sonuc.agac.push(d.slug);
+        }
+      }
+      const liste = new Set(DEFAULT_CATEGORIES.map((d) => d.slug));
+      for (const c of rows) {
+        if (liste.has(c.slug) || !c.enabled) continue;
+        await degistir(c, { enabled: false, sort: 1000 + c.sort }, 'sahibin kategori listesinde yok');
+        sonuc.kapatilan.push(c.slug);
+      }
+      if (sonuc.agac.length || sonuc.kapatilan.length) await this.outbox.add(tx, 'kategori.degisti', sonuc);
+    });
+
+    for (const d of DEFAULT_CATEGORIES) {
+      const c = bySlug.get(d.slug);
+      if (!c) continue;
+      // Konsolda açık taslak (ya da onayda bekleyen) varsa ezilmez
+      const acik = await this.db.categorySchemaVersion.count({
+        where: { categoryId: c.id, status: { in: ['DRAFT', 'PENDING'] } },
+      });
+      if (acik) {
+        sonuc.atlanan.push(d.slug);
+        continue;
+      }
+      try {
+        const kayit = await this.saveDraft(actor, c.id, d.definition, ip);
+        if (kayit.version === null) continue;
+        await this.submit(actor, c.id, ip);
+        sonuc.onaya.push(d.slug);
+      } catch (err) {
+        if (!(err instanceof ConflictException)) throw err;
+        sonuc.atlanan.push(d.slug);
+      }
+    }
+    return sonuc;
   }
 
   // ── Herkese açık okuma (web, mobil, galeri API'si) ─────────────

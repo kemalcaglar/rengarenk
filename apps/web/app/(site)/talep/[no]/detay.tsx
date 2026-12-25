@@ -270,8 +270,9 @@ export function TalepDetay({
           x.key !== 'butce' &&
           x.source !== 'katalog' &&
           x.step === 'kriterler' &&
-          // Sihirbazda sorulmayan alan (hasar kaydı, çekiş, motor hacmi) her ilanda boş kalacağı için yazılmaz
-          !(x.key in SIHIRBAZDA_SORULMAZ) &&
+          // Sihirbazda sorulmayan alan (hasar kaydı, çekiş, motor hacmi) her ilanda boş kalacağı için yazılmaz; yalnızca
+          // teknik bilgisi katalogdan gelen kategorilerde (motosiklet, klasik… bunları sorar)
+          !(katalogda && x.key in SIHIRBAZDA_SORULMAZ) &&
           !ayri.has(x.key),
       )
       .map((x) => ({ label: etiket(x), value: deger(x, a[x.key]) ?? 'Fark etmez' })),

@@ -19,7 +19,9 @@ import {
   type SihirbazDurumu,
   secimiAlternatifeYaz,
   sihirbazAltSil,
+  TAM_KATALOGLAR,
   takasButcesi,
+  YILSIZ_KATALOGLAR,
 } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -1297,13 +1299,16 @@ function Kriterler({
     if (kesin.tip && kasaTipiAlani && tekDeger(a.kasaTipi) !== kesin.tip) yaz(kasaTipiAlani)([kesin.tip]);
   }, [kesin, a.vites, a.kasaTipi, vitesAlani, kasaTipiAlani, yaz]);
 
-  const sorular = kriterSirasi(alanlar)
+  const tam = Boolean(kategori && TAM_KATALOGLAR.includes(kategori));
+  const sorular = kriterSirasi(alanlar, kategori)
     .filter(gorunur)
     .filter((f) => {
       if (f.source === 'katalog') return false;
       if (secicili) {
-        // Yıl ve yakıt seçicide; kasa tipi seçicinin kasa sütununda (dosyadaki kasa zaten kasa tipidir)
-        if (f.key === 'yil' || f.key === 'yakit' || f.key === 'kasaTipi') return false;
+        // Yıl seçicide; tam katalogda yakıt da seçicide, kasa tipi seçicinin kasa sütununda (dosyadaki kasa zaten kasa
+        // tipidir). Seviyeli katalogda (motosiklet, klasik…) yakıt ve kasa tipi burada sorulur.
+        if (f.key === 'yil' && kategori && !YILSIZ_KATALOGLAR.includes(kategori)) return false;
+        if (tam && (f.key === 'yakit' || f.key === 'kasaTipi')) return false;
         // Vites: araçtan ya da seçime uyan bütün araçların vitesi tekse kesin (yüklenirken de gösterilmez)
         if (f.key === 'vites' && (kesin === null || kesin.vites)) return false;
       }

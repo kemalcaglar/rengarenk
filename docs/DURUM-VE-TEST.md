@@ -302,6 +302,20 @@ engarenksite-tanitim.zip`)
 
 ---
 
+### Bütün kategoriler sahibin dosyasından (25 Aralık 2026, Karar 19, 33)
+
+- Kategori ağacı dosyalardaki 14 kategori: Otomobil; Arazi, SUV & Pick-up; Motosiklet; Minivan & Panelvan; Ticari
+  (9 alt); Elektrikli (5 alt); Hasarlı; Klasik (5 alt); Engelli; ATV & UTV; Karavan; Traktör; Tarım & İş Makineleri
+  (3 alt); Yedek Parça, Aksesuar, Donanım & Tuning (2 alt). Kiralık, Deniz, Hava ve eski alt kategoriler kapandı.
+- Katalog okuyucu iki biçimi okur (düz ve seviyeli), yılsız ve yalnızca markalı satırları kabul eder; Hasarlı'nın kendi
+  katalogları var. Ayrıntı `docs/KATALOG-YENI.md`.
+- Talep akışları sahibin görsellerine göre (motosiklet, otobüs/minibüs, hasarlı, ATV, elektrikli, engelli, karavan,
+  klasik, traktör, tarım ve iş makineleri); yedek parçanın akışını biz kurduk (konum kapsamı bütün Türkiye).
+- Mobil kategori ızgarası 14 kategori; "Satın almak / Kiralamak" seçimi yalnızca Kiralık açıkken görünür.
+- Test: konsolda Onay kuyruğundaki kategori şemalarını onayla; web ya da uygulamada Talep oluştur › Motosiklet › marka,
+  model, yıl seç › Tercihler'de motosiklet tipi, vites, yakıt, motor hacmi, gücü… sorulur. Yedek Parça › Otomotiv
+  Ekipmanları › Yedek Parça › Otomobil & Arazi Aracı › Fren ve Debriyaj › … (yıl sorulmaz).
+
 ## 3. Alınan notlar ve sahip kararları
 
 ### Değişmez kurallar (CLAUDE.md)

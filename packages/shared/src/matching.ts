@@ -96,6 +96,9 @@ export function locationFit(
 }
 
 /** Konum alanı sert koşul değilse komşu iller (il komşuluk listesi), sert koşulsa hiçbiri */
+/** Konum kapsamı "Bütün Türkiye" (yedek parça: kargoyla gönderilir): il eleme yapmaz, yakın il yalnızca skoru artırır */
+export const konumHerYer = (def: CategoryDefinition) => def.konumKapsami === 'turkiye';
+
 export function konumKomsulari(fields: readonly CategoryField[]): (il: string) => readonly string[] {
   const alan = fields.find((f) => f.key === 'konum');
   return alan && alan.hard === 'no' ? ilKomsulari : () => [];
@@ -299,7 +302,7 @@ export function evaluateMatch(
   // Konum (Teknik tasarım §6): sert koşulsa yalnızca alıcının ili; kategoride sert koşul kapatılmışsa komşu iller de
   // (konum puanı 0,5), uzak iller yine dışarıda
   const komsular = konumKomsulari(fields);
-  if (konum?.il && konum.il !== v.il && !komsular(konum.il).includes(v.il))
+  if (!konumHerYer(def) && konum?.il && konum.il !== v.il && !komsular(konum.il).includes(v.il))
     return { ok: false, reason: 'konum' };
   const kimden = asList(alanlar.kimden);
   if (kimden && !kimden.includes(opts.kimden ?? 'galeri')) return { ok: false, reason: 'kimden' };

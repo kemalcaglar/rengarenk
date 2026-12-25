@@ -288,11 +288,12 @@ export const BASE_WEIGHTED = ['konum', 'butce'] as const;
  * Konum kapsamı (Eşleştirme ayarı › Sert koşullar; Teknik tasarım §6): "il" yalnızca alıcının ilindeki galeriler (sert
  * koşul, başlangıç); "komsu" komşu illerdeki galeriler de eşleşir, konum uyumu 0,5 (uzak iller yine dışarıda).
  */
-export const LOCATION_SCOPES = ['il', 'komsu'] as const;
+export const LOCATION_SCOPES = ['il', 'komsu', 'turkiye'] as const;
 export type LocationScope = (typeof LOCATION_SCOPES)[number];
 export const LOCATION_SCOPE_NAMES: Record<LocationScope, string> = {
   il: 'Yalnızca alıcının ili',
   komsu: 'Komşu iller de (konum uyumu 0,5)',
+  turkiye: 'Bütün Türkiye (kargoyla gönderilir; yakın il önde)',
 };
 
 export const categoryDefinitionSchema = z
@@ -365,7 +366,7 @@ export function effectiveFields(def: CategoryDefinition): CategoryField[] {
       ? {
           ...f,
           weight: def.baseWeights.konum,
-          hard: def.konumKapsami === 'komsu' ? ('no' as const) : f.hard,
+          hard: def.konumKapsami === 'komsu' || def.konumKapsami === 'turkiye' ? ('no' as const) : f.hard,
         }
       : f.key === 'butce'
         ? { ...f, weight: def.baseWeights.butce }

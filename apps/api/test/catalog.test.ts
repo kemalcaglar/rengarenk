@@ -109,7 +109,7 @@ describe('katalog dosyası (sahip kararı, 14 Aralık 2026)', () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({
       durum: 'APPLIED',
-      kategori: 'otomobil',
+      kategoriler: ['otomobil'],
       ozet: {
         satir: DOSYA.length,
         ayniSatir: 0,
