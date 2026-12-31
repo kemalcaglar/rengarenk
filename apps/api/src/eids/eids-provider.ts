@@ -75,7 +75,8 @@ export class NoEids implements EidsProvider {
 
 /**
  * Geliştirme ve kapalı test: e-Devlet yerine web'deki benzetim sayfası (`/gelistirme/eids`). "HATA" içeren yetki kodu
- * TB-0002 döner; "0" ile biten plakada yetki yoktur (ERR-300), "9" ile biten plakada Bakanlığa ulaşılamaz.
+ * TB-0002 döner; "0" ile biten plakada yetki yoktur (ERR-300), "9" ile biten plakada Bakanlığa ulaşılamaz. Plakayla
+ * ön sorguda (ipucu yok) her plaka 2021 Renault Clio döner.
  */
 export class FakeEids implements EidsProvider {
   readonly ad = 'fake';
@@ -103,11 +104,20 @@ export class FakeEids implements EidsProvider {
     if (i.plakaNo.endsWith('0'))
       return { durum: 'yetkisiz', kod: 'ERR-300', mesaj: 'Araca ait yetkilendirme bilgisi bulunmadı.' };
     if (i.plakaNo.endsWith('9')) throw new EidsUlasilamadi('Bir hata oluştu.');
+    // İpucu yoksa (plakayla ön sorgu) Bakanlığın yazımına benzer bir araç: büyük harf, model ve paket tek metinde
+    if (!i.ipucu)
+      return {
+        durum: 'yetkili',
+        marka: 'RENAULT',
+        ticariAd: 'YENİ CLIO TOUCH 1.0 TCE',
+        modelYili: '2021',
+        ilanSuresi: new Date(Date.now() + 90 * 86_400_000),
+      };
     return {
       durum: 'yetkili',
-      marka: (i.ipucu?.marka ?? 'SAHTE MARKA').toLocaleUpperCase('tr'),
-      ticariAd: (i.ipucu?.model ?? 'SAHTE MODEL').toLocaleUpperCase('tr'),
-      modelYili: String(i.ipucu?.yil ?? 2020),
+      marka: (i.ipucu.marka ?? 'SAHTE MARKA').toLocaleUpperCase('tr'),
+      ticariAd: (i.ipucu.model ?? 'SAHTE MODEL').toLocaleUpperCase('tr'),
+      modelYili: String(i.ipucu.yil ?? 2020),
       ilanSuresi: new Date(Date.now() + 90 * 86_400_000),
     };
   }

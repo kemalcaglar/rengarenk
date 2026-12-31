@@ -17,6 +17,7 @@ export * from './dashboard.js';
 export * from './demand.js';
 export * from './design.js';
 export * from './donanim.js';
+export * from './eids-katalog.js';
 export * from './eksik-arac.js';
 export * from './experiments.js';
 export * from './flags.js';

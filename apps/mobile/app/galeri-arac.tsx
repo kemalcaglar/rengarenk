@@ -3,8 +3,10 @@ import {
   COLORS,
   colors,
   type Damage,
+  eidsRequired,
   FUELS,
   GEARBOXES,
+  KATALOG_SUTUNLARI,
   type KatalogSutunu,
   PHOTO_MAX,
   PHOTO_MIN,
@@ -20,6 +22,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { adYaz, EidsPlakaSorgu, eidsTamamla, type PlakaSonucu } from '../components/eids-plaka';
 import { Ikon } from '../components/ikon';
 import { KatalogSecici } from '../components/katalog-secici';
 import { T, TInput } from '../components/t';
@@ -107,6 +110,37 @@ export default function GaleriArac() {
   // "Fark etmez" denen sütunlar ve seçilen araç (araçta saklanmaz; seçici sıradaki sütuna geçer)
   const [farketmez, setFarketmez] = useState<KatalogSutunu[]>([]);
   const [arac, setArac] = useState<string | undefined>();
+  /** Plakayla e-Devlet'ten getirilen bilgiler (ön sorgu); resmî sorgu yayınlarken ilan numarasıyla yapılır */
+  const [onSorgu, setOnSorgu] = useState<PlakaSonucu | null>(null);
+  // Model yılı e-Devlet kaydından gelir ve değiştirilemez (yönetmelik m.21/1-a)
+  const kilitYil =
+    (onSorgu?.r.durum === 'yetkili' ? onSorgu.r.yil : null) ??
+    (d?.eidsBilgi?.yil ? Number(d.eidsBilgi.yil) || null : null);
+  const plakaSorulur =
+    eidsRequired(kok) && !eidsYok && !d?.eidsBilgi && (!d || ['DRAFT', 'REJECTED'].includes(d.durum));
+
+  /** Ön sorgunun sonucu forma: plaka, katalogda tek karşılığı olan sütunlar ve kilitli model yılı */
+  function plakaSonucu(x: PlakaSonucu | null) {
+    setOnSorgu(x);
+    if (x?.r.durum !== 'yetkili') return;
+    const r = x.r;
+    const sc = r.secim ?? {};
+    setFarketmez([]);
+    setArac(undefined);
+    setV((o) => ({
+      ...o,
+      plaka: x.plaka,
+      marka: sc.marka,
+      seri: sc.model,
+      yakit: sc.yakit as typeof o.yakit,
+      kasa: sc.kasa,
+      model: sc.motor,
+      paket: sc.versiyon,
+      markaAd: r.elle ? adYaz(r.elle.marka) : undefined,
+      modelAd: r.elle ? r.elle.model : undefined,
+      yil: r.yil ?? o.yil,
+    }));
+  }
   const kurallar = (() => {
     const r = portfolioVehicleSchema.safeParse(v);
     return r.success
@@ -243,6 +277,15 @@ export default function GaleriArac() {
 
         <View style={kartStil}>
           <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>1 · Araç</T>
+          {plakaSorulur ? (
+            <EidsPlakaSorgu
+              yol={`${base}/eids-sorgu`}
+              kategori={kok}
+              hesap={accountId}
+              sonuc={onSorgu}
+              onSonuc={plakaSonucu}
+            />
+          ) : null}
           <View style={ikili}>
             <Etiketli ad="Kategori" tam>
               <Secici
@@ -276,6 +319,7 @@ export default function GaleriArac() {
                 <Etiketli ad="Model yılı">
                   <TInput
                     keyboardType="number-pad"
+                    editable={!kilitYil}
                     value={v.yil ? String(v.yil) : ''}
                     onChangeText={(x) => set('yil', sayi(x))}
                     style={girdiStil}
@@ -298,10 +342,12 @@ export default function GaleriArac() {
                   <KatalogSecici
                     kategori={kok}
                     tekYil
+                    // e-Devlet'ten gelen model yılı sorulmaz; seçimde durur, sonraki sütunları süzer
+                    {...(kilitYil ? { sutunlar: KATALOG_SUTUNLARI.filter((k) => k !== 'yil') } : {})}
                     secim={{
                       ...(v.marka ? { marka: v.marka } : {}),
                       ...(v.seri ? { model: v.seri } : {}),
-                      ...(v.marka && v.seri && v.yil
+                      ...((kilitYil || (v.marka && v.seri)) && v.yil
                         ? { yil: { min: Number(v.yil), max: Number(v.yil) } }
                         : {}),
                       ...(v.yakit ? { yakit: v.yakit } : {}),
@@ -311,14 +357,15 @@ export default function GaleriArac() {
                       ...(arac ? { arac } : {}),
                       ...(farketmez.length ? { farketmez } : {}),
                     }}
-                    onChange={(s, ek) => {
+                    onChange={(s0, ek) => {
+                      const s = eidsTamamla(onSorgu, s0);
                       setFarketmez(s.farketmez ?? []);
                       setArac(s.arac);
                       setV((o) => ({
                         ...o,
                         marka: s.marka,
                         seri: s.model,
-                        yil: s.yil?.min ?? 0,
+                        yil: kilitYil ?? s.yil?.min ?? 0,
                         yakit: s.yakit as typeof o.yakit,
                         kasa: s.kasa,
                         model: s.motor,

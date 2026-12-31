@@ -3,8 +3,10 @@
 import {
   COLORS,
   type Damage,
+  eidsRequired,
   FUELS,
   GEARBOXES,
+  KATALOG_SUTUNLARI,
   type KatalogSutunu,
   PHOTO_MAX,
   PHOTO_MIN,
@@ -15,6 +17,7 @@ import {
   type RuleResult,
 } from '@rengarenk/shared';
 import { useEffect, useRef, useState } from 'react';
+import { adYaz, EidsPlakaSorgu, eidsTamamla, type PlakaSonucu } from '../../components/eids-plaka';
 import { KatalogSecici } from '../../components/katalog-secici';
 import { type BoyaDegeri, BoyaSemasi } from '../../components/sihirbaz/boya';
 import { useKatalogVar } from '../../components/sihirbaz/katalog';
@@ -109,6 +112,36 @@ export function AracFormu({
   const secicili = Boolean(katalogVar);
   // "Fark etmez" denen sütunlar (araçta değer yazılmaz; seçici sıradaki sütuna geçer)
   const [farketmez, setFarketmez] = useState<KatalogSutunu[]>([]);
+  /** Plakayla e-Devlet'ten getirilen bilgiler (ön sorgu); resmî sorgu yayınlarken ilan numarasıyla yapılır */
+  const [onSorgu, setOnSorgu] = useState<PlakaSonucu | null>(null);
+  // Model yılı e-Devlet kaydından gelir ve değiştirilemez (yönetmelik m.21/1-a)
+  const kilitYil =
+    (onSorgu?.r.durum === 'yetkili' ? onSorgu.r.yil : null) ??
+    (d?.eidsBilgi?.yil ? Number(d.eidsBilgi.yil) || null : null);
+  const plakaSorulur =
+    eidsRequired(kok) && !katalogsuz && !d?.eidsBilgi && (!d || ['DRAFT', 'REJECTED'].includes(d.durum));
+
+  /** Ön sorgunun sonucu forma: plaka, katalogda tek karşılığı olan sütunlar ve kilitli model yılı */
+  function plakaSonucu(x: PlakaSonucu | null) {
+    setOnSorgu(x);
+    if (x?.r.durum !== 'yetkili') return;
+    const r = x.r;
+    const sc = r.secim ?? {};
+    setFarketmez([]);
+    setV((o) => ({
+      ...o,
+      plaka: x.plaka,
+      marka: sc.marka,
+      seri: sc.model,
+      yakit: sc.yakit,
+      kasa: sc.kasa,
+      model: sc.motor,
+      paket: sc.versiyon,
+      markaAd: r.elle ? adYaz(r.elle.marka) : undefined,
+      modelAd: r.elle ? r.elle.model : undefined,
+      yil: r.yil ?? o.yil,
+    }));
+  }
   const kurallar = (() => {
     const r = portfolioVehicleSchema.safeParse(v);
     return r.success
@@ -187,6 +220,16 @@ export function AracFormu({
           <h2 id="e1" className={stil.baslik2}>
             Katalog bilgileri
           </h2>
+          {plakaSorulur ? (
+            <EidsPlakaSorgu
+              yol={`${base}/eids-sorgu`}
+              kategori={kok}
+              hesap={accountId}
+              hedef="/galeri-paneli?bolum=ekle"
+              sonuc={onSorgu}
+              onSonuc={plakaSonucu}
+            />
+          ) : null}
           <div className="rr-dort-sutun">
             <Alan id="k-kat" ad="Kategori">
               <select
@@ -234,6 +277,7 @@ export function AracFormu({
                   <input
                     id="k-yil"
                     inputMode="numeric"
+                    readOnly={Boolean(kilitYil)}
                     value={v.yil ? String(v.yil) : ''}
                     onChange={(e) => set('yil', Number(e.target.value.replace(/\D/g, '')) || 0)}
                     className={stil.girdi1}
@@ -264,21 +308,25 @@ export function AracFormu({
               secim={{
                 ...(v.marka ? { marka: v.marka } : {}),
                 ...(v.seri ? { model: v.seri } : {}),
-                ...(v.marka && v.seri && v.yil ? { yil: { min: Number(v.yil), max: Number(v.yil) } } : {}),
+                ...((kilitYil || (v.marka && v.seri)) && v.yil
+                  ? { yil: { min: Number(v.yil), max: Number(v.yil) } }
+                  : {}),
                 ...(v.yakit ? { yakit: v.yakit } : {}),
                 ...(v.kasa ? { kasa: v.kasa } : {}),
                 ...(v.model ? { motor: v.model } : {}),
                 ...(v.paket ? { versiyon: v.paket } : {}),
                 ...(farketmez.length ? { farketmez } : {}),
               }}
-              sutunlar={['marka', 'model', 'yil', 'yakit', 'kasa', 'motor', 'versiyon', 'arac']}
-              onChange={(s, ek) => {
+              // e-Devlet'ten gelen model yılı sorulmaz; seçimde durur, sonraki sütunları süzer
+              sutunlar={kilitYil ? KATALOG_SUTUNLARI.filter((k) => k !== 'yil') : KATALOG_SUTUNLARI}
+              onChange={(s0, ek) => {
+                const s = eidsTamamla(onSorgu, s0);
                 setFarketmez(s.farketmez ?? []);
                 setV((o) => ({
                   ...o,
                   marka: s.marka,
                   seri: s.model,
-                  yil: s.yil?.min ?? 0,
+                  yil: kilitYil ?? s.yil?.min ?? 0,
                   yakit: s.yakit,
                   kasa: s.kasa,
                   model: s.motor,

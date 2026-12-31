@@ -298,6 +298,30 @@ describe('EİDS: e-Devlet ile kimlik doğrulaması (Faz 1, Karar 60)', () => {
       (await call(app, 'GET', `/eids/kimlik?hesap=${accountId}`, undefined, temsilci.accessToken)).body,
     ).toMatchObject({ galeri: true, gecerli: true });
     expect(await db.eidsIdentity.count({ where: { accountId, taxNo: '9876543210' } })).toBe(1);
+
+    // Portföyde plakayla ön sorgu galerinin kaydıyla (satış temsilcisi de sorar); katalog yoksa adlar elle
+    const on = await call(
+      app,
+      'POST',
+      `/gallery/${accountId}/portfolio/eids-sorgu`,
+      { plaka: '34 ABC 123', kategori: 'karavan' },
+      temsilci.accessToken,
+    );
+    expect(on.status).toBe(200);
+    expect(on.body).toMatchObject({
+      durum: 'yetkili',
+      yil: 2021,
+      elle: { marka: 'RENAULT', model: 'YENİ CLIO TOUCH 1.0 TCE' },
+    });
+    const yok = await call(
+      app,
+      'POST',
+      `/gallery/${accountId}/portfolio/eids-sorgu`,
+      { plaka: '34 ABC 120', kategori: 'otomobil' },
+      temsilci.accessToken,
+    );
+    expect(yok.body.durum).toBe('yetkisiz');
+    expect(yok.body.mesaj).toContain('galerine');
   });
 
   it('garaj: kimliksiz sorgu olmaz; ilan süresi dolunca yeniden sorgu; hesap kapanınca kayıt iptal edilir', async () => {

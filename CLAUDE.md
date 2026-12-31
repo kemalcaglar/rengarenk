@@ -837,6 +837,18 @@ pnpm format        # Biome ile biçimlendir
   gelir: başarı yalnızca hata kodu yokken ve `gecerliGuid` iken. Telefon Bakanlığa "5XXXXXXXXX" gider (`gsmBicimi`; belgede örnek yok, ilk gerçek denemede kontrol). Testler
   `test/eids.test.ts`; testte kimlik `eidsDogrula(app, token, hesap?)` (`test/helpers.ts`). API'de 282, ortak pakette
   177 test.
+- **Plakayla e-Devlet'ten getir (31 Aralık 2026, sahip isteği; Karar 17, 60):** garaja araç eklerken (web ve mobil 1.
+  adım) ve galeri araç formunda plaka en başta: `POST /garaj/eids-sorgu`, `POST /gallery/:hesap/portfolio/eids-sorgu`
+  (`{ plaka, kategori }`; kimlik yoksa 409 `eids_kimlik`, yetki yoksa `durum: yetkisiz`). Bakanlık yalnızca marka, ticari
+  ad ("Y SANDERO AMBİANCE 1.2 16V") ve model yılı verir; katalogla eşleştirme `catalog/eids-oneri.ts` + ortak
+  `eids-katalog.ts` (marka adı aynı, seri adı ticari adda art arda, motor ve paket adı ticari adda; bir sütun yalnızca
+  tek seçeneğe uyuyorsa seçilir, tahmin yok). Katalogda aynı araç benzin ve LPG'li benzin satırıyla durduğu için yakıt
+  çoğu kez belirsiz: yanıttaki `adaylar` ile kişi yakıtı seçince sonraki sütunlar tekse dolar (`eidsTamamla`,
+  `eidsDoldur`). Model yılı kilitlenir (seçicide `yil` sütunu sorulmaz, seçimde durur). Garajda araç yazılınca aynı
+  plakayla `dogrula` kendiliğinden çağrılır; portföyde resmî sorgu yine yayınlarken. Plaka ön sorguda saklanmaz,
+  işlem kaydına yalnızca sonuç (`garaj_eids_on_sorgu`, `portfoy_eids_on_sorgu`). Bileşen web ve mobil
+  `components/eids-plaka.tsx`. Sahte sağlayıcı ön sorguda (ipucu yok) 2021 Renault Clio döner. Bakanlık hata yanıtında
+  `kullaniciKodu` boş GUID gelir (`gecerliGuid`).
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];

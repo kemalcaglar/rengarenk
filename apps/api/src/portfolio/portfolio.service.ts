@@ -14,6 +14,7 @@ import {
   COLORS,
   type Damage,
   damageSummary,
+  type EidsOnSorgu,
   eidsRequired,
   FUELS,
   formatPlate,
@@ -35,6 +36,7 @@ import {
   REPORT_REASONS,
 } from '@rengarenk/shared';
 import { AuditService } from '../audit/audit.service.js';
+import { eidsKatalogOnerisi } from '../catalog/eids-oneri.js';
 import { sniff } from '../common/files.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { EidsService, yetkiYokMetni } from '../eids/eids.service.js';
@@ -469,6 +471,48 @@ export class PortfolioService {
     const r = await this.eids.aracSorgula(c.accountId, plaka, String(no), ipucu);
     if (r.durum === 'kimlik') throw new ConflictException({ code: 'eids_kimlik', message: r.mesaj });
     return r;
+  }
+
+  /**
+   * Plakayla ön sorgu (sahip isteği, 31 Aralık 2026): araç formunda plaka yazılınca galerinin e-Devlet kaydıyla
+   * Bakanlığa sorulur; marka, ticari ad ve model yılı formu doldurur (katalogda tek karşılığı olan sütunlar). Resmî
+   * sorgu yine "Kaydet ve yayınla"da ilan numarasıyla yapılır. Plaka saklanmaz; işlem kaydına yalnızca sonuç.
+   */
+  async onSorgu(c: Ctx, b: { plaka: string; kategori: string }, ip?: string): Promise<EidsOnSorgu> {
+    const plaka = normalizePlate(b.plaka);
+    if (!plaka) throw new BadRequestException('Plaka geçerli değil');
+    const r = await this.eids.aracSorgula(c.accountId, plaka, null);
+    if (r.durum === 'kimlik') throw new ConflictException({ code: 'eids_kimlik', message: r.mesaj });
+    await this.audit.record({
+      actorType: 'USER',
+      actorId: c.userId,
+      action: 'portfoy_eids_on_sorgu',
+      entityType: 'account',
+      entityId: c.accountId,
+      after: r.durum === 'yetkili' ? { sonuc: 'yetkili' } : { sonuc: 'yetkisiz', kod: r.kod },
+      ip,
+    });
+    if (r.durum !== 'yetkili') return { durum: 'yetkisiz', mesaj: yetkiYokMetni(true) };
+    const yil = yilOku(r.modelYili);
+    const oneri = await eidsKatalogOnerisi(this.db, [b.kategori], {
+      marka: r.marka,
+      ticariAd: r.ticariAd,
+      yil,
+    });
+    return {
+      durum: 'yetkili',
+      bakanlik: {
+        marka: r.marka,
+        ticariAd: r.ticariAd,
+        modelYili: r.modelYili,
+        ilanSuresi: r.ilanSuresi?.toISOString() ?? null,
+      },
+      yil,
+      kategori: b.kategori,
+      ...(oneri
+        ? { secim: oneri.secim, ...(oneri.adaylar ? { adaylar: oneri.adaylar } : {}) }
+        : { elle: { marka: r.marka, model: r.ticariAd } }),
+    };
   }
 
   private eidsKolonlari(r: Extract<AracSonucu, { durum: 'yetkili' }>) {

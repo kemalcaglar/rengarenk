@@ -21,7 +21,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { apiKeyCreateSchema, portfolioVehicleSchema } from '@rengarenk/shared';
+import { apiKeyCreateSchema, eidsOnSorguSchema, portfolioVehicleSchema } from '@rengarenk/shared';
 import { z } from 'zod';
 import { AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/auth.service.js';
@@ -72,6 +72,17 @@ export class PortfolioController {
     @Body(vehicleBody) b: VehicleBody,
   ) {
     return this.portfolio.create(await this.ctx(req, a), b, req.ip);
+  }
+
+  /** Plakayla ön sorgu: marka, ticari ad ve model yılı e-Devlet'ten, form katalogdan dolar */
+  @Post('eids-sorgu')
+  @HttpCode(200)
+  async preQuery(
+    @Req() req: AuthedRequest,
+    @Param('accountId', new ParseUUIDPipe()) a: string,
+    @Body(new ZodPipe(eidsOnSorguSchema)) b: z.output<typeof eidsOnSorguSchema>,
+  ) {
+    return this.portfolio.onSorgu(await this.ctx(req, a), b, req.ip);
   }
 
   /** Toplu yükleme şablonu (Excel) */

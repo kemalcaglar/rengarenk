@@ -15,6 +15,7 @@ import {
   type CategoryDefinition,
   COLORS,
   compactBudget,
+  type EidsOnSorgu,
   evaluateMatch,
   FUELS,
   GARAGE_BUYER_WEEKLY,
@@ -37,6 +38,7 @@ import {
   gunFarki,
   hatirlatmaEsigi,
   hideDemandText,
+  katalogAnahtari,
   MATCH_MIN_SCORE,
   type MatchDemand,
   type MatchVehicle,
@@ -45,6 +47,7 @@ import {
   tarihKalan,
 } from '@rengarenk/shared';
 import { AuditService } from '../audit/audit.service.js';
+import { eidsKatalogOnerisi } from '../catalog/eids-oneri.js';
 import { sniff } from '../common/files.js';
 import { ENV, type Env } from '../config/env.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
@@ -726,6 +729,54 @@ export class GarageService {
       if (ok && yil && yil !== v.year) await this.takasDizini(tx, id);
     });
     return this.detail(userId, id);
+  }
+
+  /**
+   * Plakayla ön sorgu (sahip isteği, 31 Aralık 2026): araç eklemenin ilk adımında Bakanlığa sorulur; marka, ticari ad
+   * ve model yılı formu doldurur (katalogda tek karşılığı olan sütunlar seçili gelir, model yılı kilitlenir). Araç
+   * kaydedilince doğrulama `dogrula` ile yapılır. Plaka saklanmaz; işlem kaydına yalnızca sonuç yazılır.
+   */
+  async onSorgu(userId: string, b: { plaka: string; kategori: string }, ip?: string): Promise<EidsOnSorgu> {
+    const plaka = normalizePlate(b.plaka);
+    if (!plaka) throw new BadRequestException('Plaka geçerli değil');
+    const ayni = await this.db.garageVehicle.count({
+      where: { userId, plateHash: this.box.digest(`plaka:${plaka}`), status: { not: 'CIKARILDI' } },
+    });
+    if (ayni) throw new ConflictException('Bu plakalı araç garajında zaten var');
+    const accountId = await this.kisisel(userId);
+    const r = await this.eids.aracSorgula(accountId, plaka, null);
+    if (r.durum === 'kimlik') throw new ConflictException({ code: 'eids_kimlik', message: r.mesaj });
+    await this.audit.record({
+      actorType: 'USER',
+      actorId: userId,
+      action: 'garaj_eids_on_sorgu',
+      entityType: 'account',
+      entityId: accountId,
+      after: r.durum === 'yetkili' ? { sonuc: 'yetkili' } : { sonuc: 'yetkisiz', kod: r.kod },
+      ip,
+    });
+    if (r.durum !== 'yetkili') return { durum: 'yetkisiz', mesaj: yetkiYokMetni(false) };
+    const yil = yilOku(r.modelYili);
+    const kok = (GARAGE_CATEGORIES as readonly string[]).includes(b.kategori) ? b.kategori : 'otomobil';
+    const oneri = await eidsKatalogOnerisi(
+      this.db,
+      [kok, ...GARAGE_CATEGORIES.filter((c) => c !== kok)].map((c) => katalogAnahtari(c) ?? c),
+      { marka: r.marka, ticariAd: r.ticariAd, yil },
+    );
+    return {
+      durum: 'yetkili',
+      bakanlik: {
+        marka: r.marka,
+        ticariAd: r.ticariAd,
+        modelYili: r.modelYili,
+        ilanSuresi: r.ilanSuresi?.toISOString() ?? null,
+      },
+      yil,
+      kategori: oneri?.katalog ?? kok,
+      ...(oneri
+        ? { secim: oneri.secim, ...(oneri.adaylar ? { adaylar: oneri.adaylar } : {}) }
+        : { elle: { marka: r.marka, model: r.ticariAd } }),
+    };
   }
 
   /**

@@ -22,6 +22,7 @@ import {
 } from '@nestjs/common';
 import {
   demandTradeSchema,
+  eidsOnSorguSchema,
   garageForwardSchema,
   garageRemoveSchema,
   garageSettingsSchema,
@@ -79,6 +80,16 @@ export class GarageController {
     @Body(new ZodPipe(garageVehicleSchema)) b: z.output<typeof garageVehicleSchema>,
   ) {
     return this.garage.create(req.user.sub, b, req.ip);
+  }
+
+  /** Plakayla ön sorgu: marka, ticari ad ve model yılı e-Devlet'ten gelir, form katalogdan dolar */
+  @Post('eids-sorgu')
+  @HttpCode(200)
+  preQuery(
+    @Req() req: AuthedRequest,
+    @Body(new ZodPipe(eidsOnSorguSchema)) b: z.output<typeof eidsOnSorguSchema>,
+  ) {
+    return this.garage.onSorgu(req.user.sub, b, req.ip);
   }
 
   /** Talep sayfası: garajındaki araçlardan bu talebe uyanlar */

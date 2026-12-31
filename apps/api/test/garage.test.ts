@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
 import { FeatureFlagService } from '../src/flags/feature-flag.service.js';
 import { GarageService } from '../src/garage/garage.service.js';
-import { call, createTestApp, eidsDogrula, uyeOl } from './helpers.js';
+import { call, createTestApp, eidsDogrula, katalogYukle, uyeOl } from './helpers.js';
 
 let app: NestFastifyApplication;
 let db: Db;
@@ -261,7 +261,7 @@ describe('Garajım (Karar 60–64)', () => {
     });
     expect((await call(app, 'GET', `/garaj/talep/${t.no}`, undefined, uzak.token)).body.uyan).toEqual([]);
     // Bütçe içindeki araç "tam"
-    const tam = await login('+905339990011');
+    const tam = await login('+905339990091');
     const v = await call(app, 'POST', '/garaj', BMW, tam.token);
     const lt = await call(app, 'GET', `/garaj/talep/${t.no}`, undefined, tam.token);
     expect(lt.body.uyan[0]).toMatchObject({ id: v.body.id, uyum: 'tam', fark: 0 });
@@ -328,5 +328,114 @@ describe('Garajım (Karar 60–64)', () => {
     expect(await db.garageReminder.count({ where: { ref: v.body.id } })).toBe(once + 2);
     await garaj.gunluk();
     expect(await db.garageReminder.count({ where: { ref: v.body.id } })).toBe(once + 2);
+  });
+
+  it("plakayla ön sorgu: marka, ticari ad ve model yılı e-Devlet'ten, form katalogdan dolar", async () => {
+    // Sahte Bakanlık ön sorguda "RENAULT", "YENİ CLIO TOUCH 1.0 TCE", 2021 döner
+    await garajAc(true);
+    await katalogYukle(app, [
+      {
+        yil: 2021,
+        marka: 'Renault',
+        model: 'Clio',
+        kasa: 'Hatchback 5 kapı',
+        motor: '1.0 TCe',
+        versiyon: 'Touch',
+      },
+      {
+        yil: 2021,
+        marka: 'Renault',
+        model: 'Clio',
+        kasa: 'Hatchback 5 kapı',
+        motor: '1.0 TCe',
+        versiyon: 'Joy',
+      },
+      {
+        yil: 2021,
+        marka: 'Renault',
+        model: 'Clio',
+        yakit: 'Dizel',
+        kasa: 'Hatchback 5 kapı',
+        motor: '1.5 Blue dCi',
+        versiyon: 'Touch',
+      },
+      { yil: 2021, marka: 'Renault', model: 'Captur', kasa: 'SUV', motor: '1.0 TCe', versiyon: 'Touch' },
+    ]);
+    const u = await login('+905339990077');
+    const s = await call(
+      app,
+      'POST',
+      '/garaj/eids-sorgu',
+      { plaka: '61 ABC 123', kategori: 'otomobil' },
+      u.token,
+    );
+    expect(s.status).toBe(200);
+    expect(s.body).toMatchObject({
+      durum: 'yetkili',
+      bakanlik: { marka: 'RENAULT', ticariAd: 'YENİ CLIO TOUCH 1.0 TCE', modelYili: '2021' },
+      yil: 2021,
+      kategori: 'otomobil',
+      secim: { yakit: 'benzin', kasa: 'Hatchback 5 kapı' },
+    });
+    const secim = s.body.secim as Record<string, string>;
+    const adlar = await call(
+      app,
+      'GET',
+      `/catalog/adlar?marka=${secim.marka}&model=${secim.model}&motor=${secim.motor}&versiyon=${secim.versiyon}`,
+    );
+    expect(adlar.body).toMatchObject({
+      marka: 'Renault',
+      model: 'Clio',
+      motor: '1.0 TCe',
+      versiyon: 'Touch',
+    });
+    // Plaka ve sonuç saklanmaz; işlem kaydında yalnızca sonuç
+    const kayit = await db.auditLog.findFirstOrThrow({
+      where: { action: 'garaj_eids_on_sorgu', actorId: u.userId },
+    });
+    expect(JSON.stringify(kayit.after)).not.toContain('61ABC123');
+    expect(kayit.after).toEqual({ sonuc: 'yetkili' });
+    expect(await db.garageVehicle.count({ where: { userId: u.userId } })).toBe(0);
+
+    // Yetki yok: yol gösterilir; Bakanlığa ulaşılamazsa 503; kimliksiz kişi önce e-Devlet'e
+    const y = await call(
+      app,
+      'POST',
+      '/garaj/eids-sorgu',
+      { plaka: '61 ABC 120', kategori: 'otomobil' },
+      u.token,
+    );
+    expect(y.body).toMatchObject({ durum: 'yetkisiz' });
+    expect(y.body.mesaj).toContain('yetki');
+    expect(
+      (await call(app, 'POST', '/garaj/eids-sorgu', { plaka: '61 ABC 129', kategori: 'otomobil' }, u.token))
+        .status,
+    ).toBe(503);
+    const k = await login('+905339990078', false);
+    const kk = await call(
+      app,
+      'POST',
+      '/garaj/eids-sorgu',
+      { plaka: '61 ABC 123', kategori: 'otomobil' },
+      k.token,
+    );
+    expect(kk.status).toBe(409);
+    expect(kk.body.code).toBe('eids_kimlik');
+
+    // Araç kaydedilip doğrulanınca aynı plaka yeniden sorulamaz
+    const a = await call(
+      app,
+      'POST',
+      '/garaj',
+      { ...BMW, marka: secim.marka, seri: secim.model, model: secim.motor, paket: secim.versiyon, yil: 2021 },
+      u.token,
+    );
+    expect(a.status).toBe(201);
+    const d = await call(app, 'POST', `/garaj/${a.body.id}/dogrula`, { plaka: '61 ABC 123' }, u.token);
+    expect(d.body.dogrulama).toBe('DOGRULANDI');
+    expect(
+      (await call(app, 'POST', '/garaj/eids-sorgu', { plaka: '61ABC123', kategori: 'otomobil' }, u.token))
+        .status,
+    ).toBe(409);
   });
 });

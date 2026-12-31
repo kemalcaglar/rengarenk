@@ -12,6 +12,7 @@ import {
   garageVehicleSchema,
   ILLER,
   ilBul,
+  KATALOG_SUTUNLARI,
   type KatalogSutunu,
   radii,
 } from '@rengarenk/shared';
@@ -22,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EidsKimlikKutusu, useEidsKimlik } from '../../components/eids-kimlik';
+import { adYaz, EidsPlakaSorgu, eidsTamamla, type PlakaSonucu } from '../../components/eids-plaka';
 import { FotoGoruntuleyici } from '../../components/foto';
 import { Ikon } from '../../components/ikon';
 import { KatalogSecici } from '../../components/katalog-secici';
@@ -132,6 +134,8 @@ export default function GarajaEkle() {
     haberVer: true,
   });
   const [plaka, setPlaka] = useState('');
+  /** İlk adımdaki plaka sorgusu (e-Devlet'ten marka, ticari ad, model yılı); araç kaydedilince bu plakayla doğrulanır */
+  const [onSorgu, setOnSorgu] = useState<PlakaSonucu | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [buyuk, setBuyuk] = useState<number | null>(null);
@@ -158,6 +162,33 @@ export default function GarajaEkle() {
   const [farketmez, setFarketmez] = useState<KatalogSutunu[]>([]);
   const [arac, setArac] = useState<string | undefined>();
   const il = ilBul(v.il);
+  // Model yılı e-Devlet kaydından gelir ve değiştirilemez (yönetmelik m.21/1-a)
+  const kilitYil =
+    (onSorgu?.r.durum === 'yetkili' ? onSorgu.r.yil : null) ??
+    (d?.eids?.yil ? Number(d.eids.yil) || null : null);
+
+  /** Ön sorgunun sonucu forma: katalogda tek karşılığı olan sütunlar seçilir, yıl kilitlenir */
+  function plakaSonucu(x: PlakaSonucu | null) {
+    setOnSorgu(x);
+    if (x?.r.durum !== 'yetkili') return;
+    const r = x.r;
+    const sc = r.secim ?? {};
+    setFarketmez([]);
+    setArac(undefined);
+    setV((o) => ({
+      ...o,
+      kategori: r.kategori ?? o.kategori,
+      marka: sc.marka,
+      seri: sc.model,
+      yakit: sc.yakit as Veri['yakit'],
+      kasa: sc.kasa,
+      model: sc.motor,
+      paket: sc.versiyon,
+      markaAd: r.elle ? adYaz(r.elle.marka) : undefined,
+      modelAd: r.elle ? r.elle.model : undefined,
+      yil: r.yil ?? o.yil,
+    }));
+  }
 
   async function calis(ad: string, fn: () => Promise<unknown>) {
     setBusy(ad);
@@ -210,7 +241,18 @@ export default function GarajaEkle() {
         setAdim(4);
         return;
       }
-      if (!(await kaydet())) return;
+      const yeni = !id;
+      const x = await kaydet();
+      if (!x) return;
+      // İlk adımda plakayla getirildiyse araç yazılır yazılmaz aynı plakayla doğrulanır; olmazsa 5. adımda yeniden
+      if (yeni && onSorgu?.r.durum === 'yetkili') {
+        setPlaka(onSorgu.plaka);
+        const dg = await istek<GarajDetay>(`/garaj/${x.id}/dogrula`, {
+          method: 'POST',
+          body: { plaka: onSorgu.plaka },
+        }).catch(() => null);
+        if (dg) setD(dg);
+      }
       setAdim((a) => Math.min(5, a + 1));
     });
 
@@ -345,6 +387,14 @@ export default function GarajaEkle() {
 
         {adim === 1 ? (
           <View style={kartStil}>
+            {id ? null : (
+              <EidsPlakaSorgu
+                yol="/garaj/eids-sorgu"
+                kategori={v.kategori}
+                sonuc={onSorgu}
+                onSonuc={plakaSonucu}
+              />
+            )}
             <View style={ikili}>
               <Etiketli ad="Araç türü" tam>
                 <Secici
@@ -386,6 +436,7 @@ export default function GarajaEkle() {
                   <Etiketli ad="Model yılı">
                     <TInput
                       keyboardType="number-pad"
+                      editable={!kilitYil}
                       value={v.yil ? String(v.yil) : ''}
                       onChangeText={(x) => set('yil', sayi(x))}
                       style={girdiStil}
@@ -408,10 +459,12 @@ export default function GarajaEkle() {
                     <KatalogSecici
                       kategori={v.kategori}
                       tekYil
+                      // e-Devlet'ten gelen model yılı sorulmaz; seçimde durur, sonraki sütunları süzer
+                      {...(kilitYil ? { sutunlar: KATALOG_SUTUNLARI.filter((k) => k !== 'yil') } : {})}
                       secim={{
                         ...(v.marka ? { marka: v.marka } : {}),
                         ...(v.seri ? { model: v.seri } : {}),
-                        ...(v.marka && v.seri && v.yil
+                        ...((kilitYil || (v.marka && v.seri)) && v.yil
                           ? { yil: { min: Number(v.yil), max: Number(v.yil) } }
                           : {}),
                         ...(v.yakit ? { yakit: v.yakit } : {}),
@@ -421,14 +474,15 @@ export default function GarajaEkle() {
                         ...(arac ? { arac } : {}),
                         ...(farketmez.length ? { farketmez } : {}),
                       }}
-                      onChange={(s, ek) => {
+                      onChange={(s0, ek) => {
+                        const s = eidsTamamla(onSorgu, s0);
                         setFarketmez(s.farketmez ?? []);
                         setArac(s.arac);
                         setV((o) => ({
                           ...o,
                           marka: s.marka,
                           seri: s.model,
-                          yil: s.yil?.min ?? 0,
+                          yil: kilitYil ?? s.yil?.min ?? 0,
                           yakit: s.yakit as Veri['yakit'],
                           kasa: s.kasa,
                           model: s.motor,

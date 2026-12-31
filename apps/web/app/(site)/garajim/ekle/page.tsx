@@ -9,12 +9,14 @@ import {
   garageVehicleSchema,
   ILLER,
   ilBul,
+  KATALOG_SUTUNLARI,
   type KatalogSutunu,
 } from '@rengarenk/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { EidsKimlikKutusu, useEidsKimlik } from '../../../../components/eids-kimlik';
+import { adYaz, EidsPlakaSorgu, eidsTamamla, type PlakaSonucu } from '../../../../components/eids-plaka';
 import { Anahtar, tl, YerPenceresi } from '../../../../components/garaj';
 import { FotoBuyutucu, FotoCerceve, KucukFoto } from '../../../../components/garaj-foto';
 import { KatalogSecici } from '../../../../components/katalog-secici';
@@ -140,6 +142,8 @@ export default function AracEkle() {
   const [yer, setYer] = useState(false);
   const [talip, setTalip] = useState<Talipler | null>(null);
   const [plaka, setPlaka] = useState('');
+  /** İlk adımdaki plaka sorgusu (e-Devlet'ten marka, ticari ad, model yılı); araç kaydedilince bu plakayla doğrulanır */
+  const [onSorgu, setOnSorgu] = useState<PlakaSonucu | null>(null);
   const [sonra, setSonra] = useState(false);
   const [raporTarihi, setRaporTarihi] = useState('');
   /** Büyütülen fotoğrafın sırası (aynı sayfada tam ekran, yeni sekme yok) */
@@ -181,6 +185,32 @@ export default function AracEkle() {
     v.marka ? { make: v.marka, ...(v.seri ? { series: v.seri } : {}) } : undefined,
   );
   const il = ilBul(v.il);
+  // Model yılı e-Devlet kaydından gelir ve değiştirilemez (yönetmelik m.21/1-a)
+  const kilitYil =
+    (onSorgu?.r.durum === 'yetkili' ? onSorgu.r.yil : null) ??
+    (d?.eids?.yil ? Number(d.eids.yil) || null : null);
+
+  /** Ön sorgunun sonucu forma: katalogda tek karşılığı olan sütunlar seçilir, yıl kilitlenir */
+  function plakaSonucu(x: PlakaSonucu | null) {
+    setOnSorgu(x);
+    if (x?.r.durum !== 'yetkili') return;
+    const r = x.r;
+    const sc = r.secim ?? {};
+    setFarketmez([]);
+    setV((y) => ({
+      ...y,
+      kategori: r.kategori ?? y.kategori,
+      marka: sc.marka,
+      seri: sc.model,
+      yakit: sc.yakit as Veri['yakit'],
+      kasa: sc.kasa,
+      model: sc.motor,
+      paket: sc.versiyon,
+      markaAd: r.elle ? adYaz(r.elle.marka) : undefined,
+      modelAd: r.elle ? r.elle.model : undefined,
+      yil: r.yil ?? y.yil,
+    }));
+  }
 
   async function kaydet(): Promise<GarajArac | null> {
     const r = garageVehicleSchema.safeParse(v);
@@ -233,8 +263,18 @@ export default function AracEkle() {
       }
       // Araç ikinci adımın sonunda (konum ve kilometre girilince) garaja yazılır, sonra her adımda güncellenir
       if (adim >= 2 || id) {
+        const yeni = !id;
         const x = await kaydet();
         if (!x) return;
+        // İlk adımda plakayla getirildiyse araç yazılır yazılmaz aynı plakayla doğrulanır; olmazsa 5. adımda yeniden
+        if (yeni && onSorgu?.r.durum === 'yetkili') {
+          setPlaka(onSorgu.plaka);
+          const dg = await istek<GarajArac>(`/garaj/${x.id}/dogrula`, {
+            method: 'POST',
+            body: { plaka: onSorgu.plaka },
+          }).catch(() => null);
+          if (dg) setD(dg);
+        }
         if (adim === 3) setTalip(await istek<Talipler>(`/garaj/${x.id}/talipler`).catch(() => null));
       }
       setAdim((a) => Math.min(5, a + 1));
@@ -370,14 +410,25 @@ export default function AracEkle() {
                 Garaja plakalı kara taşıtları eklenir. Deniz ve hava araçlarının e-Devlet doğrulaması olmadığı
                 için eklenemez.
               </p>
+              {id ? null : (
+                <EidsPlakaSorgu
+                  yol="/garaj/eids-sorgu"
+                  kategori={v.kategori}
+                  hedef="/garajim/ekle"
+                  sonuc={onSorgu}
+                  onSonuc={plakaSonucu}
+                />
+              )}
               {secicili ? (
                 <KatalogSecici
                   kategori={katKod ?? kok}
                   tekYil
+                  // e-Devlet'ten gelen model yılı sorulmaz; seçimde durur, sonraki sütunları süzer
+                  {...(kilitYil ? { sutunlar: KATALOG_SUTUNLARI.filter((k) => k !== 'yil') } : {})}
                   secim={{
                     ...(v.marka ? { marka: v.marka } : {}),
                     ...(v.seri ? { model: v.seri } : {}),
-                    ...(v.marka && v.seri && v.yil
+                    ...((kilitYil || (v.marka && v.seri)) && v.yil
                       ? { yil: { min: Number(v.yil), max: Number(v.yil) } }
                       : {}),
                     ...(v.yakit ? { yakit: v.yakit } : {}),
@@ -386,13 +437,14 @@ export default function AracEkle() {
                     ...(v.paket ? { versiyon: v.paket } : {}),
                     ...(farketmez.length ? { farketmez } : {}),
                   }}
-                  onChange={(s, ek) => {
+                  onChange={(s0, ek) => {
+                    const s = eidsTamamla(onSorgu, s0);
                     setFarketmez(s.farketmez ?? []);
                     setV((y) => ({
                       ...y,
                       marka: s.marka,
                       seri: s.model,
-                      yil: s.yil?.min ?? y.yil,
+                      yil: kilitYil ?? s.yil?.min ?? y.yil,
                       yakit: s.yakit,
                       kasa: s.kasa,
                       model: s.motor,
@@ -422,6 +474,7 @@ export default function AracEkle() {
                   <Alan id="g-yil" ad="Model yılı">
                     <select
                       id="g-yil"
+                      disabled={Boolean(kilitYil)}
                       value={String(v.yil ?? '')}
                       onChange={(x) => set('yil', Number(x.target.value))}
                       className={stil.girdi}

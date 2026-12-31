@@ -169,10 +169,17 @@ Belgede yazmayan iki şey: `GetKullaniciKodu` hata yanıtında da `kullaniciKodu
    araçtaki diğer ilanlar.
 6. [x] Testler (`test/eids.test.ts`), `GARAJ-TEST-REHBERI.md` ve `GALERI-TEST-REHBERI.md` güncellemesi.
 
+### Plakayla e-Devlet'ten getir (31 Aralık 2026, sahip isteği)
+
+Sahip kendi aracıyla denedi: Bakanlık marka (DACIA), ticari ad (Y SANDERO AMBİANCE 1.2 16V) ve model yılını (2013)
+döndürdü; ilan süresi kişinin kendi aracında boş. Araç ekleme akışı buna göre değişti: plaka ilk adımda sorulur
+(garaj ve galeri portföyü, web ve mobil), gelen marka ve ticari ad katalogla eşleşir, model yılı kilitlenir. Kilometre,
+yakıt türü (LPG), renk ve hasar Bakanlıktan gelmez; kişi yazar.
+
 ### Deneme ve açılış
 
-1. [ ] Bakanlığın test ortamında (yoksa canlı servisle, kendi aracınla) test sunucusundan dene: kendi plakan olumlu,
-   başka bir plaka `ERR-300`.
+1. [ ] Bakanlığın test ortamında (yoksa canlı servisle, kendi aracınla) test sunucusundan dene: kendi plakan olumlu
+   (31 Aralık 2026, sahip denedi, geçti), başka bir plaka `ERR-300` (henüz denenmedi).
 2. [ ] Senin onayınla canlı ayar: `EIDS_PROVIDER` gerçek sağlayıcıya geçer, `garaj` anahtarı açılır, galeri araçları yayına girebilir.
 3. [ ] Bakanlığın "EİDS'ye entegre olan firmalar" listesinde Rengarenksite'nin göründüğünü kontrol et.
 
