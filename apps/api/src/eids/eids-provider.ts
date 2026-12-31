@@ -125,6 +125,11 @@ export function hataAyir(errors: unknown): { kod: string | null; mesaj: string }
   return { kod, mesaj: mesaj || 'EİDS sorgusu başarısız' };
 }
 
+/** Bakanlığın kullanıcı kodu: GUID biçiminde ve boş GUID (yalnızca sıfır) değil */
+export function gecerliGuid(v: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) && /[1-9a-f]/i.test(v);
+}
+
 /** EİDS model yılı metin gelir ("2019"); geçerli yıl değilse null */
 export function yilOku(v: string | null | undefined): number | null {
   const m = /^\s*(\d{4})\s*$/.exec(v ?? '');
@@ -202,8 +207,14 @@ export class BakanlikEids implements EidsProvider {
       gsmNo: i.gsmNo,
       ...(i.vergiNo ? { vergiNo: i.vergiNo } : {}),
     });
+    // Belgede örnek yanıt "hataKodu/hataMesaji", alan tablosu "islemSonucKodu/islemSonucMesaji" yazıyor
+    const kod = String(veri.hataKodu ?? veri.islemSonucKodu ?? '').trim() || null;
+    const mesaj = String(veri.hataMesaji ?? veri.islemSonucMesaji ?? '').trim();
+    // Hata yanıtında da kullanıcı kodu dolu gelir: boş GUID "00000000-…" (31 Aralık 2026, gerçek yanıt). Başarı
+    // yalnızca hata kodu yokken ve kod sıfırdan farklı bir GUID iken sayılır.
     const kullaniciKodu = typeof veri.kullaniciKodu === 'string' ? veri.kullaniciKodu.trim() : '';
-    if (kullaniciKodu) {
+    const hataVar = kod !== null && !/^(TB-)?0+$/.test(kod);
+    if (gecerliGuid(kullaniciKodu) && !hataVar) {
       return {
         ok: true,
         ad: String(veri.ad ?? '').trim(),
@@ -211,9 +222,6 @@ export class BakanlikEids implements EidsProvider {
         kullaniciKodu,
       };
     }
-    // Belgede örnek yanıt "hataKodu/hataMesaji", alan tablosu "islemSonucKodu/islemSonucMesaji" yazıyor
-    const kod = String(veri.hataKodu ?? veri.islemSonucKodu ?? '').trim() || null;
-    const mesaj = String(veri.hataMesaji ?? veri.islemSonucMesaji ?? '').trim();
     // TB-0001 beklenmeyen hata, TB-0004 provizyon hatası: Bakanlık tarafı, yeniden denenebilir
     if (!kod || kod === 'TB-0001' || kod === 'TB-0004' || status >= 500)
       throw new EidsUlasilamadi(mesaj || `EİDS kullanıcı kodu alınamadı (${status})`, kod);

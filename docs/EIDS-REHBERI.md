@@ -108,6 +108,13 @@ Sunucunun IP adresi sabittir: Lightsail statik IP `rengarenk-ip` = 63.184.9.173,
 kontrol edildi). Test ve canlı aynı sunucu olduğu için tek IP bildirilir. Sunucu taşınırsa ya da IP değişirse
 Bakanlığa yeni adres bildirilmeden EİDS çalışmaz.
 
+**Bağlantı denemesi (31 Aralık 2026, test sunucusundan, uydurma değerlerle):** kullanıcı adı ve şifre kabul edildi (bilgisiz
+istek 401), IP izni var, Firma Kodu doğru (yanlış Firma Kodu `ERR-100`, bizimki kullanıcı koduna kadar geçti: `ERR-200`).
+Belgede yazmayan iki şey: `GetKullaniciKodu` hata yanıtında da `kullaniciKodu` dolu gelir (boş GUID
+`00000000-0000-0000-0000-000000000000`; bağdaştırıcı yalnızca hata kodu yokken ve sıfırdan farklı GUID'i başarı sayar,
+`gecerliGuid`) ve yanıtta `girisTipi` alanı vardır. Araç servisi hatayı HTTP 400 ve `statusCode` ile döner; boş GUID'i
+"GUID olmak zorundadır" diye reddeder. `/EidsApi/health` da Basic Auth ister.
+
 ---
 
 ## 5. Sahibin karar vermesi gerekenler
@@ -143,8 +150,8 @@ Bakanlığa yeni adres bildirilmeden EİDS çalışmaz.
    entegrasyon belgesinde geçiyor). Şirketin KEP adresinden gönderirsen iz de kalır. Taslak aşağıda. 5 Aralık 2026'da
    gönderdiysen ve yanıt gelmediyse, bu taslağı önceki e-postaya yanıt olarak yeniden gönder.
 3. [ ] **Yanıt 23 Aralık 2026'ya (10 iş günü) kadar gelmezse ara:** İç Ticaret Genel Müdürlüğü, 0312 449 48 87 (2024 yazısındaki numara).
-4. [ ] **Yanıt gelince:** Firma Kodu, kullanıcı adı ve şifreyi `Desktop\Rengarenk Proje Harici\gizli\eids.txt`'ye
-   koy (sohbete yazma). Gelen belgeleri bana ver.
+4. [x] **Yanıt geldi (31 Aralık 2026):** kullanıcı adı ve şifre gizli klasörde `Rengarenk-Kullanıcı-Bilgileri-eids.docx`,
+   Firma Kodu `eids-donus-arac.txt` (taşınmaz dosyasındakiyle aynı).
 5. [ ] **Avukata sor:** talep açan alıcı ve garaj aracını talebe ileten bireysel kapsamda mı; EİDS'ten gelen ad,
    soyad ve kullanıcı kodu için aydınlatma metni (5 yıl saklama).
 

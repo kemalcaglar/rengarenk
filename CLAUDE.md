@@ -831,8 +831,10 @@ pnpm format        # Biome ile biçimlendir
   eski `portfolio/eids.ts` ve işçi yoklaması silindi. Aynı plaka başka galeride ilanda olabilir (`digerIlanlar`).
   Web ve mobil `components/eids-kimlik.tsx` (`EidsKimlikKutusu`, `useEidsKimlik`); sahte e-Devlet sayfası web
   `/gelistirme/eids`. Sahte sağlayıcı: plaka 0 → yetki yok, 9 → ulaşılamadı. Ayarlar `EIDS_PROVIDER`
-  (none/bakanlik/fake), `EIDS_FIRMA_KODU`, `EIDS_KULLANICI`, `EIDS_SIFRE`; Basic Auth gelene kadar test sunucusunda
-  fake. Telefon Bakanlığa "5XXXXXXXXX" gider (`gsmBicimi`; belgede örnek yok, ilk gerçek denemede kontrol). Testler
+  (none/bakanlik/fake), `EIDS_FIRMA_KODU`, `EIDS_KULLANICI`, `EIDS_SIFRE`. Bakanlığın servis bilgileri 31 Aralık 2026'da
+  geldi (gizli klasörde `Rengarenk-Kullanıcı-Bilgileri-eids.docx`; Firma Kodu `eids-donus-arac.txt`); sunucudan
+  denendi, test sunucusu `bakanlik`'a geçti. `GetKullaniciKodu` hata yanıtında da `kullaniciKodu` boş GUID olarak dolu
+  gelir: başarı yalnızca hata kodu yokken ve `gecerliGuid` iken. Telefon Bakanlığa "5XXXXXXXXX" gider (`gsmBicimi`; belgede örnek yok, ilk gerçek denemede kontrol). Testler
   `test/eids.test.ts`; testte kimlik `eidsDogrula(app, token, hesap?)` (`test/helpers.ts`). API'de 282, ortak pakette
   177 test.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14

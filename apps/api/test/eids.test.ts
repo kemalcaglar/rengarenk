@@ -4,7 +4,7 @@ import { gallerySlug } from '@rengarenk/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
 import { EidsService, gsmBicimi } from '../src/eids/eids.service.js';
-import { BakanlikEids, EidsUlasilamadi, hataAyir, tarihOku } from '../src/eids/eids-provider.js';
+import { BakanlikEids, EidsUlasilamadi, gecerliGuid, hataAyir, tarihOku } from '../src/eids/eids-provider.js';
 import { FeatureFlagService } from '../src/flags/feature-flag.service.js';
 import { GarageService } from '../src/garage/garage.service.js';
 import type { MemorySmsSender } from '../src/sms/console.sender.js';
@@ -60,10 +60,14 @@ describe('EİDS: Bakanlık bağdaştırıcısı (Faz 1 ve Faz 2 belgeleri)', () 
       },
       {
         status: 200,
+        // Bakanlığın gerçek hata yanıtı (31 Aralık 2026, sunucudan denendi): kullanıcı kodu boş GUID gelir
         body: {
-          kullaniciKodu: null,
-          hataKodu: 'TB-0002',
+          ad: null,
+          soyad: null,
+          kullaniciKodu: '00000000-0000-0000-0000-000000000000',
           hataMesaji: 'Yetki kodu hatalı veya geçerlilik süresi dolmuş!',
+          hataKodu: 'TB-0002',
+          girisTipi: null,
         },
       },
       {
@@ -165,6 +169,9 @@ describe('EİDS: Bakanlık bağdaştırıcısı (Faz 1 ve Faz 2 belgeleri)', () 
     expect(tarihOku('2027-01-15T10:00:00Z')?.toISOString()).toBe('2027-01-15T10:00:00.000Z');
     expect(tarihOku('')).toBeNull();
     expect(gsmBicimi('+905321234567')).toBe('5321234567');
+    expect(gecerliGuid('3fa85f64-5717-4562-b3fc-2c963f66afa6')).toBe(true);
+    expect(gecerliGuid('00000000-0000-0000-0000-000000000000')).toBe(false);
+    expect(gecerliGuid('')).toBe(false);
   });
 });
 
