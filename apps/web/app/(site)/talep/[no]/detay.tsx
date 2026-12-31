@@ -416,77 +416,83 @@ export function TalepDetay({
     </svg>
   );
 
+  const konumYazi = [
+    [t.il, t.ilce].filter(Boolean).join(', '),
+    cokAlt ? `${t.data.alternatifler.length} alternatif` : null,
+    takasYazi,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <div className={stil.sayfa}>
       <Banner yer="talep_detay" className={stil.banner} />
-      <nav aria-label="Konum" className={stil.yol}>
-        <Link href="/talepler">Vasıta</Link>
-        {ustKategori ? (
-          <>
-            <span aria-hidden="true">›</span>
-            <Link href={`/talepler?kategori=${ustKategori.slug}`}>{ustKategori.name}</Link>
-          </>
-        ) : null}
-        <span aria-hidden="true">›</span>
-        <Link href={`/talepler?kategori=${t.category.slug}`}>{t.category.name}</Link>
-        {k.marka ? (
-          <>
-            <span aria-hidden="true">›</span>
-            <Link
-              href={`/talepler?kategori=${t.category.slug}&marka=${encodeURIComponent(String((t.data.alanlar.model as { make?: string })?.make ?? ''))}`}
-            >
-              {k.marka}
-            </Link>
-          </>
-        ) : null}
-        {k.seri ? (
-          <>
-            <span aria-hidden="true">›</span>
-            <span>{k.seri}</span>
-          </>
-        ) : null}
-        {k.model ? (
-          <>
-            <span aria-hidden="true">›</span>
-            <span>{k.model}</span>
-          </>
-        ) : null}
-      </nav>
+      <div className={stil.ustSatir}>
+        <nav aria-label="Konum" className={stil.yol}>
+          <Link href="/talepler">Vasıta</Link>
+          {ustKategori ? (
+            <>
+              <span aria-hidden="true">›</span>
+              <Link href={`/talepler?kategori=${ustKategori.slug}`}>{ustKategori.name}</Link>
+            </>
+          ) : null}
+          <span aria-hidden="true">›</span>
+          <Link href={`/talepler?kategori=${t.category.slug}`}>{t.category.name}</Link>
+          {k.marka ? (
+            <>
+              <span aria-hidden="true">›</span>
+              <Link
+                href={`/talepler?kategori=${t.category.slug}&marka=${encodeURIComponent(String((t.data.alanlar.model as { make?: string })?.make ?? ''))}`}
+              >
+                {k.marka}
+              </Link>
+            </>
+          ) : null}
+          {k.seri ? (
+            <>
+              <span aria-hidden="true">›</span>
+              <span>{k.seri}</span>
+            </>
+          ) : null}
+          {k.model ? (
+            <>
+              <span aria-hidden="true">›</span>
+              <span>{k.model}</span>
+            </>
+          ) : null}
+        </nav>
+
+        <div className={stil.baslikUst}>
+          {yayinda ? (
+            <span className={stil.durumYayinda}>
+              <span aria-hidden="true" className={stil.durumNokta} />
+              <span className={stil.durumUzun}>Yayında ·</span>
+              {gunKaldi} gün kaldı
+            </span>
+          ) : (
+            <span className={stil.durumDiger}>
+              {t.status === 'PASSIVE'
+                ? 'Pasif · satıcılar şu an yazamaz'
+                : t.status === 'COMPLETED'
+                  ? 'Tamamlandı'
+                  : 'Kapatıldı'}
+            </span>
+          )}
+          <span className={stil.baslikMeta}>
+            Talep no {t.no}
+            {t.publishedAt ? ` · ${uzunTarih(t.publishedAt)}` : ''}
+          </span>
+          <span className={stil.baslikKonum}>{konumYazi}</span>
+        </div>
+      </div>
 
       <div className={stil.baslikSatir}>
         <div className={stil.baslikSol}>
-          <div className={stil.baslikUst}>
-            {yayinda ? (
-              <span className={stil.durumYayinda}>
-                <span aria-hidden="true" className={stil.durumNokta} />
-                Yayında · {gunKaldi} gün kaldı
-              </span>
-            ) : (
-              <span className={stil.durumDiger}>
-                {t.status === 'PASSIVE'
-                  ? 'Pasif · satıcılar şu an yazamaz'
-                  : t.status === 'COMPLETED'
-                    ? 'Tamamlandı'
-                    : 'Kapatıldı'}
-              </span>
-            )}
-            <span className={stil.baslikMeta}>
-              Talep no {t.no}
-              {t.publishedAt ? ` · ${uzunTarih(t.publishedAt)}` : ''}
-            </span>
-          </div>
           <h1 className={stil.baslik}>{t.baslik}</h1>
-          <p className={stil.baslikAlt}>
-            {[
-              [t.il, t.ilce].filter(Boolean).join(', '),
-              cokAlt ? `${t.data.alternatifler.length} alternatif` : null,
-              takasYazi,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
         </div>
         <div className={stil.baslikDugmeler}>
+          {/* Telefonda konum favori ve paylaş düğmelerinin yanında (üst satıra sığmaz) */}
+          <span className={stil.konumTel}>{konumYazi}</span>
           {sahip.isYou ? null : (
             <button
               type="button"

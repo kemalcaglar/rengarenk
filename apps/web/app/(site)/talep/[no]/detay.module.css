@@ -30,38 +30,66 @@
   color: var(--rr-murekkep, #1e2333);
 }
 
-/* Yol ve başlık */
+/*
+ * Üst satır (sahip isteği, 31 Aralık 2026: daha az satır): solda yol, sağda durum, talep no, tarih ve konum aynı
+ * hizada. Dar ekranda iki satır olur (yol, sonra bilgiler); satırlar alta kaymaz, sığmayan kısım yana kayar.
+ */
+.ustSatir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-width: 0;
+}
 .yol {
   font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.yol::-webkit-scrollbar,
+.baslikUst::-webkit-scrollbar {
+  display: none;
 }
 .baslikSatir {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  margin-top: -6px;
+  margin-top: -4px;
 }
 .baslikSol {
-  flex: 999 1 420px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .baslikUst {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 12px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.baslikMeta {
+.baslikMeta,
+.baslikKonum {
   font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
+.baslikKonum::before {
+  content: "·";
+  margin-right: 12px;
+}
+.konumTel {
+  display: none;
+}
 .baslik {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: 24.5px;
   line-height: 1.2;
   font-weight: 700;
@@ -75,7 +103,7 @@
   color: #11683f;
   font-size: 12.5px;
   font-weight: 500;
-  padding: 5px 11px;
+  padding: 3px 9px;
   border-radius: calc(var(--rr-buton-kose) * 6 / 14);
   white-space: nowrap;
 }
@@ -92,13 +120,9 @@
   color: #3a4052;
   font-size: 12.5px;
   font-weight: 500;
-  padding: 5px 11px;
+  padding: 3px 9px;
   border-radius: var(--rr-etiket-kose);
-}
-.baslikAlt {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--rr-soluk, #5a6073);
+  white-space: nowrap;
 }
 .baslikDugmeler {
   display: flex;
@@ -125,7 +149,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
+  width: 38px;
   height: 38px;
   background: var(--rr-kart, #ffffff);
   border: 1px solid var(--rr-cizgi, #e3e6ef);
@@ -951,6 +975,14 @@
 }
 
 @container (max-width: 1000px) {
+  /* Yol ve bilgiler iki ayrı satır */
+  .ustSatir {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .baslikUst {
+    flex: none;
+  }
   .ust2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1011,6 +1043,31 @@
   }
   .baslik {
     font-size: 19.5px;
+  }
+  /* Telefonda başlık tam genişlik, altında favori ve paylaş; konum o satırın sağında */
+  .baslikSatir {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .baslikDugmeler {
+    align-items: center;
+  }
+  .baslikDugmeler .konumTel {
+    order: 3;
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--rr-soluk, #5a6073);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .baslikUst .baslikKonum,
+  .durumUzun {
+    display: none;
   }
   .kart {
     padding: 16px;
