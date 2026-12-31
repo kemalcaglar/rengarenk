@@ -66,7 +66,7 @@ export function YasalOnay() {
           backgroundColor: secili ? colors.blue : colors.surface,
         }}
       />
-      <T style={{ fontSize: 14 }}>{yazi}</T>
+      <T style={{ fontSize: 13 }}>{yazi}</T>
     </Pressable>
   );
 
@@ -78,11 +78,17 @@ export function YasalOnay() {
       >
         <View style={{ backgroundColor: colors.surface, borderRadius: radii.kart, maxHeight: '90%' }}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
               Metinlerimizi güncelledik
             </T>
             <T
-              style={{ fontSize: 13.5, color: colors.muted, marginTop: 4, marginBottom: 12, lineHeight: 19 }}
+              style={{
+                fontSize: 12.5,
+                color: colors.muted,
+                marginTop: 4,
+                marginBottom: 12,
+                lineHeight: 17.5,
+              }}
             >
               Devam etmeden önce güncel sürümleri okuyup onaylaman gerekiyor. Hangi sürümü ne zaman
               onayladığın kaydedilir.
@@ -98,14 +104,14 @@ export function YasalOnay() {
                   marginBottom: 10,
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '800' }}>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>
                   {x.ad} · s.{x.version}
                 </T>
-                <T style={{ fontSize: 12.5, color: colors.inkSoft, marginTop: 3 }}>Neler değişti: {x.ozet}</T>
+                <T style={{ fontSize: 12, color: colors.inkSoft, marginTop: 3 }}>Neler değişti: {x.ozet}</T>
                 <T
                   accessibilityRole="link"
                   onPress={() => Linking.openURL(`${WEB}/${LEGAL_PATHS[x.key]}`)}
-                  style={{ fontSize: 13.5, fontWeight: '700', color: colors.link, marginTop: 6 }}
+                  style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, marginTop: 6 }}
                 >
                   Metni oku
                 </T>
@@ -126,7 +132,7 @@ export function YasalOnay() {
               </View>
             ))}
             {hata ? (
-              <T accessibilityRole="alert" style={{ color: '#A3271F', fontSize: 13.5, marginBottom: 6 }}>
+              <T accessibilityRole="alert" style={{ color: '#A3271F', fontSize: 12.5, marginBottom: 6 }}>
                 {hata}
               </T>
             ) : null}
@@ -142,7 +148,7 @@ export function YasalOnay() {
                 marginTop: 4,
               }}
             >
-              <T style={{ color: hazir ? colors.onBlue : colors.ink, fontSize: 15, fontWeight: '800' }}>
+              <T style={{ color: hazir ? colors.onBlue : colors.ink, fontSize: 14, fontWeight: '600' }}>
                 {busy ? 'Kaydediliyor…' : 'Onayla ve devam et'}
               </T>
             </Pressable>
@@ -151,7 +157,7 @@ export function YasalOnay() {
               onPress={() => void cikis()}
               style={{ paddingVertical: 12, alignItems: 'center' }}
             >
-              <T style={{ fontSize: 14, fontWeight: '700', color: colors.muted }}>Çıkış yap</T>
+              <T style={{ fontSize: 13, fontWeight: '500', color: colors.muted }}>Çıkış yap</T>
             </Pressable>
           </ScrollView>
         </View>

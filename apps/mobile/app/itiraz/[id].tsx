@@ -104,7 +104,7 @@ export default function Itiraz() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ flex: 1, fontSize: 18, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '700' }}>
           Moderasyon kararı
         </T>
       </View>
@@ -114,7 +114,7 @@ export default function Itiraz() {
       >
         {!k ? (
           hata ? (
-            <T accessibilityRole="alert" style={{ color: '#A3271F', fontWeight: '700' }}>
+            <T accessibilityRole="alert" style={{ color: '#A3271F', fontWeight: '600' }}>
               {hata}
             </T>
           ) : (
@@ -123,17 +123,17 @@ export default function Itiraz() {
         ) : (
           <>
             <View style={kart}>
-              <T style={{ fontSize: 18, fontWeight: '800' }}>{k.kararAd}</T>
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4 }}>
+              <T style={{ fontSize: 16, fontWeight: '700' }}>{k.kararAd}</T>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>
                 {k.hedef} · {tarih(k.tarih)} · S-{k.no}
                 {k.geriAlindi ? ' · geri alındı' : ''}
               </T>
-              <T style={{ fontSize: 13.5, fontWeight: '800', marginTop: 12 }}>Gerekçe</T>
-              <T style={{ fontSize: 14, color: '#3A4052', lineHeight: 21 }}>{k.gerekce}</T>
-              <T style={{ fontSize: 13.5, fontWeight: '800', marginTop: 10 }}>Ne anlama geliyor</T>
-              <T style={{ fontSize: 14, color: '#3A4052', lineHeight: 21 }}>{k.aciklama}</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 12 }}>Gerekçe</T>
+              <T style={{ fontSize: 13, color: '#3A4052', lineHeight: 19.5 }}>{k.gerekce}</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 10 }}>Ne anlama geliyor</T>
+              <T style={{ fontSize: 13, color: '#3A4052', lineHeight: 19.5 }}>{k.aciklama}</T>
               {k.aski && !k.geriAlindi ? (
-                <T style={{ fontSize: 14, color: '#A3271F', fontWeight: '700', marginTop: 10 }}>
+                <T style={{ fontSize: 13, color: '#A3271F', fontWeight: '500', marginTop: 10 }}>
                   {k.aski.until
                     ? `${tarih(k.aski.until)} saatine kadar mesaj gönderemezsin.`
                     : 'Karar sonuçlanana kadar mesaj gönderemezsin.'}
@@ -141,16 +141,16 @@ export default function Itiraz() {
               ) : null}
             </View>
             <View style={kart}>
-              <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
                 İtiraz
               </T>
               {k.itiraz ? (
                 <>
-                  <T style={{ fontSize: 14, color: '#3A4052', marginTop: 8 }}>“{k.itiraz.metin}”</T>
+                  <T style={{ fontSize: 13, color: '#3A4052', marginTop: 8 }}>“{k.itiraz.metin}”</T>
                   <T
                     style={{
-                      fontSize: 14,
-                      fontWeight: '800',
+                      fontSize: 13,
+                      fontWeight: '500',
                       marginTop: 10,
                       color:
                         k.itiraz.durum === 'kabul'
@@ -169,7 +169,7 @@ export default function Itiraz() {
                 </>
               ) : k.itirazEdebilir ? (
                 <>
-                  <T style={{ fontSize: 13, color: colors.muted, marginTop: 6, lineHeight: 19 }}>
+                  <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6, lineHeight: 18.5 }}>
                     {tarih(k.itirazSonu)} saatine kadar bir kez itiraz edebilirsin. Kararı veren dışında bir
                     moderatör inceler.
                   </T>
@@ -187,14 +187,14 @@ export default function Itiraz() {
                       borderRadius: butonOran(12),
                       padding: 12,
                       minHeight: 110,
-                      fontSize: 14.5,
+                      fontSize: 13.5,
                       textAlignVertical: 'top',
                     }}
                   />
                   {hata ? (
                     <T
                       accessibilityRole="alert"
-                      style={{ marginTop: 8, color: '#A3271F', fontWeight: '700' }}
+                      style={{ marginTop: 8, color: '#A3271F', fontWeight: '600' }}
                     >
                       {hata}
                     </T>
@@ -211,11 +211,11 @@ export default function Itiraz() {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>İtiraz et</T>
+                    <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>İtiraz et</T>
                   </Pressable>
                 </>
               ) : (
-                <T style={{ fontSize: 14, color: colors.muted, marginTop: 8 }}>
+                <T style={{ fontSize: 13, color: colors.muted, marginTop: 8 }}>
                   {k.geriAlindi ? 'Karar geri alındı.' : 'İtiraz süresi doldu.'}
                 </T>
               )}

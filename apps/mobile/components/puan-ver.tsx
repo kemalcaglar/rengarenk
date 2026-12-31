@@ -90,13 +90,13 @@ export function PuanVer({
                   justifyContent: 'center',
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '800' }}>{bas}</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>{bas}</T>
               </View>
               <View style={{ flex: 1 }}>
-                <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+                <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
                   {ad} nasıldı?
                 </T>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{alt}</T>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{alt}</T>
               </View>
             </View>
             <View
@@ -141,22 +141,22 @@ export function PuanVer({
                 );
               })}
             </View>
-            <T style={{ textAlign: 'center', fontSize: 14.5, fontWeight: '800', minHeight: 20 }}>
+            <T style={{ textAlign: 'center', fontSize: 13.5, fontWeight: '500', minHeight: 20 }}>
               {RATING_LABELS[yildiz]}
             </T>
             <View
               style={{ marginTop: 16, backgroundColor: '#F6F8FD', borderRadius: radii.buton, padding: 12 }}
             >
-              <T style={{ fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
+              <T style={{ fontSize: 12, color: '#3A4052', lineHeight: 17.5 }}>
                 Yalnızca yıldız verilir, yorum yazılmaz. Puanın satıcıya isimsiz gider; profilinde tek tek
                 puan değil,{' '}
-                <T style={{ fontSize: 12.5, fontWeight: '800', color: '#3A4052' }}>Güvenilir satıcı</T> ve{' '}
-                <T style={{ fontSize: 12.5, fontWeight: '800', color: '#3A4052' }}>Hızlı yanıt</T> gibi
-                rozetler görünür.
+                <T style={{ fontSize: 12, fontWeight: '500', color: '#3A4052' }}>Güvenilir satıcı</T> ve{' '}
+                <T style={{ fontSize: 12, fontWeight: '500', color: '#3A4052' }}>Hızlı yanıt</T> gibi rozetler
+                görünür.
               </T>
             </View>
             {hata ? (
-              <T accessibilityRole="alert" style={{ marginTop: 8, fontSize: 13, color: '#A3271F' }}>
+              <T accessibilityRole="alert" style={{ marginTop: 8, fontSize: 12.5, color: '#A3271F' }}>
                 {hata}
               </T>
             ) : null}
@@ -173,7 +173,7 @@ export function PuanVer({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '700' }}>Sonra</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>Sonra</T>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -187,7 +187,7 @@ export function PuanVer({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 15.5, fontWeight: '800', color: yildiz ? colors.ink : colors.muted }}>
+                <T style={{ fontSize: 14.5, fontWeight: '600', color: yildiz ? colors.ink : colors.muted }}>
                   Puanı gönder
                 </T>
               </Pressable>
@@ -196,8 +196,8 @@ export function PuanVer({
               style={{
                 textAlign: 'center',
                 marginTop: 12,
-                fontSize: 13,
-                fontWeight: '700',
+                fontSize: 12.5,
+                fontWeight: '500',
                 color: '#8A91A3',
               }}
             >
@@ -228,11 +228,11 @@ export function PuanVer({
             </View>
             <T
               accessibilityRole="header"
-              style={{ marginTop: 12, marginBottom: 4, fontSize: 18, fontWeight: '800' }}
+              style={{ marginTop: 12, marginBottom: 4, fontSize: 16, fontWeight: '700' }}
             >
               Teşekkürler
             </T>
-            <T style={{ fontSize: 13.5, color: colors.muted, textAlign: 'center' }}>
+            <T style={{ fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
               Puanın kaydedildi. Aracı bulduysan talebini kapatabilirsin; satıcılar sana yazmayı bırakır.
             </T>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 18, alignSelf: 'stretch' }}>
@@ -248,7 +248,7 @@ export function PuanVer({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 14.5, fontWeight: '700' }}>Kapat</T>
+                <T style={{ fontSize: 13.5, fontWeight: '500' }}>Kapat</T>
               </Pressable>
               <Pressable
                 accessibilityRole="link"
@@ -264,7 +264,7 @@ export function PuanVer({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ color: colors.onGreen, fontSize: 14.5, fontWeight: '800' }}>Aracı buldum</T>
+                <T style={{ color: colors.onGreen, fontSize: 13.5, fontWeight: '500' }}>Aracı buldum</T>
               </Pressable>
             </View>
           </View>

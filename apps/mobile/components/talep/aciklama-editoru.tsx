@@ -66,7 +66,7 @@ export function AciklamaEditoru({
 
   return (
     <View>
-      <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>{etiket}</T>
+      <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{etiket}</T>
       <View
         accessibilityRole="toolbar"
         accessibilityLabel="Açıklama biçimi"
@@ -78,7 +78,7 @@ export function AciklamaEditoru({
           onPress={() => sar('k')}
           style={dugme}
         >
-          <T style={{ fontSize: 14, fontWeight: '800' }}>K</T>
+          <T style={{ fontSize: 13, fontWeight: '500' }}>K</T>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -86,7 +86,7 @@ export function AciklamaEditoru({
           onPress={() => sar('i')}
           style={dugme}
         >
-          <T style={{ fontSize: 14, fontWeight: '700', fontStyle: 'italic' }}>İ</T>
+          <T style={{ fontSize: 13, fontWeight: '500', fontStyle: 'italic' }}>İ</T>
         </Pressable>
         {ayrac}
         {(Object.keys(ACIKLAMA_RENKLERI) as AciklamaRengi[]).map((r) => (
@@ -111,7 +111,7 @@ export function AciklamaEditoru({
             onPress={() => sar('boyut', b)}
             style={dugme}
           >
-            <T style={{ fontSize: 13 * ACIKLAMA_BOYUTLARI[b].oran, fontWeight: '700' }}>
+            <T style={{ fontSize: 12.5 * ACIKLAMA_BOYUTLARI[b].oran, fontWeight: '500' }}>
               {ACIKLAMA_BOYUTLARI[b].ad}
             </T>
           </Pressable>
@@ -143,7 +143,7 @@ export function AciklamaEditoru({
       {hata ? (
         <T
           accessibilityRole="alert"
-          style={{ color: '#A3271F', fontWeight: '700', fontSize: 12.5, marginTop: 6 }}
+          style={{ color: '#A3271F', fontWeight: '500', fontSize: 12, marginTop: 6 }}
         >
           {hata}
         </T>
@@ -160,7 +160,7 @@ export function AciklamaEditoru({
             paddingHorizontal: 14,
           }}
         >
-          <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6 }}>
+          <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted, marginBottom: 6 }}>
             Talep sayfasında böyle görünecek
           </T>
           <AciklamaGoster metin={metin} sabit />

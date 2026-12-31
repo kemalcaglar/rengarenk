@@ -43,14 +43,14 @@ export function Baslik({ yazi, sag, git }: { yazi: string; sag?: string; git?: (
         marginBottom: 10,
       }}
     >
-      <T accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800', flexShrink: 1 }}>
+      <T accessibilityRole="header" style={{ fontSize: 15, fontWeight: '600', flexShrink: 1 }}>
         {yazi}
       </T>
       {sag ? (
         <T
           accessibilityRole="link"
           onPress={git}
-          style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}
+          style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}
         >
           {sag}
         </T>
@@ -77,10 +77,10 @@ const kucukDugme = (yazi: string, git: () => void, rozet?: number) => (
       backgroundColor: colors.surface,
     }}
   >
-    <T style={{ fontSize: 13.5, fontWeight: '700' }}>{yazi}</T>
+    <T style={{ fontSize: 12.5, fontWeight: '500' }}>{yazi}</T>
     {rozet ? (
       <View style={{ backgroundColor: colors.pink, borderRadius: radii.etiket, paddingHorizontal: 7 }}>
-        <T style={{ color: colors.onPink, fontSize: 12, fontWeight: '800' }}>{rozet}</T>
+        <T style={{ color: colors.onPink, fontSize: 12, fontWeight: '500' }}>{rozet}</T>
       </View>
     ) : null}
   </Pressable>
@@ -91,14 +91,14 @@ export function GaleriKarsilama({ g }: { g: Galeri }) {
   return (
     <View style={{ ...kart, marginHorizontal: 12, padding: 14, gap: 10 }}>
       <View>
-        <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
           Merhaba, {g.ad}
         </T>
-        <T style={{ fontSize: 13.5, color: colors.muted, marginTop: 3 }}>
+        <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3 }}>
           {g.paket} paket
           {g.gunluk ? ' · Bugün kalan ilk mesaj hakkın ' : ' · Mesaj göndermek için paket seç'}
           {g.gunluk ? (
-            <T style={{ fontSize: 13.5, fontWeight: '800' }}>
+            <T style={{ fontSize: 12.5, fontWeight: '500' }}>
               {g.gunluk.kalan} / {g.gunluk.toplam}
             </T>
           ) : null}
@@ -120,10 +120,10 @@ export function HakKarti({ g }: { g: Galeri }) {
       onPress={() => router.push('/haklarim')}
       style={{ ...kart, marginHorizontal: 12, padding: 14, backgroundColor: tints.yellow }}
     >
-      <T style={{ fontSize: 15, fontWeight: '800' }}>
+      <T style={{ fontSize: 14, fontWeight: '600' }}>
         {g.gunluk ? `Bugün ${g.gunluk.kalan} ilk mesaj hakkın kaldı` : 'Paketin yok; ilk mesaj gönderemezsin'}
       </T>
-      <T style={{ fontSize: 12.5, color: '#5A3D00', marginTop: 3 }}>
+      <T style={{ fontSize: 12, color: '#5A3D00', marginTop: 3 }}>
         {g.paket} paket{g.gunluk ? ` · günde ${g.gunluk.toplam}` : ''} · ek hak {g.ek} · Paket ve ek haklar ›
       </T>
       {g.gunluk ? (
@@ -167,17 +167,17 @@ export function ArananModeller({ a }: { a: NonNullable<HomeResponse['aranan']> }
               borderBottomColor: '#EEF0F5',
             }}
           >
-            <T style={{ width: 18, fontWeight: '800', color: colors.muted }}>{m.sira}</T>
+            <T style={{ width: 18, fontWeight: '600', color: colors.muted }}>{m.sira}</T>
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 14, fontWeight: '700' }}>{m.ad}</T>
-              <T style={{ fontSize: 12.5, fontWeight: '800', color: colors.link, marginTop: 2 }}>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>{m.ad}</T>
+              <T style={{ fontSize: 12, fontWeight: '500', color: colors.link, marginTop: 2 }}>
                 {m.talep} talep
               </T>
             </View>
             <T
               style={{
                 fontSize: 12,
-                fontWeight: '800',
+                fontWeight: '500',
                 paddingVertical: 3,
                 paddingHorizontal: 8,
                 borderRadius: radii.etiket,
@@ -190,8 +190,8 @@ export function ArananModeller({ a }: { a: NonNullable<HomeResponse['aranan']> }
             </T>
           </View>
         ))}
-        <T style={{ padding: 12, fontSize: 13, lineHeight: 18, backgroundColor: '#F6F8FD' }}>
-          <T style={{ fontSize: 13, fontWeight: '800' }}>Ajan: </T>
+        <T style={{ padding: 12, fontSize: 12.5, lineHeight: 17.5, backgroundColor: '#F6F8FD' }}>
+          <T style={{ fontSize: 12.5, fontWeight: '500' }}>Ajan: </T>
           {a.oneri}
         </T>
       </View>
@@ -212,8 +212,8 @@ export function TaleplerimOzeti({ liste }: { liste: NonNullable<HomeResponse['ta
               onPress={() => router.push(`/talep/${t.no}`)}
               style={{ ...kart, padding: 12 }}
             >
-              <T style={{ fontSize: 14, fontWeight: '800' }}>{t.baslik}</T>
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4 }}>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>{t.baslik}</T>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>
                 {t.kalanGun} gün kaldı · {t.yazan} satıcı yazdı
               </T>
             </Pressable>
@@ -224,8 +224,8 @@ export function TaleplerimOzeti({ liste }: { liste: NonNullable<HomeResponse['ta
             onPress={() => router.push('/talep-olustur')}
             style={{ ...kart, padding: 12 }}
           >
-            <T style={{ fontSize: 13.5, color: colors.muted }}>
-              Yayında talebin yok. <T style={{ fontSize: 13.5, fontWeight: '800' }}>Talep oluştur ›</T>
+            <T style={{ fontSize: 12.5, color: colors.muted }}>
+              Yayında talebin yok. <T style={{ fontSize: 12.5, fontWeight: '500' }}>Talep oluştur ›</T>
             </T>
           </Pressable>
         )}
@@ -265,8 +265,8 @@ export function GelenMesajlar({ liste }: { liste: NonNullable<HomeResponse['mesa
               }}
             />
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 14, fontWeight: m.okunmadi ? '800' : '600' }}>{m.satici}</T>
-              <T numberOfLines={1} style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+              <T style={{ fontSize: 13, fontWeight: m.okunmadi ? '600' : '500' }}>{m.satici}</T>
+              <T numberOfLines={1} style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                 {m.talep}
               </T>
             </View>
@@ -313,12 +313,12 @@ export function KayitliAramalar() {
             style={{ ...kart, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}
           >
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 14, fontWeight: '700' }}>{a.ad}</T>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>{a.ad}</T>
               <T numberOfLines={1} style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                 {a.kriterler.slice(0, 3).join(' · ')}
               </T>
             </View>
-            <T style={{ fontSize: 13, fontWeight: '800', color: colors.link }}>{a.yeni ?? 0} yeni</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>{a.yeni ?? 0} yeni</T>
           </Pressable>
         ))}
       </View>
@@ -355,9 +355,9 @@ export function PortfoyEslesmeleri() {
             onPress={() => router.push(`/talep/${e.no}`)}
             style={{ ...kart, padding: 12 }}
           >
-            <T style={{ fontSize: 12, fontWeight: '700', color: '#11683F' }}>{e.arac} uyuyor</T>
-            <T style={{ fontSize: 14, fontWeight: '800', marginTop: 4 }}>{e.baslik}</T>
-            <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{e.il ?? 'Tüm Türkiye'}</T>
+            <T style={{ fontSize: 12, fontWeight: '500', color: '#11683F' }}>{e.arac} uyuyor</T>
+            <T style={{ fontSize: 13, fontWeight: '500', marginTop: 4 }}>{e.baslik}</T>
+            <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{e.il ?? 'Tüm Türkiye'}</T>
           </Pressable>
         ))}
       </View>
@@ -389,7 +389,7 @@ export function KategoriKutulari({ kategoriler }: { kategoriler: PublicCategory[
           }}
         >
           <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.color }} />
-          <T style={{ fontSize: 13.5, fontWeight: '700' }}>{c.name}</T>
+          <T style={{ fontSize: 12.5, fontWeight: '500' }}>{c.name}</T>
         </Pressable>
       ))}
     </ScrollView>
@@ -416,8 +416,8 @@ export function GuvenRozetleri() {
             overflow: 'hidden',
             paddingVertical: 7,
             paddingHorizontal: 12,
-            fontSize: 12.5,
-            fontWeight: '800',
+            fontSize: 12,
+            fontWeight: '500',
           }}
         >
           ✓ {r}
@@ -448,9 +448,9 @@ export function SikSorulanlar() {
               borderBottomColor: '#EEF0F5',
             }}
           >
-            <T style={{ fontSize: 14, fontWeight: '800' }}>{soru}</T>
+            <T style={{ fontSize: 13, fontWeight: '500' }}>{soru}</T>
             {acik === soru ? (
-              <T style={{ fontSize: 13, color: colors.inkSoft, marginTop: 6, lineHeight: 19 }}>{cevap}</T>
+              <T style={{ fontSize: 12.5, color: colors.inkSoft, marginTop: 6, lineHeight: 18.5 }}>{cevap}</T>
             ) : null}
           </Pressable>
         ))}
@@ -473,11 +473,11 @@ export function GaleriCagri() {
         borderLeftColor: '#9B7BFF',
       }}
     >
-      <T style={{ fontSize: 15.5, fontWeight: '800' }}>Galeri misin? Alıcılar seni bekliyor</T>
-      <T style={{ fontSize: 13, color: colors.inkSoft, marginTop: 3 }}>
+      <T style={{ fontSize: 14.5, fontWeight: '600' }}>Galeri misin? Alıcılar seni bekliyor</T>
+      <T style={{ fontSize: 12.5, color: colors.inkSoft, marginTop: 3 }}>
         İlan vermeden, aradığı aracı yazan alıcılara ulaş. İlk 30 gün ücretsiz.
       </T>
-      <T style={{ fontSize: 13.5, fontWeight: '800', color: colors.link, marginTop: 8 }}>
+      <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, marginTop: 8 }}>
         Galeri başvurusu ›
       </T>
     </Pressable>

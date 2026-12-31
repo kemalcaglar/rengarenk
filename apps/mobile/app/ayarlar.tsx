@@ -137,7 +137,7 @@ export default function Ayarlar() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
           Ayarlar
         </T>
       </View>
@@ -159,17 +159,17 @@ export default function Ayarlar() {
         >
           <ProfilVeIletisim />
           <View style={{ ...kart, padding: 14 }}>
-            <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
               E-posta
             </T>
-            <T style={{ marginTop: 4, fontSize: 14.5, fontWeight: '700' }}>
+            <T style={{ marginTop: 4, fontSize: 13.5, fontWeight: '500' }}>
               {t.eposta?.adres ?? 'Eklenmedi'}
             </T>
             <T
               style={{
                 marginTop: 2,
-                fontSize: 12.5,
-                fontWeight: '700',
+                fontSize: 12,
+                fontWeight: '500',
                 color: t.eposta?.dogrulandi ? '#11683F' : '#7A5300',
               }}
             >
@@ -190,7 +190,7 @@ export default function Ayarlar() {
                 borderColor: '#D5DAE5',
                 borderRadius: butonOran(12),
                 padding: 12,
-                fontSize: 15,
+                fontSize: 14,
               }}
             />
             <Pressable
@@ -206,7 +206,7 @@ export default function Ayarlar() {
                 opacity: mesgul || !eposta.includes('@') ? 0.5 : 1,
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '800' }}>
+              <T style={{ color: colors.onBlue, fontSize: 13.5, fontWeight: '500' }}>
                 Doğrulama bağlantısı gönder
               </T>
             </Pressable>
@@ -214,10 +214,10 @@ export default function Ayarlar() {
 
           {sifreVar === null || !me ? null : (
             <View style={{ ...kart, padding: 14 }}>
-              <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
                 Şifre
               </T>
-              <T style={{ marginTop: 2, fontSize: 13, color: colors.muted }}>
+              <T style={{ marginTop: 2, fontSize: 12.5, color: colors.muted }}>
                 {sifreVar
                   ? 'E-posta ve şifrenle giriş yapabilirsin.'
                   : 'Google ya da Apple ile giriş yapıyorsun. İstersen şifre de belirleyebilirsin.'}
@@ -236,7 +236,7 @@ export default function Ayarlar() {
                     borderColor: '#D5DAE5',
                     borderRadius: butonOran(12),
                     padding: 12,
-                    fontSize: 15,
+                    fontSize: 14,
                   }}
                 />
               ) : null}
@@ -253,7 +253,7 @@ export default function Ayarlar() {
                   borderColor: '#D5DAE5',
                   borderRadius: butonOran(12),
                   padding: 12,
-                  fontSize: 15,
+                  fontSize: 14,
                 }}
               />
               <Pressable
@@ -269,7 +269,7 @@ export default function Ayarlar() {
                   opacity: mesgul || yeni.length < 8 || (sifreVar && !mevcut) ? 0.5 : 1,
                 }}
               >
-                <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '800' }}>
+                <T style={{ color: colors.onBlue, fontSize: 13.5, fontWeight: '500' }}>
                   {sifreVar ? 'Şifreyi değiştir' : 'Şifre belirle'}
                 </T>
               </Pressable>
@@ -278,17 +278,17 @@ export default function Ayarlar() {
 
           <View style={{ ...kart, overflow: 'hidden' }}>
             <View style={{ padding: 14, paddingBottom: 8 }}>
-              <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
                 Bildirimler
               </T>
-              <T style={{ marginTop: 2, fontSize: 13, color: colors.muted }}>
+              <T style={{ marginTop: 2, fontSize: 12.5, color: colors.muted }}>
                 Güvenlik ve ödeme bildirimleri kapatılamaz.
               </T>
             </View>
             {t.konular.map((r) => (
               <View key={r.konu} style={{ borderTopWidth: 1, borderTopColor: '#EEF0F5', padding: 14 }}>
-                <T style={{ fontSize: 14.5, fontWeight: '700' }}>{r.ad}</T>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{r.not}</T>
+                <T style={{ fontSize: 13.5, fontWeight: '500' }}>{r.ad}</T>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{r.not}</T>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                   {r.kanallar
                     .filter((k) => !k.kapali)
@@ -326,10 +326,10 @@ export default function Ayarlar() {
                           }}
                         >
                           {k.acik ? (
-                            <T style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>✓</T>
+                            <T style={{ fontSize: 11, fontWeight: '500', color: '#FFFFFF' }}>✓</T>
                           ) : null}
                         </View>
-                        <T style={{ fontSize: 13, fontWeight: '700' }}>{KANAL_AD[k.kanal]}</T>
+                        <T style={{ fontSize: 12.5, fontWeight: '500' }}>{KANAL_AD[k.kanal]}</T>
                       </Pressable>
                     ))}
                 </View>
@@ -340,7 +340,7 @@ export default function Ayarlar() {
                 padding: 14,
                 borderTopWidth: 1,
                 borderTopColor: '#EEF0F5',
-                fontSize: 12.5,
+                fontSize: 12,
                 color: colors.muted,
               }}
             >

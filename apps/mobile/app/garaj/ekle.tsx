@@ -78,7 +78,7 @@ const tarihGecerli = (s?: string | null) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s);
 function Etiketli({ ad, children, tam }: { ad: string; children: React.ReactNode; tam?: boolean }) {
   return (
     <View style={{ width: tam ? '100%' : '48.5%' }}>
-      <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 4 }}>{ad}</T>
+      <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted, marginBottom: 4 }}>{ad}</T>
       {children}
     </View>
   );
@@ -106,7 +106,7 @@ function Onay({ secili, yazi, onPress }: { secili: boolean; yazi: string; onPres
       >
         {secili ? <Ikon d="onay" size={14} width={3} color={colors.surface} /> : null}
       </View>
-      <T style={{ flex: 1, fontSize: 13.5, color: '#3A4052' }}>{yazi}</T>
+      <T style={{ flex: 1, fontSize: 12.5, color: '#3A4052' }}>{yazi}</T>
     </Pressable>
   );
 }
@@ -342,7 +342,7 @@ export default function GarajaEkle() {
           <Ikon d="geri" />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <T accessibilityRole="header" numberOfLines={1} style={{ fontSize: 16, fontWeight: '800' }}>
+          <T accessibilityRole="header" numberOfLines={1} style={{ fontSize: 14, fontWeight: '600' }}>
             {ADIMLAR[adim - 1]}
           </T>
           <T style={{ fontSize: 12, color: colors.muted }}>
@@ -368,7 +368,7 @@ export default function GarajaEkle() {
         contentContainerStyle={{ padding: 12, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
-        <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 13, color: colors.muted }}>
+        <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 12.5, color: colors.muted }}>
           {ALT[adim - 1]}
         </T>
         {hata ? (
@@ -454,7 +454,7 @@ export default function GarajaEkle() {
               ) : (
                 <Etiketli ad="Araç" tam>
                   {katalogVar === null ? (
-                    <T style={{ fontSize: 13, color: colors.muted }}>Yükleniyor…</T>
+                    <T style={{ fontSize: 12.5, color: colors.muted }}>Yükleniyor…</T>
                   ) : (
                     <KatalogSecici
                       kategori={v.kategori}
@@ -558,7 +558,7 @@ export default function GarajaEkle() {
               onPress={() => set('hasar', { ...v.hasar, airbagAcildi: !v.hasar.airbagAcildi })}
             />
             <T
-              style={{ fontSize: 12, fontWeight: '700', color: colors.muted, marginTop: 14, marginBottom: 4 }}
+              style={{ fontSize: 12, fontWeight: '500', color: colors.muted, marginTop: 14, marginBottom: 4 }}
             >
               Araç hakkında not
             </T>
@@ -630,7 +630,7 @@ export default function GarajaEkle() {
                         left: 4,
                         bottom: 4,
                         fontSize: 10,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         color: colors.onBlue,
                         backgroundColor: colors.blue,
                         borderRadius: radii.etiket,
@@ -660,7 +660,7 @@ export default function GarajaEkle() {
                     justifyContent: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 11, fontWeight: '700', color: colors.link, textAlign: 'center' }}>
+                  <T style={{ fontSize: 11, fontWeight: '500', color: colors.link, textAlign: 'center' }}>
                     {busy === 'foto' ? 'Yükleniyor…' : '+ Fotoğraf'}
                   </T>
                 </Pressable>
@@ -678,7 +678,7 @@ export default function GarajaEkle() {
             <T
               style={{
                 marginTop: 10,
-                fontSize: 12.5,
+                fontSize: 12,
                 color: '#7A5300',
                 backgroundColor: '#FFF6DF',
                 borderRadius: butonOran(10),
@@ -700,7 +700,7 @@ export default function GarajaEkle() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 14, fontWeight: '700' }}>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>
                 {d?.ekspertiz ? `Ekspertiz: ${d.ekspertiz.ad}` : 'Ekspertiz raporu ekle (PDF ya da fotoğraf)'}
               </T>
             </Pressable>
@@ -745,14 +745,14 @@ export default function GarajaEkle() {
             </T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
               <View style={{ flex: 1 }}>
-                <T style={{ fontSize: 14, fontWeight: '800' }}>Alıcı çıkarsa haber ver</T>
+                <T style={{ fontSize: 13, fontWeight: '500' }}>Alıcı çıkarsa haber ver</T>
                 <T style={{ fontSize: 12, color: colors.muted }}>
                   Uyan yeni talep açılınca; haftada en çok 3. Kanallar Ayarlar'daki tercihlerin.
                 </T>
               </View>
               <Switch value={v.haberVer ?? true} onValueChange={(x) => set('haberVer', x)} />
             </View>
-            <T style={{ fontSize: 14, fontWeight: '800', marginTop: 16 }}>Hatırlatmalar (isteğe bağlı)</T>
+            <T style={{ fontSize: 13, fontWeight: '500', marginTop: 16 }}>Hatırlatmalar (isteğe bağlı)</T>
             <T style={{ fontSize: 12, color: colors.muted, marginBottom: 8 }}>
               30 ve 7 gün kala hatırlatırız.
             </T>
@@ -781,13 +781,13 @@ export default function GarajaEkle() {
           <View style={kartStil}>
             {e === 'DOGRULANDI' ? (
               <View style={{ alignItems: 'center', paddingVertical: 12 }}>
-                <T style={{ fontSize: 34 }}>✅</T>
-                <T style={{ fontSize: 17, fontWeight: '800', marginTop: 6 }}>Aracın garajında</T>
-                <T style={{ fontSize: 13.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
+                <T style={{ fontSize: 28 }}>✅</T>
+                <T style={{ fontSize: 15, fontWeight: '600', marginTop: 6 }}>Aracın garajında</T>
+                <T style={{ fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
                   EİDS'den yetki doğrulaması yapıldı. Uyan taleplere iletebilir, takasa koyabilirsin.
                 </T>
                 {d?.eids ? (
-                  <T style={{ fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
+                  <T style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
                     EİDS kaydı: {[d.eids.marka, d.eids.model, d.eids.yil].filter(Boolean).join(' · ')}
                   </T>
                 ) : null}
@@ -798,7 +798,7 @@ export default function GarajaEkle() {
                   <T
                     style={{
                       marginBottom: 10,
-                      fontSize: 13,
+                      fontSize: 12.5,
                       color: '#A3271F',
                       backgroundColor: '#FDECEC',
                       borderRadius: butonOran(10),
@@ -841,7 +841,7 @@ export default function GarajaEkle() {
                         opacity: busy === 'dogrula' || !plaka ? 0.55 : 1,
                       }}
                     >
-                      <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
+                      <T style={{ fontSize: 14, fontWeight: '600', color: colors.onBlue }}>
                         {busy === 'dogrula' ? 'Sorgulanıyor…' : 'Plakayla doğrula'}
                       </T>
                     </Pressable>
@@ -876,7 +876,7 @@ export default function GarajaEkle() {
               opacity: busy ? 0.55 : 1,
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
+            <T style={{ fontSize: 14, fontWeight: '600', color: colors.onBlue }}>
               {busy === 'ileri' ? 'Kaydediliyor…' : 'Devam'}
             </T>
           </Pressable>
@@ -896,8 +896,8 @@ export default function GarajaEkle() {
           >
             <T
               style={{
-                fontSize: 15,
-                fontWeight: '800',
+                fontSize: 14,
+                fontWeight: '600',
                 color: e === 'DOGRULANDI' ? colors.onGreen : colors.ink,
               }}
             >

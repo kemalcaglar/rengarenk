@@ -257,12 +257,12 @@ export default function GaleriPaneli() {
             justifyContent: 'center',
           }}
         >
-          <T style={{ color: '#7A5300', fontWeight: '800', fontSize: 13 }}>
+          <T style={{ color: '#7A5300', fontWeight: '500', fontSize: 12.5 }}>
             {basHarf(p?.galeri.ad ?? 'Galeri')}
           </T>
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
             {davetler
               ? 'Galeri davetlerin'
               : gorunum === 'portfoy'
@@ -294,7 +294,7 @@ export default function GaleriPaneli() {
             paddingHorizontal: 10,
           }}
         >
-          <T style={{ fontSize: 12.5, fontWeight: '700' }}>Alıcı modu</T>
+          <T style={{ fontSize: 12, fontWeight: '500' }}>Alıcı modu</T>
         </Pressable>
       </View>
 
@@ -323,17 +323,17 @@ export default function GaleriPaneli() {
               style={{
                 marginHorizontal: 4,
                 marginBottom: 10,
-                fontSize: 13,
+                fontSize: 12.5,
                 color: colors.muted,
-                lineHeight: 19,
+                lineHeight: 18.5,
               }}
             >
               Kabul edince galerinin paneline erişirsin; mesajlarda galeri adıyla birlikte kendi adın görünür.
             </T>
             {davetler.map((d) => (
               <View key={d.id} style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginBottom: 8 }}>
-                <T style={{ fontSize: 15, fontWeight: '800' }}>{d.galeri}</T>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>{d.galeri}</T>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                   {d.rolAd} olarak davet edildin
                 </T>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
@@ -349,7 +349,7 @@ export default function GaleriPaneli() {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ fontWeight: '700' }}>Reddet</T>
+                    <T style={{ fontWeight: '600' }}>Reddet</T>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -362,7 +362,7 @@ export default function GaleriPaneli() {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ color: colors.onBlue, fontWeight: '800' }}>Kabul et</T>
+                    <T style={{ color: colors.onBlue, fontWeight: '600' }}>Kabul et</T>
                   </Pressable>
                 </View>
               </View>
@@ -378,7 +378,7 @@ export default function GaleriPaneli() {
               color: '#A3271F',
               borderRadius: butonOran(12),
               padding: 12,
-              fontWeight: '700',
+              fontWeight: '600',
             }}
           >
             Galeri hesabın askıya alındı. Ayrıntı için destek ekibimize yaz.
@@ -392,7 +392,7 @@ export default function GaleriPaneli() {
               color: '#7A5300',
               borderRadius: butonOran(12),
               padding: 12,
-              fontWeight: '700',
+              fontWeight: '600',
             }}
           >
             {deneme ? 'Deneme süren bitti.' : 'Paketin sona erdi.'} Paket seçilene kadar yalnızca portföyünü
@@ -413,8 +413,8 @@ export default function GaleriPaneli() {
                 justifyContent: 'space-between',
               }}
             >
-              <T style={{ fontSize: 13, color: '#3A4052' }}>Bugün kalan ilk mesaj</T>
-              <T style={{ fontSize: 15, fontWeight: '800' }}>
+              <T style={{ fontSize: 12.5, color: '#3A4052' }}>Bugün kalan ilk mesaj</T>
+              <T style={{ fontSize: 14, fontWeight: '600' }}>
                 {eslesme?.kalanMesaj ?? p.paket.gunlukMesaj} / {eslesme?.gunlukMesaj ?? p.paket.gunlukMesaj}
               </T>
             </View>
@@ -441,7 +441,9 @@ export default function GaleriPaneli() {
                         paddingHorizontal: 12,
                       }}
                     >
-                      <T style={{ fontSize: 13, fontWeight: '700', color: secili ? '#FFFFFF' : colors.ink }}>
+                      <T
+                        style={{ fontSize: 12.5, fontWeight: '500', color: secili ? '#FFFFFF' : colors.ink }}
+                      >
                         {a.ad}
                       </T>
                     </Pressable>
@@ -451,7 +453,7 @@ export default function GaleriPaneli() {
             ) : null}
             {eslesme && !eslesme.eslesme ? (
               <View style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginTop: 8 }}>
-                <T style={{ fontSize: 13.5, color: colors.muted, lineHeight: 19 }}>
+                <T style={{ fontSize: 12.5, color: colors.muted, lineHeight: 17.5 }}>
                   Otomatik eşleşme Profesyonel ve Kurumsal paketlerdedir. Talepleri arayarak bulup
                   yazabilirsin.
                 </T>
@@ -459,7 +461,7 @@ export default function GaleriPaneli() {
             ) : null}
             {eslesme?.eslesme && !eslesmeListe.length ? (
               <View style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginTop: 8 }}>
-                <T style={{ fontSize: 13.5, color: colors.muted, lineHeight: 19 }}>
+                <T style={{ fontSize: 12.5, color: colors.muted, lineHeight: 17.5 }}>
                   Henüz eşleşme yok. Yayındaki araçlarına uyan yeni talepler burada görünür.
                 </T>
               </View>
@@ -470,7 +472,7 @@ export default function GaleriPaneli() {
                   <T
                     style={{
                       fontSize: 12,
-                      fontWeight: '700',
+                      fontWeight: '500',
                       color: '#11683F',
                       backgroundColor: '#E7FAF0',
                       paddingVertical: 3,
@@ -486,11 +488,11 @@ export default function GaleriPaneli() {
                 <T
                   accessibilityRole="link"
                   onPress={() => router.push(`/talep/${e.talep.no}`)}
-                  style={{ fontSize: 15, fontWeight: '800', marginTop: 8, lineHeight: 20 }}
+                  style={{ fontSize: 14, fontWeight: '600', marginTop: 8, lineHeight: 18.5 }}
                 >
                   {e.talep.baslik}
                 </T>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3 }}>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>
                   {[
                     e.talep.sahip,
                     [e.talep.il, e.talep.ilce].filter(Boolean).join(', '),
@@ -499,7 +501,7 @@ export default function GaleriPaneli() {
                     .filter(Boolean)
                     .join(' · ')}
                 </T>
-                <T style={{ fontSize: 12.5, color: '#3A4052', marginTop: 6 }}>{e.uyum}</T>
+                <T style={{ fontSize: 12, color: '#3A4052', marginTop: 6 }}>{e.uyum}</T>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -527,14 +529,14 @@ export default function GaleriPaneli() {
                       />
                     ) : null}
                   </View>
-                  <T numberOfLines={2} style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: '700' }}>
+                  <T numberOfLines={2} style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: '500' }}>
                     {e.arac.ad}
                   </T>
                   {e.sohbet || gonderilen[e.id] ? (
                     <T
                       accessibilityRole="link"
                       onPress={() => router.push(`/sohbet/${e.sohbet ?? gonderilen[e.id]}`)}
-                      style={{ fontSize: 12.5, fontWeight: '800', color: '#11683F', paddingVertical: 10 }}
+                      style={{ fontSize: 12, fontWeight: '500', color: '#11683F', paddingVertical: 10 }}
                     >
                       ✓ Gönderildi
                     </T>
@@ -549,7 +551,7 @@ export default function GaleriPaneli() {
                         paddingHorizontal: 12,
                       }}
                     >
-                      <T style={{ fontSize: 13.5, fontWeight: '800' }}>İlk mesaj at</T>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>İlk mesaj at</T>
                     </Pressable>
                   )}
                 </View>
@@ -561,8 +563,8 @@ export default function GaleriPaneli() {
         {p && gorunum === 'portfoy' ? (
           <>
             <EidsKimlikKutusu durum={eids.durum} hesap={p.accountId} yenile={eids.yenile} />
-            <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 13, color: '#3A4052' }}>
-              <T style={{ fontSize: 13, fontWeight: '800' }}>
+            <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 12.5, color: '#3A4052' }}>
+              <T style={{ fontSize: 12.5, fontWeight: '500' }}>
                 {portfoy?.aktif ?? 0} / {portfoy?.sinir ?? '∞'}
               </T>{' '}
               araç · yalnızca doğrulanmış araçlar görünür
@@ -601,7 +603,7 @@ export default function GaleriPaneli() {
                     ) : null}
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <T numberOfLines={1} style={{ fontSize: 14, fontWeight: '800' }}>
+                    <T numberOfLines={1} style={{ fontSize: 13, fontWeight: '500' }}>
                       {a.ad}
                     </T>
                     <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{a.detay}</T>
@@ -614,13 +616,13 @@ export default function GaleriPaneli() {
                         marginTop: 6,
                       }}
                     >
-                      <T style={{ fontSize: 14, fontWeight: '800', color: colors.link }}>
+                      <T style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>
                         {new Intl.NumberFormat('tr-TR').format(a.fiyat)} TL
                       </T>
                       <T
                         style={{
                           fontSize: 11,
-                          fontWeight: '800',
+                          fontWeight: '500',
                           paddingVertical: 3,
                           paddingHorizontal: 8,
                           borderRadius: radii.etiket,
@@ -650,7 +652,7 @@ export default function GaleriPaneli() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 14, fontWeight: '700', color: colors.link }}>
+              <T style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>
                 Excel/CSV ile toplu yükleme web panelde
               </T>
             </Pressable>
@@ -672,9 +674,9 @@ export default function GaleriPaneli() {
               paddingHorizontal: 14,
             }}
           >
-            <T style={{ fontSize: 18 }}>⏳</T>
-            <T style={{ flex: 1, fontSize: 13, color: '#5A3D00', lineHeight: 19 }}>
-              <T style={{ fontSize: 13, fontWeight: '800', color: '#5A3D00' }}>
+            <T style={{ fontSize: 16 }}>⏳</T>
+            <T style={{ flex: 1, fontSize: 12.5, color: '#5A3D00', lineHeight: 18.5 }}>
+              <T style={{ fontSize: 12.5, fontWeight: '500', color: '#5A3D00' }}>
                 {portfoy?.araclar.filter((a) => a.durum === 'PENDING_EIDS').length} araç EİDS doğrulaması
                 bekliyor.
               </T>{' '}
@@ -682,7 +684,7 @@ export default function GaleriPaneli() {
             </T>
             <T
               onPress={() => setGorunum('portfoy')}
-              style={{ fontSize: 13, fontWeight: '800', color: '#7A5300' }}
+              style={{ fontSize: 12.5, fontWeight: '500', color: '#7A5300' }}
             >
               Gör
             </T>
@@ -694,10 +696,10 @@ export default function GaleriPaneli() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {haklar.map((h, i) => (
                 <View key={h.ad} style={{ ...kart, borderRadius: kartOran(16), padding: 12, width: '48.5%' }}>
-                  <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>{h.ad}</T>
+                  <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted }}>{h.ad}</T>
                   <T style={{ marginTop: 4 }}>
-                    <T style={{ fontSize: 22, fontWeight: '800' }}>{'deger' in h ? h.deger : 0}</T>
-                    <T style={{ fontSize: 13, color: colors.muted, fontWeight: '700' }}> / {h.max}</T>
+                    <T style={{ fontSize: 18, fontWeight: '700' }}>{'deger' in h ? h.deger : 0}</T>
+                    <T style={{ fontSize: 12.5, color: colors.muted, fontWeight: '500' }}> / {h.max}</T>
                   </T>
                   <View
                     style={{
@@ -725,14 +727,14 @@ export default function GaleriPaneli() {
                 marginBottom: 8,
               }}
             >
-              <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
                 Yeni eşleşmeler
               </T>
               {eslesme?.eslesme && eslesme.toplam ? (
                 <T
                   accessibilityRole="button"
                   onPress={eslesmeAc}
-                  style={{ fontSize: 13.5, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
+                  style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, paddingVertical: 6 }}
                 >
                   Tümü ({eslesme.toplam})
                 </T>
@@ -752,7 +754,7 @@ export default function GaleriPaneli() {
                     marginBottom: 8,
                   }}
                 >
-                  <T style={{ fontSize: 14, fontWeight: '800', lineHeight: 19 }}>{e.talep.baslik}</T>
+                  <T style={{ fontSize: 13, fontWeight: '500', lineHeight: 17.5 }}>{e.talep.baslik}</T>
                   <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>
                     {[
                       e.talep.sahip,
@@ -774,7 +776,7 @@ export default function GaleriPaneli() {
                     <T
                       style={{
                         fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#11683F',
                         backgroundColor: '#E7FAF0',
                         paddingVertical: 3,
@@ -793,7 +795,7 @@ export default function GaleriPaneli() {
               ))
             ) : (
               <View style={{ ...kart, borderRadius: kartOran(16), padding: 14 }}>
-                <T style={{ fontSize: 13, color: colors.muted, lineHeight: 19 }}>
+                <T style={{ fontSize: 12.5, color: colors.muted, lineHeight: 18.5 }}>
                   {eslesme && !eslesme.eslesme
                     ? 'Otomatik eşleşme Profesyonel ve Kurumsal paketlerdedir.'
                     : 'Yayındaki araçlarına uyan talepler burada görünür.'}
@@ -803,7 +805,7 @@ export default function GaleriPaneli() {
 
             <T
               accessibilityRole="header"
-              style={{ marginTop: 20, marginHorizontal: 4, marginBottom: 8, fontSize: 16, fontWeight: '800' }}
+              style={{ marginTop: 20, marginHorizontal: 4, marginBottom: 8, fontSize: 14, fontWeight: '600' }}
             >
               Rozetlerin
             </T>
@@ -815,8 +817,8 @@ export default function GaleriPaneli() {
                     <T
                       key={r.rozet}
                       style={{
-                        fontSize: 12.5,
-                        fontWeight: '800',
+                        fontSize: 12,
+                        fontWeight: '500',
                         paddingVertical: 5,
                         paddingHorizontal: 10,
                         borderRadius: radii.etiket,
@@ -834,7 +836,7 @@ export default function GaleriPaneli() {
                   ))}
               </View>
               {guven ? (
-                <T style={{ marginTop: 10, fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
+                <T style={{ marginTop: 10, fontSize: 12, color: '#3A4052', lineHeight: 17.5 }}>
                   {guven.yildizOrtalama === null
                     ? 'Henüz yıldız yok'
                     : `★ ${String(guven.yildizOrtalama).replace('.', ',')} · ${guven.yildizSayisi} yıldız`}
@@ -849,7 +851,7 @@ export default function GaleriPaneli() {
                     .join('')}
                 </T>
               ) : null}
-              <T style={{ marginTop: 10, fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
+              <T style={{ marginTop: 10, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
                 Rozetler alıcı yıldızları, yanıt süren ve şikayet oranınla her gece güncellenir. Alıcılar tek
                 tek puan görmez.
               </T>
@@ -857,10 +859,10 @@ export default function GaleriPaneli() {
             </View>
 
             <View style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginTop: 12 }}>
-              <T style={{ fontSize: 14, fontWeight: '800' }}>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>
                 Ekip · {p.ekip.length} / {p.paket.calisan} kullanıcı
               </T>
-              <T style={{ marginTop: 4, fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
+              <T style={{ marginTop: 4, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
                 Rolün: {MEMBER_ROLE_NAMES[p.rol]}. Çalışan davetleri ve paket web paneldedir.
               </T>
             </View>
@@ -946,7 +948,7 @@ export default function GaleriPaneli() {
                       justifyContent: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 10, fontWeight: '800', color: colors.ink }}>{eslesme.yeni}</T>
+                    <T style={{ fontSize: 10, fontWeight: '500', color: colors.ink }}>{eslesme.yeni}</T>
                   </View>
                 ) : null}
               </View>
@@ -954,7 +956,7 @@ export default function GaleriPaneli() {
             <T
               style={{
                 fontSize: 11,
-                fontWeight: s.key === gorunum ? '800' : '600',
+                fontWeight: s.key === gorunum ? '600' : '500',
                 color: s.key === gorunum ? colors.ink : colors.muted,
               }}
             >

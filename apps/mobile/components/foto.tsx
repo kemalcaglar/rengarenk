@@ -172,8 +172,8 @@ export function FotoGoruntuleyici({
               top: 56,
               left: 16,
               color: '#FFFFFF',
-              fontSize: 13,
-              fontWeight: '800',
+              fontSize: 12.5,
+              fontWeight: '500',
               backgroundColor: 'rgba(255,255,255,0.16)',
               paddingVertical: 4,
               paddingHorizontal: 10,
@@ -216,7 +216,7 @@ export function FotoGoruntuleyici({
             justifyContent: 'center',
           }}
         >
-          <T style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 24 }}>×</T>
+          <T style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 19.5 }}>×</T>
         </Pressable>
       </View>
     </Modal>
@@ -279,7 +279,7 @@ export function FotoGalerisi({
               right: 10,
               top: 10,
               fontSize: 12,
-              fontWeight: '800',
+              fontWeight: '500',
               paddingVertical: 4,
               paddingHorizontal: 10,
               borderRadius: radii.etiket,

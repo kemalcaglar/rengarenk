@@ -261,13 +261,13 @@ export default function KurumsalBasvuru() {
           >
             <Ikon d="geri" />
           </Pressable>
-          <T accessibilityRole="header" style={{ fontSize: 15, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
             Kurumsal başvuru
           </T>
           <T
             style={{
               fontSize: 12,
-              fontWeight: '700',
+              fontWeight: '500',
               color: '#11683F',
               paddingHorizontal: 6,
               minWidth: 80,
@@ -306,7 +306,7 @@ export default function KurumsalBasvuru() {
               color: '#A3271F',
               borderRadius: butonOran(12),
               padding: 12,
-              fontSize: 13.5,
+              fontSize: 12.5,
             }}
           >
             {hata}
@@ -320,8 +320,8 @@ export default function KurumsalBasvuru() {
               color: '#7A5300',
               borderRadius: butonOran(12),
               padding: 12,
-              fontSize: 13.5,
-              fontWeight: '700',
+              fontSize: 12.5,
+              fontWeight: '500',
             }}
           >
             Ekibimiz ek belge istedi: {b.not} Belgeyi yükleyip başvurunu yeniden gönder.
@@ -331,15 +331,15 @@ export default function KurumsalBasvuru() {
 
         {b !== undefined && !durumGorunumu ? (
           <>
-            <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.link }}>Adım {adim} / 5</T>
+            <T style={{ fontSize: 12, fontWeight: '500', color: colors.link }}>Adım {adim} / 5</T>
             <T
               accessibilityRole="header"
-              style={{ marginTop: 4, marginBottom: 6, fontSize: 22, fontWeight: '800', lineHeight: 28 }}
+              style={{ marginTop: 4, marginBottom: 6, fontSize: 18, fontWeight: '700', lineHeight: 23 }}
             >
               {ADIM[adim - 1]?.[0]}
             </T>
             {ADIM[adim - 1]?.[1] ? (
-              <T style={{ marginBottom: 16, fontSize: 13.5, color: colors.muted }}>{ADIM[adim - 1]?.[1]}</T>
+              <T style={{ marginBottom: 16, fontSize: 12.5, color: colors.muted }}>{ADIM[adim - 1]?.[1]}</T>
             ) : null}
           </>
         ) : null}
@@ -382,8 +382,8 @@ export default function KurumsalBasvuru() {
                     <View style={{ width: 13, height: 13, borderRadius: 7, backgroundColor: t.dot }} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <T style={{ fontSize: 15, fontWeight: '800' }}>{t.ad}</T>
-                    <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{t.alt}</T>
+                    <T style={{ fontSize: 14, fontWeight: '600' }}>{t.ad}</T>
+                    <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{t.alt}</T>
                   </View>
                 </Pressable>
               );
@@ -395,7 +395,7 @@ export default function KurumsalBasvuru() {
           <View style={{ ...kartStil, gap: 12 }}>
             {ALAN.map((a) => (
               <View key={a.id}>
-                <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>{a.ad}</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{a.ad}</T>
                 <TInput
                   accessibilityLabel={a.ad}
                   value={(veri[a.id] as string | undefined) ?? ''}
@@ -414,7 +414,7 @@ export default function KurumsalBasvuru() {
               }}
             />
             <View>
-              <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>İşletme adresi</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>İşletme adresi</T>
               <TInput
                 accessibilityLabel="İşletme adresi"
                 placeholder="Mahalle, cadde, numara"
@@ -430,7 +430,7 @@ export default function KurumsalBasvuru() {
           <>
             {tur.yetkiVar ? (
               <View style={kartStil}>
-                <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>{tur.yetkiAd}</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{tur.yetkiAd}</T>
                 <TInput
                   accessibilityLabel={tur.yetkiAd}
                   value={veri.yetkiNo ?? ''}
@@ -448,8 +448,8 @@ export default function KurumsalBasvuru() {
                       color: '#11683F',
                       borderRadius: butonOran(12),
                       padding: 10,
-                      fontSize: 13,
-                      fontWeight: '700',
+                      fontSize: 12.5,
+                      fontWeight: '500',
                     }}
                   >
                     ✓ Yetki belgesi doğrulandı{dogru.unvan ? ` · ${dogru.unvan}` : ''}
@@ -470,7 +470,7 @@ export default function KurumsalBasvuru() {
                         alignItems: 'center',
                       }}
                     >
-                      <T style={{ fontSize: 14.5, fontWeight: '800' }}>
+                      <T style={{ fontSize: 13.5, fontWeight: '500' }}>
                         {busy === 'dogrula' ? 'Doğrulanıyor…' : 'Bakanlık sisteminden doğrula'}
                       </T>
                     </Pressable>
@@ -478,7 +478,7 @@ export default function KurumsalBasvuru() {
                       <T
                         style={{
                           marginTop: 8,
-                          fontSize: 12.5,
+                          fontSize: 12,
                           color: dogru.sonuc === 'kaldi' ? '#A3271F' : '#7A5300',
                         }}
                       >
@@ -495,9 +495,9 @@ export default function KurumsalBasvuru() {
               style={{
                 marginVertical: 10,
                 marginHorizontal: 4,
-                fontSize: 12.5,
+                fontSize: 12,
                 color: colors.muted,
-                lineHeight: 18,
+                lineHeight: 17.5,
               }}
             >
               {tur.belgeNotu}
@@ -519,7 +519,7 @@ export default function KurumsalBasvuru() {
                     }}
                   >
                     <View style={{ flex: 1 }}>
-                      <T style={{ fontSize: 14.5, fontWeight: '700' }}>{d.ad}</T>
+                      <T style={{ fontSize: 13.5, fontWeight: '500' }}>{d.ad}</T>
                       <T numberOfLines={1} style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                         {y ? y.ad : d.not}
                       </T>
@@ -538,7 +538,7 @@ export default function KurumsalBasvuru() {
                         paddingHorizontal: 12,
                       }}
                     >
-                      <T style={{ fontSize: 13, fontWeight: '800', color: y ? '#11683F' : colors.ink }}>
+                      <T style={{ fontSize: 12.5, fontWeight: '500', color: y ? '#11683F' : colors.ink }}>
                         {busy === d.key ? 'Yükleniyor…' : y ? '✓ Yüklendi' : 'Yükle'}
                       </T>
                     </Pressable>
@@ -556,7 +556,7 @@ export default function KurumsalBasvuru() {
           <>
             <View style={{ ...kartStil, gap: 12 }}>
               <View>
-                <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>Ad soyad</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>Ad soyad</T>
                 <TInput
                   accessibilityLabel="Ad soyad"
                   value={adSoyad}
@@ -569,7 +569,7 @@ export default function KurumsalBasvuru() {
                 />
               </View>
               <View>
-                <T style={{ fontSize: 13, fontWeight: '800' }}>Cep telefonu</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500' }}>Cep telefonu</T>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -582,12 +582,12 @@ export default function KurumsalBasvuru() {
                     padding: 12,
                   }}
                 >
-                  <T style={{ fontSize: 15 }}>{me ? maskTrMobile(me.phone) : ''}</T>
-                  <T style={{ fontSize: 12, fontWeight: '800', color: '#11683F' }}>WhatsApp ile doğrulandı</T>
+                  <T style={{ fontSize: 14 }}>{me ? maskTrMobile(me.phone) : ''}</T>
+                  <T style={{ fontSize: 12, fontWeight: '500', color: '#11683F' }}>WhatsApp ile doğrulandı</T>
                 </View>
               </View>
               <View>
-                <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>Fatura e-postası</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>Fatura e-postası</T>
                 <TInput
                   accessibilityLabel="Fatura e-postası"
                   keyboardType="email-address"
@@ -616,7 +616,7 @@ export default function KurumsalBasvuru() {
             ].map((o, i) => (
               <Fragment key={o.metin}>
                 {i === 1 ? (
-                  <T style={{ marginTop: 14, fontSize: 13, color: '#3A4052', lineHeight: 19 }}>
+                  <T style={{ marginTop: 14, fontSize: 12.5, color: '#3A4052', lineHeight: 18.5 }}>
                     {TICARI_ILETI_KUTU.metin}
                   </T>
                 ) : null}
@@ -645,11 +645,11 @@ export default function KurumsalBasvuru() {
                   >
                     {o.on ? <Ikon d="onay" size={14} width={3} color={colors.surface} /> : null}
                   </View>
-                  <T style={{ flex: 1, fontSize: 13, color: '#3A4052', lineHeight: 19 }}>
+                  <T style={{ flex: 1, fontSize: 12.5, color: '#3A4052', lineHeight: 18.5 }}>
                     {o.metin}
                     {o.bag ? (
                       <T
-                        style={{ fontSize: 13, color: colors.link, fontWeight: '700' }}
+                        style={{ fontSize: 12.5, color: colors.link, fontWeight: '500' }}
                         onPress={() => Linking.openURL(o.bag)}
                       >
                         {' '}
@@ -688,8 +688,8 @@ export default function KurumsalBasvuru() {
                     borderTopColor: '#EEF0F5',
                   }}
                 >
-                  <T style={{ fontSize: 13, color: colors.muted }}>{k}</T>
-                  <T style={{ flex: 1, fontSize: 13.5, fontWeight: '700', textAlign: 'right' }}>{v}</T>
+                  <T style={{ fontSize: 12.5, color: colors.muted }}>{k}</T>
+                  <T style={{ flex: 1, fontSize: 12.5, fontWeight: '500', textAlign: 'right' }}>{v}</T>
                 </View>
               ))}
             </View>
@@ -697,15 +697,15 @@ export default function KurumsalBasvuru() {
               <View
                 style={{ marginTop: 12, backgroundColor: '#FFF6DF', borderRadius: radii.buton, padding: 12 }}
               >
-                <T style={{ fontSize: 13, color: '#5A3D00', lineHeight: 19 }}>
-                  <T style={{ fontSize: 13, fontWeight: '800', color: '#5A3D00' }}>
+                <T style={{ fontSize: 12.5, color: '#5A3D00', lineHeight: 18.5 }}>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: '#5A3D00' }}>
                     Eksik: {eksikBelgeler.map((d) => d.ad).join(', ')}.
                   </T>{' '}
                   Şimdi gönderebilirsin; eksikler yüklenene kadar inceleme bekler.{' '}
                   <T
                     style={{
-                      fontSize: 13,
-                      fontWeight: '800',
+                      fontSize: 12.5,
+                      fontWeight: '500',
                       color: '#7A5300',
                       textDecorationLine: 'underline',
                     }}
@@ -719,9 +719,9 @@ export default function KurumsalBasvuru() {
             <View
               style={{ marginTop: 12, backgroundColor: '#EEF3FF', borderRadius: radii.buton, padding: 12 }}
             >
-              <T style={{ fontSize: 13, color: '#1E3A8A', lineHeight: 19 }}>
+              <T style={{ fontSize: 12.5, color: '#1E3A8A', lineHeight: 18.5 }}>
                 Onaylanınca{' '}
-                <T style={{ fontSize: 13, fontWeight: '800', color: '#1E3A8A' }}>
+                <T style={{ fontSize: 12.5, fontWeight: '500', color: '#1E3A8A' }}>
                   {GALLERY_TRIAL.gun} günlük ücretsiz deneme
                 </T>{' '}
                 başlar: {GALLERY_TRIAL.portfoy} araç, günde {GALLERY_TRIAL.gunlukMesaj} ilk mesaj. Kart
@@ -757,7 +757,7 @@ export default function KurumsalBasvuru() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>Galeri paneline git</T>
+              <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>Galeri paneline git</T>
             </Pressable>
           ) : b.durum === 'REJECTED' || b.durum === 'REVOKED' ? (
             <Pressable
@@ -783,7 +783,7 @@ export default function KurumsalBasvuru() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 15.5, fontWeight: '800' }}>Yeniden başvur</T>
+              <T style={{ fontSize: 14.5, fontWeight: '600' }}>Yeniden başvur</T>
             </Pressable>
           ) : (
             <Pressable
@@ -798,7 +798,7 @@ export default function KurumsalBasvuru() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 15, fontWeight: '700' }}>Hesabıma dön</T>
+              <T style={{ fontSize: 14, fontWeight: '600' }}>Hesabıma dön</T>
             </Pressable>
           )
         ) : (
@@ -815,7 +815,7 @@ export default function KurumsalBasvuru() {
                   paddingHorizontal: 20,
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '700' }}>Geri</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>Geri</T>
               </Pressable>
             ) : null}
             <Pressable
@@ -830,7 +830,7 @@ export default function KurumsalBasvuru() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>
+              <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>
                 {adim === 5
                   ? b?.durum === 'DOCS_REQUESTED'
                     ? 'Yeniden gönder'
@@ -877,10 +877,10 @@ function MobilDurum({ b }: { b: Basvuru }) {
   ];
   return (
     <>
-      <T accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800' }}>
+      <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
         {onay ? 'Başvurun onaylandı' : ret ? 'Başvurun onaylanmadı' : 'Başvurun alındı'}
       </T>
-      <T style={{ marginTop: 6, marginBottom: 18, fontSize: 13.5, color: colors.muted, lineHeight: 19 }}>
+      <T style={{ marginTop: 6, marginBottom: 18, fontSize: 12.5, color: colors.muted, lineHeight: 17.5 }}>
         {onay
           ? `${GALLERY_TRIAL.gun} günlük ücretsiz denemen başladı.`
           : ret
@@ -906,7 +906,7 @@ function MobilDurum({ b }: { b: Basvuru }) {
               <T
                 style={{
                   fontSize: 12,
-                  fontWeight: '800',
+                  fontWeight: '500',
                   color: kirmizi ? '#FFFFFF' : a.bitti ? colors.onBlue : colors.ink,
                 }}
               >
@@ -914,8 +914,10 @@ function MobilDurum({ b }: { b: Basvuru }) {
               </T>
             </View>
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 15, fontWeight: '800' }}>{a.ad}</T>
-              <T style={{ fontSize: 13, color: kirmizi ? '#A3271F' : colors.muted, marginTop: 2 }}>{a.not}</T>
+              <T style={{ fontSize: 14, fontWeight: '600' }}>{a.ad}</T>
+              <T style={{ fontSize: 12.5, color: kirmizi ? '#A3271F' : colors.muted, marginTop: 2 }}>
+                {a.not}
+              </T>
             </View>
           </View>
         );

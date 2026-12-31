@@ -168,7 +168,7 @@ export default function KisiselVerilerim() {
           borderColor: '#D5DAE5',
           borderRadius: butonOran(10),
           padding: 11,
-          fontSize: 16,
+          fontSize: 14,
         }}
       />
       <Pressable
@@ -181,7 +181,7 @@ export default function KisiselVerilerim() {
           paddingHorizontal: 16,
         }}
       >
-        <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '800' }}>Onayla</T>
+        <T style={{ color: colors.onBlue, fontSize: 13.5, fontWeight: '500' }}>Onayla</T>
       </Pressable>
     </View>
   );
@@ -213,7 +213,7 @@ export default function KisiselVerilerim() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ flex: 1, fontSize: 18, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '700' }}>
           Kişisel verilerim
         </T>
       </View>
@@ -223,20 +223,20 @@ export default function KisiselVerilerim() {
         keyboardShouldPersistTaps="handled"
       >
         {bilgi ? (
-          <T accessibilityRole="alert" style={{ color: '#11683F', fontWeight: '700', paddingHorizontal: 4 }}>
+          <T accessibilityRole="alert" style={{ color: '#11683F', fontWeight: '600', paddingHorizontal: 4 }}>
             {bilgi}
           </T>
         ) : null}
         {hata ? (
-          <T accessibilityRole="alert" style={{ color: '#A3271F', fontWeight: '700', paddingHorizontal: 4 }}>
+          <T accessibilityRole="alert" style={{ color: '#A3271F', fontWeight: '600', paddingHorizontal: 4 }}>
             {hata}
           </T>
         ) : null}
         {reklam === null ? null : (
           <View style={[kart, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 16, fontWeight: '800' }}>Reklam ölçümü</T>
-              <T style={{ fontSize: 13, color: colors.muted, marginTop: 4, lineHeight: 19 }}>
+              <T style={{ fontSize: 14, fontWeight: '600' }}>Reklam ölçümü</T>
+              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18.5 }}>
                 Talep ve ödeme gibi adımların, reklamlarımızı ölçmek için Meta ve Google'a özet bilgiyle
                 bildirilmesi. Mesajların ve talep açıklaman hiçbir zaman gönderilmez.
               </T>
@@ -257,16 +257,16 @@ export default function KisiselVerilerim() {
           </View>
         )}
         <View style={kart}>
-          <T style={{ fontSize: 16, fontWeight: '800' }}>Verilerimi indir</T>
-          <T style={{ fontSize: 13, color: colors.muted, marginTop: 4, lineHeight: 19 }}>
+          <T style={{ fontSize: 14, fontWeight: '600' }}>Verilerimi indir</T>
+          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18.5 }}>
             Profil, talepler, mesajlar, ödemeler ve rızaların. Doğrulama kodundan sonra 24 saat içinde
             hazırlanır; bağlantı 7 gün geçerli.
           </T>
           {kopya ? (
             <T
               style={{
-                fontSize: 13,
-                fontWeight: '700',
+                fontSize: 12.5,
+                fontWeight: '500',
                 marginTop: 8,
                 color: kopya.durum === 'hazir' ? '#11683F' : '#7A5300',
               }}
@@ -295,14 +295,14 @@ export default function KisiselVerilerim() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 14.5, fontWeight: '700' }}>Hazırla</T>
+              <T style={{ fontSize: 13.5, fontWeight: '500' }}>Hazırla</T>
             </Pressable>
           )}
         </View>
 
         <View style={kart}>
-          <T style={{ fontSize: 16, fontWeight: '800' }}>KVKK başvurusu</T>
-          <T style={{ fontSize: 13, color: colors.muted, marginTop: 4, lineHeight: 19 }}>
+          <T style={{ fontSize: 14, fontWeight: '600' }}>KVKK başvurusu</T>
+          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18.5 }}>
             Bilgi alma, düzeltme, silme ya da itiraz. En geç 30 gün içinde yanıtlanır (KVKK m.13).
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
@@ -323,7 +323,7 @@ export default function KisiselVerilerim() {
                     paddingHorizontal: 12,
                   }}
                 >
-                  <T style={{ fontSize: 13, fontWeight: '700' }}>{KVKK_KINDS[k]}</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '500' }}>{KVKK_KINDS[k]}</T>
                 </Pressable>
               );
             })}
@@ -342,7 +342,7 @@ export default function KisiselVerilerim() {
               borderRadius: butonOran(10),
               padding: 11,
               minHeight: 100,
-              fontSize: 14.5,
+              fontSize: 13.5,
               textAlignVertical: 'top',
             }}
           />
@@ -361,7 +361,7 @@ export default function KisiselVerilerim() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 14.5, fontWeight: '800' }}>Doğrulama kodu gönder</T>
+              <T style={{ fontSize: 13.5, fontWeight: '500' }}>Doğrulama kodu gönder</T>
             </Pressable>
           )}
           {basvurular.map((b) => (
@@ -370,20 +370,20 @@ export default function KisiselVerilerim() {
               style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#EEF0F5' }}
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                <T style={{ fontSize: 14, fontWeight: '700' }}>
+                <T style={{ fontSize: 13, fontWeight: '500' }}>
                   {b.numara} · {b.tur}
                 </T>
                 <T
                   style={{
-                    fontSize: 12.5,
-                    fontWeight: '800',
+                    fontSize: 12,
+                    fontWeight: '500',
                     color: b.durum === 'acik' ? '#7A5300' : '#11683F',
                   }}
                 >
                   {b.durum === 'acik' ? 'İnceleniyor' : 'Yanıtlandı'}
                 </T>
               </View>
-              <T style={{ fontSize: 13, color: colors.muted, marginTop: 3, lineHeight: 19 }}>
+              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3, lineHeight: 18.5 }}>
                 {b.durum === 'acik' ? `Yanıt en geç ${tarih(b.sonTarih)}` : b.yanit}
               </T>
             </View>
@@ -402,7 +402,7 @@ export default function KisiselVerilerim() {
               padding: 14,
             }}
           >
-            <T style={{ fontSize: 14.5, fontWeight: '800', color: '#A11B1B' }}>Hesabı kapat</T>
+            <T style={{ fontSize: 13.5, fontWeight: '500', color: '#A11B1B' }}>Hesabı kapat</T>
             <T style={{ fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 }}>
               Talepler kapanır, sohbetler “Kapatılmış hesap” görünür. Fatura kayıtları yasal süre boyunca
               saklanır.
@@ -410,7 +410,7 @@ export default function KisiselVerilerim() {
           </Pressable>
         ) : (
           <View style={{ ...kart, borderColor: '#F3C5C5' }}>
-            <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800', color: '#A11B1B' }}>
+            <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600', color: '#A11B1B' }}>
               Hesabı kapat
             </T>
             {[
@@ -422,14 +422,14 @@ export default function KisiselVerilerim() {
               'App Store veya Google Play’den aldığın hakların iadesi mağaza üzerinden yapılır.',
               'Fatura ve ödeme kayıtları yasal saklama süresi boyunca tutulur; diğer verilerin silinir.',
             ].map((m) => (
-              <T key={m} style={{ fontSize: 13.5, color: '#3A4052', marginTop: 8, lineHeight: 19 }}>
+              <T key={m} style={{ fontSize: 12.5, color: '#3A4052', marginTop: 8, lineHeight: 17.5 }}>
                 • {m}
               </T>
             ))}
             {kapanis.engel ? (
               <T
                 accessibilityRole="alert"
-                style={{ marginTop: 10, fontSize: 13.5, fontWeight: '700', color: '#A3271F' }}
+                style={{ marginTop: 10, fontSize: 12.5, fontWeight: '500', color: '#A3271F' }}
               >
                 {kapanis.engel}
               </T>
@@ -437,7 +437,7 @@ export default function KisiselVerilerim() {
               <View
                 style={{ backgroundColor: '#FDECEC', borderRadius: radii.buton, padding: 12, marginTop: 12 }}
               >
-                <T style={{ fontSize: 13, fontWeight: '700' }}>Neden ayrılıyorsun? (isteğe bağlı)</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500' }}>Neden ayrılıyorsun? (isteğe bağlı)</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                   {CLOSE_REASON_KEYS.map((k) => {
                     const on = neden === k;
@@ -456,7 +456,7 @@ export default function KisiselVerilerim() {
                           paddingHorizontal: 11,
                         }}
                       >
-                        <T style={{ fontSize: 12.5, fontWeight: '700' }}>{CLOSE_REASONS[k]}</T>
+                        <T style={{ fontSize: 12, fontWeight: '500' }}>{CLOSE_REASONS[k]}</T>
                       </Pressable>
                     );
                   })}
@@ -465,7 +465,7 @@ export default function KisiselVerilerim() {
                   kodAlani
                 ) : (
                   <>
-                    <T style={{ fontSize: 12.5, color: '#A3271F', marginTop: 10 }}>
+                    <T style={{ fontSize: 12, color: '#A3271F', marginTop: 10 }}>
                       Onaylamak için WhatsApp’ına bir kod göndereceğiz.
                     </T>
                     <Pressable
@@ -481,7 +481,7 @@ export default function KisiselVerilerim() {
                         alignItems: 'center',
                       }}
                     >
-                      <T style={{ fontSize: 14.5, fontWeight: '800', color: '#A3271F' }}>
+                      <T style={{ fontSize: 13.5, fontWeight: '500', color: '#A3271F' }}>
                         WhatsApp kodu gönder ve hesabı kapat
                       </T>
                     </Pressable>

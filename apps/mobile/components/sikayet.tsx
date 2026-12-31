@@ -95,10 +95,18 @@ export function Sikayet({
         />
         {no === null ? (
           <ScrollView keyboardShouldPersistTaps="handled">
-            <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
               {BASLIK[hedef]}
             </T>
-            <T style={{ fontSize: 13, color: colors.muted, marginTop: 4, marginBottom: 14, lineHeight: 19 }}>
+            <T
+              style={{
+                fontSize: 12.5,
+                color: colors.muted,
+                marginTop: 4,
+                marginBottom: 14,
+                lineHeight: 18.5,
+              }}
+            >
               Şikayetini moderatörlerimiz inceler. Şikayet ettiğin kişi kimin şikayet ettiğini görmez.
             </T>
             <View accessibilityRole="radiogroup" accessibilityLabel="Neden" style={{ gap: 6 }}>
@@ -131,12 +139,12 @@ export function Sikayet({
                         borderColor: on ? colors.blue : '#AEB5C4',
                       }}
                     />
-                    <T style={{ fontSize: 14.5, fontWeight: '700' }}>{REPORT_REASONS[k].ad}</T>
+                    <T style={{ fontSize: 13.5, fontWeight: '500' }}>{REPORT_REASONS[k].ad}</T>
                   </Pressable>
                 );
               })}
             </View>
-            <T style={{ fontSize: 13, fontWeight: '700', marginTop: 12 }}>Açıklama (isteğe bağlı)</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 12 }}>Açıklama (isteğe bağlı)</T>
             <TInput
               value={aciklama}
               onChangeText={setAciklama}
@@ -151,14 +159,14 @@ export function Sikayet({
                 borderRadius: butonOran(12),
                 padding: 12,
                 minHeight: 72,
-                fontSize: 14.5,
+                fontSize: 13.5,
                 textAlignVertical: 'top',
               }}
             />
             {hata ? (
               <T
                 accessibilityRole="alert"
-                style={{ marginTop: 8, fontSize: 13, color: '#A3271F', fontWeight: '700' }}
+                style={{ marginTop: 8, fontSize: 12.5, color: '#A3271F', fontWeight: '500' }}
               >
                 {hata}
               </T>
@@ -176,7 +184,7 @@ export function Sikayet({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '700' }}>Vazgeç</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>Vazgeç</T>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -190,16 +198,16 @@ export function Sikayet({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 15.5, fontWeight: '800', color: '#FFFFFF' }}>Şikayet et</T>
+                <T style={{ fontSize: 14.5, fontWeight: '600', color: '#FFFFFF' }}>Şikayet et</T>
               </Pressable>
             </View>
           </ScrollView>
         ) : (
           <View>
-            <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
               Şikayetin alındı
             </T>
-            <T style={{ fontSize: 14, color: '#3A4052', marginTop: 8, lineHeight: 21 }}>
+            <T style={{ fontSize: 13, color: '#3A4052', marginTop: 8, lineHeight: 19.5 }}>
               S-{no} numarasıyla inceleniyor. Sonuçlanınca sana bildirim göndereceğiz.
             </T>
             <Pressable
@@ -213,7 +221,7 @@ export function Sikayet({
                 alignItems: 'center',
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>Tamam</T>
+              <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>Tamam</T>
             </Pressable>
           </View>
         )}

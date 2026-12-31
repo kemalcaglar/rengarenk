@@ -85,11 +85,11 @@ export function Banner({ yer, style }: { yer: BannerPlace; style?: ViewStyle }) 
               paddingHorizontal: 16,
             }}
           >
-            <T style={{ fontSize: 13, textAlign: 'center' }}>
-              <T style={{ fontSize: 13, fontWeight: '800' }}>{b.baslik}</T>
+            <T style={{ fontSize: 12.5, textAlign: 'center' }}>
+              <T style={{ fontSize: 12.5, fontWeight: '500' }}>{b.baslik}</T>
               {b.metin ? ` · ${b.metin}` : ''}
               {b.dugme && b.url ? (
-                <T style={{ fontSize: 13, fontWeight: '800', color: colors.link }}> {b.dugme}</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}> {b.dugme}</T>
               ) : null}
             </T>
           </Pressable>
@@ -115,9 +115,11 @@ export function Banner({ yer, style }: { yer: BannerPlace; style?: ViewStyle }) 
           }}
         >
           <View>
-            <T style={{ fontSize: 15.5, fontWeight: '800' }}>{b.baslik}</T>
+            <T style={{ fontSize: 14.5, fontWeight: '600' }}>{b.baslik}</T>
             {b.metin ? (
-              <T style={{ fontSize: 13.5, color: colors.inkSoft, marginTop: 3, lineHeight: 19 }}>{b.metin}</T>
+              <T style={{ fontSize: 12.5, color: colors.inkSoft, marginTop: 3, lineHeight: 17.5 }}>
+                {b.metin}
+              </T>
             ) : null}
           </View>
           {b.dugme && b.url ? (
@@ -132,7 +134,7 @@ export function Banner({ yer, style }: { yer: BannerPlace; style?: ViewStyle }) 
                 paddingHorizontal: 16,
               }}
             >
-              <T style={{ fontSize: 14, fontWeight: '800', color: '#FFFFFF' }}>{b.dugme}</T>
+              <T style={{ fontSize: 13, fontWeight: '500', color: '#FFFFFF' }}>{b.dugme}</T>
             </Pressable>
           ) : null}
         </View>

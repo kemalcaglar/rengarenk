@@ -73,8 +73,8 @@ export function SihirbazTanitimi({
           <T
             style={{
               alignSelf: 'flex-start',
-              fontSize: 12.5,
-              fontWeight: '800',
+              fontSize: 12,
+              fontWeight: '500',
               color: colors.onBlue,
               backgroundColor: colors.blue,
               borderRadius: radii.etiket,
@@ -87,11 +87,11 @@ export function SihirbazTanitimi({
           </T>
           <T
             accessibilityRole="header"
-            style={{ marginTop: 14, marginBottom: 8, fontSize: 20, fontWeight: '800' }}
+            style={{ marginTop: 14, marginBottom: 8, fontSize: 16.5, fontWeight: '700' }}
           >
             {t.baslik}
           </T>
-          <T style={{ fontSize: 14.5, lineHeight: 22, color: colors.muted }}>{t.metin}</T>
+          <T style={{ fontSize: 13.5, lineHeight: 20.5, color: colors.muted }}>{t.metin}</T>
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 20 }}>
             <Pressable
               accessibilityRole="button"
@@ -103,7 +103,7 @@ export function SihirbazTanitimi({
                 paddingHorizontal: 24,
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 15, fontWeight: '800' }}>Anladım</T>
+              <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '600' }}>Anladım</T>
             </Pressable>
           </View>
         </View>

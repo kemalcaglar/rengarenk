@@ -143,10 +143,10 @@ export function IlkMesaj({
             }}
           />
           <ScrollView keyboardShouldPersistTaps="handled">
-            <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800', marginTop: 12 }}>
+            <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700', marginTop: 12 }}>
               İlk mesaj
             </T>
-            <T style={{ fontSize: 13, color: colors.muted, marginTop: 2 }}>
+            <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
               {[talepBaslik, sahip].filter(Boolean).join(' · ')}
             </T>
             {galeri && secArac ? (
@@ -165,7 +165,7 @@ export function IlkMesaj({
                   style={{ width: 52, height: 34, borderRadius: butonOran(8), backgroundColor: '#E5D8B5' }}
                 />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <T numberOfLines={1} style={{ fontSize: 14, fontWeight: '800' }}>
+                  <T numberOfLines={1} style={{ fontSize: 13, fontWeight: '500' }}>
                     {secArac.ad}
                   </T>
                   <T style={{ fontSize: 12, color: '#7A5300', marginTop: 1 }}>
@@ -174,7 +174,7 @@ export function IlkMesaj({
                 </View>
               </View>
             ) : null}
-            <T style={{ fontSize: 13.5, fontWeight: '700', marginTop: 14, marginBottom: 6 }}>Mesajın</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>Mesajın</T>
             <TextInput
               accessibilityLabel="Mesajın"
               multiline
@@ -192,8 +192,8 @@ export function IlkMesaj({
                 borderColor: '#D5DAE5',
                 borderRadius: radii.buton,
                 padding: 12,
-                fontSize: 14.5,
-                lineHeight: 21,
+                fontSize: 13.5,
+                lineHeight: 19.5,
                 textAlignVertical: 'top',
                 fontFamily: 'PlusJakartaSans_400Regular',
                 color: colors.ink,
@@ -210,7 +210,7 @@ export function IlkMesaj({
                 }}
                 style={{ paddingVertical: 6 }}
               >
-                <T style={{ fontSize: 13, fontWeight: '700', color: '#2450C8' }}>
+                <T style={{ fontSize: 12.5, fontWeight: '500', color: '#2450C8' }}>
                   {yaziyor ? 'Yazılıyor…' : '✦ Taslağı yeniden yaz'}
                 </T>
               </Pressable>
@@ -223,9 +223,9 @@ export function IlkMesaj({
               mesaj atılamaz.
             </T>
             {d?.gunluk ? (
-              <T style={{ fontSize: 12.5, color: '#3A4052', marginTop: 8 }}>
+              <T style={{ fontSize: 12, color: '#3A4052', marginTop: 8 }}>
                 {galeri ? 'Bugün kalan ilk mesaj hakkın' : 'Bugün kalan ücretsiz mesaj hakkın'}:{' '}
-                <T style={{ fontSize: 12.5, fontWeight: '800' }}>
+                <T style={{ fontSize: 12, fontWeight: '500' }}>
                   {d.gunluk.kalan} / {d.gunluk.toplam}
                 </T>
                 {d.ek ? ` · ek hak ${d.ek}` : ''}
@@ -233,7 +233,7 @@ export function IlkMesaj({
               </T>
             ) : null}
             {hata || d?.engel ? (
-              <T accessibilityRole="alert" style={{ fontSize: 13, color: '#A3271F', marginTop: 8 }}>
+              <T accessibilityRole="alert" style={{ fontSize: 12.5, color: '#A3271F', marginTop: 8 }}>
                 {hata ?? d?.engel}
               </T>
             ) : null}
@@ -248,7 +248,7 @@ export function IlkMesaj({
                   paddingHorizontal: 18,
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '700' }}>Vazgeç</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>Vazgeç</T>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -264,7 +264,7 @@ export function IlkMesaj({
                   opacity: pasif ? 0.55 : 1,
                 }}
               >
-                <T style={{ color: colors.onBlue, fontSize: 15, fontWeight: '800' }}>
+                <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '600' }}>
                   {mesgul ? 'Gönderiliyor…' : 'Gönder · 1 hak kullanılır'}
                 </T>
               </Pressable>

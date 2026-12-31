@@ -210,7 +210,7 @@ export default function Talepler() {
             value={metin}
             onChangeText={setMetin}
             onSubmitEditing={() => setQ({ ...q, q: metin.trim() || undefined })}
-            style={{ flex: 1, fontSize: 15, paddingVertical: 12 }}
+            style={{ flex: 1, fontSize: 14, paddingVertical: 12 }}
           />
         </View>
       </View>
@@ -242,7 +242,7 @@ export default function Talepler() {
               alignItems: 'center',
             }}
           >
-            <T style={{ fontSize: 14, fontWeight: '700' }}>{ad as string}</T>
+            <T style={{ fontSize: 13, fontWeight: '500' }}>{ad as string}</T>
           </Pressable>
         ))}
         <Pressable
@@ -260,7 +260,7 @@ export default function Talepler() {
             alignItems: 'center',
           }}
         >
-          <T style={{ fontSize: 13.5, fontWeight: '700', color: kayit ? '#11683F' : colors.ink }}>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: kayit ? '#11683F' : colors.ink }}>
             {kayit ? 'Kaydedildi' : 'Aramayı kaydet'}
           </T>
         </Pressable>
@@ -276,12 +276,12 @@ export default function Talepler() {
         ListHeaderComponent={
           <View style={{ marginBottom: 2 }}>
             <Banner yer="talep_listesi" style={{ marginBottom: 10 }} />
-            <T style={{ fontSize: 12.5, color: colors.muted, marginBottom: 4 }}>
+            <T style={{ fontSize: 12, color: colors.muted, marginBottom: 4 }}>
               {['Vasıta', kat?.name, altKat?.name, markaAd].filter(Boolean).join(' › ')}
             </T>
-            <T accessibilityRole="header" style={{ fontSize: 20, fontWeight: '800', marginBottom: 2 }}>
+            <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700', marginBottom: 2 }}>
               {baslik}{' '}
-              <T style={{ fontSize: 14, fontWeight: '600', color: colors.muted }}>· {binlik(toplam)} talep</T>
+              <T style={{ fontSize: 13, fontWeight: '500', color: colors.muted }}>· {binlik(toplam)} talep</T>
             </T>
           </View>
         }
@@ -338,8 +338,8 @@ export default function Talepler() {
               )}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <T style={{ fontSize: 14.5, fontWeight: '800', lineHeight: 19 }}>{t.baslik}</T>
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4 }}>
+              <T style={{ fontSize: 13.5, fontWeight: '500', lineHeight: 17.5 }}>{t.baslik}</T>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>
                 {[
                   yilAraligi(t.yilMin, t.yilMax),
                   t.kmMax ? `${binlik(t.kmMax)} km` : null,
@@ -348,7 +348,7 @@ export default function Talepler() {
                   .filter(Boolean)
                   .join(' · ')}
               </T>
-              <T style={{ fontSize: 14.5, fontWeight: '800', color: colors.link, marginTop: 6 }}>
+              <T style={{ fontSize: 13.5, fontWeight: '500', color: colors.link, marginTop: 6 }}>
                 {butceMetni(t, butceAraligi)}
               </T>
               <View
@@ -360,7 +360,7 @@ export default function Talepler() {
                       backgroundColor: '#FFF6DF',
                       color: '#7A5300',
                       fontSize: 11.5,
-                      fontWeight: '700',
+                      fontWeight: '500',
                       paddingVertical: 3,
                       paddingHorizontal: 8,
                       borderRadius: radii.etiket,
@@ -376,7 +376,7 @@ export default function Talepler() {
                       backgroundColor: '#FFEEF6',
                       color: '#9B1C5B',
                       fontSize: 11.5,
-                      fontWeight: '700',
+                      fontWeight: '500',
                       paddingVertical: 3,
                       paddingHorizontal: 8,
                       borderRadius: radii.etiket,
@@ -418,7 +418,7 @@ export default function Talepler() {
                 }}
                 style={{ paddingVertical: 14 }}
               >
-                <T style={{ fontSize: 15, fontWeight: (q.sira ?? 'onerilen') === key ? '800' : '600' }}>
+                <T style={{ fontSize: 14, fontWeight: (q.sira ?? 'onerilen') === key ? '600' : '500' }}>
                   {ad}
                 </T>
               </Pressable>
@@ -473,9 +473,9 @@ function Filtreler({
           >
             <Ikon d="kapat" />
           </Pressable>
-          <T style={{ fontSize: 15, fontWeight: '800' }}>Filtrele</T>
+          <T style={{ fontSize: 14, fontWeight: '600' }}>Filtrele</T>
           <Pressable accessibilityRole="button" onPress={() => setT({ q: q.q })} style={{ padding: 12 }}>
-            <T style={{ color: colors.link, fontWeight: '700' }}>Temizle</T>
+            <T style={{ color: colors.link, fontWeight: '600' }}>Temizle</T>
           </Pressable>
         </View>
         <FlatList
@@ -485,7 +485,7 @@ function Filtreler({
           renderItem={() => (
             <View style={{ gap: 18 }}>
               <View>
-                <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 8 }}>Kategori</T>
+                <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>Kategori</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {kategoriler
                     .flatMap((c) => [c, ...c.children])
@@ -529,7 +529,7 @@ function Filtreler({
                 ] as const
               ).map(([ad, a, b, para]) => (
                 <View key={ad}>
-                  <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 8 }}>{ad}</T>
+                  <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>{ad}</T>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     {[a, b].map((k, i) => (
                       <TInput
@@ -575,7 +575,7 @@ function Filtreler({
               alignItems: 'center',
             }}
           >
-            <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>Filtrele</T>
+            <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>Filtrele</T>
           </Pressable>
         </View>
       </SafeAreaView>

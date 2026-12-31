@@ -164,7 +164,7 @@ export default function Yardim() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ flex: 1, fontSize: 18, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '700' }}>
           Yardım ve destek
         </T>
       </View>
@@ -175,7 +175,7 @@ export default function Yardim() {
       >
         {talepler.length ? (
           <View style={kart}>
-            <T style={{ fontSize: 15, fontWeight: '800', padding: 14, paddingBottom: 6 }}>
+            <T style={{ fontSize: 14, fontWeight: '600', padding: 14, paddingBottom: 6 }}>
               Destek taleplerim
             </T>
             {talepler.map((t) => (
@@ -191,13 +191,13 @@ export default function Yardim() {
                 }}
               >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <T style={{ fontSize: 12, fontWeight: '800', color: colors.muted }}>
+                  <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted }}>
                     {t.numara} · {t.konu}
                   </T>
                   <T
                     style={{
                       fontSize: 12,
-                      fontWeight: '800',
+                      fontWeight: '500',
                       color: t.okunmamis ? colors.link : colors.muted,
                     }}
                   >
@@ -206,7 +206,7 @@ export default function Yardim() {
                 </View>
                 <T
                   numberOfLines={1}
-                  style={{ fontSize: 14, fontWeight: t.okunmamis ? '800' : '600', marginTop: 3 }}
+                  style={{ fontSize: 13, fontWeight: t.okunmamis ? '600' : '500', marginTop: 3 }}
                 >
                   {t.ozet}
                 </T>
@@ -245,7 +245,7 @@ export default function Yardim() {
                     marginBottom: 10,
                   }}
                 />
-                <T style={{ fontSize: 14.5, fontWeight: '800' }}>{t.ad}</T>
+                <T style={{ fontSize: 13.5, fontWeight: '500' }}>{t.ad}</T>
                 <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>{t.not}</T>
               </Pressable>
             );
@@ -255,7 +255,7 @@ export default function Yardim() {
         <View style={kart}>
           <T
             accessibilityRole="header"
-            style={{ fontSize: 16, fontWeight: '800', padding: 16, paddingBottom: 8 }}
+            style={{ fontSize: 14, fontWeight: '600', padding: 16, paddingBottom: 8 }}
           >
             {k.ad} · sık sorulanlar
           </T>
@@ -278,21 +278,21 @@ export default function Yardim() {
                     paddingHorizontal: 16,
                   }}
                 >
-                  <T style={{ flex: 1, fontSize: 14.5, fontWeight: '700' }}>{m.soru}</T>
-                  <T style={{ fontSize: 20, fontWeight: '600', color: colors.muted }}>{on ? '−' : '+'}</T>
+                  <T style={{ flex: 1, fontSize: 13.5, fontWeight: '500' }}>{m.soru}</T>
+                  <T style={{ fontSize: 16.5, fontWeight: '500', color: colors.muted }}>{on ? '−' : '+'}</T>
                 </Pressable>
                 {on ? (
                   <View style={{ paddingHorizontal: 16, paddingBottom: 14 }}>
-                    <T style={{ fontSize: 14, lineHeight: 22, color: '#2E3344' }}>{m.cevap}</T>
+                    <T style={{ fontSize: 13, lineHeight: 20.5, color: '#2E3344' }}>{m.cevap}</T>
                     {/* Tasarıma ek: konsoldaki "faydalı" oranı bu yanıttan */}
                     {m.id ? (
                       m.id in oy ? (
-                        <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 8 }}>
+                        <T style={{ fontSize: 12, color: colors.muted, marginTop: 8 }}>
                           Teşekkürler, yanıtın kaydedildi.
                         </T>
                       ) : (
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
-                          <T style={{ fontSize: 12.5, color: colors.muted }}>Bu yanıt işine yaradı mı?</T>
+                          <T style={{ fontSize: 12, color: colors.muted }}>Bu yanıt işine yaradı mı?</T>
                           {(
                             [
                               [true, 'Evet'],
@@ -311,7 +311,7 @@ export default function Yardim() {
                                 paddingHorizontal: 12,
                               }}
                             >
-                              <T style={{ fontSize: 12.5, fontWeight: '700' }}>{ad}</T>
+                              <T style={{ fontSize: 12, fontWeight: '500' }}>{ad}</T>
                             </Pressable>
                           ))}
                         </View>
@@ -333,21 +333,21 @@ export default function Yardim() {
             padding: 16,
           }}
         >
-          <T style={{ fontSize: 16, fontWeight: '800', marginBottom: 8 }}>Güvenli alışveriş için</T>
+          <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>Güvenli alışveriş için</T>
           {[
             'Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” gönderme.',
             'Mesajla gelen ödeme linklerine tıklama; Rengarenksite senden mesajla ödeme istemez.',
             'Satışı noterde yap, ödemeyi satış anında güvenli ödeme sistemiyle tamamla.',
             'Ekspertiz raporunu kendin seçtiğin bir yerde yaptır.',
           ].map((m) => (
-            <T key={m} style={{ fontSize: 13.5, lineHeight: 20, color: '#2E3344', marginBottom: 4 }}>
+            <T key={m} style={{ fontSize: 12.5, lineHeight: 18.5, color: '#2E3344', marginBottom: 4 }}>
               • {m}
             </T>
           ))}
         </View>
 
         <View style={{ ...kart, padding: 16 }}>
-          <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
             Destek talebi oluştur
           </T>
           {durum !== 'uye' ? (
@@ -356,13 +356,13 @@ export default function Yardim() {
               onPress={() => router.push('/giris')}
               style={{ marginTop: 8 }}
             >
-              <T style={{ fontSize: 14, fontWeight: '700', color: colors.link }}>
+              <T style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>
                 Destek talebi için giriş yap
               </T>
             </Pressable>
           ) : (
             <>
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2, marginBottom: 10 }}>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 2, marginBottom: 10 }}>
                 Genellikle 1 iş günü içinde yanıtlıyoruz.
               </T>
               {cozuldu ? (
@@ -374,7 +374,7 @@ export default function Yardim() {
                     marginBottom: 10,
                   }}
                 >
-                  <T style={{ fontSize: 13.5, fontWeight: '800', color: '#11683F' }}>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: '#11683F' }}>
                     Sevindik. Başka bir sorunda yine buradan yazabilirsin.
                   </T>
                 </View>
@@ -388,15 +388,15 @@ export default function Yardim() {
                     marginBottom: 10,
                   }}
                 >
-                  <T style={{ fontSize: 13.5, fontWeight: '800', color: '#11683F' }}>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: '#11683F' }}>
                     Destek talebin alındı · No {gonderildi}
                   </T>
-                  <T style={{ fontSize: 13, color: '#11683F', marginTop: 2 }}>
+                  <T style={{ fontSize: 12.5, color: '#11683F', marginTop: 2 }}>
                     Yanıtımız hem e-postana hem de bildirimlerine gelecek.
                   </T>
                 </View>
               ) : null}
-              <T style={{ fontSize: 13, fontWeight: '700' }}>Konu</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500' }}>Konu</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                 {SUPPORT_TOPIC_KEYS.map((t) => {
                   const on = form.konu === t;
@@ -415,12 +415,12 @@ export default function Yardim() {
                         paddingHorizontal: 12,
                       }}
                     >
-                      <T style={{ fontSize: 13, fontWeight: '700' }}>{SUPPORT_TOPICS[t].ad}</T>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>{SUPPORT_TOPICS[t].ad}</T>
                     </Pressable>
                   );
                 })}
               </View>
-              <T style={{ fontSize: 13, fontWeight: '700', marginTop: 12 }}>Talep veya ödeme no (varsa)</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 12 }}>Talep veya ödeme no (varsa)</T>
               <TInput
                 value={form.referans}
                 onChangeText={(v) => setForm({ ...form, referans: v })}
@@ -432,10 +432,10 @@ export default function Yardim() {
                   borderColor: '#D5DAE5',
                   borderRadius: butonOran(10),
                   padding: 11,
-                  fontSize: 14.5,
+                  fontSize: 13.5,
                 }}
               />
-              <T style={{ fontSize: 13, fontWeight: '700', marginTop: 12 }}>Açıklama</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 12 }}>Açıklama</T>
               <TInput
                 value={form.metin}
                 onChangeText={(v) => {
@@ -453,12 +453,12 @@ export default function Yardim() {
                   borderRadius: butonOran(10),
                   padding: 11,
                   minHeight: 100,
-                  fontSize: 14.5,
+                  fontSize: 13.5,
                   textAlignVertical: 'top',
                 }}
               />
               {hata ? (
-                <T accessibilityRole="alert" style={{ marginTop: 8, color: '#A3271F', fontWeight: '700' }}>
+                <T accessibilityRole="alert" style={{ marginTop: 8, color: '#A3271F', fontWeight: '600' }}>
                   {hata}
                 </T>
               ) : null}
@@ -473,8 +473,8 @@ export default function Yardim() {
                     padding: 12,
                   }}
                 >
-                  <T style={{ fontSize: 12.5, fontWeight: '800', color: '#4B2FA6' }}>✦ Hemen yanıt</T>
-                  <T style={{ fontSize: 13.5, lineHeight: 20, marginTop: 4 }}>{oneri}</T>
+                  <T style={{ fontSize: 12, fontWeight: '500', color: '#4B2FA6' }}>✦ Hemen yanıt</T>
+                  <T style={{ fontSize: 12.5, lineHeight: 18.5, marginTop: 4 }}>{oneri}</T>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                     <Pressable
                       accessibilityRole="button"
@@ -491,7 +491,7 @@ export default function Yardim() {
                         paddingHorizontal: 14,
                       }}
                     >
-                      <T style={{ fontSize: 13.5, fontWeight: '800' }}>Sorunum çözüldü</T>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>Sorunum çözüldü</T>
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
@@ -505,7 +505,7 @@ export default function Yardim() {
                         paddingHorizontal: 14,
                       }}
                     >
-                      <T style={{ fontSize: 13.5, fontWeight: '700' }}>Yine de ekibe gönder</T>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>Yine de ekibe gönder</T>
                     </Pressable>
                   </View>
                 </View>
@@ -521,13 +521,13 @@ export default function Yardim() {
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ color: colors.onBlue, fontSize: 15, fontWeight: '800' }}>Gönder</T>
+                  <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '600' }}>Gönder</T>
                 </Pressable>
               )}
             </>
           )}
         </View>
-        <T style={{ fontSize: 12.5, color: colors.muted, paddingHorizontal: 4 }}>
+        <T style={{ fontSize: 12, color: colors.muted, paddingHorizontal: 4 }}>
           Acil bir dolandırıcılık durumunda önce bankanı ara, sonra mesajı “Şikayet et” ile bize bildir.
         </T>
       </ScrollView>

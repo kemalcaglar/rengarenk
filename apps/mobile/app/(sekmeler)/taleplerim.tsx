@@ -148,7 +148,7 @@ export default function Taleplerim() {
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <T accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
             Taleplerim
           </T>
           <Pressable
@@ -191,8 +191,8 @@ export default function Taleplerim() {
               >
                 <T
                   style={{
-                    fontSize: 14.5,
-                    fontWeight: on ? '800' : '600',
+                    fontSize: 13.5,
+                    fontWeight: on ? '600' : '500',
                     color: on ? colors.ink : colors.muted,
                   }}
                 >
@@ -223,10 +223,10 @@ export default function Taleplerim() {
               padding: 12,
             }}
           >
-            <T style={{ fontSize: 13.5, lineHeight: 19 }}>
-              <T style={{ fontWeight: '800' }}>{suresiDolan.baslik}</T> talebinin süresi doldu.{' '}
+            <T style={{ fontSize: 12.5, lineHeight: 17.5 }}>
+              <T style={{ fontWeight: '600' }}>{suresiDolan.baslik}</T> talebinin süresi doldu.{' '}
               <T
-                style={{ fontWeight: '700', color: colors.link }}
+                style={{ fontWeight: '600', color: colors.link }}
                 onPress={() => yap(suresiDolan, 'extend', undefined, 'yayinda')}
               >
                 Ücretsiz uzat
@@ -291,7 +291,7 @@ export default function Taleplerim() {
                   <T
                     style={{
                       fontSize: 11.5,
-                      fontWeight: '800',
+                      fontWeight: '500',
                       paddingVertical: 2,
                       paddingHorizontal: 8,
                       borderRadius: radii.etiket,
@@ -326,16 +326,22 @@ export default function Taleplerim() {
                   </T>
                 </View>
                 {t.galeri ? (
-                  <T style={{ marginTop: 4, fontSize: 12, fontWeight: '800', color: '#7A5300' }}>
+                  <T style={{ marginTop: 4, fontSize: 12, fontWeight: '500', color: '#7A5300' }}>
                     {t.galeri.ad} adına
                   </T>
                 ) : null}
                 <T
-                  style={{ marginTop: 5, marginBottom: 2, fontSize: 15.5, fontWeight: '800', lineHeight: 20 }}
+                  style={{
+                    marginTop: 5,
+                    marginBottom: 2,
+                    fontSize: 14.5,
+                    fontWeight: '600',
+                    lineHeight: 18.5,
+                  }}
                 >
                   {t.baslik}
                 </T>
-                <T style={{ fontSize: 12.5, color: t.status === 'PASSIVE' ? '#7A5300' : colors.muted }}>
+                <T style={{ fontSize: 12, color: t.status === 'PASSIVE' ? '#7A5300' : colors.muted }}>
                   {sure(t)}
                 </T>
                 {t.duzeltme ? (
@@ -348,10 +354,10 @@ export default function Taleplerim() {
                       backgroundColor: '#FFF6DF',
                       borderWidth: 1,
                       borderColor: '#F4DC9A',
-                      fontSize: 12.5,
-                      fontWeight: '600',
+                      fontSize: 12,
+                      fontWeight: '500',
                       color: '#7A5300',
-                      lineHeight: 17,
+                      lineHeight: 16.5,
                     }}
                   >
                     {t.duzeltme.alanlar.length
@@ -396,14 +402,14 @@ export default function Taleplerim() {
                   >
                     <T
                       style={{
-                        fontSize: 15,
-                        fontWeight: '800',
+                        fontSize: 14,
+                        fontWeight: '600',
                         color: k === 'mesaj' ? '#2450C8' : '#1E2333',
                       }}
                     >
                       {binlik(t.istatistik?.[k] ?? 0)}
                     </T>
-                    <T style={{ fontSize: 12.5, color: '#5A6073' }}>{ad}</T>
+                    <T style={{ fontSize: 12, color: '#5A6073' }}>{ad}</T>
                   </Pressable>
                 ))}
               </View>
@@ -429,14 +435,14 @@ export default function Taleplerim() {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ color: colors.onGreen, fontSize: 14, fontWeight: '800' }}>Aracı buldum</T>
+                    <T style={{ color: colors.onGreen, fontSize: 13, fontWeight: '500' }}>Aracı buldum</T>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => router.push(`/talep-olustur?id=${t.id}`)}
                     style={ikincil}
                   >
-                    <T style={{ fontSize: 14, fontWeight: '700' }}>Düzenle</T>
+                    <T style={{ fontSize: 13, fontWeight: '500' }}>Düzenle</T>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -451,7 +457,7 @@ export default function Taleplerim() {
                       justifyContent: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 18, fontWeight: '800' }}>⋯</T>
+                    <T style={{ fontSize: 16, fontWeight: '700' }}>⋯</T>
                   </Pressable>
                 </>
               ) : null}
@@ -468,7 +474,7 @@ export default function Taleplerim() {
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 14, fontWeight: '700' }}>Kararı gör, itiraz et</T>
+                  <T style={{ fontSize: 13, fontWeight: '500' }}>Kararı gör, itiraz et</T>
                 </Pressable>
               ) : yonetimde(t) ? (
                 <Pressable
@@ -483,7 +489,7 @@ export default function Taleplerim() {
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 14, fontWeight: '700' }}>Destek ekibine yaz</T>
+                  <T style={{ fontSize: 13, fontWeight: '500' }}>Destek ekibine yaz</T>
                 </Pressable>
               ) : t.status === 'PASSIVE' ? (
                 <>
@@ -500,7 +506,7 @@ export default function Taleplerim() {
                       opacity: doldu(t) && t.freeExtensionUsed ? 0.55 : 1,
                     }}
                   >
-                    <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '800' }}>
+                    <T style={{ color: colors.onBlue, fontSize: 13, fontWeight: '500' }}>
                       {!doldu(t)
                         ? 'Yeniden yayınla'
                         : t.freeExtensionUsed
@@ -521,7 +527,7 @@ export default function Taleplerim() {
                       justifyContent: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 18, fontWeight: '800' }}>⋯</T>
+                    <T style={{ fontSize: 16, fontWeight: '700' }}>⋯</T>
                   </Pressable>
                 </>
               ) : null}
@@ -537,7 +543,7 @@ export default function Taleplerim() {
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '800' }}>
+                  <T style={{ color: colors.onBlue, fontSize: 13, fontWeight: '500' }}>
                     Kaldığın yerden devam et
                   </T>
                 </Pressable>
@@ -548,7 +554,7 @@ export default function Taleplerim() {
                   onPress={() => router.push('/talep-olustur')}
                   style={ikincil}
                 >
-                  <T style={{ fontSize: 14, fontWeight: '700' }}>Benzerini oluştur</T>
+                  <T style={{ fontSize: 13, fontWeight: '500' }}>Benzerini oluştur</T>
                 </Pressable>
               ) : null}
             </View>
@@ -633,8 +639,8 @@ export default function Taleplerim() {
                     >
                       <T
                         style={{
-                          fontSize: 15,
-                          fontWeight: '700',
+                          fontSize: 14,
+                          fontWeight: '600',
                           color: yol === 'close' ? '#A3271F' : colors.ink,
                         }}
                       >
@@ -660,10 +666,10 @@ export default function Taleplerim() {
             accessibilityViewIsModal
             style={{ backgroundColor: colors.surface, borderRadius: kartOran(20), padding: 20 }}
           >
-            <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', marginBottom: 6 }}>
+            <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700', marginBottom: 6 }}>
               Tebrikler! Aracı nereden buldun?
             </T>
-            <T style={{ fontSize: 13.5, color: colors.muted, marginBottom: 14 }}>
+            <T style={{ fontSize: 12.5, color: colors.muted, marginBottom: 14 }}>
               {bulundu?.baslik} talebi kapanacak ve satıcılar artık mesaj gönderemeyecek. Mevcut sohbetlerin
               açık kalır.
             </T>
@@ -702,7 +708,7 @@ export default function Taleplerim() {
                       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.blue }} />
                     ) : null}
                   </View>
-                  <T style={{ flex: 1, fontSize: 14.5, fontWeight: '600' }}>{o.ad}</T>
+                  <T style={{ flex: 1, fontSize: 13.5, fontWeight: '500' }}>{o.ad}</T>
                 </Pressable>
               );
             })}
@@ -722,7 +728,7 @@ export default function Taleplerim() {
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 14.5, fontWeight: '700' }}>Vazgeç</T>
+                <T style={{ fontSize: 13.5, fontWeight: '500' }}>Vazgeç</T>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -736,7 +742,7 @@ export default function Taleplerim() {
                   alignItems: 'center',
                 }}
               >
-                <T style={{ color: colors.onGreen, fontSize: 14.5, fontWeight: '800' }}>Talebi kapat</T>
+                <T style={{ color: colors.onGreen, fontSize: 13.5, fontWeight: '500' }}>Talebi kapat</T>
               </Pressable>
             </View>
           </View>

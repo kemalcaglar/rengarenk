@@ -95,7 +95,7 @@ export default function DestekYazisma() {
             <Ikon d="geri" />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <T accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 15, fontWeight: '600' }}>
               Rengarenksite Destek
             </T>
             {y ? (
@@ -112,7 +112,7 @@ export default function DestekYazisma() {
           contentContainerStyle={{ padding: 12, gap: 8 }}
         >
           {hata ? (
-            <T accessibilityRole="alert" style={{ color: '#A3271F', fontWeight: '700' }}>
+            <T accessibilityRole="alert" style={{ color: '#A3271F', fontWeight: '600' }}>
               {hata}
             </T>
           ) : null}
@@ -132,10 +132,10 @@ export default function DestekYazisma() {
                   paddingHorizontal: 12,
                 }}
               >
-                <T style={{ fontSize: 11, fontWeight: '800', color: '#3A4052' }}>
+                <T style={{ fontSize: 11, fontWeight: '500', color: '#3A4052' }}>
                   {m.kim} · {saat(m.zaman)}
                 </T>
-                <T style={{ color: ben ? colors.onBlue : colors.ink, fontSize: 14, lineHeight: 21 }}>
+                <T style={{ color: ben ? colors.onBlue : colors.ink, fontSize: 13, lineHeight: 19.5 }}>
                   {m.metin}
                 </T>
               </View>
@@ -150,7 +150,7 @@ export default function DestekYazisma() {
                 marginTop: 6,
               }}
             >
-              <T style={{ fontSize: 14, fontWeight: '800' }}>Sorunun nasıl çözüldü?</T>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>Sorunun nasıl çözüldü?</T>
               <View
                 accessibilityLabel="Puan, 5 üzerinden"
                 style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}
@@ -171,13 +171,13 @@ export default function DestekYazisma() {
                       justifyContent: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 16, fontWeight: '800' }}>{n}</T>
+                    <T style={{ fontSize: 14, fontWeight: '600' }}>{n}</T>
                   </Pressable>
                 ))}
               </View>
             </View>
           ) : y?.puan ? (
-            <T style={{ fontSize: 13, color: '#11683F', fontWeight: '700', marginTop: 6 }}>
+            <T style={{ fontSize: 12.5, color: '#11683F', fontWeight: '500', marginTop: 6 }}>
               Puanın için teşekkürler: {y.puan} / 5
             </T>
           ) : null}
@@ -206,7 +206,7 @@ export default function DestekYazisma() {
               borderRadius: butonOran(12),
               paddingVertical: 10,
               paddingHorizontal: 12,
-              fontSize: 14.5,
+              fontSize: 13.5,
               maxHeight: 120,
             }}
           />
@@ -220,7 +220,7 @@ export default function DestekYazisma() {
               paddingHorizontal: 16,
             }}
           >
-            <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '800' }}>Gönder</T>
+            <T style={{ color: colors.onBlue, fontSize: 13.5, fontWeight: '500' }}>Gönder</T>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

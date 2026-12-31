@@ -39,7 +39,7 @@ const girdi = {
     return butonOran(12);
   },
   padding: 12,
-  fontSize: 15,
+  fontSize: 14,
 } as const;
 const saat = (h: number) => (h === 24 ? '24.00' : saatYaz(h));
 
@@ -103,7 +103,7 @@ export function ProfilVeIletisim() {
   return (
     <>
       <View style={kart}>
-        <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
           Profil bilgileri
         </T>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
@@ -155,10 +155,10 @@ export function ProfilVeIletisim() {
             alignItems: 'center',
           }}
         >
-          <T style={{ fontSize: 14.5, fontWeight: '800' }}>Kaydet</T>
+          <T style={{ fontSize: 13.5, fontWeight: '500' }}>Kaydet</T>
         </Pressable>
 
-        <T style={{ marginTop: 16, marginBottom: 8, fontSize: 13, fontWeight: '700' }}>
+        <T style={{ marginTop: 16, marginBottom: 8, fontSize: 12.5, fontWeight: '500' }}>
           Talep sayfalarında adın nasıl görünsün?
         </T>
         <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
@@ -189,10 +189,10 @@ export function ProfilVeIletisim() {
                   paddingHorizontal: 14,
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '800' }}>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>
                   {demandOwnerName(ad || 'Ayşe', soyad || 'Yılmaz', m)}
                 </T>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{not}</T>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{not}</T>
               </Pressable>
             );
           })}
@@ -207,10 +207,10 @@ export function ProfilVeIletisim() {
             padding: 12,
           }}
         >
-          <T style={{ fontSize: 14.5, fontWeight: '700' }}>
+          <T style={{ fontSize: 13.5, fontWeight: '500' }}>
             Cep telefonu · +90 5XX XXX XX {ben.phone.slice(-2)}
           </T>
-          <T style={{ fontSize: 12.5, color: '#11683F', fontWeight: '700', marginTop: 2 }}>
+          <T style={{ fontSize: 12, color: '#11683F', fontWeight: '500', marginTop: 2 }}>
             WhatsApp ile doğrulandı
           </T>
           {numara === 'kapali' ? (
@@ -227,7 +227,7 @@ export function ProfilVeIletisim() {
                 paddingHorizontal: 12,
               }}
             >
-              <T style={{ fontSize: 13.5, fontWeight: '700' }}>Numarayı değiştir</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500' }}>Numarayı değiştir</T>
             </Pressable>
           ) : (
             <View style={{ marginTop: 10, gap: 8 }}>
@@ -242,9 +242,7 @@ export function ProfilVeIletisim() {
                 />
               ) : (
                 <>
-                  <T style={{ fontSize: 12.5, color: colors.muted }}>
-                    Yeni numarana gelen 6 haneli kodu gir.
-                  </T>
+                  <T style={{ fontSize: 12, color: colors.muted }}>Yeni numarana gelen 6 haneli kodu gir.</T>
                   <TInput
                     accessibilityLabel="WhatsApp kodu"
                     placeholder="6 haneli kod"
@@ -298,7 +296,7 @@ export function ProfilVeIletisim() {
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 14.5, fontWeight: '800' }}>
+                  <T style={{ fontSize: 13.5, fontWeight: '500' }}>
                     {numara === 'tel' ? 'Yeni numaraya kod gönder' : 'Doğrula'}
                   </T>
                 </Pressable>
@@ -310,7 +308,7 @@ export function ProfilVeIletisim() {
                   }}
                   style={{ paddingVertical: 11, paddingHorizontal: 10 }}
                 >
-                  <T style={{ fontSize: 14.5, fontWeight: '700', color: colors.muted }}>Vazgeç</T>
+                  <T style={{ fontSize: 13.5, fontWeight: '500', color: colors.muted }}>Vazgeç</T>
                 </Pressable>
               </View>
             </View>
@@ -319,10 +317,10 @@ export function ProfilVeIletisim() {
       </View>
 
       <View style={kart}>
-        <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
           İletişim tercihleri
         </T>
-        <T style={{ marginTop: 2, fontSize: 13, color: colors.muted }}>
+        <T style={{ marginTop: 2, fontSize: 12.5, color: colors.muted }}>
           Yeni talepler bu ayarlarla açılır. Her talepte ayrıca değiştirebilirsin.
         </T>
         {(
@@ -354,19 +352,19 @@ export function ProfilVeIletisim() {
             }}
           >
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 14.5, fontWeight: '700' }}>{baslik}</T>
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{not}</T>
+              <T style={{ fontSize: 13.5, fontWeight: '500' }}>{baslik}</T>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{not}</T>
             </View>
             {tikla ? (
               <Anahtar label={baslik} on={i === 1 ? ben.phoneVisible : ben.whatsappVisible} onPress={tikla} />
             ) : (
-              <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.muted }}>Her zaman açık</T>
+              <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted }}>Her zaman açık</T>
             )}
           </View>
         ))}
         <View style={{ borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 12 }}>
-          <T style={{ fontSize: 14.5, fontWeight: '700' }}>Aranabileceğim saatler</T>
-          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+          <T style={{ fontSize: 13.5, fontWeight: '500' }}>Aranabileceğim saatler</T>
+          <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
             Bu saatlerin dışında numaran talep sayfasında gizlenir
           </T>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>

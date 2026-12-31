@@ -90,7 +90,7 @@ async function al(yol: string, iptal: () => boolean): Promise<Yanit | null> {
 function Yukleniyor({ baslik }: { baslik: string }) {
   return (
     <View accessibilityState={{ busy: true }}>
-      <T style={{ fontSize: 17, fontWeight: '800', marginBottom: 8 }}>{baslik}</T>
+      <T style={{ fontSize: 15, fontWeight: '600', marginBottom: 8 }}>{baslik}</T>
       <View
         style={{
           backgroundColor: colors.surface,
@@ -100,7 +100,7 @@ function Yukleniyor({ baslik }: { baslik: string }) {
           padding: 16,
         }}
       >
-        <T style={{ fontSize: 13.5, color: colors.muted }}>Talepler yükleniyor…</T>
+        <T style={{ fontSize: 12.5, color: colors.muted }}>Talepler yükleniyor…</T>
       </View>
     </View>
   );
@@ -227,7 +227,7 @@ export default function Home() {
           >
             <T
               accessibilityRole="header"
-              style={{ flex: 1, fontSize: 14.5, fontWeight: '800', lineHeight: 19, color: '#FFFFFF' }}
+              style={{ flex: 1, fontSize: 13.5, fontWeight: '500', lineHeight: 17.5, color: '#FFFFFF' }}
             >
               Aradığın aracı yaz, satıcılar sana gelsin.
             </T>
@@ -242,10 +242,10 @@ export default function Home() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 13.5, fontWeight: '800', lineHeight: 16 }}>
+              <T style={{ color: colors.onBlue, fontSize: 12.5, fontWeight: '500', lineHeight: 15 }}>
                 Talep oluştur
               </T>
-              <T style={{ color: colors.onBlue, fontSize: 10.5, fontWeight: '700', lineHeight: 13 }}>
+              <T style={{ color: colors.onBlue, fontSize: 10.5, fontWeight: '500', lineHeight: 13 }}>
                 ilk talep ücretsiz
               </T>
             </Pressable>
@@ -266,13 +266,13 @@ export default function Home() {
                 marginBottom: 8,
               }}
             >
-              <T accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 15, fontWeight: '600' }}>
                 Ana sayfa vitrini
               </T>
               <T
                 accessibilityRole="link"
                 onPress={() => router.push('/talepler')}
-                style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}
+                style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}
               >
                 Tümünü gör ({vitrin.toplam})
               </T>
@@ -328,7 +328,7 @@ export default function Home() {
                   <T
                     numberOfLines={2}
                     // İki satır sabit yer tutar; satır aralığı yazı tipinin alt uzantılarına (g, y, ş) yetecek kadar
-                    style={{ fontSize: 11.5, fontWeight: '700', lineHeight: 16, marginTop: 5, height: 33 }}
+                    style={{ fontSize: 11.5, fontWeight: '500', lineHeight: 16, marginTop: 5, height: 33 }}
                   >
                     {v.baslik}
                   </T>
@@ -337,7 +337,7 @@ export default function Home() {
                     numberOfLines={2}
                     style={{
                       fontSize: 11.5,
-                      fontWeight: '800',
+                      fontWeight: '500',
                       color: colors.link,
                       marginTop: 3,
                       lineHeight: 15,
@@ -362,9 +362,9 @@ export default function Home() {
                   gap: 4,
                 }}
               >
-                <T style={{ fontSize: 12, fontWeight: '800', lineHeight: 16 }}>Talebin burada görünsün</T>
+                <T style={{ fontSize: 12, fontWeight: '500', lineHeight: 16 }}>Talebin burada görünsün</T>
                 <T style={{ fontSize: 10.5, color: '#5A3D00', lineHeight: 14 }}>7 gün ana sayfa vitrini</T>
-                <T style={{ fontSize: 12, fontWeight: '800', color: '#7A5300', marginTop: 2 }}>
+                <T style={{ fontSize: 12, fontWeight: '500', color: '#7A5300', marginTop: 2 }}>
                   {fiyatYaz(VITRIN_FIYAT)} TL ›
                 </T>
               </Pressable>
@@ -390,7 +390,7 @@ export default function Home() {
                 marginBottom: 10,
               }}
             >
-              <T accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 15, fontWeight: '600' }}>
                 {sonIl && v.galeri ? `Son talepler · ${v.galeri.il}` : 'Son talepler'}
               </T>
               <T
@@ -401,7 +401,7 @@ export default function Home() {
                     params: sonIl && v.galeri ? { sira: 'yeni', il: v.galeri.il } : { sira: 'yeni' },
                   })
                 }
-                style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}
+                style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}
               >
                 Tümü
               </T>
@@ -442,7 +442,7 @@ export default function Home() {
                     )}
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <T style={{ fontSize: 14, fontWeight: '800', lineHeight: 18 }}>{t.baslik}</T>
+                    <T style={{ fontSize: 13, fontWeight: '500', lineHeight: 16.5 }}>{t.baslik}</T>
                     <T style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>
                       {[
                         yilAraligi(t.yilMin, t.yilMax),
@@ -453,7 +453,7 @@ export default function Home() {
                         .filter(Boolean)
                         .join(' · ')}
                     </T>
-                    <T style={{ fontSize: 14, fontWeight: '800', color: colors.link, marginTop: 5 }}>
+                    <T style={{ fontSize: 13, fontWeight: '500', color: colors.link, marginTop: 5 }}>
                       {butceMetni(t, compactBudget)}
                     </T>
                   </View>
@@ -474,7 +474,7 @@ export default function Home() {
               padding: 16,
             }}
           >
-            <T accessibilityRole="header" style={{ marginBottom: 10, fontSize: 16, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ marginBottom: 10, fontSize: 14, fontWeight: '600' }}>
               Nasıl çalışır?
             </T>
             {ADIMLAR.map((a) => (
@@ -489,11 +489,11 @@ export default function Home() {
                     justifyContent: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 13, fontWeight: '800' }}>{a.no}</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '500' }}>{a.no}</T>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontSize: 14, fontWeight: '800' }}>{a.baslik}</T>
-                  <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{a.metin}</T>
+                  <T style={{ fontSize: 13, fontWeight: '500' }}>{a.baslik}</T>
+                  <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{a.metin}</T>
                 </View>
               </View>
             ))}
@@ -556,7 +556,7 @@ export default function Home() {
             </Pressable>
             <Logo renk={tema?.ustYazi} />
             {tema?.rozet ? (
-              <T style={{ fontSize: 12, fontWeight: '700', color: tema.ustYazi, marginLeft: 4 }}>
+              <T style={{ fontSize: 12, fontWeight: '500', color: tema.ustYazi, marginLeft: 4 }}>
                 {tema.rozet}
               </T>
             ) : null}
@@ -590,7 +590,7 @@ export default function Home() {
                   paddingHorizontal: 4,
                 }}
               >
-                <T style={{ color: colors.onPink, fontSize: 11, fontWeight: '800' }}>
+                <T style={{ color: colors.onPink, fontSize: 11, fontWeight: '500' }}>
                   {okunmamis > 99 ? '99+' : okunmamis}
                 </T>
               </View>
@@ -619,7 +619,7 @@ export default function Home() {
             onSubmitEditing={(e) =>
               router.push({ pathname: '/talepler', params: { q: e.nativeEvent.text.trim() } })
             }
-            style={{ flex: 1, fontSize: 15, paddingVertical: 12 }}
+            style={{ flex: 1, fontSize: 14, paddingVertical: 12 }}
           />
         </View>
       </View>

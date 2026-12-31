@@ -107,7 +107,7 @@ export default function Bildirimler() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ flex: 1, fontSize: 18, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '700' }}>
           Bildirimler
         </T>
         <Pressable
@@ -120,7 +120,7 @@ export default function Bildirimler() {
           }}
           style={{ paddingVertical: 10, paddingHorizontal: 6 }}
         >
-          <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}>Tümünü okundu say</T>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Tümünü okundu say</T>
         </Pressable>
       </View>
       <View
@@ -151,7 +151,7 @@ export default function Bildirimler() {
               }}
             >
               <T
-                style={{ fontSize: 13.5, fontWeight: on ? '800' : '700', color: on ? '#FFFFFF' : colors.ink }}
+                style={{ fontSize: 12.5, fontWeight: on ? '600' : '500', color: on ? '#FFFFFF' : colors.ink }}
               >
                 {ad}
               </T>
@@ -182,8 +182,8 @@ export default function Bildirimler() {
                     marginTop: 14,
                     marginBottom: 8,
                     marginHorizontal: 4,
-                    fontSize: 13,
-                    fontWeight: '800',
+                    fontSize: 12.5,
+                    fontWeight: '500',
                     color: colors.muted,
                     textTransform: 'uppercase',
                     letterSpacing: 0.5,
@@ -225,16 +225,16 @@ export default function Bildirimler() {
                           justifyContent: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 16 }}>{b.ikon}</T>
+                        <T style={{ fontSize: 14 }}>{b.ikon}</T>
                       </View>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                          <T style={{ flex: 1, fontSize: 14, fontWeight: b.okundu ? '700' : '800' }}>
+                          <T style={{ flex: 1, fontSize: 13, fontWeight: b.okundu ? '500' : '600' }}>
                             {b.baslik}
                           </T>
                           <T style={{ fontSize: 11.5, color: colors.muted }}>{once(b.zaman)}</T>
                         </View>
-                        <T style={{ fontSize: 12.5, color: colors.inkSoft, marginTop: 3, lineHeight: 18 }}>
+                        <T style={{ fontSize: 12, color: colors.inkSoft, marginTop: 3, lineHeight: 17.5 }}>
                           {b.metin}
                         </T>
                         {b.ticari ? (
@@ -248,7 +248,7 @@ export default function Bildirimler() {
                               backgroundColor: '#F3F5FA',
                             }}
                           >
-                            <T style={{ fontSize: 11, fontWeight: '800', color: colors.muted }}>
+                            <T style={{ fontSize: 11, fontWeight: '500', color: colors.muted }}>
                               Kampanya · onay verdiğin için
                             </T>
                           </View>

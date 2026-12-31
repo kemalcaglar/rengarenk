@@ -318,7 +318,7 @@ export default function TalepDetay() {
         <T
           accessibilityRole="header"
           numberOfLines={1}
-          style={{ flex: 1, textAlign: 'center', fontSize: 16.5, fontWeight: '800' }}
+          style={{ flex: 1, textAlign: 'center', fontSize: 14.5, fontWeight: '600' }}
         >
           Talep detayı
         </T>
@@ -370,8 +370,10 @@ export default function TalepDetay() {
             gap: 4,
           }}
         >
-          <T style={{ fontSize: 16.5, fontWeight: '800', textAlign: 'center', lineHeight: 22 }}>{t.baslik}</T>
-          <T style={{ fontSize: 12.5, fontWeight: '700', color: yayinda ? '#11683F' : '#3A4052' }}>
+          <T style={{ fontSize: 14.5, fontWeight: '600', textAlign: 'center', lineHeight: 19.5 }}>
+            {t.baslik}
+          </T>
+          <T style={{ fontSize: 12, fontWeight: '500', color: yayinda ? '#11683F' : '#3A4052' }}>
             {yayinda
               ? `Yayında · ${gun} gün kaldı`
               : t.status === 'PASSIVE'
@@ -460,7 +462,7 @@ export default function TalepDetay() {
                 paddingHorizontal: 12,
               }}
             >
-              <T style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
+              <T style={{ color: '#FFFFFF', fontSize: 12.5, fontWeight: '500' }}>
                 {sira + 1} / {fotolar.length}
               </T>
             </View>
@@ -499,9 +501,9 @@ export default function TalepDetay() {
                     onPress={() => setGorsel((sira - 1 + fotolar.length) % fotolar.length)}
                     style={ok}
                   >
-                    <T style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 26 }}>‹</T>
+                    <T style={{ color: '#FFFFFF', fontSize: 19.5, lineHeight: 21 }}>‹</T>
                   </Pressable>
-                  <T style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>
+                  <T style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '500' }}>
                     {sira + 1} / {fotolar.length}
                   </T>
                   <Pressable
@@ -510,7 +512,7 @@ export default function TalepDetay() {
                     onPress={() => setGorsel((sira + 1) % fotolar.length)}
                     style={ok}
                   >
-                    <T style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 26 }}>›</T>
+                    <T style={{ color: '#FFFFFF', fontSize: 19.5, lineHeight: 21 }}>›</T>
                   </Pressable>
                 </View>
               ) : null}
@@ -524,7 +526,7 @@ export default function TalepDetay() {
                 hitSlop={10}
                 style={{ ...ok, position: 'absolute', top: 48, right: 16 }}
               >
-                <T style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 24 }}>×</T>
+                <T style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 19.5 }}>×</T>
               </Pressable>
             </View>
           </Modal>
@@ -541,11 +543,11 @@ export default function TalepDetay() {
             borderBottomColor: colors.line,
           }}
         >
-          <T numberOfLines={1} ellipsizeMode="head" style={{ fontSize: 14, color: colors.link }}>
+          <T numberOfLines={1} ellipsizeMode="head" style={{ fontSize: 13, color: colors.link }}>
             {yol}
           </T>
           {konum ? (
-            <T numberOfLines={1} style={{ fontSize: 13.5, color: colors.muted, marginTop: 2 }}>
+            <T numberOfLines={1} style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
               {konum}
             </T>
           ) : null}
@@ -595,7 +597,7 @@ export default function TalepDetay() {
               >
                 <T
                   numberOfLines={1}
-                  style={{ fontSize: 14.5, fontWeight: '800', color: on ? colors.onYellow : colors.link }}
+                  style={{ fontSize: 13.5, fontWeight: '500', color: on ? colors.onYellow : colors.link }}
                 >
                   {ad}
                 </T>
@@ -642,7 +644,7 @@ export default function TalepDetay() {
                     >
                       <T
                         numberOfLines={1}
-                        style={{ fontSize: 14, fontWeight: '800', color: on ? colors.link : '#3A4052' }}
+                        style={{ fontSize: 13, fontWeight: '500', color: on ? colors.link : '#3A4052' }}
                       >
                         {`Alternatif ${i + 1}`}
                       </T>
@@ -665,13 +667,13 @@ export default function TalepDetay() {
                   borderBottomColor: colors.line,
                 }}
               >
-                <T style={{ fontSize: 14.5, color: colors.muted }}>{r.label}</T>
+                <T style={{ fontSize: 13.5, color: colors.muted }}>{r.label}</T>
                 <T
                   style={{
                     flex: 1,
                     textAlign: 'right',
-                    fontSize: r.tur === 'butce' ? 16.5 : 14.5,
-                    fontWeight: r.tur === 'butce' ? '800' : '700',
+                    fontSize: r.tur === 'butce' ? 14.5 : 13.5,
+                    fontWeight: r.tur === 'butce' ? '600' : '500',
                     color: r.tur === 'butce' ? colors.link : r.tur === 'vurgu' ? '#B83A1D' : colors.ink,
                   }}
                 >
@@ -687,8 +689,8 @@ export default function TalepDetay() {
                   style={{
                     paddingVertical: 10,
                     paddingHorizontal: 16,
-                    fontSize: 15,
-                    fontWeight: '800',
+                    fontSize: 14,
+                    fontWeight: '600',
                     backgroundColor: colors.background,
                     borderBottomWidth: 1,
                     borderBottomColor: colors.line,
@@ -699,7 +701,7 @@ export default function TalepDetay() {
                 <View style={{ padding: 16 }}>
                   {boya ? (
                     <>
-                      <T style={{ fontSize: 13.5, color: '#3A4052', marginBottom: 10, lineHeight: 19 }}>
+                      <T style={{ fontSize: 12.5, color: '#3A4052', marginBottom: 10, lineHeight: 17.5 }}>
                         {boyaKabulMetni(boya)} Belirtilmeyen parçalar orijinal olmalı.
                       </T>
                       <View style={{ alignItems: 'center' }}>
@@ -722,8 +724,8 @@ export default function TalepDetay() {
                               }}
                             />
                             <View style={{ flex: 1 }}>
-                              <T style={{ fontSize: 13.5, fontWeight: '700' }}>{BOYA_AD[s.key]}</T>
-                              <T style={{ fontSize: 12.5, color: colors.muted }}>
+                              <T style={{ fontSize: 12.5, fontWeight: '500' }}>{BOYA_AD[s.key]}</T>
+                              <T style={{ fontSize: 12, color: colors.muted }}>
                                 {p.length ? p.join(', ') : 'Hiçbir parça'}
                               </T>
                             </View>
@@ -740,8 +742,8 @@ export default function TalepDetay() {
                           <T
                             key={o.value}
                             style={{
-                              fontSize: 12.5,
-                              fontWeight: '700',
+                              fontSize: 12,
+                              fontWeight: '500',
                               paddingVertical: 4,
                               paddingHorizontal: 9,
                               borderRadius: radii.etiket,
@@ -798,16 +800,16 @@ export default function TalepDetay() {
           >
             <Ikon d="kalkan" size={20} width={2} color="#5C3F00" />
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 14, fontWeight: '800', color: '#5C3F00', marginBottom: 2 }}>
+              <T style={{ fontSize: 13, fontWeight: '500', color: '#5C3F00', marginBottom: 2 }}>
                 Güvenliğiniz için
               </T>
-              <T style={{ fontSize: 13, lineHeight: 19, color: '#4A3500' }}>
+              <T style={{ fontSize: 12.5, lineHeight: 18.5, color: '#4A3500' }}>
                 Aracı görmeden kapora ödemeyin; ödemeyi noterde Güvenli Ödeme Sistemi ile yapın.
               </T>
             </View>
           </View>
           {t.schema.rules.legalNotice ? (
-            <T style={{ marginTop: 12, fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
+            <T style={{ marginTop: 12, fontSize: 12, color: '#3A4052', lineHeight: 17.5 }}>
               {t.schema.rules.legalNotice}
             </T>
           ) : null}
@@ -817,8 +819,8 @@ export default function TalepDetay() {
               onPress={() => (durum === 'uye' ? setSikayet(true) : router.push('/giris'))}
               style={{
                 marginTop: 6,
-                fontSize: 13.5,
-                fontWeight: '600',
+                fontSize: 12.5,
+                fontWeight: '500',
                 color: '#5A6073',
                 paddingVertical: 12,
               }}
@@ -855,7 +857,7 @@ export default function TalepDetay() {
               justifyContent: 'center',
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800' }}>Bu senin talebin · Taleplerim</T>
+            <T style={{ fontSize: 14, fontWeight: '600' }}>Bu senin talebin · Taleplerim</T>
           </Pressable>
         ) : (
           <>
@@ -880,7 +882,7 @@ export default function TalepDetay() {
                   }}
                 >
                   <Ikon d="telefon" size={18} width={2} color={colors.link} />
-                  <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800', color: colors.link }}>
+                  <T numberOfLines={1} style={{ fontSize: 14.5, fontWeight: '600', color: colors.link }}>
                     Ara
                   </T>
                 </Pressable>
@@ -899,7 +901,7 @@ export default function TalepDetay() {
                     justifyContent: 'center',
                   }}
                 >
-                  <T numberOfLines={1} style={{ fontSize: 14.5, fontWeight: '800', color: '#11683F' }}>
+                  <T numberOfLines={1} style={{ fontSize: 13.5, fontWeight: '500', color: '#11683F' }}>
                     WhatsApp
                   </T>
                 </Pressable>
@@ -925,7 +927,7 @@ export default function TalepDetay() {
                 }}
               >
                 <Ikon d="mesaj" size={19} width={2.2} color={colors.onBlue} />
-                <T numberOfLines={1} style={{ color: colors.onBlue, fontSize: 16, fontWeight: '800' }}>
+                <T numberOfLines={1} style={{ color: colors.onBlue, fontSize: 14, fontWeight: '600' }}>
                   {mesaj?.yazildi ? 'Sohbete git' : 'Mesaj at'}
                 </T>
               </Pressable>
@@ -939,7 +941,7 @@ export default function TalepDetay() {
                 : ''}
             </T>
             {yayinda && t.owner.aramaSaati?.simdiGizli ? (
-              <T style={{ textAlign: 'center', fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
+              <T style={{ textAlign: 'center', fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
                 Telefon ve WhatsApp {saatYaz(t.owner.aramaSaati.bas)}–
                 {t.owner.aramaSaati.bit === 24 ? '24.00' : saatYaz(t.owner.aramaSaati.bit)} arasında görünür.
                 Mesaj her zaman açık.
@@ -1013,15 +1015,15 @@ function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-        <T numberOfLines={1} style={{ flexShrink: 1, fontSize: 17, fontWeight: '800', color: colors.link }}>
+        <T numberOfLines={1} style={{ flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.link }}>
           {owner.name}
         </T>
         {owner.isYou ? <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" /> : null}
         {galeri && !owner.isYou ? (
-          <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Profil ›</T>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Profil ›</T>
         ) : null}
       </View>
-      <T numberOfLines={1} style={{ fontSize: 12.5, color: '#11683F', fontWeight: '600' }}>
+      <T numberOfLines={1} style={{ fontSize: 12, color: '#11683F', fontWeight: '500' }}>
         {alt}
       </T>
     </Pressable>

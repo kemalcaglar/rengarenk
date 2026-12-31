@@ -94,18 +94,18 @@ export default function Giris() {
             style={{
               marginTop: 24,
               marginBottom: 6,
-              fontSize: 25,
-              lineHeight: 30,
-              fontWeight: '800',
+              fontSize: 20.5,
+              lineHeight: 24.5,
+              fontWeight: '700',
               letterSpacing: -0.4,
             }}
           >
             Giriş yap
           </T>
-          <T style={{ marginBottom: 20, fontSize: 14.5, color: colors.muted }}>
+          <T style={{ marginBottom: 20, fontSize: 13.5, color: colors.muted }}>
             Hesabın yok mu?{' '}
             <T
-              style={{ fontSize: 14.5, fontWeight: '700', color: colors.link }}
+              style={{ fontSize: 13.5, fontWeight: '500', color: colors.link }}
               onPress={() => router.push('/uye-ol')}
             >
               Üye ol
@@ -137,7 +137,7 @@ export default function Giris() {
             onPress={() => Linking.openURL(`${WEB}/sifremi-unuttum`)}
             style={{ alignSelf: 'flex-end', paddingVertical: 8 }}
           >
-            <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}>Şifremi unuttum</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Şifremi unuttum</T>
           </Pressable>
           <Hata>{error}</Hata>
           <View style={{ flex: 1, minHeight: 20 }} />
@@ -147,14 +147,14 @@ export default function Giris() {
             onPress={gir}
             style={birincil(!!eposta && !!sifre)}
           >
-            <T style={{ fontSize: 16, fontWeight: '800' }}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</T>
+            <T style={{ fontSize: 14, fontWeight: '600' }}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</T>
           </Pressable>
           <Pressable
             accessibilityRole="link"
             onPress={() => router.push('/kurumsal-basvuru')}
             style={{ marginTop: 14, padding: 8 }}
           >
-            <T style={{ textAlign: 'center', fontSize: 14, fontWeight: '700', color: colors.link }}>
+            <T style={{ textAlign: 'center', fontSize: 13, fontWeight: '500', color: colors.link }}>
               Kurumsal hesap başvurusu
             </T>
           </Pressable>

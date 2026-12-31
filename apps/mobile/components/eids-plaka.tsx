@@ -82,11 +82,11 @@ export function EidsPlakaSorgu({
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <T style={{ flex: 1, fontSize: 14.5, fontWeight: '800', color: YESIL }}>✓ e-Devlet kaydı geldi</T>
+          <T style={{ flex: 1, fontSize: 13.5, fontWeight: '500', color: YESIL }}>✓ e-Devlet kaydı geldi</T>
           <T
             style={{
-              fontSize: 12.5,
-              fontWeight: '800',
+              fontSize: 12,
+              fontWeight: '500',
               backgroundColor: colors.surface,
               borderRadius: Math.min(radii.etiket, 6),
               overflow: 'hidden',
@@ -115,11 +115,11 @@ export function EidsPlakaSorgu({
               paddingVertical: 8,
             }}
           >
-            <T style={{ width: 76, fontSize: 12.5, color: colors.muted }}>{k}</T>
-            <T style={{ flex: 1, fontSize: 13.5, fontWeight: '800' }}>{d}</T>
+            <T style={{ width: 76, fontSize: 12, color: colors.muted }}>{k}</T>
+            <T style={{ flex: 1, fontSize: 12.5, fontWeight: '500' }}>{d}</T>
           </View>
         ))}
-        <T style={{ fontSize: 12.5, lineHeight: 18 }}>
+        <T style={{ fontSize: 12, lineHeight: 17.5 }}>
           Model yılı bu kayıttan gelir, değiştirilemez. Katalogda tek karşılığı olan bilgiler seçildi;
           kalanları aşağıdan seç. Kilometre, renk ve hasar e-Devlet'te yok, onları sen yazarsın.
         </T>
@@ -130,7 +130,7 @@ export function EidsPlakaSorgu({
             onSonuc(null);
           }}
         >
-          <T style={{ fontSize: 13, fontWeight: '700', color: YESIL, textDecorationLine: 'underline' }}>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: YESIL, textDecorationLine: 'underline' }}>
             Başka plaka gir
           </T>
         </Pressable>
@@ -163,8 +163,8 @@ export function EidsPlakaSorgu({
         marginBottom: 12,
       }}
     >
-      <T style={{ fontSize: 14.5, fontWeight: '800' }}>Plakayla e-Devlet'ten getir</T>
-      <T style={{ fontSize: 13, lineHeight: 19 }}>
+      <T style={{ fontSize: 13.5, fontWeight: '500' }}>Plakayla e-Devlet'ten getir</T>
+      <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
         Plakayı yazınca marka, model ve model yılı Ticaret Bakanlığı'ndan gelir; aracın da e-Devlet ile
         doğrulanır.
       </T>
@@ -191,7 +191,7 @@ export function EidsPlakaSorgu({
               opacity: mesgul || !plaka.trim() ? 0.55 : 1,
             }}
           >
-            <T style={{ fontSize: 14, fontWeight: '800', color: colors.onBlue }} numberOfLines={1}>
+            <T style={{ fontSize: 13, fontWeight: '500', color: colors.onBlue }} numberOfLines={1}>
               {mesgul ? 'Sorgulanıyor…' : 'Getir'}
             </T>
           </Pressable>
@@ -202,8 +202,8 @@ export function EidsPlakaSorgu({
       {hata ? (
         <T
           style={{
-            fontSize: 13,
-            lineHeight: 18,
+            fontSize: 12.5,
+            lineHeight: 17.5,
             color: '#A3271F',
             backgroundColor: '#FFF0EE',
             borderRadius: butonOran(10),

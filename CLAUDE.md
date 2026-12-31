@@ -855,8 +855,11 @@ pnpm format        # Biome ile biçimlendir
   bu ölçeğe uy: gövde 13–14 px, etiket 12–12,5 px, kalınlık çoğunlukla 500–600, 700 yalnızca başlıkta. Talep sayfasında
   kart ve düğme boşlukları sıkılaştı. Ad ve soyadın baş harfi her zaman büyük: ortak `adBuyut` (Türkçe; tamamı büyük
   sözcük küçültülür), üyelikte ve `PATCH /me`'de kayıtta, `demandOwnerName` gösterimde uygular; var olan üyeler göç
-  `20261231000069_ad_buyuk_harf` ile düzeltildi. Yeni bir yerde kişi adı yazarken bunları kullan. Mobil uygulamaya henüz
-  uygulanmadı.
+  `20261231000069_ad_buyuk_harf` ile düzeltildi. Yeni bir yerde kişi adı yazarken bunları kullan. Mobil
+  uygulamada aynı ölçek (1 Ocak 2027): sayıyla yazılmış her `fontSize` ve `fontWeight` aynı kuralla, piksel
+  `lineHeight` yazı boyuyla aynı oranda küçüldü; seçili/seçilmemiş kalınlıklar (`on ? … : …`) aynıya düşerse seçili
+  olan bir kademe kalın kalır; açıklama varsayılanı 13,5. Logo ve araç kapağı (`arac-kapak.tsx`) değişmedi. Mobilde
+  yeni stil yazarken de bu ölçeğe uy.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];

@@ -71,8 +71,8 @@ export function BirYildiz({ hesap }: { hesap: string }) {
 
   return (
     <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 12 }}>
-      <T style={{ fontSize: 14, fontWeight: '800' }}>1 yıldızlı değerlendirmeler</T>
-      <T style={{ marginTop: 4, fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
+      <T style={{ fontSize: 13, fontWeight: '500' }}>1 yıldızlı değerlendirmeler</T>
+      <T style={{ marginTop: 4, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
         Haksız bulduğun 1 yıldıza {d.gun} gün içinde bir kez itiraz edebilirsin. Kabul edilirse yıldız
         ortalamana katılmaz.{d.yetkili ? '' : ' İtirazı galerinin sahibi ya da yöneticisi yapar.'}
       </T>
@@ -92,15 +92,15 @@ export function BirYildiz({ hesap }: { hesap: string }) {
             <View
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
             >
-              <T style={{ fontSize: 13.5 }}>
-                <T style={{ color: '#E0A100', fontWeight: '800' }}>★</T> 1 yıldız · {tarih(y.tarih)}
+              <T style={{ fontSize: 12.5 }}>
+                <T style={{ color: '#E0A100', fontWeight: '600' }}>★</T> 1 yıldız · {tarih(y.tarih)}
               </T>
               {durum ? (
                 <T
                   style={{
                     flexShrink: 1,
                     fontSize: 12,
-                    fontWeight: '800',
+                    fontWeight: '500',
                     paddingVertical: 4,
                     paddingHorizontal: 8,
                     borderRadius: radii.etiket,
@@ -127,14 +127,14 @@ export function BirYildiz({ hesap }: { hesap: string }) {
                     paddingHorizontal: 12,
                   }}
                 >
-                  <T style={{ fontSize: 13, fontWeight: '700' }}>İtiraz et</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '500' }}>İtiraz et</T>
                 </Pressable>
               ) : !y.itirazEdebilir && new Date(y.itirazSonu) < new Date() ? (
                 <T style={{ fontSize: 12, color: '#8A91A3' }}>Süre doldu</T>
               ) : null}
             </View>
             {y.itiraz?.sonuc ? (
-              <T style={{ marginTop: 6, fontSize: 12.5, color: '#3A4052' }}>Moderasyon: {y.itiraz.sonuc}</T>
+              <T style={{ marginTop: 6, fontSize: 12, color: '#3A4052' }}>Moderasyon: {y.itiraz.sonuc}</T>
             ) : null}
             {acik === y.id ? (
               <>
@@ -152,12 +152,12 @@ export function BirYildiz({ hesap }: { hesap: string }) {
                     borderRadius: butonOran(12),
                     padding: 12,
                     minHeight: 90,
-                    fontSize: 14,
+                    fontSize: 13,
                     textAlignVertical: 'top',
                   }}
                 />
                 {hata ? (
-                  <T accessibilityRole="alert" style={{ marginTop: 6, color: '#A3271F', fontWeight: '700' }}>
+                  <T accessibilityRole="alert" style={{ marginTop: 6, color: '#A3271F', fontWeight: '600' }}>
                     {hata}
                   </T>
                 ) : null}
@@ -174,14 +174,14 @@ export function BirYildiz({ hesap }: { hesap: string }) {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '800' }}>İtirazı gönder</T>
+                    <T style={{ color: colors.onBlue, fontSize: 13, fontWeight: '500' }}>İtirazı gönder</T>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => setAcik(null)}
                     style={{ paddingVertical: 12, paddingHorizontal: 12 }}
                   >
-                    <T style={{ fontSize: 14, fontWeight: '700', color: colors.muted }}>Vazgeç</T>
+                    <T style={{ fontSize: 13, fontWeight: '500', color: colors.muted }}>Vazgeç</T>
                   </Pressable>
                 </View>
               </>

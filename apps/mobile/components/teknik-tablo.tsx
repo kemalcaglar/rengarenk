@@ -48,7 +48,7 @@ export function TeknikTablo({
   if (!motorlar.length) {
     return (
       <View style={{ padding: 14, borderRadius: butonOran(12), backgroundColor: colors.background }}>
-        <T style={{ fontSize: 14, lineHeight: 20, color: colors.muted }}>
+        <T style={{ fontSize: 13, lineHeight: 18.5, color: colors.muted }}>
           Bu araç için katalogda teknik bilgi bulunamadı. Motor ya da kasa seçilince ayrıntı genişler.
         </T>
       </View>
@@ -74,10 +74,10 @@ export function TeknikTablo({
           ))}
         </ScrollView>
       ) : (
-        <T style={{ fontSize: 15.5, fontWeight: '800' }}>{m.ad}</T>
+        <T style={{ fontSize: 14.5, fontWeight: '600' }}>{m.ad}</T>
       )}
       {not ? (
-        <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 8, lineHeight: 17 }}>{not}</T>
+        <T style={{ fontSize: 12, color: colors.muted, marginTop: 8, lineHeight: 16.5 }}>{not}</T>
       ) : null}
 
       {one.length ? (
@@ -97,10 +97,10 @@ export function TeknikTablo({
                 paddingHorizontal: 12,
               }}
             >
-              <T style={{ fontSize: 12, fontWeight: '600', color: '#4A5064' }}>{x.etiket}</T>
+              <T style={{ fontSize: 12, fontWeight: '500', color: '#4A5064' }}>{x.etiket}</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 }}>
-                <T style={{ fontSize: 19, fontWeight: '800' }}>{x.deger}</T>
-                <T style={{ fontSize: 12.5, fontWeight: '700', color: '#4A5064' }}>{x.birim}</T>
+                <T style={{ fontSize: 16.5, fontWeight: '700' }}>{x.deger}</T>
+                <T style={{ fontSize: 12, fontWeight: '500', color: '#4A5064' }}>{x.birim}</T>
               </View>
             </View>
           ))}
@@ -133,7 +133,7 @@ export function TeknikTablo({
             }}
           >
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: nokta(i) }} />
-            <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 13, fontWeight: '500' }}>
               {b.baslik}
             </T>
           </View>
@@ -150,8 +150,8 @@ export function TeknikTablo({
                 borderTopColor: '#EEF0F5',
               }}
             >
-              <T style={{ fontSize: 13.5, color: colors.muted }}>{etiket}</T>
-              <T style={{ flex: 1, fontSize: 13.5, fontWeight: '700', textAlign: 'right' }}>{deger}</T>
+              <T style={{ fontSize: 12.5, color: colors.muted }}>{etiket}</T>
+              <T style={{ flex: 1, fontSize: 12.5, fontWeight: '500', textAlign: 'right' }}>{deger}</T>
             </View>
           ))}
         </View>
@@ -193,7 +193,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
     return (
       <T
         accessibilityRole="text"
-        style={{ marginTop: 10, fontSize: 13, fontWeight: '700', color: '#11683F' }}
+        style={{ marginTop: 10, fontSize: 12.5, fontWeight: '500', color: '#11683F' }}
       >
         Teşekkürler, bildirimin ekibimize ulaştı.
       </T>
@@ -206,7 +206,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
         hitSlop={8}
         style={{ marginTop: 10, alignSelf: 'flex-start' }}
       >
-        <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Bir değer yanlış mı? Bildir</T>
+        <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Bir değer yanlış mı? Bildir</T>
       </Pressable>
     );
 
@@ -235,7 +235,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
         backgroundColor: colors.background,
       }}
     >
-      <T style={{ fontSize: 13.5, fontWeight: '800' }}>{ad}: hangi değer yanlış?</T>
+      <T style={{ fontSize: 12.5, fontWeight: '500' }}>{ad}: hangi değer yanlış?</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         <Cip on={alan === null} onPress={() => setAlan(null)}>
           Genel
@@ -259,12 +259,12 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
           borderColor: colors.line,
           borderRadius: radii.buton,
           padding: 10,
-          fontSize: 14,
+          fontSize: 13,
           textAlignVertical: 'top',
           backgroundColor: colors.surface,
         }}
       />
-      {hata ? <T style={{ fontSize: 12.5, color: '#A3271F', fontWeight: '600' }}>{hata}</T> : null}
+      {hata ? <T style={{ fontSize: 12, color: '#A3271F', fontWeight: '500' }}>{hata}</T> : null}
       <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
         <Pressable
           accessibilityRole="button"
@@ -277,12 +277,12 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
             borderRadius: radii.buton,
           }}
         >
-          <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.onBlue }}>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.onBlue }}>
             {durum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Gönder'}
           </T>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => setAcik(false)} hitSlop={8}>
-          <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>Vazgeç</T>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Vazgeç</T>
         </Pressable>
       </View>
     </View>
@@ -301,10 +301,10 @@ function Donanim({ liste }: { liste: { paket: string | null; gruplar: DonanimGru
   return (
     <View accessibilityLabel="Donanım" style={{ marginTop: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-        <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
           Donanım
         </T>
-        <T style={{ fontSize: 12.5, color: colors.muted }}>
+        <T style={{ fontSize: 12, color: colors.muted }}>
           {d.paket ? `${d.paket} paketi · ` : ''}
           {toplam} özellik
         </T>
@@ -349,8 +349,8 @@ function Donanim({ liste }: { liste: { paket: string | null; gruplar: DonanimGru
                 backgroundColor: TINTS[i % TINTS.length],
               }}
             >
-              <T style={{ fontSize: 13.5, fontWeight: '800' }}>{g.ad}</T>
-              <T style={{ fontSize: 12.5, fontWeight: '700', color: '#4A5064' }}>{g.ogeler.length}</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500' }}>{g.ad}</T>
+              <T style={{ fontSize: 12, fontWeight: '500', color: '#4A5064' }}>{g.ogeler.length}</T>
             </View>
             <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
               {ogeler.map((o) => (
@@ -367,9 +367,9 @@ function Donanim({ liste }: { liste: { paket: string | null; gruplar: DonanimGru
                       justifyContent: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 10.5, fontWeight: '800', color: '#11683F' }}>✓</T>
+                    <T style={{ fontSize: 10.5, fontWeight: '500', color: '#11683F' }}>✓</T>
                   </View>
-                  <T style={{ flex: 1, fontSize: 13.5, lineHeight: 19 }}>{o}</T>
+                  <T style={{ flex: 1, fontSize: 12.5, lineHeight: 17.5 }}>{o}</T>
                 </View>
               ))}
               {g.ogeler.length > ogeler.length ? (
@@ -379,7 +379,7 @@ function Donanim({ liste }: { liste: { paket: string | null; gruplar: DonanimGru
                   hitSlop={8}
                   style={{ paddingVertical: 6 }}
                 >
-                  <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>
                     +{g.ogeler.length - ogeler.length} özellik daha
                   </T>
                 </Pressable>

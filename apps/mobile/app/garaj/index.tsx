@@ -220,7 +220,7 @@ export default function Garajim() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ flex: 1, fontSize: 17, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ flex: 1, fontSize: 15, fontWeight: '600' }}>
           Garajım
         </T>
         <Pressable
@@ -234,7 +234,7 @@ export default function Garajim() {
             marginRight: 4,
           }}
         >
-          <T style={{ fontSize: 14, fontWeight: '800', color: colors.onGreen }}>+ Araç ekle</T>
+          <T style={{ fontSize: 13, fontWeight: '500', color: colors.onGreen }}>+ Araç ekle</T>
         </Pressable>
       </View>
       <ScrollView
@@ -260,10 +260,10 @@ export default function Garajim() {
           <>
             <View style={{ ...kart, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ flex: 1 }}>
-                <T style={{ fontSize: 14.5, fontWeight: '800' }}>
+                <T style={{ fontSize: 13.5, fontWeight: '500' }}>
                   Garaj yeri: {o.kapasite.etkin} / {o.kapasite.toplam}
                 </T>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                   {o.kapasite.ucretsiz} ücretsiz
                   {o.kapasite.ekler.length
                     ? ` · ${o.kapasite.ekler.length} ek yer (${o.kapasite.ekler.map((x) => uzunTarih(x.bitis)).join(', ')} bitiyor)`
@@ -275,15 +275,15 @@ export default function Garajim() {
 
             {o.araclar.length === 0 ? (
               <View style={{ ...kart, padding: 20, alignItems: 'center' }}>
-                <T style={{ fontSize: 34 }}>🔑</T>
-                <T style={{ fontSize: 16, fontWeight: '800', marginTop: 6 }}>Garajın boş</T>
+                <T style={{ fontSize: 28 }}>🔑</T>
+                <T style={{ fontSize: 14, fontWeight: '600', marginTop: 6 }}>Garajın boş</T>
                 <T
                   style={{
-                    fontSize: 13.5,
+                    fontSize: 12.5,
                     color: colors.muted,
                     textAlign: 'center',
                     marginTop: 4,
-                    lineHeight: 20,
+                    lineHeight: 18.5,
                   }}
                 >
                   Aracını ekle; uyan bir talep açılınca haber verelim, aracını tek dokunuşla iletebil.
@@ -299,7 +299,7 @@ export default function Garajim() {
                     paddingHorizontal: 22,
                   }}
                 >
-                  <T style={{ fontSize: 15, fontWeight: '800', color: colors.onGreen }}>Garajıma araç ekle</T>
+                  <T style={{ fontSize: 14, fontWeight: '600', color: colors.onGreen }}>Garajıma araç ekle</T>
                 </Pressable>
               </View>
             ) : null}
@@ -330,7 +330,7 @@ export default function Garajim() {
                         left: 10,
                         top: 10,
                         fontSize: 11.5,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         paddingVertical: 3,
                         paddingHorizontal: 9,
                         borderRadius: radii.etiket,
@@ -349,7 +349,7 @@ export default function Garajim() {
                           right: 10,
                           top: 10,
                           fontSize: 11.5,
-                          fontWeight: '800',
+                          fontWeight: '500',
                           paddingVertical: 3,
                           paddingHorizontal: 9,
                           borderRadius: radii.etiket,
@@ -366,16 +366,16 @@ export default function Garajim() {
                     <T
                       accessibilityRole="link"
                       onPress={() => router.push(`/garaj-araci/${a.id}`)}
-                      style={{ fontSize: 16, fontWeight: '800' }}
+                      style={{ fontSize: 14, fontWeight: '600' }}
                     >
                       {a.ad}
                     </T>
-                    <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+                    <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                       {[a.ozet, a.ekspertiz ? 'Ekspertizli' : null].filter(Boolean).join(' · ')}
                     </T>
-                    <T style={{ fontSize: 13, marginTop: 6 }}>
+                    <T style={{ fontSize: 12.5, marginTop: 6 }}>
                       Beklediğin:{' '}
-                      <T style={{ fontSize: 13, fontWeight: '800' }}>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>
                         {a.veri.beklenenFiyat ? `${binlik(a.veri.beklenenFiyat)} TL` : 'Yazılmadı'}
                       </T>
                     </T>
@@ -389,7 +389,7 @@ export default function Garajim() {
                           padding: 12,
                         }}
                       >
-                        <T style={{ fontSize: 13, color: '#4A3500', lineHeight: 19 }}>
+                        <T style={{ fontSize: 12.5, color: '#4A3500', lineHeight: 18.5 }}>
                           {a.yonetimNotu != null
                             ? `Rengarenksite ekibi bu aracı beklemeye aldı${a.yonetimNotu ? `: ${a.yonetimNotu}` : ''}. Talip bildirimi gelmez, iletilemez ve takasa konamaz.`
                             : 'Ek garaj yerin bittiği için bu araç beklemede: talip bildirimi gelmez, iletilemez ve takasa konamaz.'}
@@ -399,7 +399,7 @@ export default function Garajim() {
                           onPress={() => (a.yonetimNotu != null ? router.push('/yardim') : etkinYap(a))}
                           style={{ marginTop: 10, alignSelf: 'flex-start' }}
                         >
-                          <T style={{ fontSize: 13.5, fontWeight: '800', color: colors.link }}>
+                          <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>
                             {a.yonetimNotu != null ? 'Destek ekibine yaz' : 'Bu aracı etkin yap'}
                           </T>
                         </Pressable>
@@ -418,17 +418,17 @@ export default function Garajim() {
                         }}
                       >
                         <View style={{ flex: 1 }}>
-                          <T style={{ fontSize: 14, fontWeight: '800' }}>
+                          <T style={{ fontSize: 13, fontWeight: '500' }}>
                             {a.talip.sayi ? `${a.talip.sayi} kişi aracına talip` : 'Şu an uyan talep yok'}
                           </T>
-                          <T style={{ fontSize: 12.5, color: colors.muted }}>
+                          <T style={{ fontSize: 12, color: colors.muted }}>
                             {a.talip.sayi
                               ? `Bütçeler ${butceYaz(a.talip.butceMin, a.talip.butceMax) || 'belirtilmemiş'}`
                               : 'Uyan talep açılınca haber veririz'}
                           </T>
                         </View>
                         {a.talip.sayi ? (
-                          <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}>
+                          <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>
                             Talip olanları gör ›
                           </T>
                         ) : null}
@@ -450,7 +450,7 @@ export default function Garajim() {
                           alignItems: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 14, fontWeight: '800' }}>{'e-Devlet ile doğrula'}</T>
+                        <T style={{ fontSize: 13, fontWeight: '500' }}>{'e-Devlet ile doğrula'}</T>
                         {a.eidsNot ? (
                           <T style={{ fontSize: 11.5, color: colors.muted, marginTop: 2 }}>{a.eidsNot}</T>
                         ) : null}
@@ -469,7 +469,7 @@ export default function Garajim() {
                       }}
                     >
                       <View style={{ flex: 1 }}>
-                        <T style={{ fontSize: 13.5, fontWeight: '700' }}>Alıcı çıkarsa haber ver</T>
+                        <T style={{ fontSize: 12.5, fontWeight: '500' }}>Alıcı çıkarsa haber ver</T>
                         <T style={{ fontSize: 12, color: colors.muted }}>Haftada en fazla 3 bildirim</T>
                       </View>
                       <Switch
@@ -502,7 +502,7 @@ export default function Garajim() {
                             <T
                               style={{
                                 fontSize: 12,
-                                fontWeight: '700',
+                                fontWeight: '500',
                                 color: h.tarih ? (yakin ? '#7A5300' : '#3A4052') : colors.muted,
                               }}
                             >
@@ -527,7 +527,7 @@ export default function Garajim() {
                           alignItems: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 13.5, fontWeight: '700' }}>Düzenle</T>
+                        <T style={{ fontSize: 12.5, fontWeight: '500' }}>Düzenle</T>
                       </Pressable>
                       <Pressable
                         accessibilityRole="button"
@@ -541,7 +541,7 @@ export default function Garajim() {
                           alignItems: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 13.5, fontWeight: '700' }}>Sattım / çıkar</T>
+                        <T style={{ fontSize: 12.5, fontWeight: '500' }}>Sattım / çıkar</T>
                       </Pressable>
                     </View>
                   </View>
@@ -567,10 +567,10 @@ export default function Garajim() {
             paddingBottom: 32,
           }}
         >
-          <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
             Garajın dolu
           </T>
-          <T style={{ fontSize: 14, color: '#3A4052', marginTop: 6, lineHeight: 21 }}>
+          <T style={{ fontSize: 13, color: '#3A4052', marginTop: 6, lineHeight: 19.5 }}>
             Garajında aynı anda {o?.kapasite.ucretsiz ?? 1} araç ücretsiz. Yeni bir araç eklemek için ek garaj
             yeri al ya da bir aracını garajdan çıkar.
           </T>
@@ -586,12 +586,12 @@ export default function Garajim() {
             }}
           >
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 15, fontWeight: '800' }}>Ek garaj yeri</T>
-              <T style={{ fontSize: 12.5, color: colors.muted }}>
+              <T style={{ fontSize: 14, fontWeight: '600' }}>Ek garaj yeri</T>
+              <T style={{ fontSize: 12, color: colors.muted }}>
                 12 ay · garajında 1 araç daha · kendiliğinden yenilenmez
               </T>
             </View>
-            <T style={{ fontSize: 17, fontWeight: '800' }}>₺{fiyatYaz(o?.urun.mobil ?? 0)}</T>
+            <T style={{ fontSize: 15, fontWeight: '600' }}>₺{fiyatYaz(o?.urun.mobil ?? 0)}</T>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -606,7 +606,7 @@ export default function Garajim() {
               opacity: mesgul ? 0.55 : 1,
             }}
           >
-            <T style={{ fontSize: 15.5, fontWeight: '800', color: colors.onBlue }}>
+            <T style={{ fontSize: 14.5, fontWeight: '600', color: colors.onBlue }}>
               {mesgul ? 'Bekleniyor…' : 'Satın al ve aracı ekle'}
             </T>
           </Pressable>
@@ -615,7 +615,7 @@ export default function Garajim() {
             onPress={() => setYer(false)}
             style={{ marginTop: 10, paddingVertical: 10, alignItems: 'center' }}
           >
-            <T style={{ fontSize: 14, fontWeight: '700', color: colors.muted }}>Vazgeç</T>
+            <T style={{ fontSize: 13, fontWeight: '500', color: colors.muted }}>Vazgeç</T>
           </Pressable>
           <T style={{ fontSize: 11.5, color: colors.muted, textAlign: 'center' }}>
             Süre dolunca fazla araç silinmez, beklemeye düşer.
@@ -639,14 +639,14 @@ export default function Garajim() {
             maxHeight: '75%',
           }}
         >
-          <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
             Aracına talip olanlar
           </T>
-          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{talipler?.arac.ad}</T>
+          <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{talipler?.arac.ad}</T>
           {!talipler?.liste ? (
             <ActivityIndicator style={{ marginTop: 20 }} />
           ) : talipler.liste.length === 0 ? (
-            <T style={{ marginTop: 14, fontSize: 14, color: colors.muted }}>Şu an uyan talep yok.</T>
+            <T style={{ marginTop: 14, fontSize: 13, color: colors.muted }}>Şu an uyan talep yok.</T>
           ) : (
             <ScrollView style={{ marginTop: 12 }}>
               {talipler.liste.map((t, i) => (
@@ -667,19 +667,19 @@ export default function Garajim() {
                   }}
                 >
                   <View style={{ flex: 1 }}>
-                    <T style={{ fontSize: 14.5, fontWeight: '800' }} numberOfLines={1}>
+                    <T style={{ fontSize: 13.5, fontWeight: '500' }} numberOfLines={1}>
                       {t.baslik}
                     </T>
-                    <T style={{ fontSize: 12.5, color: colors.muted }}>
+                    <T style={{ fontSize: 12, color: colors.muted }}>
                       {[t.il, once(t.yayin), `%${t.skor} uyum`].filter(Boolean).join(' · ')}
                       {t.takas ? ' · Takaslı' : ''}
                     </T>
                     <UyumEtiketi uyum={t.uyum} fark={t.fark} />
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <T style={{ fontSize: 13.5, fontWeight: '800' }}>{t.butce || '—'}</T>
+                    <T style={{ fontSize: 12.5, fontWeight: '500' }}>{t.butce || '—'}</T>
                     <T
-                      style={{ fontSize: 12, fontWeight: '700', color: t.iletildi ? '#11683F' : colors.link }}
+                      style={{ fontSize: 12, fontWeight: '500', color: t.iletildi ? '#11683F' : colors.link }}
                     >
                       {t.iletildi ? 'İletildi' : 'Gör ve ilet ›'}
                     </T>
@@ -706,10 +706,10 @@ export default function Garajim() {
             paddingBottom: 32,
           }}
         >
-          <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
             Garajdan çıkar
           </T>
-          <T style={{ fontSize: 13.5, color: '#3A4052', marginTop: 6, lineHeight: 20 }}>
+          <T style={{ fontSize: 12.5, color: '#3A4052', marginTop: 6, lineHeight: 18.5 }}>
             {cikar?.ad} garajından çıkar. İlettiğin kartlarda "Bu araç artık satışta değil" görünür; takasa
             koyduysan talebin takassız sürer.
           </T>
@@ -727,7 +727,7 @@ export default function Garajim() {
                 paddingHorizontal: 14,
               }}
             >
-              <T style={{ fontSize: 14, fontWeight: '700' }}>{r.ad}</T>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>{r.ad}</T>
             </Pressable>
           ))}
           <Pressable
@@ -735,7 +735,7 @@ export default function Garajim() {
             onPress={() => setCikar(null)}
             style={{ marginTop: 10, paddingVertical: 10, alignItems: 'center' }}
           >
-            <T style={{ fontSize: 14, fontWeight: '700', color: colors.muted }}>Vazgeç</T>
+            <T style={{ fontSize: 13, fontWeight: '500', color: colors.muted }}>Vazgeç</T>
           </Pressable>
         </View>
       </Modal>

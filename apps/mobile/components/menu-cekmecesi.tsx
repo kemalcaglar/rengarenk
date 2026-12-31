@@ -14,8 +14,8 @@ const WEB = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
 const TINTS = ['#EEF3FF', '#FFEEF6', '#FFF6DF', '#E7FAF0', '#F3EFFF', '#FFF0EA'];
 
 const baslik = {
-  fontSize: 12.5,
-  fontWeight: '800',
+  fontSize: 12,
+  fontWeight: '500',
   get color() {
     return colors.muted;
   },
@@ -114,19 +114,19 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
               justifyContent: 'center',
             }}
           >
-            <T style={{ fontSize: 13, fontWeight: '800' }}>
+            <T style={{ fontSize: 12.5, fontWeight: '500' }}>
               {durum === 'uye' ? basHarf(me?.displayName) : '?'}
             </T>
           </View>
           <View style={{ flex: 1 }}>
-            <T style={{ fontSize: 14.5, fontWeight: '800' }}>
+            <T style={{ fontSize: 13.5, fontWeight: '500' }}>
               {durum === 'uye' ? (me?.displayName ?? 'Hesabım') : 'Giriş yap veya üye ol'}
             </T>
             <T style={{ fontSize: 12, color: colors.muted }}>
               {durum === 'uye' ? 'Hesabım ve taleplerim' : 'İlk talebin ücretsiz'}
             </T>
           </View>
-          <T style={{ fontSize: 18, color: '#AEB5C4' }}>›</T>
+          <T style={{ fontSize: 16, color: '#AEB5C4' }}>›</T>
         </Pressable>
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 6 }}>
@@ -144,7 +144,7 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
             }}
           >
             <T style={baslik}>Vasıta kategorileri</T>
-            <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.link }}>
+            <T style={{ fontSize: 12, fontWeight: '500', color: colors.link }}>
               {vasita ? 'Gizle' : 'Göster'}
             </T>
           </Pressable>
@@ -163,7 +163,7 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
                   paddingHorizontal: 16,
                 }}
               >
-                <T style={{ fontSize: 14.5, fontWeight: '800' }}>Tüm vasıta talepleri</T>
+                <T style={{ fontSize: 13.5, fontWeight: '500' }}>Tüm vasıta talepleri</T>
               </Pressable>
               {kategoriler.map((c, i) => (
                 <Pressable
@@ -195,7 +195,7 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
                   >
                     <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.color }} />
                   </View>
-                  <T style={{ flex: 1, fontSize: 14.5, fontWeight: '600' }}>{c.name}</T>
+                  <T style={{ flex: 1, fontSize: 13.5, fontWeight: '500' }}>{c.name}</T>
                 </Pressable>
               ))}
             </>
@@ -212,11 +212,11 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
                 paddingHorizontal: 16,
               }}
             >
-              <T style={{ fontSize: 14.5, fontWeight: '600', color: colors.muted }}>{ad}</T>
+              <T style={{ fontSize: 13.5, fontWeight: '500', color: colors.muted }}>{ad}</T>
               <T
                 style={{
                   fontSize: 11,
-                  fontWeight: '800',
+                  fontWeight: '500',
                   paddingVertical: 3,
                   paddingHorizontal: 8,
                   borderRadius: radii.etiket,
@@ -237,7 +237,7 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
             onPress={kapat}
             style={{ paddingVertical: 9, paddingHorizontal: 16 }}
           >
-            <T style={{ fontSize: 14, fontWeight: '700' }}>Nasıl çalışır?</T>
+            <T style={{ fontSize: 13, fontWeight: '500' }}>Nasıl çalışır?</T>
           </Pressable>
           <T style={{ marginTop: 6, marginHorizontal: 16, fontSize: 11.5, color: colors.muted }}>
             <T

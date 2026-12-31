@@ -665,14 +665,14 @@ export default function TalepOlustur() {
           >
             <Ikon d="geri" />
           </Pressable>
-          <T style={{ fontSize: 15, fontWeight: '800' }}>{duzenle ? 'Talebi düzenle' : 'Talep oluştur'}</T>
+          <T style={{ fontSize: 14, fontWeight: '600' }}>{duzenle ? 'Talebi düzenle' : 'Talep oluştur'}</T>
           <Pressable
             accessibilityRole="button"
             disabled={busy}
             onPress={() => bitir(true)}
             style={{ paddingVertical: 12, paddingHorizontal: 6 }}
           >
-            <T style={{ color: colors.link, fontWeight: '700', fontSize: 14 }}>Kaydet</T>
+            <T style={{ color: colors.link, fontWeight: '500', fontSize: 13 }}>Kaydet</T>
           </Pressable>
         </View>
         <View style={{ flexDirection: 'row', gap: 4, marginTop: 6 }}>
@@ -696,7 +696,7 @@ export default function TalepOlustur() {
         contentContainerStyle={{ padding: 16, paddingTop: 18, paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
       >
-        <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.link }}>
+        <T style={{ fontSize: 12, fontWeight: '500', color: colors.link }}>
           Adım {sira + 1} / {gorunen.length} ·{' '}
           {adim === 'kriterler' || adim === 'boya_hasar'
             ? `${tanim[1]}${veri.alternatifler.length > 1 && adim === 'kriterler' ? ` · Alternatif ${alt + 1}` : ''}`
@@ -704,11 +704,11 @@ export default function TalepOlustur() {
         </T>
         <T
           accessibilityRole="header"
-          style={{ marginTop: 4, marginBottom: 6, fontSize: 22, fontWeight: '800', lineHeight: 27 }}
+          style={{ marginTop: 4, marginBottom: 6, fontSize: 18, fontWeight: '700', lineHeight: 22 }}
         >
           {tanim[2]}
         </T>
-        <T style={{ marginBottom: 16, fontSize: 13.5, color: colors.muted }}>{tanim[3]}</T>
+        <T style={{ marginBottom: 16, fontSize: 12.5, color: colors.muted }}>{tanim[3]}</T>
 
         {uyari ? (
           <View
@@ -720,9 +720,9 @@ export default function TalepOlustur() {
               padding: 12,
             }}
           >
-            <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 13.5 }}>{uyari}</T>
+            <T style={{ color: '#A3271F', fontWeight: '500', fontSize: 12.5 }}>{uyari}</T>
             {hatalar.slice(0, 5).map((h) => (
-              <T key={h.path} style={{ color: '#A3271F', fontSize: 12.5, marginTop: 2 }}>
+              <T key={h.path} style={{ color: '#A3271F', fontSize: 12, marginTop: 2 }}>
                 • {h.message}
               </T>
             ))}
@@ -733,7 +733,7 @@ export default function TalepOlustur() {
           <>
             {galeriler.length && (!taslak || taslak.hesap) ? (
               <View style={{ marginBottom: 14 }}>
-                <T style={{ fontSize: 14, fontWeight: '700', marginBottom: 8 }}>Kimin adına?</T>
+                <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>Kimin adına?</T>
                 <View
                   accessibilityRole="radiogroup"
                   style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
@@ -756,14 +756,14 @@ export default function TalepOlustur() {
                           paddingHorizontal: on ? 13 : 14,
                         }}
                       >
-                        <T style={{ fontSize: 14, fontWeight: '700' }}>
+                        <T style={{ fontSize: 13, fontWeight: '500' }}>
                           {g.accountId ? `${g.ad} adına` : g.ad}
                         </T>
                       </Pressable>
                     );
                   })}
                 </View>
-                <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6 }}>
+                <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
                   {taslak
                     ? 'Taslak açıldıktan sonra hesap değişmez.'
                     : 'Galeri adına talepte paketin talep hakkı kullanılır, alıcı olarak galerinin adı görünür.'}
@@ -804,7 +804,7 @@ export default function TalepOlustur() {
                       backgroundColor: islem === key ? colors.surface : 'transparent',
                     }}
                   >
-                    <T style={{ fontSize: 14, fontWeight: '800' }}>{ad}</T>
+                    <T style={{ fontSize: 13, fontWeight: '500' }}>{ad}</T>
                   </Pressable>
                 ))}
               </View>
@@ -868,7 +868,7 @@ export default function TalepOlustur() {
                         }}
                       />
                     </View>
-                    <T style={{ fontSize: 14.5, fontWeight: '800', marginTop: 10 }}>{x.ad}</T>
+                    <T style={{ fontSize: 13.5, fontWeight: '500', marginTop: 10 }}>{x.ad}</T>
                     <T style={{ fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 16 }}>{x.alt}</T>
                   </Pressable>
                 );
@@ -876,7 +876,7 @@ export default function TalepOlustur() {
             </View>
             {grup ? (
               <View style={{ ...kartStil, marginTop: 14 }}>
-                <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>{grup} · alt kategori</T>
+                <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>{grup} · alt kategori</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {(ALIM.find((x) => x.ad === grup)?.slug ?? [])
                     .flatMap((s) => {
@@ -921,7 +921,7 @@ export default function TalepOlustur() {
               ? kart(
                   <>
                     {katalogVar === null ? (
-                      <T style={{ fontSize: 13, color: colors.muted }}>Yükleniyor…</T>
+                      <T style={{ fontSize: 12.5, color: colors.muted }}>Yükleniyor…</T>
                     ) : katalogVar ? (
                       <KatalogSecici
                         kategori={katalogKat}
@@ -936,12 +936,12 @@ export default function TalepOlustur() {
                       <ElleMarkaModel v={katalogDeg} set={yaz(katalogAlani)} />
                     )}
                     {anaHata ? (
-                      <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 12.5, marginTop: 6 }}>
+                      <T style={{ color: '#A3271F', fontWeight: '500', fontSize: 12, marginTop: 6 }}>
                         {anaHata}
                       </T>
                     ) : null}
                     {katalogVar ? (
-                      <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 10, lineHeight: 17 }}>
+                      <T style={{ fontSize: 12, color: colors.muted, marginTop: 10, lineHeight: 16.5 }}>
                         Marka, model ve yıl zorunlu; diğerlerinde "Fark etmez" diyebilirsin. Başka yıl, motor
                         ya da versiyon da olur diyorsan sonraki adımda alternatif ekle.
                       </T>
@@ -1028,8 +1028,8 @@ export default function TalepOlustur() {
                           padding: on ? 13 : 14,
                         }}
                       >
-                        <T style={{ fontSize: 15, fontWeight: '800' }}>{h.ad}</T>
-                        <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3 }}>{h.alt}</T>
+                        <T style={{ fontSize: 14, fontWeight: '600' }}>{h.ad}</T>
+                        <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>{h.alt}</T>
                       </Pressable>
                     );
                   })}
@@ -1046,12 +1046,12 @@ export default function TalepOlustur() {
                   }}
                 >
                   <View style={{ flex: 1 }}>
-                    <T style={{ fontSize: 15, fontWeight: '800' }}>Parça parça belirle</T>
-                    <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+                    <T style={{ fontSize: 14, fontWeight: '600' }}>Parça parça belirle</T>
+                    <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                       13 parçalı boya ve değişen şeması
                     </T>
                   </View>
-                  <T style={{ fontSize: 18, color: colors.muted }}>{parca ? '▴' : '▸'}</T>
+                  <T style={{ fontSize: 16, color: colors.muted }}>{parca ? '▴' : '▸'}</T>
                 </Pressable>
                 {parca ? (
                   <View style={{ marginTop: 12 }}>
@@ -1072,7 +1072,7 @@ export default function TalepOlustur() {
                   {f.key === 'islemKabul'
                     ? kart(
                         <>
-                          <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>
+                          <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>
                             Hasar geçmişi · kabul ettiklerin
                           </T>
                           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -1095,7 +1095,7 @@ export default function TalepOlustur() {
                               );
                             })}
                           </View>
-                          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6 }}>
+                          <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
                             Seçmediklerin kabul edilmez.
                           </T>
                         </>,
@@ -1115,11 +1115,11 @@ export default function TalepOlustur() {
                   onChange={yaz(alanlar.find((f) => f.key === 'konum') as CategoryField)}
                 />
                 {hataOf(alanlar.find((f) => f.key === 'konum') as CategoryField) ? (
-                  <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 12.5, marginTop: 6 }}>
+                  <T style={{ color: '#A3271F', fontWeight: '500', fontSize: 12, marginTop: 6 }}>
                     {hataOf(alanlar.find((f) => f.key === 'konum') as CategoryField)}
                   </T>
                 ) : null}
-                <T style={{ fontSize: 13, fontWeight: '800', marginTop: 14, marginBottom: 6 }}>
+                <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>
                   Talep başlığı
                 </T>
                 <TInput
@@ -1157,7 +1157,7 @@ export default function TalepOlustur() {
                   gorunur(f),
               )
               .map((f) => kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key))}
-            <T style={{ fontSize: 16, fontWeight: '800', marginTop: 10, marginBottom: 8 }}>
+            <T style={{ fontSize: 14, fontWeight: '600', marginTop: 10, marginBottom: 8 }}>
               Satıcılar sana nasıl ulaşsın?
             </T>
             <View style={{ ...kartStil, padding: 0 }}>
@@ -1168,8 +1168,8 @@ export default function TalepOlustur() {
                   sag: (
                     <T
                       style={{
-                        fontSize: 12.5,
-                        fontWeight: '700',
+                        fontSize: 12,
+                        fontWeight: '500',
                         color: '#11683F',
                         backgroundColor: '#E7FAF0',
                         paddingVertical: 4,
@@ -1244,8 +1244,8 @@ export default function TalepOlustur() {
                   }}
                 >
                   <View style={{ flex: 1 }}>
-                    <T style={{ fontSize: 14.5, fontWeight: '800' }}>{s.ad}</T>
-                    <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{s.alt}</T>
+                    <T style={{ fontSize: 13.5, fontWeight: '500' }}>{s.ad}</T>
+                    <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{s.alt}</T>
                   </View>
                   {s.sag}
                 </View>
@@ -1291,7 +1291,7 @@ export default function TalepOlustur() {
             alignItems: 'center',
           }}
         >
-          <T style={{ fontSize: 15, fontWeight: '700' }}>Geri</T>
+          <T style={{ fontSize: 14, fontWeight: '600' }}>Geri</T>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -1306,7 +1306,7 @@ export default function TalepOlustur() {
             opacity: busy || !taslak || yayinlanamaz ? 0.55 : 1,
           }}
         >
-          <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>
+          <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>
             {busy
               ? 'Kaydediliyor…'
               : !ileri
@@ -1334,7 +1334,7 @@ function ElleMarkaModel({
   const yazilan = v?.elle ? v : undefined;
   const degis = (make: string, series: string) =>
     set(make.trim() ? { make, ...(series.trim() ? { series } : {}), elle: true } : undefined);
-  const etiket = { fontSize: 14, fontWeight: '800', marginBottom: 6 } as const;
+  const etiket = { fontSize: 13, fontWeight: '500', marginBottom: 6 } as const;
   return (
     <View style={{ gap: 12 }}>
       <View>
@@ -1498,7 +1498,7 @@ function Kriterler({
               marginBottom: 10,
             }}
           >
-            <T style={{ fontSize: 13.5, fontWeight: '800', color: '#11683F' }}>
+            <T style={{ fontSize: 12.5, fontWeight: '500', color: '#11683F' }}>
               Seçiminden bildiklerimiz · tekrar sormuyoruz
             </T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -1514,8 +1514,8 @@ function Kriterler({
                     paddingHorizontal: 10,
                   }}
                 >
-                  <T style={{ fontSize: 12.5, color: colors.muted }}>{x.k}</T>
-                  <T style={{ fontSize: 12.5, fontWeight: '800' }}>{x.v}</T>
+                  <T style={{ fontSize: 12, color: colors.muted }}>{x.k}</T>
+                  <T style={{ fontSize: 12, fontWeight: '500' }}>{x.v}</T>
                 </View>
               ))}
             </View>
@@ -1524,13 +1524,13 @@ function Kriterler({
               onPress={() => setSecici(true)}
               style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}
             >
-              <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}>Araç seçimini değiştir</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Araç seçimini değiştir</T>
             </Pressable>
           </View>
         )
       ) : null}
       {yilHatasi ? (
-        <T style={{ color: '#A3271F', fontWeight: '700', fontSize: 12.5, marginBottom: 8 }}>{yilHatasi}</T>
+        <T style={{ color: '#A3271F', fontWeight: '500', fontSize: 12, marginBottom: 8 }}>{yilHatasi}</T>
       ) : null}
       {sorular.map((f) =>
         kart(
@@ -1544,7 +1544,7 @@ function Kriterler({
               gecildi
             />
             {!f.required && (f.type === 'number' || f.type === 'range') && deger(f) === undefined ? (
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 8 }}>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 8 }}>
                 Boş bırakırsan “Fark etmez” sayılır.
               </T>
             ) : null}
@@ -1640,10 +1640,10 @@ function Onizleme({
       <View style={{ ...kartStil, padding: 0, overflow: 'hidden', borderRadius: radii.kart }}>
         <View style={{ height: 168, backgroundColor: '#DCE3F0' }} />
         <View style={{ padding: 14 }}>
-          <T style={{ fontSize: 16.5, fontWeight: '800', lineHeight: 22 }}>
+          <T style={{ fontSize: 14.5, fontWeight: '600', lineHeight: 19.5 }}>
             {baslik.trim() || taslak.category.name}
           </T>
-          <T style={{ fontSize: 13, color: '#3A4052', marginTop: 4 }}>
+          <T style={{ fontSize: 12.5, color: '#3A4052', marginTop: 4 }}>
             {[
               `${veri.alternatifler.length} alternatif`,
               [konum?.il, konum?.ilce].filter(Boolean).join(', '),
@@ -1671,19 +1671,19 @@ function Onizleme({
               borderTopColor: '#EEF0F5',
             }}
           >
-            <T style={{ fontSize: 13, color: colors.muted }}>{s.k}</T>
-            <T style={{ fontSize: 13.5, fontWeight: '700', textAlign: 'right', flex: 1 }}>{s.v}</T>
+            <T style={{ fontSize: 12.5, color: colors.muted }}>{s.k}</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', textAlign: 'right', flex: 1 }}>{s.v}</T>
           </View>
         ))}
       </View>
       {rules?.legalNotice ? (
         <View style={{ marginTop: 12, backgroundColor: '#FFF6DF', borderRadius: butonOran(12), padding: 12 }}>
-          <T style={{ fontSize: 13, color: '#7A5300', lineHeight: 18 }}>{rules.legalNotice}</T>
+          <T style={{ fontSize: 12.5, color: '#7A5300', lineHeight: 17.5 }}>{rules.legalNotice}</T>
         </View>
       ) : null}
       {duzenle ? null : (
         <>
-          <T style={{ fontSize: 16, fontWeight: '800', marginTop: 20, marginBottom: 8 }}>
+          <T style={{ fontSize: 14, fontWeight: '600', marginTop: 20, marginBottom: 8 }}>
             Öne çıkar (isteğe bağlı)
           </T>
           <View style={{ gap: 8 }}>
@@ -1704,16 +1704,18 @@ function Onizleme({
                 }}
               >
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontSize: 14.5, fontWeight: '800' }}>{b.ad} · 7 gün</T>
-                  <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>{b.aciklama}</T>
+                  <T style={{ fontSize: 13.5, fontWeight: '500' }}>{b.ad} · 7 gün</T>
+                  <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{b.aciklama}</T>
                 </View>
                 {haklar?.galeri ? null : (
-                  <T style={{ fontSize: 13, fontWeight: '700', color: colors.muted }}>₺{fiyatYaz(b.mobil)}</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.muted }}>
+                    ₺{fiyatYaz(b.mobil)}
+                  </T>
                 )}
               </View>
             ))}
           </View>
-          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 8 }}>
+          <T style={{ fontSize: 12, color: colors.muted, marginTop: 8 }}>
             {haklar?.galeri
               ? `Talep ${haklar.galeri} adına yayınlanır. Paketindeki öne çıkarma hakkını yayından sonra Taleplerim'den kullanabilirsin.`
               : 'Öne çıkarmayı talebin yayındayken Hesabım › Haklarım ve ödemeler’den alabilirsin.'}
@@ -1733,7 +1735,7 @@ function Onizleme({
             }}
           >
             <Ikon d="onay" size={20} color="#11683F" />
-            <T style={{ flex: 1, fontSize: 13.5, color: '#11683F', fontWeight: '600', lineHeight: 19 }}>
+            <T style={{ flex: 1, fontSize: 12.5, color: '#11683F', fontWeight: '500', lineHeight: 17.5 }}>
               {haklar.galeri
                 ? `${haklar.galeri} galerisinin ${haklar.talep} talep hakkı var.`
                 : haklar.ucretsizTalep
@@ -1745,7 +1747,7 @@ function Onizleme({
           </View>
         ) : (
           <View style={{ marginTop: 14, backgroundColor: '#FFF6DF', borderRadius: radii.buton, padding: 13 }}>
-            <T style={{ fontSize: 13.5, color: '#7A5300', fontWeight: '600', lineHeight: 19 }}>
+            <T style={{ fontSize: 12.5, color: '#7A5300', fontWeight: '500', lineHeight: 17.5 }}>
               {/* Karar 38: galeri hesabında uygulamada satın alma yönlendirmesi yok */}
               {haklar.galeri
                 ? `${haklar.galeri} galerisinin bu ayki talep hakkı bitti. Talebin taslak olarak saklanıyor.`
@@ -1784,10 +1786,10 @@ function Asistan({ doldur }: { doldur: (metin: string) => Promise<AsistanSonucu>
         marginBottom: 12,
       }}
     >
-      <T style={{ fontSize: 15, fontWeight: '800', color: '#4B2FA6' }}>
+      <T style={{ fontSize: 14, fontWeight: '600', color: '#4B2FA6' }}>
         ✦ Aradığın aracı kendi cümlelerinle yaz
       </T>
-      <T style={{ fontSize: 12.5, color: '#5A6073', marginTop: 3, marginBottom: 8, lineHeight: 17 }}>
+      <T style={{ fontSize: 12, color: '#5A6073', marginTop: 3, marginBottom: 8, lineHeight: 16.5 }}>
         Asistan formu doldurur; adımları kontrol edip talebini sen yayınlarsın.
       </T>
       <TInput
@@ -1803,7 +1805,7 @@ function Asistan({ doldur }: { doldur: (metin: string) => Promise<AsistanSonucu>
           borderColor: '#D5DAE5',
           borderRadius: radii.buton,
           padding: 12,
-          fontSize: 14.5,
+          fontSize: 13.5,
           minHeight: 72,
           textAlignVertical: 'top',
           backgroundColor: '#FFFFFF',
@@ -1828,7 +1830,7 @@ function Asistan({ doldur }: { doldur: (metin: string) => Promise<AsistanSonucu>
           }}
           style={{ paddingVertical: 6, opacity: hazir ? 1 : 0.55 }}
         >
-          <T style={{ fontSize: 13.5, fontWeight: '800', color: '#2450C8' }}>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: '#2450C8' }}>
             {busy ? 'Dolduruluyor…' : '✦ Formu doldur'}
           </T>
         </Pressable>
@@ -1837,10 +1839,10 @@ function Asistan({ doldur }: { doldur: (metin: string) => Promise<AsistanSonucu>
         </T>
       </View>
       {hata ? (
-        <T style={{ marginTop: 6, fontSize: 13, fontWeight: '600', color: '#A3271F' }}>{hata}</T>
+        <T style={{ marginTop: 6, fontSize: 12.5, fontWeight: '500', color: '#A3271F' }}>{hata}</T>
       ) : null}
       {sonuc ? (
-        <T style={{ marginTop: 8, fontSize: 13, lineHeight: 18 }}>
+        <T style={{ marginTop: 8, fontSize: 12.5, lineHeight: 17.5 }}>
           {sonuc.doldurulan.length
             ? `Asistan doldurdu: ${sonuc.doldurulan.map((d) => `${d.alan}: ${d.deger}`).join(' · ')}`
             : 'Metinden bir alan çıkaramadım; marka, model, yıl ya da bütçe yazmayı dene.'}

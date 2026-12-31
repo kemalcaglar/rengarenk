@@ -13,7 +13,7 @@ const girdiStili = () => ({
   backgroundColor: colors.surface,
   paddingHorizontal: 12,
   paddingVertical: 10,
-  fontSize: 14.5,
+  fontSize: 13.5,
 });
 
 /**
@@ -46,7 +46,7 @@ export function EksikAracDugmesi({
       >
         <T
           numberOfLines={1}
-          style={{ fontSize: 13.5, fontWeight: '700', color: colors.link, textDecorationLine: 'underline' }}
+          style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, textDecorationLine: 'underline' }}
         >
           Aradığım araç burada yok
         </T>
@@ -137,10 +137,10 @@ function Pencere({
           />
           {durum === 'tamam' ? (
             <View>
-              <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
                 Bildirimin alındı
               </T>
-              <T style={{ fontSize: 14, color: colors.muted, marginTop: 8, lineHeight: 21 }}>
+              <T style={{ fontSize: 13, color: colors.muted, marginTop: 8, lineHeight: 19.5 }}>
                 Teşekkürler, ekibimiz aracı kataloğa eklemek için inceleyecek.
               </T>
               <Pressable
@@ -154,20 +154,26 @@ function Pencere({
                   alignItems: 'center',
                 }}
               >
-                <T style={{ color: colors.onBlue, fontSize: 15.5, fontWeight: '800' }}>Tamam</T>
+                <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '600' }}>Tamam</T>
               </Pressable>
             </View>
           ) : (
             <ScrollView keyboardShouldPersistTaps="handled">
-              <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+              <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
                 Aradığın araç katalogda yok mu?
               </T>
               <T
-                style={{ fontSize: 13.5, color: colors.muted, marginTop: 4, marginBottom: 6, lineHeight: 19 }}
+                style={{
+                  fontSize: 12.5,
+                  color: colors.muted,
+                  marginTop: 4,
+                  marginBottom: 6,
+                  lineHeight: 17.5,
+                }}
               >
                 Aracın bilgilerini yaz; ekibimiz inceleyip kataloğa ekler.
               </T>
-              <T style={{ fontSize: 13, fontWeight: '700', marginTop: 10 }}>Marka</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 10 }}>Marka</T>
               <TInput
                 accessibilityLabel="Marka"
                 value={marka}
@@ -175,7 +181,7 @@ function Pencere({
                 maxLength={80}
                 style={girdiStili()}
               />
-              <T style={{ fontSize: 13, fontWeight: '700', marginTop: 10 }}>Model</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 10 }}>Model</T>
               <TInput
                 accessibilityLabel="Model"
                 value={model}
@@ -183,7 +189,7 @@ function Pencere({
                 maxLength={80}
                 style={girdiStili()}
               />
-              <T style={{ fontSize: 13, fontWeight: '700', marginTop: 10 }}>Yıl (isteğe bağlı)</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 10 }}>Yıl (isteğe bağlı)</T>
               <TInput
                 accessibilityLabel="Yıl"
                 value={yil}
@@ -193,7 +199,7 @@ function Pencere({
                 placeholder={String(new Date().getFullYear())}
                 style={{ ...girdiStili(), width: 120 }}
               />
-              <T style={{ fontSize: 13, fontWeight: '700', marginTop: 10 }}>
+              <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 10 }}>
                 Motor, paket ya da ek bilgi (isteğe bağlı)
               </T>
               <TInput
@@ -208,7 +214,7 @@ function Pencere({
               {hata ? (
                 <T
                   accessibilityRole="alert"
-                  style={{ marginTop: 8, fontSize: 13, color: '#A3271F', fontWeight: '700' }}
+                  style={{ marginTop: 8, fontSize: 12.5, color: '#A3271F', fontWeight: '500' }}
                 >
                   {hata}
                 </T>
@@ -226,7 +232,7 @@ function Pencere({
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 15, fontWeight: '700' }}>Vazgeç</T>
+                  <T style={{ fontSize: 14, fontWeight: '600' }}>Vazgeç</T>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -241,7 +247,7 @@ function Pencere({
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ fontSize: 15.5, fontWeight: '800', color: colors.onBlue }}>
+                  <T style={{ fontSize: 14.5, fontWeight: '600', color: colors.onBlue }}>
                     {durum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Gönder'}
                   </T>
                 </Pressable>

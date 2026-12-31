@@ -57,7 +57,7 @@ export const girdiStil = {
     return butonOran(12);
   },
   padding: 11,
-  fontSize: 15,
+  fontSize: 14,
   get backgroundColor() {
     return colors.surface;
   },
@@ -144,9 +144,9 @@ export function TutarYaDaYok({
           onChangeText={(s) => onChange(sayiOku(s))}
           placeholder={yok ? yokYazi : placeholder}
           placeholderTextColor={yok ? colors.muted : '#8A90A0'}
-          style={{ flex: 1, paddingVertical: 12, fontSize: 16, fontWeight: '800' }}
+          style={{ flex: 1, paddingVertical: 12, fontSize: 14, fontWeight: '600' }}
         />
-        <T style={{ fontWeight: '700', color: colors.muted }}>TL</T>
+        <T style={{ fontWeight: '600', color: colors.muted }}>TL</T>
       </View>
       <Pressable
         accessibilityRole="checkbox"
@@ -165,7 +165,7 @@ export function TutarYaDaYok({
         }}
       >
         <SecimIsareti on={yok} tur="coklu" />
-        <T style={{ fontSize: 14, fontWeight: '700', color: yok ? colors.link : colors.ink }}>{yokAd}</T>
+        <T style={{ fontSize: 13, fontWeight: '500', color: yok ? colors.link : colors.ink }}>{yokAd}</T>
       </Pressable>
     </View>
   );
@@ -219,7 +219,7 @@ export function Cip({
           }}
         />
       ) : null}
-      <T style={{ fontSize: 13.5, fontWeight: '700' }}>{children}</T>
+      <T style={{ fontSize: 12.5, fontWeight: '500' }}>{children}</T>
     </Pressable>
   );
 }
@@ -287,7 +287,7 @@ export function Secici({
   const secili = secenekler.find((x) => x.key === deger);
   return (
     <View style={{ flex: 1 }}>
-      <T style={{ fontSize: 13, fontWeight: '800', marginBottom: 6 }}>{etiket}</T>
+      <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{etiket}</T>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${etiket}: ${secili?.ad ?? bos}`}
@@ -301,7 +301,7 @@ export function Secici({
           opacity: disabled ? 0.55 : 1,
         }}
       >
-        <T style={{ fontSize: 15, color: secili ? colors.ink : '#8A91A3', flex: 1 }} numberOfLines={1}>
+        <T style={{ fontSize: 14, color: secili ? colors.ink : '#8A91A3', flex: 1 }} numberOfLines={1}>
           {secili?.ad ?? bos}
         </T>
         <T style={{ color: colors.muted }}>▾</T>
@@ -356,8 +356,8 @@ export function Secici({
               >
                 <T
                   style={{
-                    fontSize: 15,
-                    fontWeight: item.key === deger ? '800' : '600',
+                    fontSize: 14,
+                    fontWeight: item.key === deger ? '600' : '500',
                     color: item.key ? colors.ink : colors.muted,
                   }}
                 >
@@ -415,20 +415,17 @@ export function Alan({
   gecildi?: boolean;
 }) {
   const baslik = (
-    <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>
+    <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>
       {f.key === 'km' ? 'En fazla kilometre' : f.label}
       {f.unit && f.type === 'range' ? ` (${f.unit})` : ''}
     </T>
   );
   const alt = hata ? (
-    <T
-      accessibilityRole="alert"
-      style={{ fontSize: 12.5, color: '#A3271F', fontWeight: '700', marginTop: 6 }}
-    >
+    <T accessibilityRole="alert" style={{ fontSize: 12, color: '#A3271F', fontWeight: '500', marginTop: 6 }}>
       {hata}
     </T>
   ) : f.help ? (
-    <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6 }}>{f.help}</T>
+    <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>{f.help}</T>
   ) : null;
   let govde: ReactNode = null;
   if (f.type === 'multiselect' || f.type === 'select') {
@@ -510,7 +507,7 @@ export function Alan({
         {baslik}
         {govde}
         {alt ?? (
-          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6 }}>
+          <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
             Aracı en çok bu tutara almak istiyorsun; satıcılar bu bütçeye uyan araçlarla yazar.
           </T>
         )}
@@ -529,7 +526,7 @@ export function Alan({
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['min', 'max'] as const).map((k) => (
           <View key={k} style={{ flex: 1 }}>
-            <T style={{ fontSize: 12, color: colors.muted, fontWeight: '700' }}>
+            <T style={{ fontSize: 12, color: colors.muted, fontWeight: '500' }}>
               {k === 'min'
                 ? f.key === 'yil'
                   ? 'En eski'
@@ -552,7 +549,7 @@ export function Alan({
   } else if (f.type === 'number' && f.key === 'tramer') {
     return (
       <View>
-        <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>En fazla tramer tutarı</T>
+        <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>En fazla tramer tutarı</T>
         <TutarYaDaYok
           ad="En fazla tramer tutarı"
           value={value as number | undefined}
@@ -623,7 +620,7 @@ export function Alan({
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['from', 'to'] as const).map((k) => (
           <View key={k} style={{ flex: 1 }}>
-            <T style={{ fontSize: 12, color: colors.muted, fontWeight: '700' }}>
+            <T style={{ fontSize: 12, color: colors.muted, fontWeight: '500' }}>
               {k === 'from' ? 'Alış' : 'İade'}
             </T>
             <TInput
@@ -753,7 +750,7 @@ export function BoyaLejanti() {
               backgroundColor: s.renk,
             }}
           />
-          <T style={{ fontSize: 13, fontWeight: '700', color: s.renk }}>{s.ad}</T>
+          <T style={{ fontSize: 12.5, fontWeight: '500', color: s.renk }}>{s.ad}</T>
         </View>
       ))}
     </View>
@@ -802,7 +799,7 @@ export function ParcaSecimi({
       <View style={{ ...kartStil, marginTop: 12, padding: 0 }}>
         {PAINT_PARTS.map((p, i) => (
           <View key={p.key} style={{ padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: '#EEF0F5' }}>
-            <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>{p.ad}</T>
+            <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 6 }}>{p.ad}</T>
             <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
               {PAINT_STATES.map((s) => {
                 const on = (v.parts[p.key] ?? 'orijinal') === s.key;
@@ -824,8 +821,8 @@ export function ParcaSecimi({
                   >
                     <T
                       style={{
-                        fontSize: 12.5,
-                        fontWeight: on ? '800' : '600',
+                        fontSize: 12,
+                        fontWeight: on ? '600' : '500',
                         color: on ? s.yazi : colors.muted,
                       }}
                     >

@@ -84,7 +84,7 @@ export function EidsKimlikKutusu({
       {sonuc ? (
         <T
           style={{
-            fontSize: 13,
+            fontSize: 12.5,
             color: sonuc.ok ? '#11683F' : '#A3271F',
             backgroundColor: sonuc.ok ? '#E7FAF0' : '#FDECEC',
             borderRadius: butonOran(10),
@@ -96,19 +96,19 @@ export function EidsKimlikKutusu({
         </T>
       ) : null}
       {!durum.acik ? (
-        <T style={{ fontSize: 13.5, lineHeight: 20 }}>
+        <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
           e-Devlet doğrulaması henüz açılmadı. Ticaret Bakanlığı bağlantısı tamamlanınca buradan
           doğrulayabileceksin.
         </T>
       ) : durum.gecerli ? (
-        <T style={{ fontSize: 13.5, color: '#11683F', lineHeight: 20 }}>
-          ✓ <T style={{ fontWeight: '800', color: '#11683F' }}>e-Devlet ile doğrulandı</T>
+        <T style={{ fontSize: 12.5, color: '#11683F', lineHeight: 18.5 }}>
+          ✓ <T style={{ fontWeight: '600', color: '#11683F' }}>e-Devlet ile doğrulandı</T>
           {durum.adSoyad ? ` · ${durum.adSoyad}` : ''}
           {durum.bitis ? ` · ${tarih(durum.bitis)} tarihine kadar geçerli` : ''}
         </T>
       ) : (
         <>
-          <T style={{ fontSize: 13.5, lineHeight: 20 }}>
+          <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
             {durum.galeri
               ? 'Araçlarını ilana koymadan önce galerini temsile yetkili kişi (sahip ya da yönetici) e-Devlet ile bir kez doğrulanır. Ticaret Bakanlığı vergi numaranla yetkini kontrol eder; doğrulama bir yıl geçerlidir.'
               : 'Aracını doğrulamadan önce kimliğini e-Devlet ile bir kez doğrularsın. Doğrulama bir yıl geçerlidir; T.C. kimlik numaran bize gelmez.'}
@@ -125,7 +125,7 @@ export function EidsKimlikKutusu({
               opacity: mesgul ? 0.55 : 1,
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800', color: colors.onBlue }}>
+            <T style={{ fontSize: 14, fontWeight: '600', color: colors.onBlue }}>
               {mesgul ? 'e-Devlet açılıyor…' : 'e-Devlet ile doğrula'}
             </T>
           </Pressable>

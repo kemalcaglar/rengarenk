@@ -12,7 +12,7 @@ const YAZI = '#2E3344';
 export function AciklamaGoster({
   metin,
   sabit = false,
-  boyut = 14.5,
+  boyut = 13.5,
   yukseklik = 280,
 }: {
   metin: string;
@@ -33,7 +33,7 @@ export function AciklamaGoster({
           key={i}
           style={{
             color: p.renk ? ACIKLAMA_RENKLERI[p.renk].hex : YAZI,
-            fontWeight: p.kalin || p.boyut === 'baslik' ? '700' : undefined,
+            fontWeight: p.kalin || p.boyut === 'baslik' ? '600' : undefined,
             fontStyle: p.italik ? 'italic' : undefined,
             fontSize: p.boyut ? boyut * ACIKLAMA_BOYUTLARI[p.boyut].oran : boyut,
           }}

@@ -42,7 +42,7 @@ export function SekmeCubugu({ state, emitter, navigateToTab }: BottomTabBarProps
         <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
           <Ikon d={s.ikon} size={23} width={on ? 2.4 : 1.9} color={on ? colors.ink : colors.muted} />
         </View>
-        <T style={{ fontSize: 11, fontWeight: on ? '800' : '600', color: on ? colors.ink : colors.muted }}>
+        <T style={{ fontSize: 11, fontWeight: on ? '600' : '500', color: on ? colors.ink : colors.muted }}>
           {s.ad}
         </T>
       </Pressable>
@@ -88,7 +88,7 @@ export function SekmeCubugu({ state, emitter, navigateToTab }: BottomTabBarProps
         >
           <Ikon d="arti" size={24} width={2.6} />
         </View>
-        <T style={{ fontSize: 11, fontWeight: '700' }}>Talep oluştur</T>
+        <T style={{ fontSize: 11, fontWeight: '500' }}>Talep oluştur</T>
       </Pressable>
       {routes.slice(2).map(sekme)}
     </View>

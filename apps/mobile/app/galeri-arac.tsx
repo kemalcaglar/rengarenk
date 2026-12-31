@@ -62,7 +62,7 @@ const sayi = (s: string) => Number(s.replace(/\D/g, '')) || 0;
 function Etiketli({ ad, children, tam }: { ad: string; children: React.ReactNode; tam?: boolean }) {
   return (
     <View style={{ width: tam ? '100%' : '48.5%' }}>
-      <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 4 }}>{ad}</T>
+      <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted, marginBottom: 4 }}>{ad}</T>
       {children}
     </View>
   );
@@ -247,7 +247,7 @@ export default function GaleriArac() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontSize: 16, fontWeight: '800' }}>
+        <T accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontSize: 14, fontWeight: '600' }}>
           {d ? d.ad : 'Araç ekle'}
         </T>
       </View>
@@ -256,7 +256,7 @@ export default function GaleriArac() {
         contentContainerStyle={{ padding: 12, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
-        <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 13, color: colors.muted }}>
+        <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 12.5, color: colors.muted }}>
           {d && d.durum !== 'DRAFT'
             ? `${d.durumAd}${d.not ? ` · ${d.not}` : ''}`
             : 'Katalogdan seç, plakayı gir, fotoğrafları çek. 3 dakika sürer.'}
@@ -276,7 +276,7 @@ export default function GaleriArac() {
         ) : null}
 
         <View style={kartStil}>
-          <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>1 · Araç</T>
+          <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>1 · Araç</T>
           {plakaSorulur ? (
             <EidsPlakaSorgu
               yol={`${base}/eids-sorgu`}
@@ -337,7 +337,7 @@ export default function GaleriArac() {
             ) : (
               <Etiketli ad="Araç" tam>
                 {katalogVar === null ? (
-                  <T style={{ fontSize: 13, color: colors.muted }}>Yükleniyor…</T>
+                  <T style={{ fontSize: 12.5, color: colors.muted }}>Yükleniyor…</T>
                 ) : (
                   <KatalogSecici
                     kategori={kok}
@@ -396,7 +396,7 @@ export default function GaleriArac() {
         </View>
 
         <View style={kutu}>
-          <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>2 · Plaka, km ve fiyat</T>
+          <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>2 · Plaka, km ve fiyat</T>
           <View style={ikili}>
             <Etiketli ad="Plaka">
               <TInput
@@ -452,7 +452,7 @@ export default function GaleriArac() {
             </T>
           )}
           {d?.eidsBilgi ? (
-            <T style={{ marginTop: 8, fontSize: 12, color: '#11683F', fontWeight: '700' }}>
+            <T style={{ marginTop: 8, fontSize: 12, color: '#11683F', fontWeight: '500' }}>
               EİDS'den yetki doğrulaması yapıldı ·{' '}
               {[d.eidsBilgi.marka, d.eidsBilgi.model, d.eidsBilgi.yil].filter(Boolean).join(' · ')} (marka,
               ticari ad ve model yılı EİDS kaydından gelir, değiştirilemez)
@@ -481,7 +481,7 @@ export default function GaleriArac() {
             >
               {v.fiyatBeyani ? <Ikon d="onay" size={14} width={3} color={colors.surface} /> : null}
             </View>
-            <T style={{ flex: 1, fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
+            <T style={{ flex: 1, fontSize: 12, color: '#3A4052', lineHeight: 17.5 }}>
               Fiyat, aracın sıfır üretici tavsiye fiyatını aşmıyor.
             </T>
           </Pressable>
@@ -491,7 +491,7 @@ export default function GaleriArac() {
                 key={r.key}
                 style={{
                   fontSize: 11.5,
-                  fontWeight: '700',
+                  fontWeight: '500',
                   paddingVertical: 4,
                   paddingHorizontal: 8,
                   borderRadius: radii.etiket,
@@ -513,8 +513,8 @@ export default function GaleriArac() {
             onPress={() => setHasarAcik(!hasarAcik)}
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >
-            <T style={{ fontSize: 14, fontWeight: '800' }}>Boya, değişen ve hasar</T>
-            <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>
+            <T style={{ fontSize: 13, fontWeight: '500' }}>Boya, değişen ve hasar</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>
               {hasarAcik ? 'Kapat' : 'Düzenle'}
             </T>
           </Pressable>
@@ -540,7 +540,7 @@ export default function GaleriArac() {
         </View>
 
         <View style={kutu}>
-          <T style={{ fontSize: 14, fontWeight: '800', marginBottom: 8 }}>3 · Fotoğraf ve ekspertiz</T>
+          <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>3 · Fotoğraf ve ekspertiz</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {(d?.fotolar ?? []).map((f, i) => (
               <Pressable
@@ -586,7 +586,7 @@ export default function GaleriArac() {
                 justifyContent: 'center',
               }}
             >
-              <T style={{ fontSize: 11, fontWeight: '700', color: colors.link, textAlign: 'center' }}>
+              <T style={{ fontSize: 11, fontWeight: '500', color: colors.link, textAlign: 'center' }}>
                 {busy === 'foto' ? 'Yükleniyor…' : '+ Fotoğraf'}
               </T>
             </Pressable>
@@ -606,7 +606,7 @@ export default function GaleriArac() {
               alignItems: 'center',
             }}
           >
-            <T style={{ fontSize: 14, fontWeight: '700' }}>
+            <T style={{ fontSize: 13, fontWeight: '500' }}>
               {d?.ekspertiz ? `Ekspertiz: ${d.ekspertiz.ad}` : 'Ekspertiz raporu ekle (PDF)'}
             </T>
           </Pressable>
@@ -639,7 +639,7 @@ export default function GaleriArac() {
             alignItems: 'center',
           }}
         >
-          <T style={{ fontSize: 15, fontWeight: '700' }}>{yayinda ? 'Kaydet' : 'Taslak'}</T>
+          <T style={{ fontSize: 14, fontWeight: '600' }}>{yayinda ? 'Kaydet' : 'Taslak'}</T>
         </Pressable>
         {yayinda ? null : (
           <Pressable
@@ -675,7 +675,7 @@ export default function GaleriArac() {
               alignItems: 'center',
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800' }}>Kaydet ve yayınla</T>
+            <T style={{ fontSize: 14, fontWeight: '600' }}>Kaydet ve yayınla</T>
           </Pressable>
         )}
       </View>

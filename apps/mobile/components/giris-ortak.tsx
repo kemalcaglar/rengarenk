@@ -7,7 +7,7 @@ import { T, TInput } from './t';
 
 /** Giriş ve üyelik ekranlarının ortak parçaları (Karar 18; görünüm GirisMobil ile aynı) */
 
-export const etiket = { fontSize: 13.5, fontWeight: '700', marginBottom: 6 } as const;
+export const etiket = { fontSize: 12.5, fontWeight: '500', marginBottom: 6 } as const;
 
 export const birincil = (aktif = true) =>
   ({
@@ -22,7 +22,7 @@ export const kutu = {
   borderColor: '#D5DAE5',
   borderRadius: butonOran(12),
   padding: 13,
-  fontSize: 15,
+  fontSize: 14,
 } as const;
 
 export function Hata({ children }: { children: ReactNode }) {
@@ -30,7 +30,7 @@ export function Hata({ children }: { children: ReactNode }) {
   return (
     <T
       accessibilityRole="alert"
-      style={{ marginTop: 10, fontSize: 13.5, fontWeight: '700', color: '#A11B1B' }}
+      style={{ marginTop: 10, fontSize: 12.5, fontWeight: '500', color: '#A11B1B' }}
     >
       {children}
     </T>
@@ -63,7 +63,7 @@ export function Ayrac() {
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 18 }}
     >
       <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
-      <T style={{ fontSize: 13, fontWeight: '700', color: colors.muted }}>ya da</T>
+      <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.muted }}>ya da</T>
       <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
     </View>
   );
@@ -114,7 +114,7 @@ export function GoogleDugmesi({
           d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"
         />
       </Svg>
-      <T style={{ fontSize: 15.5, fontWeight: '700', color: '#1F1F1F' }}>{yazi}</T>
+      <T style={{ fontSize: 14.5, fontWeight: '600', color: '#1F1F1F' }}>{yazi}</T>
     </Pressable>
   );
 }

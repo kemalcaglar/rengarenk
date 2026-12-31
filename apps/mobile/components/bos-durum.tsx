@@ -17,8 +17,8 @@ export function BosDurum({ baslik, metin }: { baslik: string; metin: string }) {
         padding: 18,
       }}
     >
-      <T style={{ fontSize: 15.5, fontWeight: '800' }}>{baslik}</T>
-      <T style={{ fontSize: 13.5, color: colors.muted, marginTop: 4, lineHeight: 19 }}>{metin}</T>
+      <T style={{ fontSize: 14.5, fontWeight: '600' }}>{baslik}</T>
+      <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 17.5 }}>{metin}</T>
     </View>
   );
 }

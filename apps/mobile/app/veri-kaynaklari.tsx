@@ -74,7 +74,7 @@ export default function VeriKaynaklari() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
           Veri kaynakları
         </T>
       </View>
@@ -82,7 +82,7 @@ export default function VeriKaynaklari() {
         style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 12, paddingBottom: 24 }}
       >
-        <T style={{ color: colors.muted, marginHorizontal: 4, fontSize: 13.5 }}>
+        <T style={{ color: colors.muted, marginHorizontal: 4, fontSize: 12.5 }}>
           Araç kataloğu Rengarenksite tarafından derlenir. Aşağıda uygulamada kullandığımız açık verilerin
           kaynakları ve lisansları yer alır. Kasko değerleri saklanmaz ve gösterilmez.
         </T>
@@ -104,11 +104,11 @@ export default function VeriKaynaklari() {
                 <T
                   accessibilityRole={s.url ? 'link' : 'text'}
                   onPress={s.url ? () => Linking.openURL(s.url as string) : undefined}
-                  style={{ fontSize: 16, fontWeight: '800', color: s.url ? colors.link : colors.ink }}
+                  style={{ fontSize: 14, fontWeight: '600', color: s.url ? colors.link : colors.ink }}
                 >
                   {s.attribution ?? s.name}
                 </T>
-                <T style={{ color: colors.muted, marginTop: 4, fontSize: 13 }}>
+                <T style={{ color: colors.muted, marginTop: 4, fontSize: 12.5 }}>
                   {s.name} · Lisans: {s.license}
                 </T>
                 {s.notice ? (
@@ -119,12 +119,12 @@ export default function VeriKaynaklari() {
                       onPress={() => setOpen(open === s.key ? null : s.key)}
                       style={{ marginTop: 10 }}
                     >
-                      <T style={{ fontWeight: '700', color: colors.ink }}>
+                      <T style={{ fontWeight: '600', color: colors.ink }}>
                         {open === s.key ? 'Atıf metnini gizle' : 'Kaynağın atıf metni'}
                       </T>
                     </Pressable>
                     {open === s.key ? (
-                      <T style={{ fontSize: 12.5, lineHeight: 19, color: '#3A4052', marginTop: 6 }}>
+                      <T style={{ fontSize: 12, lineHeight: 18, color: '#3A4052', marginTop: 6 }}>
                         {noticeLines(s.notice).join('\n')}
                       </T>
                     ) : null}

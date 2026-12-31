@@ -188,7 +188,7 @@ export default function Favoriler() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
           Favoriler ve aramalar
         </T>
       </View>
@@ -198,7 +198,7 @@ export default function Favoriler() {
       >
         {durum !== 'uye' ? (
           <View style={{ ...kart, borderRadius: kartOran(16), padding: 16 }}>
-            <T style={{ fontSize: 14, color: colors.muted }}>Favorilerini görmek için giriş yap.</T>
+            <T style={{ fontSize: 13, color: colors.muted }}>Favorilerini görmek için giriş yap.</T>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/giris')}
@@ -210,7 +210,7 @@ export default function Favoriler() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ color: colors.onBlue, fontWeight: '800' }}>Giriş yap</T>
+              <T style={{ color: colors.onBlue, fontWeight: '600' }}>Giriş yap</T>
             </Pressable>
           </View>
         ) : (
@@ -248,7 +248,7 @@ export default function Favoriler() {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 13.5, fontWeight: '800' }}>{ad}</T>
+                    <T style={{ fontSize: 12.5, fontWeight: '500' }}>{ad}</T>
                   </Pressable>
                 );
               })}
@@ -273,7 +273,7 @@ export default function Favoriler() {
                       }}
                     >
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                        <T style={{ flex: 1, fontSize: 14.5, fontWeight: '800', lineHeight: 20 }}>
+                        <T style={{ flex: 1, fontSize: 13.5, fontWeight: '500', lineHeight: 18.5 }}>
                           {f.baslik}
                         </T>
                         <Pressable
@@ -282,7 +282,7 @@ export default function Favoriler() {
                           hitSlop={10}
                           onPress={() => kaldir(f)}
                         >
-                          <T style={{ color: colors.pink, fontSize: 18 }}>♥</T>
+                          <T style={{ color: colors.pink, fontSize: 16 }}>♥</T>
                         </Pressable>
                       </View>
                       <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>
@@ -298,16 +298,16 @@ export default function Favoriler() {
                           gap: 8,
                         }}
                       >
-                        <T style={{ fontSize: 14, fontWeight: '800', color: colors.link }}>
+                        <T style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>
                           {butceMetni(f, butceAraligi)}
                         </T>
-                        <T style={{ fontSize: 12.5, fontWeight: '700', color: renk }}>{dm}</T>
+                        <T style={{ fontSize: 12, fontWeight: '500', color: renk }}>{dm}</T>
                       </View>
                     </Pressable>
                   );
                 })}
                 {favoriler && favoriler.length === 0 ? (
-                  <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 13.5, color: colors.muted }}>
+                  <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 12.5, color: colors.muted }}>
                     Favori talebin yok. Talep sayfalarındaki kalp simgesiyle ekleyebilirsin.
                   </T>
                 ) : null}
@@ -349,18 +349,18 @@ export default function Favoriler() {
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                        <T style={{ flex: 1, fontSize: 14.5, fontWeight: '800', lineHeight: 20 }}>{a.ad}</T>
+                        <T style={{ flex: 1, fontSize: 13.5, fontWeight: '500', lineHeight: 18.5 }}>{a.ad}</T>
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel="Favorilerden çıkar"
                           hitSlop={10}
                           onPress={() => aracKaldir(a)}
                         >
-                          <T style={{ color: colors.pink, fontSize: 18 }}>♥</T>
+                          <T style={{ color: colors.pink, fontSize: 16 }}>♥</T>
                         </Pressable>
                       </View>
                       <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>{a.ozellik}</T>
-                      <T style={{ fontSize: 13.5, fontWeight: '800', color: colors.link, marginTop: 6 }}>
+                      <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, marginTop: 6 }}>
                         {a.satista && a.fiyat !== null
                           ? `${new Intl.NumberFormat('tr-TR').format(a.fiyat)} TL`
                           : 'Satışta değil'}
@@ -369,7 +369,7 @@ export default function Favoriler() {
                   </Pressable>
                 ))}
                 {araclar && araclar.length === 0 ? (
-                  <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 13.5, color: colors.muted }}>
+                  <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 12.5, color: colors.muted }}>
                     Favori aracın yok. Galeri araç sayfalarındaki kalp simgesiyle ekleyebilirsin.
                   </T>
                 ) : null}
@@ -394,7 +394,7 @@ export default function Favoriler() {
                       }}
                     >
                       <View style={{ flex: 1, minWidth: 0 }}>
-                        <T style={{ fontSize: 14.5, fontWeight: '800' }}>{a.ad}</T>
+                        <T style={{ fontSize: 13.5, fontWeight: '500' }}>{a.ad}</T>
                         <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                           {a.kriterler.join(' · ')}
                         </T>
@@ -408,7 +408,7 @@ export default function Favoriler() {
                             paddingHorizontal: 9,
                           }}
                         >
-                          <T style={{ fontSize: 11.5, fontWeight: '800', color: colors.link }}>
+                          <T style={{ fontSize: 11.5, fontWeight: '500', color: colors.link }}>
                             {a.yeni} yeni
                           </T>
                         </View>
@@ -423,12 +423,12 @@ export default function Favoriler() {
                           paddingHorizontal: 14,
                         }}
                       >
-                        <T style={{ fontSize: 12.5, color: colors.muted }}>
+                        <T style={{ fontSize: 12, color: colors.muted }}>
                           {a.toplam === null
                             ? 'Arama şu an yanıt vermiyor'
                             : `Şu an ${a.toplam} aktif talep uyuyor`}
                         </T>
-                        <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.muted, marginTop: 10 }}>
+                        <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted, marginTop: 10 }}>
                           Bildirim
                         </T>
                         <View
@@ -458,19 +458,19 @@ export default function Favoriler() {
                                   backgroundColor: on ? colors.surface : 'transparent',
                                 }}
                               >
-                                <T style={{ fontSize: 13, fontWeight: on ? '800' : '600' }}>{b.ad}</T>
+                                <T style={{ fontSize: 12.5, fontWeight: on ? '600' : '500' }}>{b.ad}</T>
                               </Pressable>
                             );
                           })}
                         </View>
                         <View style={{ flexDirection: 'row', gap: 18, marginTop: 12 }}>
                           <Pressable accessibilityRole="link" onPress={() => gor(a)} hitSlop={6}>
-                            <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.link }}>
+                            <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>
                               Talepleri gör
                             </T>
                           </Pressable>
                           <Pressable accessibilityRole="button" onPress={() => sil(a)} hitSlop={6}>
-                            <T style={{ fontSize: 13.5, fontWeight: '700', color: '#A3271F' }}>Sil</T>
+                            <T style={{ fontSize: 12.5, fontWeight: '500', color: '#A3271F' }}>Sil</T>
                           </Pressable>
                         </View>
                       </View>
@@ -478,7 +478,7 @@ export default function Favoriler() {
                   </View>
                 ))}
                 {aramalar && aramalar.length === 0 ? (
-                  <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 13.5, color: colors.muted }}>
+                  <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 12.5, color: colors.muted }}>
                     Kayıtlı araman yok. Talep listesinde “Aramayı kaydet”e bas.
                   </T>
                 ) : null}

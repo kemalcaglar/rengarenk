@@ -287,8 +287,8 @@ export function KatalogSecici({
               paddingHorizontal: 11,
             }}
           >
-            <T style={{ fontSize: 10.5, fontWeight: '700', color: colors.muted }}>Araç</T>
-            <T style={{ fontSize: 13, fontWeight: '800' }}>{kilitli}</T>
+            <T style={{ fontSize: 10.5, fontWeight: '500', color: colors.muted }}>Araç</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500' }}>{kilitli}</T>
           </View>
         ) : null}
         {sutunlar.map((k) => {
@@ -315,15 +315,15 @@ export function KatalogSecici({
                 paddingHorizontal: 11,
               }}
             >
-              <T style={{ fontSize: 10.5, fontWeight: '700', color: colors.muted }}>
+              <T style={{ fontSize: 10.5, fontWeight: '500', color: colors.muted }}>
                 {katalogSutunAdi(kategori, k)}
               </T>
               <T
                 numberOfLines={1}
                 style={{
-                  fontSize: 13,
+                  fontSize: 12.5,
                   maxWidth: 140,
-                  fontWeight: deger ? '800' : simdi ? '700' : '500',
+                  fontWeight: deger ? '500' : simdi ? '500' : '500',
                   color: deger || simdi ? colors.ink : colors.muted,
                 }}
               >
@@ -349,7 +349,7 @@ export function KatalogSecici({
         >
           <View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <T style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>
+              <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted }}>
                 Soru {sira + 1} / {sutunlar.length}
               </T>
               <View
@@ -360,13 +360,13 @@ export function KatalogSecici({
                   paddingHorizontal: 8,
                 }}
               >
-                <T style={{ fontSize: 11.5, fontWeight: '700' }}>{zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}</T>
+                <T style={{ fontSize: 11.5, fontWeight: '500' }}>{zorunlu ? 'Zorunlu' : 'İsteğe bağlı'}</T>
               </View>
             </View>
-            <T style={{ fontSize: 19, fontWeight: '800', marginTop: 6 }}>
+            <T style={{ fontSize: 16.5, fontWeight: '700', marginTop: 6 }}>
               {katalogSorusu(kategori, aktif).soru}
             </T>
-            <T style={{ fontSize: 13.5, color: colors.muted, marginTop: 3, lineHeight: 19 }}>
+            <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3, lineHeight: 17.5 }}>
               {aktif === 'yil' && tekYil
                 ? 'Aracın model yılını seç.'
                 : aktif === 'yil' && aralik
@@ -388,7 +388,7 @@ export function KatalogSecici({
                 borderColor: '#D5DAE5',
                 borderRadius: butonOran(12),
                 padding: 12,
-                fontSize: 15,
+                fontSize: 14,
                 backgroundColor: colors.surface,
               }}
             />
@@ -396,16 +396,16 @@ export function KatalogSecici({
           {d?.yukleniyor && !d.secenekler.length ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
               <ActivityIndicator size="small" color={colors.blue} />
-              <T style={{ fontSize: 13, color: colors.muted }}>Yükleniyor…</T>
+              <T style={{ fontSize: 12.5, color: colors.muted }}>Yükleniyor…</T>
             </View>
           ) : null}
           {d?.hata ? (
-            <T accessibilityRole="alert" style={{ fontSize: 13, color: '#A3271F', fontWeight: '700' }}>
+            <T accessibilityRole="alert" style={{ fontSize: 12.5, color: '#A3271F', fontWeight: '500' }}>
               {d.hata}
             </T>
           ) : null}
           {d && !d.yukleniyor && !d.hata && d.secenekler.length === 0 ? (
-            <T style={{ fontSize: 13, color: colors.muted }}>
+            <T style={{ fontSize: 12.5, color: colors.muted }}>
               Bu seçimde kayıt yok. “Fark etmez” diyerek geç.
             </T>
           ) : null}
@@ -430,8 +430,8 @@ export function KatalogSecici({
                 >
                   <T
                     style={{
-                      fontSize: 14.5,
-                      fontWeight: on ? '800' : '600',
+                      fontSize: 13.5,
+                      fontWeight: on ? '600' : '500',
                       textAlign: sutunSayisi === 1 ? 'left' : 'center',
                     }}
                   >
@@ -456,7 +456,7 @@ export function KatalogSecici({
                   paddingHorizontal: 14,
                 }}
               >
-                <T style={{ fontSize: 14, fontWeight: '700' }}>← Önceki</T>
+                <T style={{ fontSize: 13, fontWeight: '500' }}>← Önceki</T>
               </Pressable>
             ) : null}
             {zorunlu ? null : (
@@ -477,7 +477,7 @@ export function KatalogSecici({
                   paddingHorizontal: 14,
                 }}
               >
-                <T style={{ fontSize: 15, fontWeight: '700' }}>Fark etmez</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>Fark etmez</T>
               </Pressable>
             )}
             {aktif === 'yil' && !tekYil ? (
@@ -497,7 +497,7 @@ export function KatalogSecici({
                   paddingHorizontal: 14,
                 }}
               >
-                <T numberOfLines={1} style={{ fontSize: 15, fontWeight: '700' }}>
+                <T numberOfLines={1} style={{ fontSize: 14, fontWeight: '600' }}>
                   {aralik ? 'Tek yıl seçeceğim' : 'Yıl aralığı seç'}
                 </T>
               </Pressable>
@@ -515,9 +515,9 @@ export function KatalogSecici({
             gap: 4,
           }}
         >
-          <T style={{ fontSize: 17, fontWeight: '800' }}>Araç seçimi tamam</T>
-          <T style={{ fontSize: 14, color: colors.inkSoft, lineHeight: 20 }}>{yol.join(' · ')}</T>
-          <T style={{ fontSize: 13, color: colors.inkSoft }}>Değiştirmek için yukarıdaki kutulara dokun.</T>
+          <T style={{ fontSize: 15, fontWeight: '600' }}>Araç seçimi tamam</T>
+          <T style={{ fontSize: 13, color: colors.inkSoft, lineHeight: 18.5 }}>{yol.join(' · ')}</T>
+          <T style={{ fontSize: 12.5, color: colors.inkSoft }}>Değiştirmek için yukarıdaki kutulara dokun.</T>
         </View>
       )}
 
@@ -532,8 +532,8 @@ export function KatalogSecici({
             padding: 12,
           }}
         >
-          <T style={{ flex: 1, fontSize: 13.5, lineHeight: 19 }}>
-            <T style={{ fontWeight: '800' }}>Bu kadarı yeterli.</T> İstersen kalanları geç.
+          <T style={{ flex: 1, fontSize: 12.5, lineHeight: 17.5 }}>
+            <T style={{ fontWeight: '600' }}>Bu kadarı yeterli.</T> İstersen kalanları geç.
           </T>
           <Pressable
             accessibilityRole="button"
@@ -548,7 +548,7 @@ export function KatalogSecici({
               paddingHorizontal: 12,
             }}
           >
-            <T style={{ fontSize: 13.5, fontWeight: '700' }}>Kalanları geç</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500' }}>Kalanları geç</T>
           </Pressable>
         </View>
       ) : null}

@@ -164,7 +164,7 @@ export default function AracEkrani() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T numberOfLines={1} accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '800' }}>
+        <T numberOfLines={1} accessibilityRole="header" style={{ flex: 1, fontSize: 14, fontWeight: '600' }}>
           {arac?.galeri.ad ?? 'Araç'}
         </T>
         {arac ? (
@@ -175,7 +175,7 @@ export default function AracEkrani() {
             onPress={favori}
             style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
-            <T style={{ fontSize: 22, color: fav ? colors.pink : '#2450C8' }}>{fav ? '♥' : '♡'}</T>
+            <T style={{ fontSize: 18, color: fav ? colors.pink : '#2450C8' }}>{fav ? '♥' : '♡'}</T>
           </Pressable>
         ) : null}
       </View>
@@ -212,7 +212,7 @@ export default function AracEkrani() {
                   right: 12,
                   top: 12,
                   fontSize: 12,
-                  fontWeight: '800',
+                  fontWeight: '500',
                   paddingVertical: 4,
                   paddingHorizontal: 10,
                   borderRadius: radii.etiket,
@@ -248,17 +248,17 @@ export default function AracEkrani() {
                 paddingHorizontal: 16,
               }}
             >
-              <T style={{ fontSize: 19, fontWeight: '800', lineHeight: 25 }}>{arac.ad}</T>
-              <T style={{ marginTop: 4, fontSize: 13, color: colors.muted }}>
+              <T style={{ fontSize: 16.5, fontWeight: '700', lineHeight: 21.5 }}>{arac.ad}</T>
+              <T style={{ marginTop: 4, fontSize: 12.5, color: colors.muted }}>
                 {arac.baslik.split(' · ').slice(1).join(' · ')} · Portföy no {arac.no}
               </T>
-              <T style={{ marginTop: 10, fontSize: 22, fontWeight: '800', color: colors.link }}>
+              <T style={{ marginTop: 10, fontSize: 18, fontWeight: '700', color: colors.link }}>
                 {new Intl.NumberFormat('tr-TR').format(arac.fiyat)} TL
               </T>
               <T
                 accessibilityRole="link"
                 onPress={() => router.push(`/galeri/${arac.galeri.slug}`)}
-                style={{ marginTop: 8, fontSize: 13, fontWeight: '700', color: colors.link }}
+                style={{ marginTop: 8, fontSize: 12.5, fontWeight: '500', color: colors.link }}
               >
                 {arac.galeri.ad}
                 {arac.temsilci ? ` · Satış temsilcisi ${arac.temsilci}` : ''}
@@ -271,8 +271,8 @@ export default function AracEkrani() {
                   paddingTop: 14,
                   paddingHorizontal: 14,
                   paddingBottom: 6,
-                  fontSize: 15,
-                  fontWeight: '800',
+                  fontSize: 14,
+                  fontWeight: '600',
                 }}
               >
                 Araç bilgileri
@@ -290,14 +290,14 @@ export default function AracEkrani() {
                     }}
                   >
                     <T style={{ fontSize: 11.5, color: colors.muted }}>{k}</T>
-                    <T style={{ marginTop: 2, fontSize: 13.5, fontWeight: '700' }}>{v}</T>
+                    <T style={{ marginTop: 2, fontSize: 12.5, fontWeight: '500' }}>{v}</T>
                   </View>
                 ))}
               </View>
             </View>
 
             <View style={{ ...kart, marginTop: 10, marginHorizontal: 12, padding: 14 }}>
-              <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 8 }}>Boya, değişen ve hasar</T>
+              <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>Boya, değişen ve hasar</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
                 {arac.hasar.durumlar.map((d) => (
                   <View
@@ -312,13 +312,13 @@ export default function AracEkrani() {
                         backgroundColor: PAINT_STATES.find((s) => s.key === d.key)?.renk,
                       }}
                     />
-                    <T style={{ fontSize: 12.5, fontWeight: '700' }}>
+                    <T style={{ fontSize: 12, fontWeight: '500' }}>
                       {DURUM_AD[d.key]} · {d.sayi || 'yok'}
                     </T>
                   </View>
                 ))}
               </View>
-              <T style={{ marginTop: 10, fontSize: 12.5, color: '#3A4052', lineHeight: 18 }}>
+              <T style={{ marginTop: 10, fontSize: 12, color: '#3A4052', lineHeight: 17.5 }}>
                 {[
                   ...ozel.map((p) => `${p.ad} ${DURUM_AD[p.durum]?.toLocaleLowerCase('tr-TR')}`),
                   ...arac.hasar.satirlar
@@ -341,10 +341,10 @@ export default function AracEkrani() {
                     borderRadius: butonOran(12),
                   }}
                 >
-                  <T style={{ fontSize: 13, fontWeight: '700' }}>
+                  <T style={{ fontSize: 12.5, fontWeight: '500' }}>
                     Ekspertiz raporu · {tarih(arac.ekspertiz.tarih)}
                   </T>
-                  <T style={{ fontSize: 13, fontWeight: '700', color: colors.link }}>PDF’i aç</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>PDF’i aç</T>
                 </Pressable>
               ) : null}
               <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted, lineHeight: 17 }}>
@@ -354,13 +354,13 @@ export default function AracEkrani() {
 
             {arac.digerIlanlar?.length ? (
               <View style={{ ...kart, marginTop: 10, marginHorizontal: 12, padding: 14 }}>
-                <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 6 }}>Bu aracın diğer ilanları</T>
+                <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Bu aracın diğer ilanları</T>
                 {arac.digerIlanlar.map((d) => (
                   <T
                     key={d.no}
                     accessibilityRole="link"
                     onPress={() => router.push(`/arac/${d.no}`)}
-                    style={{ paddingVertical: 6, fontSize: 13, fontWeight: '700', color: colors.link }}
+                    style={{ paddingVertical: 6, fontSize: 12.5, fontWeight: '500', color: colors.link }}
                   >
                     {d.galeri ?? 'Galeri'} · {new Intl.NumberFormat('tr-TR').format(d.fiyat)} TL
                   </T>
@@ -370,15 +370,15 @@ export default function AracEkrani() {
 
             {arac.aciklama ? (
               <View style={{ ...kart, marginTop: 10, marginHorizontal: 12, padding: 14 }}>
-                <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 6 }}>Galerinin açıklaması</T>
-                <T style={{ fontSize: 13, color: '#3A4052', lineHeight: 20 }}>{arac.aciklama}</T>
+                <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Galerinin açıklaması</T>
+                <T style={{ fontSize: 12.5, color: '#3A4052', lineHeight: 19 }}>{arac.aciklama}</T>
               </View>
             ) : null}
 
             <View style={{ ...kart, marginTop: 10, marginHorizontal: 12, padding: 14 }}>
-              <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 8 }}>Doğrulamalar</T>
+              <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>Doğrulamalar</T>
               {arac.dogrulamalar.map((d) => (
-                <T key={d} style={{ marginBottom: 6, fontSize: 12.5, color: '#11683F', lineHeight: 18 }}>
+                <T key={d} style={{ marginBottom: 6, fontSize: 12, color: '#11683F', lineHeight: 17.5 }}>
                   ✓ {d}
                 </T>
               ))}
@@ -407,8 +407,8 @@ export default function AracEkrani() {
               style={{
                 marginTop: 12,
                 marginHorizontal: 16,
-                fontSize: 13.5,
-                fontWeight: '700',
+                fontSize: 12.5,
+                fontWeight: '500',
                 color: '#A3271F',
                 paddingVertical: 6,
               }}
@@ -444,7 +444,7 @@ export default function AracEkrani() {
               alignItems: 'center',
             }}
           >
-            <T style={{ fontSize: 14.5, fontWeight: '700' }}>WhatsApp</T>
+            <T style={{ fontSize: 13.5, fontWeight: '500' }}>WhatsApp</T>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -458,7 +458,7 @@ export default function AracEkrani() {
               alignItems: 'center',
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800' }}>Bu araç için mesaj gönder</T>
+            <T style={{ fontSize: 14, fontWeight: '600' }}>Bu araç için mesaj gönder</T>
           </Pressable>
         </View>
       ) : null}
@@ -480,10 +480,10 @@ export default function AracEkrani() {
               paddingBottom: 26,
             }}
           >
-            <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
               Galeriye mesaj
             </T>
-            <T style={{ fontSize: 13, color: colors.muted, marginTop: 2 }}>
+            <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
               {arac ? `${arac.ad} · ${arac.galeri.ad}` : ''}
             </T>
             <TextInput
@@ -501,7 +501,7 @@ export default function AracEkrani() {
                 borderColor: '#D5DAE5',
                 borderRadius: radii.buton,
                 padding: 12,
-                fontSize: 14.5,
+                fontSize: 13.5,
                 textAlignVertical: 'top',
                 fontFamily: 'PlusJakartaSans_400Regular',
                 color: colors.ink,
@@ -511,7 +511,7 @@ export default function AracEkrani() {
               Sohbet bu aracın kartıyla başlar. Yalnızca metin. Kapora istemeyin ve vermeyin.
             </T>
             {hata ? (
-              <T accessibilityRole="alert" style={{ fontSize: 13, color: '#A3271F', marginTop: 6 }}>
+              <T accessibilityRole="alert" style={{ fontSize: 12.5, color: '#A3271F', marginTop: 6 }}>
                 {hata}
               </T>
             ) : null}
@@ -528,7 +528,7 @@ export default function AracEkrani() {
                 opacity: mesgul || !metin.trim() ? 0.55 : 1,
               }}
             >
-              <T style={{ fontSize: 15, fontWeight: '800' }}>{mesgul ? 'Gönderiliyor…' : 'Gönder'}</T>
+              <T style={{ fontSize: 14, fontWeight: '600' }}>{mesgul ? 'Gönderiliyor…' : 'Gönder'}</T>
             </Pressable>
           </View>
         </KeyboardAvoidingView>

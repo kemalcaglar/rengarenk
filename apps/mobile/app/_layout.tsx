@@ -46,7 +46,7 @@ export default function RootLayout() {
         <SafeAreaView edges={['top']} style={{ backgroundColor: '#FFF6DF' }}>
           <T
             accessibilityRole="alert"
-            style={{ color: '#7A5300', fontWeight: '700', textAlign: 'center', padding: 10 }}
+            style={{ color: '#7A5300', fontWeight: '600', textAlign: 'center', padding: 10 }}
           >
             {durum.duyuru}
           </T>
@@ -62,7 +62,7 @@ export default function RootLayout() {
             backgroundColor: colors.background,
           }}
         >
-          <T style={{ fontSize: 22, fontWeight: '800' }}>Kısa bir bakımdayız</T>
+          <T style={{ fontSize: 18, fontWeight: '700' }}>Kısa bir bakımdayız</T>
           <T style={{ color: colors.muted, marginTop: 8, textAlign: 'center' }}>{durum.duyuru}</T>
         </View>
       ) : (

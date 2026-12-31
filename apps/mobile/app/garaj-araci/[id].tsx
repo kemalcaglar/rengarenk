@@ -88,7 +88,7 @@ const kart = {
 
 function Baslik({ yazi }: { yazi: string }) {
   return (
-    <T accessibilityRole="header" style={{ fontSize: 15, fontWeight: '800', marginBottom: 10 }}>
+    <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600', marginBottom: 10 }}>
       {yazi}
     </T>
   );
@@ -141,7 +141,7 @@ export default function GarajAraciEkrani() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T numberOfLines={1} accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '800' }}>
+        <T numberOfLines={1} accessibilityRole="header" style={{ flex: 1, fontSize: 14, fontWeight: '600' }}>
           {a?.kisaAd ?? 'Garaj aracı'}
         </T>
       </View>
@@ -151,14 +151,14 @@ export default function GarajAraciEkrani() {
       >
         {yok ? (
           <View style={{ ...kart, marginTop: 16, alignItems: 'center', padding: 20 }}>
-            <T style={{ fontSize: 17, fontWeight: '800' }}>Araç bulunamadı</T>
-            <T style={{ marginTop: 6, fontSize: 13, color: colors.muted, textAlign: 'center' }}>
+            <T style={{ fontSize: 15, fontWeight: '600' }}>Araç bulunamadı</T>
+            <T style={{ marginTop: 6, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
               Bu araç garajdan çıkarılmış ya da sana gösterilemiyor.
             </T>
             <T
               accessibilityRole="link"
               onPress={geri}
-              style={{ marginTop: 12, fontSize: 14, fontWeight: '700', color: colors.link }}
+              style={{ marginTop: 12, fontSize: 13, fontWeight: '500', color: colors.link }}
             >
               Geri dön
             </T>
@@ -230,7 +230,7 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
           }}
         >
           <AracCizim g={140} />
-          <T style={{ marginTop: 12, fontSize: 12.5, color: colors.muted }}>Fotoğraf eklenmemiş</T>
+          <T style={{ marginTop: 12, fontSize: 12, color: colors.muted }}>Fotoğraf eklenmemiş</T>
         </View>
       )}
 
@@ -250,7 +250,7 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
               ? 'Bireysel satıcının garajından sana iletilen araç'
               : 'Talep sahibinin takasa verdiği araç'}
         </T>
-        <T style={{ marginTop: 4, fontSize: 19, fontWeight: '800', lineHeight: 25 }}>{a.ad}</T>
+        <T style={{ marginTop: 4, fontSize: 16.5, fontWeight: '700', lineHeight: 21.5 }}>{a.ad}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
           {a.dogrulandi ? <Etiket bg="#E7FAF0" renk="#11683F" yazi="✓ e-Devlet ile doğrulandı" /> : null}
           {a.rol === 'sahip' && a.dogrulama && a.dogrulama !== 'DOGRULANDI' && a.dogrulamaAd ? (
@@ -268,8 +268,8 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
             <T
               key={c}
               style={{
-                fontSize: 12.5,
-                fontWeight: '700',
+                fontSize: 12,
+                fontWeight: '500',
                 paddingVertical: 4,
                 paddingHorizontal: 10,
                 borderRadius: radii.etiket,
@@ -284,7 +284,7 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
         </View>
         {a.fiyat ? (
           <View style={{ marginTop: 12 }}>
-            <T style={{ fontSize: 22, fontWeight: '800', color: colors.link }}>{binlik(a.fiyat)} TL</T>
+            <T style={{ fontSize: 18, fontWeight: '700', color: colors.link }}>{binlik(a.fiyat)} TL</T>
             <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
               {a.rol === 'sahip' ? 'Beklenen fiyatın · yalnızca sen görürsün' : 'Satıcının beklediği fiyat'}
             </T>
@@ -303,7 +303,7 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
 
       <View style={{ ...kart, padding: 0, overflow: 'hidden' }}>
         <T
-          style={{ paddingTop: 14, paddingHorizontal: 14, paddingBottom: 6, fontSize: 15, fontWeight: '800' }}
+          style={{ paddingTop: 14, paddingHorizontal: 14, paddingBottom: 6, fontSize: 14, fontWeight: '600' }}
         >
           Araç bilgileri
         </T>
@@ -320,7 +320,7 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
               }}
             >
               <T style={{ fontSize: 11.5, color: colors.muted }}>{k}</T>
-              <T style={{ marginTop: 2, fontSize: 13.5, fontWeight: '700' }}>{v}</T>
+              <T style={{ marginTop: 2, fontSize: 12.5, fontWeight: '500' }}>{v}</T>
             </View>
           ))}
         </View>
@@ -349,15 +349,15 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
                 <View
                   style={{ width: 12, height: 12, borderRadius: butonOran(4), backgroundColor: d.renk }}
                 />
-                <T style={{ fontSize: 12.5, fontWeight: '700' }}>
+                <T style={{ fontSize: 12, fontWeight: '500' }}>
                   {DURUM_AD[d.key]} · {d.sayi ? `${d.sayi} parça` : 'yok'}
                 </T>
               </View>
             ))}
             {PAINT_PARTS.filter((p) => parcalar[p.key] && parcalar[p.key] !== 'orijinal').map((p) => (
               <View key={p.key} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
-                <T style={{ fontSize: 12.5, color: '#3A4052', flexShrink: 1 }}>{p.ad}</T>
-                <T style={{ fontSize: 12.5, fontWeight: '700' }}>{DURUM_AD[parcalar[p.key] as string]}</T>
+                <T style={{ fontSize: 12, color: '#3A4052', flexShrink: 1 }}>{p.ad}</T>
+                <T style={{ fontSize: 12, fontWeight: '500' }}>{DURUM_AD[parcalar[p.key] as string]}</T>
               </View>
             ))}
           </View>
@@ -374,8 +374,8 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
                 borderBottomColor: '#EEF0F5',
               }}
             >
-              <T style={{ fontSize: 13, color: '#3A4052' }}>{k}</T>
-              <T style={{ fontSize: 13, fontWeight: '800', color: iyi ? '#11683F' : '#B42318' }}>{v}</T>
+              <T style={{ fontSize: 12.5, color: '#3A4052' }}>{k}</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', color: iyi ? '#11683F' : '#B42318' }}>{v}</T>
             </View>
           ))}
         </View>
@@ -387,7 +387,7 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
       {a.aciklama ? (
         <View style={kart}>
           <Baslik yazi={a.rol === 'sahip' ? 'Araç hakkında notun' : 'Satıcının notu'} />
-          <T style={{ fontSize: 14, lineHeight: 21, color: '#3A4052' }}>{a.aciklama}</T>
+          <T style={{ fontSize: 13, lineHeight: 19.5, color: '#3A4052' }}>{a.aciklama}</T>
         </View>
       ) : null}
 
@@ -407,13 +407,13 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
               backgroundColor: colors.background,
             }}
           >
-            <T style={{ fontSize: 13.5, fontWeight: '700', flexShrink: 1 }}>
+            <T style={{ fontSize: 12.5, fontWeight: '500', flexShrink: 1 }}>
               Ekspertiz raporu{a.ekspertiz.tarih ? ` · ${tarihYaz(a.ekspertiz.tarih)}` : ''}
             </T>
-            <T style={{ fontSize: 13.5, fontWeight: '800', color: colors.link }}>Aç</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Aç</T>
           </Pressable>
         ) : (
-          <T style={{ fontSize: 13, color: colors.muted }}>Ekspertiz raporu eklenmemiş.</T>
+          <T style={{ fontSize: 12.5, color: colors.muted }}>Ekspertiz raporu eklenmemiş.</T>
         )}
       </View>
 
@@ -425,11 +425,11 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
               key={x.tur}
               style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: 8 }}
             >
-              <T style={{ fontSize: 13, color: colors.muted }}>{x.ad}</T>
+              <T style={{ fontSize: 12.5, color: colors.muted }}>{x.ad}</T>
               <T
                 style={{
-                  fontSize: 13,
-                  fontWeight: '700',
+                  fontSize: 12.5,
+                  fontWeight: '500',
                   color: x.kalan !== null && x.kalan <= 30 ? '#B42318' : undefined,
                 }}
               >
@@ -464,7 +464,7 @@ function Dugme({ yazi, onPress, birincil }: { yazi: string; onPress: () => void;
         borderColor: colors.line,
       }}
     >
-      <T style={{ fontSize: 14.5, fontWeight: '800', color: birincil ? colors.onBlue : colors.ink }}>
+      <T style={{ fontSize: 13.5, fontWeight: '500', color: birincil ? colors.onBlue : colors.ink }}>
         {yazi}
       </T>
     </Pressable>

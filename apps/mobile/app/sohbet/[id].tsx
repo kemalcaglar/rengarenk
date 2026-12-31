@@ -209,10 +209,10 @@ export default function SohbetEkrani() {
               justifyContent: 'center',
             }}
           >
-            <T style={{ fontWeight: '800', fontSize: 13 }}>{s?.karsi.bas ?? ''}</T>
+            <T style={{ fontWeight: '500', fontSize: 12.5 }}>{s?.karsi.bas ?? ''}</T>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <T numberOfLines={1} style={{ fontSize: 15.5, fontWeight: '800' }}>
+            <T numberOfLines={1} style={{ fontSize: 14.5, fontWeight: '600' }}>
               {s?.karsi.ad ?? ''}
             </T>
             <T numberOfLines={1} style={{ fontSize: 12, color: colors.muted }}>
@@ -227,7 +227,7 @@ export default function SohbetEkrani() {
                       key={r.key}
                       style={{
                         fontSize: 10.5,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         paddingVertical: 2,
                         paddingHorizontal: 7,
                         borderRadius: radii.etiket,
@@ -240,7 +240,7 @@ export default function SohbetEkrani() {
                     </T>
                   ))}
                 {s.puan.verilen ? (
-                  <T style={{ fontSize: 10.5, fontWeight: '800', color: '#7A5300' }}>
+                  <T style={{ fontSize: 10.5, fontWeight: '500', color: '#7A5300' }}>
                     {'★'.repeat(s.puan.verilen)} verdin
                   </T>
                 ) : null}
@@ -302,7 +302,7 @@ export default function SohbetEkrani() {
               <T style={{ fontSize: 11.5, color: colors.muted }}>
                 {s.talep ? (s.taraf === 'alici' ? 'Talebin' : 'Talep') : 'Portföy aracı'}
               </T>
-              <T numberOfLines={1} style={{ fontSize: 13, fontWeight: '700' }}>
+              <T numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '500' }}>
                 {s.talep?.baslik ?? s.arac?.ad}
               </T>
             </View>
@@ -332,7 +332,7 @@ export default function SohbetEkrani() {
                     style={{
                       alignSelf: 'center',
                       fontSize: 11.5,
-                      fontWeight: '700',
+                      fontWeight: '500',
                       color: colors.muted,
                       backgroundColor: '#F3F5FA',
                       paddingVertical: 4,
@@ -360,8 +360,8 @@ export default function SohbetEkrani() {
               padding: 14,
             }}
           >
-            <T style={{ fontSize: 13.5, lineHeight: 20, color: '#4A3500' }}>
-              <T style={{ fontSize: 13.5, fontWeight: '800', color: '#4A3500' }}>
+            <T style={{ fontSize: 12.5, lineHeight: 18.5, color: '#4A3500' }}>
+              <T style={{ fontSize: 12.5, fontWeight: '500', color: '#4A3500' }}>
                 Bu satıcı sana ilk mesajını gönderdi.
               </T>{' '}
               Yanıtlarsan sohbet açılır. Yanıtlamazsan bu satıcı aynı talebine tekrar yazamaz.
@@ -377,7 +377,7 @@ export default function SohbetEkrani() {
                   paddingHorizontal: 18,
                 }}
               >
-                <T style={{ color: colors.onBlue, fontSize: 14.5, fontWeight: '800' }}>Yanıtla</T>
+                <T style={{ color: colors.onBlue, fontSize: 13.5, fontWeight: '500' }}>Yanıtla</T>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -392,7 +392,7 @@ export default function SohbetEkrani() {
                   paddingHorizontal: 16,
                 }}
               >
-                <T style={{ fontSize: 14, fontWeight: '700', color: '#4A3500' }}>İlgilenmiyorum</T>
+                <T style={{ fontSize: 13, fontWeight: '500', color: '#4A3500' }}>İlgilenmiyorum</T>
               </Pressable>
             </View>
           </View>
@@ -404,7 +404,7 @@ export default function SohbetEkrani() {
               borderTopWidth: 1,
               borderTopColor: colors.line,
               padding: 14,
-              fontSize: 13,
+              fontSize: 12.5,
               color: colors.muted,
             }}
           >
@@ -420,7 +420,7 @@ export default function SohbetEkrani() {
         {hata ? (
           <T
             accessibilityRole="alert"
-            style={{ marginHorizontal: 14, marginBottom: 6, fontSize: 13, color: '#A3271F' }}
+            style={{ marginHorizontal: 14, marginBottom: 6, fontSize: 12.5, color: '#A3271F' }}
           >
             {hata}
           </T>
@@ -454,7 +454,7 @@ export default function SohbetEkrani() {
                   borderRadius: kartOran(22),
                   paddingVertical: 12,
                   paddingHorizontal: 14,
-                  fontSize: 15,
+                  fontSize: 14,
                   fontFamily: 'PlusJakartaSans_400Regular',
                   color: colors.ink,
                 }}
@@ -514,7 +514,7 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
           alignSelf: 'center',
           maxWidth: '85%',
           textAlign: 'center',
-          fontSize: 12.5,
+          fontSize: 12,
           color: '#3A4052',
           backgroundColor: '#EEF3FF',
           borderRadius: butonOran(12),
@@ -563,7 +563,7 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
             style={{
               alignSelf: 'flex-start',
               fontSize: 11,
-              fontWeight: '700',
+              fontWeight: '500',
               paddingVertical: 3,
               paddingHorizontal: 8,
               borderRadius: radii.etiket,
@@ -574,7 +574,7 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
           >
             {k.satista ? 'EİDS doğrulandı' : 'Bu araç artık satışta değil'}
           </T>
-          <T style={{ fontSize: 14, fontWeight: '800', marginTop: 6 }}>{k.ad}</T>
+          <T style={{ fontSize: 13, fontWeight: '500', marginTop: 6 }}>{k.ad}</T>
           <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{k.ozet}</T>
           <View
             style={{
@@ -584,12 +584,12 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
               marginTop: 8,
             }}
           >
-            <T style={{ fontSize: 15, fontWeight: '800', color: colors.link }}>{binlik(k.fiyat ?? 0)} TL</T>
+            <T style={{ fontSize: 14, fontWeight: '600', color: colors.link }}>{binlik(k.fiyat ?? 0)} TL</T>
             {k.satista && k.no ? (
               <T
                 accessibilityRole="link"
                 onPress={() => router.push(`/arac/${k.no}`)}
-                style={{ fontSize: 13, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
+                style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, paddingVertical: 6 }}
               >
                 Portföyde gör
               </T>
@@ -614,7 +614,7 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
           paddingHorizontal: 13,
         }}
       >
-        <T style={{ fontSize: 13, color: colors.muted, fontStyle: 'italic' }}>
+        <T style={{ fontSize: 12.5, color: colors.muted, fontStyle: 'italic' }}>
           Bu mesaj güvenlik kuralları nedeniyle moderasyon tarafından gizlendi.
         </T>
       </View>
@@ -634,7 +634,9 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
             paddingHorizontal: 13,
           }}
         >
-          <T style={{ color: giden ? colors.onBlue : colors.ink, fontSize: 14, lineHeight: 21 }}>{m.metin}</T>
+          <T style={{ color: giden ? colors.onBlue : colors.ink, fontSize: 13, lineHeight: 19.5 }}>
+            {m.metin}
+          </T>
         </View>
         <T style={{ fontSize: 11, color: colors.muted, marginTop: 3, textAlign: giden ? 'right' : 'left' }}>
           {saat(m.zaman)}
@@ -645,7 +647,7 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
               <T
                 accessibilityRole="button"
                 onPress={sikayet}
-                style={{ fontSize: 11, fontWeight: '700', color: '#A3271F' }}
+                style={{ fontSize: 11, fontWeight: '500', color: '#A3271F' }}
               >
                 Şikayet et
               </T>
@@ -675,13 +677,13 @@ function MesajBalonu({ m, sikayet }: { m: Mesaj; sikayet: () => void }) {
             />
             <Path d="M12 10v4M12 17h.01" stroke="#A3271F" strokeWidth={2.2} strokeLinecap="round" />
           </Svg>
-          <T style={{ flex: 1, fontSize: 13, lineHeight: 19, color: '#6E1A15' }}>
-            <T style={{ fontSize: 13, fontWeight: '800', color: '#6E1A15' }}>{m.uyari.baslik}</T>{' '}
+          <T style={{ flex: 1, fontSize: 12.5, lineHeight: 18.5, color: '#6E1A15' }}>
+            <T style={{ fontSize: 12.5, fontWeight: '500', color: '#6E1A15' }}>{m.uyari.baslik}</T>{' '}
             {m.uyari.metin}{' '}
             <T
               accessibilityRole="button"
               onPress={sikayet}
-              style={{ fontSize: 13, fontWeight: '800', color: '#A3271F', textDecorationLine: 'underline' }}
+              style={{ fontSize: 12.5, fontWeight: '500', color: '#A3271F', textDecorationLine: 'underline' }}
             >
               Şikayet et
             </T>
@@ -734,8 +736,8 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
           >
             <T
               style={{
-                fontSize: 13,
-                fontWeight: '800',
+                fontSize: 12.5,
+                fontWeight: '500',
                 color: '#FFFFFF',
                 backgroundColor: '#1E2333',
                 borderRadius: radii.etiket,
@@ -751,12 +753,12 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
       </View>
       <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-          <T style={{ fontSize: 11.5, fontWeight: '800', color: '#A3236A' }}>Bireysel satıcının aracı</T>
+          <T style={{ fontSize: 11.5, fontWeight: '500', color: '#A3236A' }}>Bireysel satıcının aracı</T>
           {g.dogrulandi ? (
             <T
               style={{
                 fontSize: 11,
-                fontWeight: '700',
+                fontWeight: '500',
                 paddingVertical: 2,
                 paddingHorizontal: 7,
                 borderRadius: radii.etiket,
@@ -769,15 +771,15 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
             </T>
           ) : null}
         </View>
-        <T style={{ fontSize: 14, fontWeight: '800', marginTop: 6 }}>{k.ad}</T>
+        <T style={{ fontSize: 13, fontWeight: '500', marginTop: 6 }}>{k.ad}</T>
         <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{k.ozet}</T>
         {g.boya.length ? (
           <T style={{ fontSize: 12, color: '#3A4052', marginTop: 4 }}>{g.boya.join(' · ')}</T>
         ) : null}
         <T
           style={{
-            fontSize: 15,
-            fontWeight: '800',
+            fontSize: 14,
+            fontWeight: '600',
             marginTop: 8,
             color: k.fiyat ? colors.link : colors.muted,
           }}
@@ -788,7 +790,7 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
           <T
             accessibilityRole="link"
             onPress={() => router.push(`/garaj-araci/${g.id}`)}
-            style={{ fontSize: 13, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
+            style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, paddingVertical: 6 }}
           >
             Aracın sayfası
           </T>
@@ -796,7 +798,7 @@ function GarajKarti({ k, giden }: { k: NonNullable<Mesaj['kart']>; giden: boolea
             <T
               accessibilityRole="link"
               onPress={() => ekspertiz.ac(g.ekspertiz as string)}
-              style={{ fontSize: 13, fontWeight: '700', color: colors.link, paddingVertical: 6 }}
+              style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, paddingVertical: 6 }}
             >
               Ekspertiz raporu
             </T>

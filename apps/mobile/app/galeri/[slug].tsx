@@ -112,7 +112,7 @@ export default function GaleriProfili() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T numberOfLines={1} accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '800' }}>
+        <T numberOfLines={1} accessibilityRole="header" style={{ flex: 1, fontSize: 14, fontWeight: '600' }}>
           {profil?.ad ?? 'Galeri'}
         </T>
         {profil ? (
@@ -172,18 +172,18 @@ export default function GaleriProfili() {
                     justifyContent: 'center',
                   }}
                 >
-                  <T style={{ color: '#7A5300', fontSize: 20, fontWeight: '800' }}>{basHarf(profil.ad)}</T>
+                  <T style={{ color: '#7A5300', fontSize: 16.5, fontWeight: '700' }}>{basHarf(profil.ad)}</T>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontSize: 21, fontWeight: '800' }}>{profil.ad}</T>
-                  <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3 }}>{uyelik}</T>
+                  <T style={{ fontSize: 17, fontWeight: '700' }}>{profil.ad}</T>
+                  <T style={{ fontSize: 12, color: colors.muted, marginTop: 3 }}>{uyelik}</T>
                 </View>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
                 <T
                   style={{
                     fontSize: 12,
-                    fontWeight: '800',
+                    fontWeight: '500',
                     paddingVertical: 4,
                     paddingHorizontal: 10,
                     borderRadius: radii.etiket,
@@ -201,7 +201,7 @@ export default function GaleriProfili() {
                       key={r.key}
                       style={{
                         fontSize: 12,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         paddingVertical: 4,
                         paddingHorizontal: 10,
                         borderRadius: radii.etiket,
@@ -237,7 +237,7 @@ export default function GaleriProfili() {
                       alignItems: 'center',
                     }}
                   >
-                    <T style={{ fontSize: 17, fontWeight: '800' }}>{d}</T>
+                    <T style={{ fontSize: 15, fontWeight: '600' }}>{d}</T>
                     <T style={{ fontSize: 11, color: colors.muted, marginTop: 2 }}>{k}</T>
                   </View>
                 ))}
@@ -254,11 +254,11 @@ export default function GaleriProfili() {
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 14.5, fontWeight: '800', color: takip ? colors.ink : colors.onBlue }}>
+                <T style={{ fontSize: 13.5, fontWeight: '500', color: takip ? colors.ink : colors.onBlue }}>
                   {takip ? '✓ Takip ediliyor' : 'Galeriyi takip et'}
                 </T>
               </Pressable>
-              <T style={{ marginTop: 12, fontSize: 12.5, color: '#3A4052', lineHeight: 19 }}>
+              <T style={{ marginTop: 12, fontSize: 12, color: '#3A4052', lineHeight: 18 }}>
                 {profil.il}, {profil.ilce} · {profil.adres}
                 {profil.calismaSaatleri ? `\n${profil.calismaSaatleri}` : ''}
               </T>
@@ -269,7 +269,7 @@ export default function GaleriProfili() {
                     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${profil.adres}, ${profil.ilce}, ${profil.il}`)}`,
                   )
                 }
-                style={{ marginTop: 8, fontSize: 13, fontWeight: '700', color: colors.link }}
+                style={{ marginTop: 8, fontSize: 12.5, fontWeight: '500', color: colors.link }}
               >
                 Haritada aç
               </T>
@@ -281,8 +281,8 @@ export default function GaleriProfili() {
                 marginTop: 16,
                 marginHorizontal: 16,
                 marginBottom: 8,
-                fontSize: 16,
-                fontWeight: '800',
+                fontSize: 14,
+                fontWeight: '600',
               }}
             >
               Portföy · {profil.portfoy.toplam} araç
@@ -312,13 +312,13 @@ export default function GaleriProfili() {
                       ) : null}
                     </View>
                     <View style={{ paddingTop: 8, paddingHorizontal: 10, paddingBottom: 10 }}>
-                      <T numberOfLines={2} style={{ fontSize: 13, fontWeight: '800', lineHeight: 17 }}>
+                      <T numberOfLines={2} style={{ fontSize: 12.5, fontWeight: '500', lineHeight: 16.5 }}>
                         {a.ad}
                       </T>
                       <T numberOfLines={1} style={{ fontSize: 11.5, color: colors.muted, marginTop: 3 }}>
                         {a.ozellik}
                       </T>
-                      <T style={{ fontSize: 13.5, fontWeight: '800', color: colors.link, marginTop: 5 }}>
+                      <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, marginTop: 5 }}>
                         {new Intl.NumberFormat('tr-TR').format(a.fiyat)} TL
                       </T>
                     </View>
@@ -338,7 +338,7 @@ export default function GaleriProfili() {
                   alignItems: 'center',
                 }}
               >
-                <T style={{ fontSize: 13.5, color: colors.muted }}>Bu galerinin henüz yayında aracı yok.</T>
+                <T style={{ fontSize: 12.5, color: colors.muted }}>Bu galerinin henüz yayında aracı yok.</T>
               </View>
             )}
 
@@ -353,9 +353,9 @@ export default function GaleriProfili() {
                 padding: 14,
               }}
             >
-              <T style={{ fontSize: 15, fontWeight: '800', marginBottom: 6 }}>Hakkında</T>
+              <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Hakkında</T>
               {profil.hakkinda ? (
-                <T style={{ fontSize: 13, color: '#3A4052', lineHeight: 20 }}>{profil.hakkinda}</T>
+                <T style={{ fontSize: 12.5, color: '#3A4052', lineHeight: 19 }}>{profil.hakkinda}</T>
               ) : null}
               <T
                 style={{

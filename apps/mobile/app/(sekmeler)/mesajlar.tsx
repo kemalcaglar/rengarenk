@@ -146,10 +146,10 @@ export default function Mesajlar() {
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <T accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
             Mesajlar
           </T>
-          <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.muted }}>{okunmamis} okunmamış</T>
+          <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted }}>{okunmamis} okunmamış</T>
         </View>
         <ScrollView
           horizontal
@@ -173,7 +173,7 @@ export default function Mesajlar() {
                   paddingHorizontal: 13,
                 }}
               >
-                <T style={{ fontSize: 13.5, fontWeight: '700', color: on ? '#FFFFFF' : colors.ink }}>{ad}</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500', color: on ? '#FFFFFF' : colors.ink }}>{ad}</T>
               </Pressable>
             );
           })}
@@ -209,16 +209,16 @@ export default function Mesajlar() {
                 justifyContent: 'center',
               }}
             >
-              <T style={{ fontSize: 14, fontWeight: '800', color: '#11683F' }}>RD</T>
+              <T style={{ fontSize: 13, fontWeight: '500', color: '#11683F' }}>RD</T>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                <T style={{ fontSize: 15, fontWeight: destek.okunmamis ? '800' : '700' }}>
+                <T style={{ fontSize: 14, fontWeight: destek.okunmamis ? '700' : '600' }}>
                   Rengarenksite Destek
                 </T>
                 <T style={{ fontSize: 12, color: colors.muted }}>{destek.durumAd}</T>
               </View>
-              <T numberOfLines={1} style={{ fontSize: 13, color: '#3A4052', marginTop: 2 }}>
+              <T numberOfLines={1} style={{ fontSize: 12.5, color: '#3A4052', marginTop: 2 }}>
                 {destek.okunmamis ? 'Yeni yanıt · ' : ''}
                 {destek.ozet}
               </T>
@@ -247,7 +247,7 @@ export default function Mesajlar() {
               <T
                 accessibilityRole="header"
                 numberOfLines={1}
-                style={{ flex: 1, fontSize: 13.5, fontWeight: '800' }}
+                style={{ flex: 1, fontSize: 12.5, fontWeight: '500' }}
               >
                 {g.ad}
               </T>
@@ -299,13 +299,13 @@ export default function Mesajlar() {
                         justifyContent: 'center',
                       }}
                     >
-                      <T style={{ fontSize: 13.5, fontWeight: '800' }}>{m.bas}</T>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>{m.bas}</T>
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                         <T
                           numberOfLines={1}
-                          style={{ flex: 1, fontSize: 14.5, fontWeight: yeni ? '800' : '700' }}
+                          style={{ flex: 1, fontSize: 13.5, fontWeight: yeni ? '600' : '500' }}
                         >
                           {m.ad}
                         </T>
@@ -318,7 +318,7 @@ export default function Mesajlar() {
                               key={r.ad}
                               style={{
                                 fontSize: 10.5,
-                                fontWeight: '800',
+                                fontWeight: '500',
                                 paddingVertical: 2,
                                 paddingHorizontal: 7,
                                 borderRadius: radii.etiket,
@@ -332,7 +332,7 @@ export default function Mesajlar() {
                           ))}
                         </View>
                       ) : null}
-                      <T numberOfLines={1} style={{ fontSize: 13, color: '#3A4052', marginTop: 4 }}>
+                      <T numberOfLines={1} style={{ fontSize: 12.5, color: '#3A4052', marginTop: 4 }}>
                         {m.son}
                       </T>
                     </View>
@@ -350,7 +350,7 @@ export default function Mesajlar() {
                           justifyContent: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 11, fontWeight: '800' }}>{m.okunmamis}</T>
+                        <T style={{ fontSize: 11, fontWeight: '500' }}>{m.okunmamis}</T>
                       </View>
                     ) : null}
                   </Pressable>
@@ -383,11 +383,11 @@ export default function Mesajlar() {
                 justifyContent: 'center',
               }}
             >
-              <T style={{ fontSize: 18 }}>★</T>
+              <T style={{ fontSize: 16 }}>★</T>
             </View>
             <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 14, fontWeight: '800' }}>{bekleyen.ad}’e puan ver</T>
-              <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>{bekleyen.ad}’e puan ver</T>
+              <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                 {bekleyen.talep ? `${bekleyen.talep} · ` : ''}Görüşme nasıldı?
               </T>
             </View>
@@ -401,7 +401,7 @@ export default function Mesajlar() {
                 paddingHorizontal: 14,
               }}
             >
-              <T style={{ fontSize: 13.5, fontWeight: '800', color: '#FFFFFF' }}>Puan ver</T>
+              <T style={{ fontSize: 12.5, fontWeight: '500', color: '#FFFFFF' }}>Puan ver</T>
             </Pressable>
           </View>
         ) : null}

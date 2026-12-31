@@ -139,10 +139,10 @@ export default function Hesabim() {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top']}>
         <View style={{ flex: 1, backgroundColor: colors.background, padding: 12, paddingTop: 18 }}>
           <View style={{ ...kart, borderRadius: radii.kart, padding: 18 }}>
-            <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800' }}>
+            <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
               Hesabım
             </T>
-            <T style={{ marginTop: 6, fontSize: 14, color: colors.muted }}>
+            <T style={{ marginTop: 6, fontSize: 13, color: colors.muted }}>
               Taleplerini, mesajlarını ve haklarını görmek için giriş yap.
             </T>
             <Pressable
@@ -156,7 +156,7 @@ export default function Hesabim() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 16, fontWeight: '800' }}>Giriş yap veya üye ol</T>
+              <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '600' }}>Giriş yap veya üye ol</T>
             </Pressable>
           </View>
         </View>
@@ -189,13 +189,13 @@ export default function Hesabim() {
             justifyContent: 'center',
           }}
         >
-          <T style={{ fontSize: 17, fontWeight: '800' }}>{basHarf(me?.displayName)}</T>
+          <T style={{ fontSize: 15, fontWeight: '600' }}>{basHarf(me?.displayName)}</T>
         </View>
         <View style={{ flex: 1 }}>
-          <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800' }}>
+          <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
             {me?.displayName ?? 'Adın'}
           </T>
-          <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 2 }}>
+          <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
             {maskele(me?.phone)} · {bireysel ? 'Bireysel' : 'Kurumsal'}
           </T>
         </View>
@@ -217,7 +217,7 @@ export default function Hesabim() {
                 alignItems: 'center',
               }}
             >
-              <T style={{ fontSize: 20, fontWeight: '800' }}>{sayilar[k] ?? 0}</T>
+              <T style={{ fontSize: 16.5, fontWeight: '700' }}>{sayilar[k] ?? 0}</T>
               <T style={{ fontSize: 11.5, color: colors.muted, marginTop: 2 }}>{k}</T>
             </View>
           ))}
@@ -232,8 +232,8 @@ export default function Hesabim() {
                   marginTop: 18,
                   marginHorizontal: 6,
                   marginBottom: 8,
-                  fontSize: 12.5,
-                  fontWeight: '800',
+                  fontSize: 12,
+                  fontWeight: '500',
                   color: colors.muted,
                   textTransform: 'uppercase',
                   letterSpacing: 0.5,
@@ -275,13 +275,13 @@ export default function Hesabim() {
                           justifyContent: 'center',
                         }}
                       >
-                        <T style={{ fontSize: 15 }}>{o.ikon}</T>
+                        <T style={{ fontSize: 14 }}>{o.ikon}</T>
                       </View>
                       <View style={{ flex: 1 }}>
-                        <T style={{ fontSize: 14.5, fontWeight: '700' }}>{o.ad}</T>
+                        <T style={{ fontSize: 13.5, fontWeight: '500' }}>{o.ad}</T>
                         <T style={{ fontSize: 12, color: colors.muted, marginTop: 1 }}>{o.alt}</T>
                       </View>
-                      <T style={{ fontSize: 18, color: '#AEB5C4' }}>›</T>
+                      <T style={{ fontSize: 16, color: '#AEB5C4' }}>›</T>
                     </Pressable>
                   );
                 })}
@@ -300,7 +300,7 @@ export default function Hesabim() {
             alignItems: 'center',
           }}
         >
-          <T style={{ fontSize: 14.5, fontWeight: '700', color: '#A11B1B' }}>Çıkış yap</T>
+          <T style={{ fontSize: 13.5, fontWeight: '500', color: '#A11B1B' }}>Çıkış yap</T>
         </Pressable>
         <T style={{ marginTop: 18, textAlign: 'center', fontSize: 12, color: colors.muted }}>
           Rengarenksite 1.0.0 ·{' '}

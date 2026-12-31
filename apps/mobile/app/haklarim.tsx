@@ -142,13 +142,13 @@ export default function Haklarim() {
         >
           <Ikon d="geri" />
         </Pressable>
-        <T accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800' }}>
+        <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
           Haklarım
         </T>
       </View>
       {durum !== 'uye' ? (
         <View style={{ flex: 1, backgroundColor: colors.background, padding: 16 }}>
-          <T style={{ fontSize: 14, color: colors.muted }}>Haklarını görmek için giriş yap.</T>
+          <T style={{ fontSize: 13, color: colors.muted }}>Haklarını görmek için giriş yap.</T>
         </View>
       ) : !o ? (
         <View
@@ -181,15 +181,15 @@ export default function Haklarim() {
                     flexGrow: 1,
                   }}
                 >
-                  <T style={{ fontSize: 12.5, fontWeight: '700', color: colors.muted }}>{baslik}</T>
-                  <T style={{ fontSize: 22, fontWeight: '800' }}>{deger}</T>
+                  <T style={{ fontSize: 12, fontWeight: '500', color: colors.muted }}>{baslik}</T>
+                  <T style={{ fontSize: 18, fontWeight: '700' }}>{deger}</T>
                 </View>
               ))}
             </View>
 
             <T
               accessibilityRole="header"
-              style={{ marginTop: 20, marginBottom: 8, fontSize: 16, fontWeight: '800' }}
+              style={{ marginTop: 20, marginBottom: 8, fontSize: 14, fontWeight: '600' }}
             >
               Satın al
             </T>
@@ -231,12 +231,12 @@ export default function Haklarim() {
                       ) : null}
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <T style={{ fontSize: 14.5, fontWeight: '700' }}>{uAd}</T>
+                      <T style={{ fontSize: 13.5, fontWeight: '500' }}>{uAd}</T>
                       <T numberOfLines={1} style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                         {uNot(u.oneCikarma ? talep?.baslik : undefined)}
                       </T>
                     </View>
-                    <T style={{ fontSize: 14.5, fontWeight: '800' }}>{tl(u.mobilKurus)}</T>
+                    <T style={{ fontSize: 13.5, fontWeight: '500' }}>{tl(u.mobilKurus)}</T>
                   </Pressable>
                 );
               })}
@@ -244,7 +244,7 @@ export default function Haklarim() {
 
             {secili?.oneCikarma ? (
               <View style={{ marginTop: 12 }}>
-                <T style={{ fontSize: 13, fontWeight: '700', color: colors.muted, marginBottom: 6 }}>
+                <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.muted, marginBottom: 6 }}>
                   Öne çıkarılacak talep
                 </T>
                 {o.talepler.length ? (
@@ -270,13 +270,13 @@ export default function Haklarim() {
                             paddingHorizontal: 12,
                           }}
                         >
-                          <T style={{ fontSize: 13, fontWeight: '700' }}>{t.baslik}</T>
+                          <T style={{ fontSize: 12.5, fontWeight: '500' }}>{t.baslik}</T>
                         </Pressable>
                       );
                     })}
                   </ScrollView>
                 ) : (
-                  <T style={{ fontSize: 13, color: '#7A5300' }}>
+                  <T style={{ fontSize: 12.5, color: '#7A5300' }}>
                     Yayında talebin yok; öne çıkarma yayındaki bir talebe uygulanır.
                   </T>
                 )}
@@ -289,7 +289,7 @@ export default function Haklarim() {
               onPress={() => setGecmisAcik((x) => !x)}
               style={{ marginTop: 14, paddingVertical: 6 }}
             >
-              <T style={{ fontSize: 14, fontWeight: '700', color: colors.link }}>
+              <T style={{ fontSize: 13, fontWeight: '500', color: colors.link }}>
                 Ödeme geçmişi ve faturalar
               </T>
             </Pressable>
@@ -308,18 +308,18 @@ export default function Haklarim() {
                       }}
                     >
                       <View style={{ flex: 1, minWidth: 0 }}>
-                        <T numberOfLines={2} style={{ fontSize: 13.5, fontWeight: '700' }}>
+                        <T numberOfLines={2} style={{ fontSize: 12.5, fontWeight: '500' }}>
                           {g.kalem}
                         </T>
                         <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
                           {tarih(g.tarih)} · {g.no}
                         </T>
                       </View>
-                      <T style={{ fontSize: 13.5, fontWeight: '800' }}>{tl(g.tutarKurus)}</T>
+                      <T style={{ fontSize: 12.5, fontWeight: '500' }}>{tl(g.tutarKurus)}</T>
                     </View>
                   ))
                 ) : (
-                  <T style={{ padding: 12, fontSize: 13.5, color: colors.muted }}>Henüz ödemen yok.</T>
+                  <T style={{ padding: 12, fontSize: 12.5, color: colors.muted }}>Henüz ödemen yok.</T>
                 )}
                 <T style={{ padding: 12, fontSize: 12, color: colors.muted }}>
                   Uygulamadan aldıklarının faturası {ios ? 'Apple' : 'Google Play'} tarafından e-postana
@@ -340,16 +340,16 @@ export default function Haklarim() {
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-              <T numberOfLines={1} style={{ flex: 1, fontSize: 13, color: colors.muted }}>
+              <T numberOfLines={1} style={{ flex: 1, fontSize: 12.5, color: colors.muted }}>
                 {ad} · {not(secili?.oneCikarma ? talep?.baslik : undefined)}
               </T>
-              <T style={{ fontSize: 13, color: colors.muted }}>KDV dahil</T>
+              <T style={{ fontSize: 12.5, color: colors.muted }}>KDV dahil</T>
             </View>
             <T style={{ marginBottom: 10, fontSize: 11.5, lineHeight: 16, color: colors.muted }}>
               {STORE_NOTES[ios ? 'ios' : 'android']}
             </T>
             {o.magaza.acik ? null : (
-              <T style={{ marginBottom: 8, fontSize: 13, fontWeight: '700', color: '#7A5300' }}>
+              <T style={{ marginBottom: 8, fontSize: 12.5, fontWeight: '500', color: '#7A5300' }}>
                 {o.magaza.not}
               </T>
             )}
@@ -365,7 +365,7 @@ export default function Haklarim() {
                 opacity: mesgul || !o.magaza.acik || talepYok ? 0.5 : 1,
               }}
             >
-              <T style={{ color: colors.onBlue, fontSize: 16, fontWeight: '800' }}>
+              <T style={{ color: colors.onBlue, fontSize: 14, fontWeight: '600' }}>
                 {mesgul
                   ? 'Bekleniyor…'
                   : `${ios ? 'App Store' : 'Google Play'} ile satın al · ${secili ? tl(secili.mobilKurus) : ''}`}

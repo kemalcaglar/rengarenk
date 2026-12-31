@@ -179,17 +179,17 @@ export default function UyeOl() {
             <>
               <T
                 accessibilityRole="header"
-                style={{ marginTop: 8, marginBottom: 12, fontSize: 26, fontWeight: '800' }}
+                style={{ marginTop: 8, marginBottom: 12, fontSize: 21.5, fontWeight: '700' }}
               >
                 Üye ol
               </T>
               <View style={{ backgroundColor: tints.blue, borderRadius: radii.buton, padding: 14 }}>
-                <T style={{ fontSize: 14.5, lineHeight: 21 }}>{UYELIK_KAPALI_METNI}</T>
+                <T style={{ fontSize: 13.5, lineHeight: 19.5 }}>{UYELIK_KAPALI_METNI}</T>
               </View>
-              <T style={{ marginTop: 16, fontSize: 14.5, color: colors.muted }}>
+              <T style={{ marginTop: 16, fontSize: 13.5, color: colors.muted }}>
                 Zaten üye misin?{' '}
                 <T
-                  style={{ fontSize: 14.5, fontWeight: '700', color: colors.link }}
+                  style={{ fontSize: 13.5, fontWeight: '500', color: colors.link }}
                   onPress={() => router.replace('/giris')}
                 >
                   Giriş yap
@@ -200,14 +200,14 @@ export default function UyeOl() {
             <>
               <T
                 accessibilityRole="header"
-                style={{ marginTop: 8, marginBottom: 6, fontSize: 26, fontWeight: '800' }}
+                style={{ marginTop: 8, marginBottom: 6, fontSize: 21.5, fontWeight: '700' }}
               >
                 Üye ol
               </T>
-              <T style={{ marginBottom: 18, fontSize: 14.5, color: colors.muted }}>
+              <T style={{ marginBottom: 18, fontSize: 13.5, color: colors.muted }}>
                 Zaten üye misin?{' '}
                 <T
-                  style={{ fontSize: 14.5, fontWeight: '700', color: colors.link }}
+                  style={{ fontSize: 13.5, fontWeight: '500', color: colors.link }}
                   onPress={() => router.replace('/giris')}
                 >
                   Giriş yap
@@ -222,7 +222,7 @@ export default function UyeOl() {
                     marginBottom: 4,
                   }}
                 >
-                  <T style={{ fontSize: 14, fontWeight: '600' }}>
+                  <T style={{ fontSize: 13, fontWeight: '500' }}>
                     {sosyal.saglayici === 'apple' ? 'Apple' : 'Google'} hesabınla devam ediyorsun. Gelen
                     bilgiler değiştirilemez. Son adım: telefon numaranı doğrula.
                   </T>
@@ -283,7 +283,7 @@ export default function UyeOl() {
                     autoComplete="new-password"
                     textContentType="newPassword"
                   />
-                  <T style={{ marginTop: 6, fontSize: 12.5, color: colors.muted }}>
+                  <T style={{ marginTop: 6, fontSize: 12, color: colors.muted }}>
                     En az 8 karakter; içinde harf ve rakam olsun.
                   </T>
                 </>
@@ -300,7 +300,7 @@ export default function UyeOl() {
                     backgroundColor: '#F3F5FA',
                   }}
                 >
-                  <T style={{ fontSize: 15, fontWeight: '700' }}>+90</T>
+                  <T style={{ fontSize: 14, fontWeight: '600' }}>+90</T>
                 </View>
                 <TInput
                   accessibilityLabel="Cep telefonu"
@@ -316,25 +316,25 @@ export default function UyeOl() {
                     borderColor: '#D5DAE5',
                     borderRadius: butonOran(12),
                     padding: 13,
-                    fontSize: 16,
+                    fontSize: 14,
                   }}
                 />
               </View>
-              <T style={{ marginTop: 6, fontSize: 12.5, color: colors.muted }}>
+              <T style={{ marginTop: 6, fontSize: 12, color: colors.muted }}>
                 Numarana bir kez doğrulama kodu göndereceğiz (WhatsApp). Bir numarayla yalnızca bir hesap
                 açılabilir.
               </T>
-              <T style={{ marginTop: 14, fontSize: 12.5, lineHeight: 19, color: colors.muted }}>
+              <T style={{ marginTop: 14, fontSize: 12, lineHeight: 18, color: colors.muted }}>
                 Devam ederek{' '}
                 <T
-                  style={{ fontSize: 12.5, color: colors.link }}
+                  style={{ fontSize: 12, color: colors.link }}
                   onPress={() => Linking.openURL(`${WEB}/kullanim-kosullari`)}
                 >
                   Kullanım koşullarını
                 </T>{' '}
                 kabul etmiş ve{' '}
                 <T
-                  style={{ fontSize: 12.5, color: colors.link }}
+                  style={{ fontSize: 12, color: colors.link }}
                   onPress={() => Linking.openURL(`${WEB}/kvkk`)}
                 >
                   KVKK aydınlatma metnini
@@ -349,7 +349,7 @@ export default function UyeOl() {
                 onPress={devam}
                 style={birincil(hazir)}
               >
-                <T style={{ fontSize: 16, fontWeight: '800' }}>{busy ? 'Gönderiliyor…' : 'Devam et'}</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>{busy ? 'Gönderiliyor…' : 'Devam et'}</T>
               </Pressable>
             </>
           ) : null}
@@ -358,11 +358,11 @@ export default function UyeOl() {
             <>
               <T
                 accessibilityRole="header"
-                style={{ marginTop: 12, marginBottom: 6, fontSize: 26, fontWeight: '800' }}
+                style={{ marginTop: 12, marginBottom: 6, fontSize: 21.5, fontWeight: '700' }}
               >
                 Telefonunu doğrula
               </T>
-              <T style={{ marginBottom: 22, fontSize: 14.5, color: colors.muted }}>
+              <T style={{ marginBottom: 22, fontSize: 13.5, color: colors.muted }}>
                 +90 {rakam.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')} numarasına{' '}
                 {kod.kanal === 'ekran'
                   ? 'doğrulama kodu bu ekrana yazıldı (kapalı test; WhatsApp gelene kadar kod gönderilmiyor).'
@@ -382,8 +382,8 @@ export default function UyeOl() {
                   borderColor: colors.blue,
                   borderRadius: radii.buton,
                   padding: 16,
-                  fontSize: 26,
-                  fontWeight: '800',
+                  fontSize: 21.5,
+                  fontWeight: '700',
                   letterSpacing: 10,
                   textAlign: 'center',
                 }}
@@ -397,7 +397,7 @@ export default function UyeOl() {
                   marginBottom: 22,
                 }}
               >
-                <T style={{ fontSize: 13.5, color: colors.muted }}>
+                <T style={{ fontSize: 12.5, color: colors.muted }}>
                   {kalan > 0 ? `Kod ${sure} içinde geçerli` : 'Kodun süresi doldu'}
                 </T>
                 <Pressable
@@ -406,11 +406,11 @@ export default function UyeOl() {
                   disabled={busy}
                   style={{ paddingVertical: 6 }}
                 >
-                  <T style={{ fontSize: 13.5, fontWeight: '700', color: colors.muted }}>Kodu tekrar gönder</T>
+                  <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.muted }}>Kodu tekrar gönder</T>
                 </Pressable>
               </View>
               {kod.devCode ? (
-                <T style={{ marginBottom: 12, fontSize: 12.5, color: colors.muted }}>
+                <T style={{ marginBottom: 12, fontSize: 12, color: colors.muted }}>
                   Geliştirme ortamı: kod gönderilmedi, {kod.devCode} kutuya yazıldı.
                 </T>
               ) : null}
@@ -420,12 +420,12 @@ export default function UyeOl() {
                 onPress={dogrula}
                 style={birincil(code.length === 6)}
               >
-                <T style={{ fontSize: 16, fontWeight: '800' }}>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>
                   {busy ? 'Doğrulanıyor…' : 'Doğrula ve üye ol'}
                 </T>
               </Pressable>
               <Hata>{error}</Hata>
-              <T style={{ marginTop: 12, fontSize: 12.5, color: colors.muted }}>
+              <T style={{ marginTop: 12, fontSize: 12, color: colors.muted }}>
                 Kodu kimseyle paylaşma; Rengarenksite çalışanları kodunu asla sormaz.
               </T>
             </>
@@ -435,7 +435,7 @@ export default function UyeOl() {
             <>
               <T
                 accessibilityRole="header"
-                style={{ marginTop: 24, marginBottom: 6, fontSize: 26, fontWeight: '800' }}
+                style={{ marginTop: 24, marginBottom: 6, fontSize: 21.5, fontWeight: '700' }}
               >
                 Hoş geldin, {ad}!
               </T>
@@ -453,12 +453,12 @@ export default function UyeOl() {
                 }}
               >
                 <Ikon d="onay" color="#11683F" />
-                <T style={{ flex: 1, fontSize: 14, color: '#11683F', fontWeight: '600' }}>
+                <T style={{ flex: 1, fontSize: 13, color: '#11683F', fontWeight: '500' }}>
                   Telefon numaran doğrulandı. 1 ücretsiz talep hakkın hazır.
                 </T>
               </View>
               {sosyal ? null : (
-                <T style={{ marginBottom: 22, fontSize: 14.5, color: colors.muted }}>
+                <T style={{ marginBottom: 22, fontSize: 13.5, color: colors.muted }}>
                   {eposta} adresine bir doğrulama bağlantısı gönderdik; bildirimleri e-postayla almak için
                   bağlantıya bas.
                 </T>
@@ -469,14 +469,14 @@ export default function UyeOl() {
                 onPress={() => router.replace('/talep-olustur')}
                 style={birincil(true)}
               >
-                <T style={{ fontSize: 16, fontWeight: '800' }}>İlk talebimi oluştur</T>
+                <T style={{ fontSize: 14, fontWeight: '600' }}>İlk talebimi oluştur</T>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.replace('/')}
                 style={{ marginTop: 12, padding: 8 }}
               >
-                <T style={{ textAlign: 'center', fontSize: 14.5, fontWeight: '700', color: colors.link }}>
+                <T style={{ textAlign: 'center', fontSize: 13.5, fontWeight: '500', color: colors.link }}>
                   Önce taleplere göz at
                 </T>
               </Pressable>
