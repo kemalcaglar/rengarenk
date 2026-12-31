@@ -8,12 +8,12 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 700;
 }
 .bag1 {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
 }
 .bag2 {
   display: block;
@@ -31,27 +31,27 @@
   background: #e7faf0;
   color: #11683f;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: var(--rr-etiket-kose);
 }
 .metin2 {
   display: block;
-  font-size: 15.5px;
-  font-weight: 800;
+  font-size: 14.5px;
+  font-weight: 600;
   line-height: 1.35;
   margin-top: 10px;
 }
 .metin3 {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   margin-top: 6px;
 }
 .metin4 {
   display: block;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--rr-baglanti, #2450c8);
   margin-top: 10px;
 }

@@ -21,7 +21,7 @@ import type {
   SocialLoginResult,
   TokenPair,
 } from '@rengarenk/shared';
-import { UYELIK_KAPALI_METNI } from '@rengarenk/shared';
+import { adBuyut, UYELIK_KAPALI_METNI } from '@rengarenk/shared';
 import { AdsService, olayPlatformu } from '../ads/ads.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ENV, type Env } from '../config/env.js';
@@ -68,7 +68,7 @@ interface SosyalKimlik {
   appleYenileme?: string | null;
 }
 
-const tamAd = (ad: string, soyad: string) => `${ad} ${soyad}`.trim();
+const tamAd = (ad: string, soyad: string) => adBuyut(`${ad} ${soyad}`);
 
 /**
  * Üyelik ve giriş (Karar 18, 12 Kasım 2026): Üye ol ve Giriş yap ayrıdır. Üyelikte ad, soyad, e-posta ve telefon
@@ -138,8 +138,8 @@ export class SignupService {
       data: {
         id: kod.challengeId,
         email: eposta,
-        firstName: ad,
-        lastName: soyad,
+        firstName: adBuyut(ad),
+        lastName: adBuyut(soyad),
         passwordHash,
         provider: sosyal?.saglayici ?? null,
         providerSub: sosyal?.kimlik ?? null,
@@ -197,8 +197,8 @@ export class SignupService {
             phoneVerifiedAt: new Date(),
             email: p.email,
             emailVerifiedAt: p.emailVerified ? new Date() : null,
-            firstName: p.firstName,
-            lastName: p.lastName,
+            firstName: adBuyut(p.firstName),
+            lastName: adBuyut(p.lastName),
             displayName: tamAd(p.firstName, p.lastName),
             passwordHash: p.passwordHash,
             googleSub: p.provider === 'google' ? p.providerSub : null,

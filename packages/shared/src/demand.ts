@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { adBuyut } from './auth.js';
 import { MAX_ALTERNATIVES } from './category-schema.js';
 
 /**
@@ -108,8 +109,8 @@ export function demandOwnerName(
   mode: 'tam' | 'kisa',
   fallback = 'Rengarenksite üyesi',
 ): string {
-  const f = first?.trim();
-  const l = last?.trim();
+  const f = first?.trim() ? adBuyut(first) : '';
+  const l = last?.trim() ? adBuyut(last) : '';
   if (!f) return fallback;
   if (!l) return f;
   return mode === 'kisa' ? `${f} ${l.charAt(0).toLocaleUpperCase('tr-TR')}.` : `${f} ${l}`;

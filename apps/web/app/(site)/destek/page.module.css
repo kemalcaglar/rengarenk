@@ -21,25 +21,25 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 23px;
+  font-weight: 700;
   letter-spacing: -0.4px;
 }
 .bag1 {
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 .metin1 {
   color: #a3271f;
-  font-weight: 700;
+  font-weight: 600;
 }
 .metin2 {
   margin-top: 16px;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--rr-soluk, #5a6073);
 }
 .bag2 {
-  font-weight: 700;
+  font-weight: 600;
 }
 .kutu4 {
   display: flex;
@@ -79,7 +79,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .metin4 {
   color: var(--rr-soluk, #5a6073);
@@ -90,17 +90,17 @@
 }
 .metin6 {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
   margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .metin7 {
-  font-weight: 800;
+  font-weight: 600;
 }
 .metin8 {
-  font-weight: 600;
+  font-weight: 500;
 }
 .kutu6 {
   flex: 999 1 420px;
@@ -116,11 +116,11 @@
 }
 .baslik2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
 }
 .kutu8 {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #3a4052;
   margin-top: 3px;
 }
@@ -144,7 +144,7 @@
   max-width: 80%;
   border-radius: var(--rr-buton-kose);
   padding: 9px 12px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -161,7 +161,7 @@
 .metin9 {
   display: block;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 500;
   color: #3a4052;
 }
 .kutu16 {
@@ -169,8 +169,8 @@
   border-top: 1px solid #eef0f5;
 }
 .kutu17 {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 500;
 }
 .kutu18 {
   display: flex;
@@ -185,17 +185,17 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   background: var(--rr-kart, #ffffff);
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   font-family: inherit;
 }
 .kutu19 {
   padding: 12px 18px;
   border-top: 1px solid #eef0f5;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #11683f;
-  font-weight: 700;
+  font-weight: 500;
 }
 .kutu20 {
   display: flex;
@@ -216,7 +216,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 12px;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-family: inherit;
 }
 .dugme5 {
@@ -224,8 +224,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 18px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;

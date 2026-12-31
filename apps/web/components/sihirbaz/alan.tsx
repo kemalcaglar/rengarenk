@@ -8,14 +8,14 @@ import stil from './alan.module.css';
 import { ButceKaydirici, useButceKolu } from './deney';
 
 /** Sihirbazdaki ortak ölçüler (Sihirbaz.dc.html) */
-export const etiket: CSSProperties = { display: 'block', fontSize: 13.5, fontWeight: 700, marginBottom: 8 };
+export const etiket: CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 8 };
 export const kutu: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   border: '1px solid #D5DAE5',
   borderRadius: 'calc(var(--rr-buton-kose) * 12 / 14)',
   padding: 12,
-  fontSize: 15,
+  fontSize: 14,
   background: 'var(--rr-kart, #FFFFFF)',
   color: 'var(--rr-murekkep, #1E2333)',
   fontFamily: 'inherit',
@@ -161,8 +161,8 @@ export function Cip({
             : on
               ? `8px 14px 8px ${sol(14)}px`
               : `8.5px 14.5px 8.5px ${sol(14.5)}px`,
-        fontSize: 14,
-        fontWeight: on ? 700 : 600,
+        fontSize: 13,
+        fontWeight: on ? 600 : 500,
         color: on ? 'var(--rr-murekkep, #1E2333)' : '#3A4052',
         cursor: 'pointer',
         fontFamily: 'inherit',

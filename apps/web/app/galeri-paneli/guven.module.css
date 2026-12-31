@@ -8,12 +8,12 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .metin1 {
   margin: 4px 0 14px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu2 {
@@ -31,11 +31,11 @@
   gap: 8px;
 }
 .metin2 {
-  font-size: 34px;
-  font-weight: 800;
+  font-size: 28px;
+  font-weight: 700;
 }
 .metin3 {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu5 {
@@ -47,7 +47,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .metin4 {
   flex: 0 0 54px;
@@ -70,7 +70,7 @@
 .metin7 {
   flex: 0 0 28px;
   text-align: right;
-  font-weight: 700;
+  font-weight: 600;
 }
 .kutu7 {
   flex: 1 1 300px;
@@ -85,13 +85,13 @@
 }
 .metin8 {
   flex: none;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: var(--rr-etiket-kose);
 }
 .metin9 {
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 .metin10 {
@@ -107,12 +107,12 @@
 }
 .baslik2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
 }
 .metin12 {
   margin: 4px 0 10px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   line-height: 1.5;
 }
@@ -133,42 +133,42 @@
 }
 .metin13 {
   flex: 1 1 200px;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 .metin14 {
   color: #e0a100;
-  font-weight: 800;
+  font-weight: 600;
 }
 .metin15 {
-  font-weight: 700;
+  font-weight: 600;
 }
 .dugme1 {
   border: 1px solid #d5dae5;
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 7px 12px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
   font-family: inherit;
   flex: none;
 }
 .metin16 {
   flex: none;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #8a91a3;
 }
 .metin17 {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #3a4052;
 }
 .kutu13 {
   margin-top: 10px;
 }
 .etiket1 {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .girdi1 {
   display: block;
@@ -178,15 +178,15 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
   resize: vertical;
 }
 .metin18 {
   margin: 6px 0 0;
   color: #a3271f;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 500;
+  font-size: 12.5px;
 }
 .kutu14 {
   display: flex;
@@ -198,8 +198,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 9px 16px;
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -209,8 +209,8 @@
   background: transparent;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 7px 12px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
   font-family: inherit;
   color: var(--rr-soluk, #5a6073);

@@ -14,7 +14,7 @@
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   color: var(--rr-ust-yazi, #1e2333);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   white-space: nowrap;
   text-decoration: none;

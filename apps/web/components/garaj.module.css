@@ -4,7 +4,7 @@
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   padding: 3px 9px;
   border-radius: var(--rr-etiket-kose);
 }
@@ -35,13 +35,13 @@
 }
 .anahtarBaslik {
   display: block;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
 }
 .anahtarAlt {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .anahtarYol {
@@ -90,12 +90,12 @@
 }
 .pencereBaslik {
   margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 700;
 }
 .pencereAlt {
   margin: 0 0 14px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
   line-height: 1.5;
 }
@@ -114,20 +114,20 @@
 }
 .urunAd {
   display: block;
-  font-size: 16px;
+  font-size: 14px;
 }
 .urunNot {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #3a4052;
 }
 .urunFiyat {
-  font-size: 22px;
+  font-size: 18px;
   white-space: nowrap;
 }
 .liste {
   margin: 12px 0 0;
   padding: 0 0 0 18px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #3a4052;
   line-height: 1.6;
 }
@@ -143,8 +143,8 @@
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 16px;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -154,8 +154,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 18px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -192,17 +192,17 @@
 .ozetAd {
   display: block;
   margin-top: 4px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .ozetAlt {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #3a4052;
 }
 .etiket {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin-bottom: 6px;
 }
 .girdi {
@@ -212,7 +212,7 @@
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 12px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: var(--rr-murekkep, #1e2333);
   background: var(--rr-kart, #ffffff);
   resize: vertical;
@@ -222,12 +222,12 @@
   gap: 10px;
   align-items: flex-start;
   margin-top: 10px;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 .not {
   display: block;
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .uyari {
@@ -236,7 +236,7 @@
   border: 1px solid #f4dc9a;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 12px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #7a5300;
 }
 .hata {
@@ -245,11 +245,11 @@
   border: 1px solid #f5c6c0;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 12px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #a3271f;
 }
 .bag {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rr-baglanti, #2450c8);
 }
 .takas {
@@ -264,7 +264,7 @@
   align-items: baseline;
 }
 .takasEtiket {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .rozetPembe {
@@ -273,7 +273,7 @@
 }
 .takasButce {
   display: block;
-  font-size: 22px;
+  font-size: 18px;
   margin-top: 2px;
 }
 .takasKart {
@@ -312,13 +312,13 @@
   border-radius: 50%;
   background: rgba(30, 35, 51, 0.72);
   color: #ffffff;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
 .sayac {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 500;
   padding: 3px 8px;
   border-radius: 999px;
   background: rgba(30, 35, 51, 0.72);
@@ -329,12 +329,12 @@
 }
 .pembeEtiket {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 500;
   color: #a3236a;
 }
 .takasAd {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
 }
 .takasBag {
   display: block;
@@ -345,8 +345,8 @@
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-baglanti, #2450c8);
 }
 .kutuKesik,
@@ -361,11 +361,11 @@
 }
 .kutuBaslik {
   display: block;
-  font-size: 14.5px;
+  font-size: 13.5px;
 }
 .kutuMetin {
   margin: 8px 0 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #3a4052;
   line-height: 1.5;
 }
@@ -380,8 +380,8 @@
   margin-top: 12px;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
 }
 .yesilBag {
@@ -416,11 +416,11 @@
 }
 .aracAd {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .aracAlt {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .basari {
@@ -428,19 +428,19 @@
   background: #e7faf0;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 14px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .etiketUst {
   display: block;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin: 14px 0 6px;
 }
 .ust14 {
   margin-top: 14px;
   padding: 13px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .ortaNot {
   margin: 8px 0 0;
@@ -451,8 +451,8 @@
 .garajaGit {
   display: block;
   margin-top: 12px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   text-align: center;
   color: var(--rr-baglanti, #2450c8);
 }
@@ -483,8 +483,8 @@
   justify-content: center;
 }
 .satistaDegil span {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 500;
   padding: 8px 14px;
   border-radius: 999px;
   background: #1e2333;
@@ -492,7 +492,7 @@
 }
 .sohbetAd {
   display: block;
-  font-size: 15.5px;
+  font-size: 14.5px;
   margin-top: 2px;
 }
 .cipler {
@@ -505,7 +505,7 @@
 .cipSari,
 .cipMavi {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   padding: 3px 9px;
   border-radius: var(--rr-etiket-kose);
 }
@@ -530,7 +530,7 @@
   border-top: 1px solid #eef0f5;
 }
 .fiyat {
-  font-size: 16px;
+  font-size: 14px;
 }
 .cerceveBag.tamGenis {
   background: var(--rr-kart, #ffffff);
@@ -538,7 +538,7 @@
   font-family: inherit;
   margin-top: 10px;
   padding: 9px;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 /* Aracın sayfasına bağlantılar (garaj aracı sayfası) */
@@ -547,7 +547,7 @@
   text-align: center;
   text-decoration: none;
   color: var(--rr-murekkep, #1e2333);
-  font-weight: 800;
+  font-weight: 600;
 }
 .adBag {
   color: inherit;
@@ -572,6 +572,6 @@
   margin-top: 6px;
 }
 .uyumYazi {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #7a5300;
 }

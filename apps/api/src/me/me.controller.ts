@@ -15,6 +15,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  adBuyut,
   contactPrefsSchema,
   ilIlceKontrol,
   personNameSchema,
@@ -46,11 +47,18 @@ const updateSchema = z
   .superRefine((v, ctx) => {
     if (v.il !== undefined || v.ilce !== undefined) ilIlceKontrol(v, ctx);
   })
-  .transform((v) =>
-    v.firstName && v.lastName && v.displayName === undefined
-      ? { ...v, displayName: `${v.firstName} ${v.lastName}` }
-      : v,
-  );
+  .transform((v) => {
+    // Ad ve soyadın baş harfi büyük kaydedilir (sahip kuralı, 31 Aralık 2026)
+    const o = {
+      ...v,
+      ...(v.firstName ? { firstName: adBuyut(v.firstName) } : {}),
+      ...(v.lastName ? { lastName: adBuyut(v.lastName) } : {}),
+      ...(v.displayName ? { displayName: adBuyut(v.displayName) } : {}),
+    };
+    return o.firstName && o.lastName && o.displayName === undefined
+      ? { ...o, displayName: `${o.firstName} ${o.lastName}` }
+      : o;
+  });
 
 type AuthedRequest = { user: AccessClaims; ip: string };
 

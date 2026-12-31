@@ -1,8 +1,8 @@
 /* Sihirbazdaki takas bölümü (Takas.dc.html, Karar 62) */
 .baslik {
   display: block;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: 10px;
 }
 .secenekler,
@@ -43,19 +43,19 @@
 }
 .secenekAd {
   display: block;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
 }
 .secenekAlt {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .etiket {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin: 16px 0 8px;
 }
 .arac {
@@ -97,14 +97,14 @@
 }
 .aracAd {
   display: block;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
 }
 .aracAltYesil,
 .aracAltSari {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .aracAltYesil {
   color: #11683f;
@@ -122,8 +122,8 @@
 }
 .etiketKucuk {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin-bottom: 6px;
 }
 .nakit {
@@ -139,15 +139,15 @@
   min-width: 0;
   border: 0;
   padding: 12px 0;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
   outline: none;
   background: transparent;
   font-family: inherit;
 }
 .tl {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rr-soluk, #5a6073);
 }
 .toplamAlt {
@@ -158,14 +158,14 @@
 }
 .not {
   margin: 10px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
   line-height: 1.5;
 }
 /* Garajda takasa konabilecek araç yok: uyarı (sahip isteği, 15 Aralık 2026); seçim değişmeden ilerlenmez */
 .bos {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: #6b3a00;
   background: #fff6df;
   border: 1px solid #f2c46b;
@@ -175,11 +175,11 @@
 }
 .bosBaslik {
   display: block;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 2px;
 }
 .bag {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rr-baglanti, #2450c8);
 }
 /* "Toplam bütçe: Clio + 350.000 TL" (Takas.dc.html) */
@@ -192,13 +192,13 @@
 }
 .toplamDeger {
   display: block;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
 }
 .hata {
   margin: 10px 0 0;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #c0392b;
 }

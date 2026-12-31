@@ -37,7 +37,7 @@
   margin-top: 1px;
 }
 .metin8 {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--rr-baglanti, #2450c8);
 }
 .metin9 {
@@ -80,21 +80,21 @@
 }
 .metin14 {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #a3271f;
-  font-weight: 700;
+  font-weight: 500;
   margin-top: 6px;
 }
 .metin15 {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
   margin-top: 6px;
 }
 .metin16 {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin-bottom: 8px;
 }
 .kutu1 {
@@ -104,8 +104,8 @@
 }
 .etiket1 {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin-bottom: 6px;
 }
 .girdi1 {
@@ -114,7 +114,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 13px 12px;
-  font-size: 15px;
+  font-size: 14px;
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
@@ -128,7 +128,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px;
-  font-size: 15px;
+  font-size: 14px;
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
@@ -151,7 +151,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px;
-  font-size: 15px;
+  font-size: 14px;
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
@@ -167,7 +167,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px;
-  font-size: 15px;
+  font-size: 14px;
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
@@ -176,7 +176,7 @@
 }
 .metin18 {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
   margin-top: 4px;
 }
@@ -192,7 +192,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px;
-  font-size: 15px;
+  font-size: 14px;
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
@@ -234,8 +234,8 @@
   min-width: 0;
   border: 0;
   padding: 12px 0;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
   outline: none;
   background: transparent;
@@ -250,14 +250,14 @@
 }
 .tutarGirdi:disabled::placeholder {
   color: var(--rr-soluk, #5a6073);
-  font-weight: 700;
+  font-weight: 600;
 }
 .tutarKutu:focus-within {
   border-color: var(--rr-mavi, #3d6bff);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--rr-mavi, #3d6bff) 18%, transparent);
 }
 .tutarTl {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rr-soluk, #5a6073);
 }
 .yokDugme {
@@ -271,8 +271,8 @@
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
 }
 .yokDugme:hover {

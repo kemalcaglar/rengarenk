@@ -1,21 +1,21 @@
 /* Bu dosya page.tsx içindeki satır içi stillerden üretildi; değerler birebir aynıdır. */
 .baslik1 {
   margin: 0 0 6px;
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 21.5px;
+  font-weight: 700;
 }
 .metin1 {
   margin: 0 0 22px;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .bag1 {
-  font-weight: 700;
+  font-weight: 600;
 }
 .etiket1 {
   display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   margin-bottom: 6px;
 }
 .girdi1 {
@@ -24,7 +24,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 13px;
-  font-size: 15px;
+  font-size: 14px;
   font-family: inherit;
 }
 .kutu1 {
@@ -34,8 +34,8 @@
   margin-top: 14px;
 }
 .bag2 {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .kutu2 {
   position: relative;
@@ -46,7 +46,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 13px;
-  font-size: 15px;
+  font-size: 14px;
   font-family: inherit;
   padding-right: 84px;
 }
@@ -58,15 +58,15 @@
   border: 0;
   background: transparent;
   color: var(--rr-baglanti, #2450c8);
-  font-weight: 700;
-  font-size: 13.5px;
+  font-weight: 500;
+  font-size: 12.5px;
   cursor: pointer;
   font-family: inherit;
   padding: 6px;
 }
 .metin2 {
   margin: 12px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .dugme2 {
@@ -75,8 +75,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: var(--rr-buton-kose);
   padding: 15px;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;

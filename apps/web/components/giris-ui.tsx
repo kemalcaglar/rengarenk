@@ -39,17 +39,17 @@ export function sonraAdresi(): string | null {
   return q?.startsWith('/') && !q.startsWith('//') ? q : null;
 }
 
-export const label = { display: 'block', fontSize: 13.5, fontWeight: 700, marginBottom: 6 } as const;
-export const h1 = { margin: '0 0 6px', fontSize: 26, fontWeight: 800 } as const;
-export const lead = { margin: '0 0 22px', fontSize: 14.5, color: colors.muted } as const;
-export const note = { margin: '12px 0 0', fontSize: 12.5, color: colors.muted } as const;
+export const label = { display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 6 } as const;
+export const h1 = { margin: '0 0 6px', fontSize: 21, fontWeight: 700 } as const;
+export const lead = { margin: '0 0 22px', fontSize: 13.5, color: colors.muted } as const;
+export const note = { margin: '12px 0 0', fontSize: 12, color: colors.muted } as const;
 export const field = {
   width: '100%',
   boxSizing: 'border-box',
   border: '1px solid #D5DAE5',
   borderRadius: 'calc(var(--rr-buton-kose) * 12 / 14)',
   padding: 13,
-  fontSize: 15,
+  fontSize: 14,
   fontFamily: 'inherit',
 } as const;
 export const primary = (enabled = true) =>
@@ -59,8 +59,8 @@ export const primary = (enabled = true) =>
     background: enabled ? colors.blue : '#C9CFDB',
     borderRadius: 'var(--rr-buton-kose)',
     padding: 15,
-    fontSize: 16,
-    fontWeight: 800,
+    fontSize: 14,
+    fontWeight: 600,
     color: enabled ? 'var(--rr-maviYazi, #1E2333)' : colors.ink,
     cursor: enabled ? 'pointer' : 'default',
     fontFamily: 'inherit',

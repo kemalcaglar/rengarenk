@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import {
   DEMAND_TEXT_FLAGS,
   type DemandTextFlag,
+  demandOwnerName,
   FLAG_TITLES,
   GALLERY_PLANS,
   GRANT_KINDS,
@@ -148,10 +149,7 @@ export class NotificationEvents {
       where: { id: userId },
       select: { firstName: true, lastName: true },
     });
-    return (
-      [u?.firstName, u?.lastName ? `${u.lastName.slice(0, 1)}.` : null].filter(Boolean).join(' ') ||
-      'Bir kullanıcı'
-    );
+    return demandOwnerName(u?.firstName, u?.lastName, 'kisa', 'Bir kullanıcı');
   }
 
   private async galeriAdi(accountId: string) {

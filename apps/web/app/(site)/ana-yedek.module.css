@@ -1,8 +1,8 @@
 /* Bu dosya ana-yedek.tsx içindeki satır içi stillerden üretildi; değerler birebir aynıdır. */
 .baslik1 {
   margin: 0 0 10px;
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 700;
 }
 .metin1 {
   margin: 0;
@@ -10,6 +10,6 @@
   background: var(--rr-kart, #ffffff);
   border: 1px solid var(--rr-cizgi, #e3e6ef);
   border-radius: var(--rr-kart-kose);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }

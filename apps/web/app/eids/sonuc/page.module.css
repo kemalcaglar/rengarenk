@@ -7,12 +7,12 @@
 }
 .baslik {
   margin: 0;
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 19.5px;
+  font-weight: 700;
 }
 .metin {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }
 .tamam,
@@ -20,7 +20,7 @@
   margin: 0;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 10px 14px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .tamam {
   background: #e7faf0;

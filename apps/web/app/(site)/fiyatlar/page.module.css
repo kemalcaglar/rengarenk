@@ -8,7 +8,7 @@
 .giris {
   margin: 10px 0 0;
   max-width: 760px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--rr-soluk, #5a6073);
 }
@@ -17,12 +17,12 @@
 }
 .baslik2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 700;
 }
 .not {
   margin: 8px 0 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   line-height: 1.6;
   color: var(--rr-soluk, #5a6073);
 }
@@ -39,30 +39,30 @@
 }
 .paketAd {
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .fiyat {
   margin: 10px 0 0;
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 21.5px;
+  font-weight: 700;
   white-space: nowrap;
 }
 .birim {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
 }
 .kucuk {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--rr-soluk, #5a6073);
 }
 .liste {
   margin: 12px 0 0;
   padding-left: 18px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   line-height: 1.7;
 }
 .gruplar {
@@ -78,8 +78,8 @@
 }
 .grupAd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
 }
 .satirlar {
   margin: 10px 0 0;
@@ -90,14 +90,14 @@
   gap: 12px;
   padding: 7px 0;
   border-top: 1px solid var(--rr-cizgi, #e3e6ef);
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 .satir dt {
   min-width: 0;
 }
 .satir dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 

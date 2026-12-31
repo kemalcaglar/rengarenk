@@ -849,6 +849,14 @@ pnpm format        # Biome ile biçimlendir
   işlem kaydına yalnızca sonuç (`garaj_eids_on_sorgu`, `portfoy_eids_on_sorgu`). Bileşen web ve mobil
   `components/eids-plaka.tsx`. Sahte sağlayıcı ön sorguda (ipucu yok) 2021 Renault Clio döner. Bakanlık hata yanıtında
   `kullaniciKodu` boş GUID gelir (`gecerliGuid`).
+- **Sade yazı ve ad yazımı (31 Aralık 2026, sahip isteği: "yazılar çok kalın ve büyük, tek ekrana az şey sığıyor"):**
+  web'de bütün CSS modüllerinde yazı boyları küçüldü (20 px üstü ×0,82, 16–19 px ×0,88, 13–16 px −1 px) ve kalınlık
+  bir kademe indi (800/900 → 700 ya da 600, 700 → 600, 14 px altında 600 → 500); `body` 14 px. Yeni stil yazarken
+  bu ölçeğe uy: gövde 13–14 px, etiket 12–12,5 px, kalınlık çoğunlukla 500–600, 700 yalnızca başlıkta. Talep sayfasında
+  kart ve düğme boşlukları sıkılaştı. Ad ve soyadın baş harfi her zaman büyük: ortak `adBuyut` (Türkçe; tamamı büyük
+  sözcük küçültülür), üyelikte ve `PATCH /me`'de kayıtta, `demandOwnerName` gösterimde uygular; var olan üyeler göç
+  `20261231000069_ad_buyuk_harf` ile düzeltildi. Yeni bir yerde kişi adı yazarken bunları kullan. Mobil uygulamaya henüz
+  uygulanmadı.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];

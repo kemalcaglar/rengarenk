@@ -28,13 +28,13 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 23px;
+  font-weight: 700;
   letter-spacing: -0.4px;
 }
 .metin1 {
   margin: 4px 0 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .ekle {
@@ -45,8 +45,8 @@
   background: var(--rr-yesil, #3dd68c);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 18px;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--rr-yesilYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -71,7 +71,7 @@
 }
 .bilgiMetin {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-murekkep, #1e2333);
 }
 .hatirlat {
@@ -85,14 +85,14 @@
   border-radius: calc(var(--rr-kart-kose) * 16 / 18);
   padding: 14px 18px;
   margin: 0 0 16px;
-  font-size: 14.5px;
+  font-size: 13.5px;
 }
 .tamam {
   border: 0;
   background: transparent;
   padding: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #7a5300;
   cursor: pointer;
   font-family: inherit;
@@ -103,7 +103,7 @@
   border: 1px solid #f5c6c0;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: 13px;
   color: #a3271f;
 }
 .liste {
@@ -151,7 +151,7 @@
   left: 8px;
   bottom: 8px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 500;
   padding: 3px 8px;
   border-radius: 999px;
   background: rgba(30, 35, 51, 0.72);
@@ -172,7 +172,7 @@
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   padding: 3px 9px;
   border-radius: var(--rr-etiket-kose);
 }
@@ -187,26 +187,26 @@
 .rozetYesil {
   background: #e7faf0;
   color: #11683f;
-  font-size: 12.5px;
+  font-size: 12px;
   padding: 6px 10px;
 }
 .kategori {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .baslik2 {
   margin: 6px 0 2px;
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 700;
 }
 .ozet {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: #3a4052;
 }
 .eidsNot {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #a3271f;
 }
 .belgeler {
@@ -219,8 +219,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: var(--rr-etiket-kose);
   background: #f3f5fa;
@@ -247,13 +247,13 @@
 .fiyatEtiket {
   display: block;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
 }
 .fiyat {
   display: block;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
 }
 .fiyatNot {
   display: block;
@@ -267,8 +267,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 10px 12px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -284,16 +284,16 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 9px 12px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
 }
 .cikar {
   border: 0;
   background: transparent;
   padding: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
   cursor: pointer;
   font-family: inherit;
@@ -317,11 +317,11 @@
 }
 .baslik3 {
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 800;
+  font-size: 14.5px;
+  font-weight: 600;
 }
 .talipOzet {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: #3a4052;
 }
 .talipListe {
@@ -332,7 +332,7 @@
 }
 .bos {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }
 .talip {
@@ -356,32 +356,32 @@
 }
 .talipBaslik {
   display: block;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
 }
 .talipAlt {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .talipButce {
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 .iletDugme {
   border: 0;
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 8px 12px;
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
 }
 .kilitli {
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   color: #7a5300;
 }
 .yan {
@@ -393,8 +393,8 @@
 }
 .yanBaslik {
   margin: 16px 0 8px;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--rr-soluk, #5a6073);
@@ -406,7 +406,7 @@
   gap: 10px;
   padding: 7px 0;
   border-bottom: 1px solid #eef0f5;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 .tarihAd {
   color: #3a4052;
@@ -416,8 +416,8 @@
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
   font-family: inherit;
   text-align: right;
@@ -434,7 +434,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   padding: 4px 6px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-family: inherit;
 }
 .tarihKaydet {
@@ -443,8 +443,8 @@
   color: var(--rr-maviYazi, #1e2333);
   border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   padding: 5px 8px;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   font-family: inherit;
 }
@@ -459,10 +459,10 @@
   padding: 24px;
 }
 .ilkBaslik {
-  font-size: 17px;
+  font-size: 15px;
 }
 .ilkAlt {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
   margin-bottom: 6px;
 }
@@ -479,10 +479,10 @@
 }
 .dahaBaslik {
   display: block;
-  font-size: 15.5px;
+  font-size: 14.5px;
 }
 .dahaAlt {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }
 .ikincil {
@@ -490,8 +490,8 @@
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 16px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -516,12 +516,12 @@
 }
 .pencereBaslik {
   margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 16.5px;
+  font-weight: 700;
 }
 .pencereAlt {
   margin: 0 0 16px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }
 .secenekler {
@@ -538,8 +538,8 @@
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 14px;
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -573,8 +573,8 @@
   background: var(--rr-pembe, #ff6fb5);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 18px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-pembeYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -588,8 +588,8 @@
   color: #ffffff;
   border-radius: calc(var(--rr-kart-kose) * 14 / 18);
   padding: 13px 18px;
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   z-index: 60;
   max-width: calc(100vw - 32px);
 }

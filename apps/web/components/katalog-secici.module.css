@@ -32,11 +32,11 @@
 }
 .kutuAd {
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
 }
 .kutuDeger {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--rr-soluk, #5a6073);
   max-width: 220px;
@@ -49,7 +49,7 @@
   border: 1.5px solid var(--rr-mavi, #5b8cff);
 }
 .kutuSecili .kutuDeger {
-  font-weight: 800;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
 }
 .kutuGecildi {
@@ -57,14 +57,14 @@
   border: 1.5px dashed #9aa3b8;
 }
 .kutuGecildi .kutuDeger {
-  font-weight: 600;
+  font-weight: 500;
   color: #3a4052;
 }
 .kutuSimdi {
   border: 2px solid var(--rr-murekkep, #1e2333);
 }
 .kutuSimdi .kutuDeger {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
 }
 .soru {
@@ -89,13 +89,13 @@
   gap: 8px;
 }
 .soruNo {
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
 }
 .rozet {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   padding: 3px 9px;
   border-radius: min(var(--rr-etiket-kose, 999px), 999px);
   color: var(--rr-murekkep, #1e2333);
@@ -108,12 +108,12 @@
 }
 .soruBaslik {
   margin: 6px 0 4px;
-  font-size: 21px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 700;
 }
 .ipucu {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   line-height: 1.45;
 }
@@ -123,7 +123,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose, 14px) * 12 / 14);
   padding: 13px 14px;
-  font-size: 15px;
+  font-size: 14px;
   font-family: inherit;
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
@@ -150,8 +150,8 @@
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
 .secenek:hover,
@@ -181,18 +181,18 @@
   cursor: pointer;
 }
 .satirAd {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 .satirAlt {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .secili,
 .secili:hover {
   background: color-mix(in srgb, var(--rr-mavi, #5b8cff) 12%, #ffffff);
   border: 2px solid var(--rr-mavi, #5b8cff);
-  font-weight: 800;
+  font-weight: 600;
 }
 .alt {
   display: flex;
@@ -210,8 +210,8 @@
   background: var(--rr-zemin, #f6f8fd);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
 }
 .ikincil {
@@ -222,14 +222,14 @@
   background: var(--rr-kart, #ffffff);
   color: var(--rr-murekkep, #1e2333);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
 }
 .bilgi,
 .hata {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .hata {
@@ -254,16 +254,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
+  font-weight: 600;
 }
 .tamamBaslik {
   margin: 0 0 4px;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .tamamMetin {
   margin: 0 0 4px;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: #3a4052;
   line-height: 1.5;
 }
@@ -280,7 +280,7 @@
 .kisaYol p {
   margin: 0;
   flex: 1 1 320px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
 }
 @media (max-width: 640px) {

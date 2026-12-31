@@ -73,6 +73,27 @@ export interface TokenPair {
 /** Çerez tercihi (çerez paneli; zorunlu çerezler her zaman açık) */
 export const cookieConsentSchema = z.object({ analiz: z.boolean(), reklam: z.boolean() }).strict();
 
+/**
+ * Kişi adının yazımı (Karar 29; sahip kuralı 31 Aralık 2026: ad ve soyadın baş harfi büyük): her sözcüğün ilk harfi
+ * Türkçe büyük harf ("kemal çağlar" → "Kemal Çağlar", "ismail" → "İsmail"); tamamı büyük yazılmış sözcük küçültülür
+ * ("AHMET" → "Ahmet"), diğer harflere dokunulmaz ("McLaren" kalır). Kayıtta ve gösterimde kullan.
+ */
+export function adBuyut(ad: string): string {
+  return ad
+    .trim()
+    .replace(/\s+/g, ' ')
+    .split(/([ -])/)
+    .map((w) => {
+      if (w.length === 0 || w === ' ' || w === '-') return w;
+      const govde =
+        w.length > 1 && w === w.toLocaleUpperCase('tr-TR')
+          ? w.slice(1).toLocaleLowerCase('tr-TR')
+          : w.slice(1);
+      return w.charAt(0).toLocaleUpperCase('tr-TR') + govde;
+    })
+    .join('');
+}
+
 /** Ad ve soyad (Karar 29: talepte tam ad ya da "Ayşe Y.") */
 export const personNameSchema = z.string().trim().min(2, 'En az 2 harf').max(40, 'En çok 40 harf');
 

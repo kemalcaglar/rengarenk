@@ -13,13 +13,13 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 23px;
+  font-weight: 700;
   letter-spacing: -0.5px;
 }
 .metin1 {
   margin: 10px 0 22px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
   color: #3a4052;
 }
@@ -27,8 +27,8 @@
   display: inline-flex;
   background: var(--rr-mavi, #5b8cff);
   color: var(--rr-maviYazi, #1e2333);
-  font-weight: 800;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 14px;
   padding: 13px 20px;
   border-radius: var(--rr-buton-kose);
   text-decoration: none;

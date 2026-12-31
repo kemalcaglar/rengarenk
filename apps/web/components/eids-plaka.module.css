@@ -17,14 +17,14 @@
   border: 1px solid #bfe9d2;
 }
 .baslik {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--rr-murekkep, #1e2333);
 }
 .metin,
 .not,
 .alt {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--rr-murekkep, #1e2333);
 }
@@ -43,7 +43,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 10px 12px;
-  font-size: 15px;
+  font-size: 14px;
   font-family: inherit;
   letter-spacing: 0.04em;
   background: var(--rr-kart, #ffffff);
@@ -54,8 +54,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 10px 16px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   white-space: nowrap;
@@ -68,7 +68,7 @@
   margin: 0;
   border-radius: calc(var(--rr-buton-kose) * 8 / 14);
   padding: 8px 12px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   background: #fff0ee;
   color: #a3271f;
@@ -78,7 +78,7 @@
   align-items: center;
   gap: 8px;
   color: #11683f;
-  font-size: 15px;
+  font-size: 14px;
 }
 .tik {
   flex: none;
@@ -88,7 +88,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--rr-kart, #ffffff);
-  font-weight: 900;
+  font-weight: 600;
 }
 .plaka {
   margin-left: auto;
@@ -96,8 +96,8 @@
   border-radius: calc(var(--rr-etiket-kose) * 6 / 14);
   padding: 2px 8px;
   background: var(--rr-kart, #ffffff);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
@@ -119,8 +119,8 @@
 }
 .satirlar dd {
   margin: 2px 0 0;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
   color: var(--rr-murekkep, #1e2333);
   overflow-wrap: anywhere;
@@ -130,8 +130,8 @@
   border: 0;
   background: none;
   padding: 0;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #11683f;
   text-decoration: underline;
   cursor: pointer;

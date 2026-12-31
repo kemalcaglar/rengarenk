@@ -572,7 +572,7 @@ function rozet(bg: string, renk: string): CSSProperties {
     background: bg,
     color: renk,
     fontSize: 11.5,
-    fontWeight: 700,
+    fontWeight: 600,
     padding: '3px 8px',
     borderRadius: 'var(--rr-etiket-kose)',
   };

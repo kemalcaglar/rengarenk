@@ -10,8 +10,8 @@
   background: var(--rr-kart, #ffffff);
   border-radius: var(--rr-etiket-kose);
   padding: 8px 14px;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -50,8 +50,8 @@
   border-bottom: 1px solid #eef0f5;
 }
 .metin3 {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
 }
 .kutu8 {
   display: flex;
@@ -62,20 +62,20 @@
 }
 .dugme2 {
   border-radius: calc(var(--rr-buton-kose) * 8 / 14);
-  font-size: 12.5px;
+  font-size: 12px;
   cursor: pointer;
   font-family: inherit;
 }
 .dugme3 {
   border: 1.5px solid #4a5064;
   padding: 6px 9px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
 }
 .dugme4 {
   border: 1px solid #d5dae5;
   padding: 6.5px 9.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
 }
 .ipucu {

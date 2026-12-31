@@ -45,8 +45,8 @@
       background: transparent;
       padding: 14px 16px;
       font: inherit;
-      font-size: 15px;
-      font-weight: 800;
+      font-size: 14px;
+      font-weight: 600;
       color: inherit;
       cursor: pointer;
     }
@@ -90,7 +90,7 @@
       height: 16px !important;
     }
     .rr-logo > span:last-child {
-      font-size: 18px !important;
+      font-size: 16px !important;
       letter-spacing: -0.4px !important;
     }
     .rr-ust-ara {
@@ -141,7 +141,7 @@
       gap: 20px !important;
     }
     .rr-karsi h1 {
-      font-size: 28px !important;
+      font-size: 23px !important;
     }
 
     /* Talep listesi: satırlar kart gibi (süzgecin açılır kutusu yukarıda, tablet kuralında) */
@@ -161,7 +161,7 @@
       padding: 20px 16px !important;
     }
     .rr-sihirbaz-kart h1 {
-      font-size: 22px !important;
+      font-size: 18px !important;
     }
 
     /* Çerez bandı: ekranın altında dar bir şerit */
@@ -173,7 +173,7 @@
       gap: 10px !important;
     }
     .rr-cerez p {
-      font-size: 12.5px !important;
+      font-size: 12px !important;
     }
     .rr-cerez-dugmeler {
       flex: 1 1 100% !important;
@@ -183,7 +183,7 @@
     .rr-cerez-dugmeler button {
       flex: 1 1 0;
       padding: 9px 6px !important;
-      font-size: 13px !important;
+      font-size: 12.5px !important;
       white-space: nowrap;
     }
 
@@ -221,7 +221,7 @@
     /* Talep satırı: yıl ve km yan yana küçük, bütçe tek satırda, boş km gösterilmez */
     .rr-talep-satir > .rr-ts-bilgi {
       flex: 0 0 auto !important;
-      font-size: 13px !important;
+      font-size: 12.5px !important;
       color: var(--rr-soluk, #5a6073);
     }
     .rr-talep-satir > .rr-ts-bilgi[data-bos] {
@@ -239,7 +239,7 @@
       padding-top: 0 !important;
     }
     .rr-galeri-ad h1 {
-      font-size: 24px !important;
+      font-size: 19.5px !important;
     }
     .rr-galeri-dugme {
       flex: 1 1 100% !important;
@@ -272,7 +272,7 @@
   @media (max-width: 720px) {
     /* Talep sayfasının büyük araç kapağı: 16:9 kutu daralınca ad ve etiketler küçülür, üstteki "Temsili görsel" ile çakışmaz */
     .rr-kapak-buyuk .rr-kapak-seri {
-      font-size: 24px !important;
+      font-size: 19.5px !important;
     }
     .rr-kapak-buyuk .rr-kapak-etiketler {
       gap: 4px !important;
@@ -306,7 +306,7 @@
       height: 14px !important;
     }
     .rr-logo > span:last-child {
-      font-size: 15.5px !important;
+      font-size: 14.5px !important;
     }
     .rr-hesap-ad + svg {
       display: none !important;
@@ -318,7 +318,7 @@
       height: 12px !important;
     }
     .rr-logo > span:last-child {
-      font-size: 13px !important;
+      font-size: 12.5px !important;
     }
   }
 }

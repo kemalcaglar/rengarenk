@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, Injectable, Query, Req, UseGuards } from '@nestjs/common';
 import type { Prisma } from '@rengarenk/db';
 import {
+  demandOwnerName,
   ORDER_STATUS_NAMES,
   type PaidPlan,
   planNetKurus,
@@ -26,8 +27,7 @@ const tarihKisa = (d: Date) =>
   new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }).format(d);
 
 /** "Ayşe Yılmaz" → "Ayşe Y." (kişisel veriyi açık görme yetkisi yoksa) */
-const kisalt = (ad: string | null, soyad: string | null) =>
-  [ad, soyad ? `${soyad.slice(0, 1)}.` : null].filter(Boolean).join(' ') || 'Adsız üye';
+const kisalt = (ad: string | null, soyad: string | null) => demandOwnerName(ad, soyad, 'kisa', 'Adsız üye');
 
 /** İstanbul saatiyle bu ayın ilk anı */
 const ayBasi = () => {

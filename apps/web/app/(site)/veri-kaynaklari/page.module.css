@@ -9,13 +9,13 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 32px;
-  font-weight: 800;
+  font-size: 26px;
+  font-weight: 700;
   letter-spacing: -0.5px;
 }
 .metin1 {
   margin: 8px 0 20px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
   color: #3a4052;
 }
@@ -43,12 +43,12 @@
 }
 .baslik2 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .metin3 {
   margin: 4px 0 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu7 {
@@ -56,8 +56,8 @@
 }
 .metin4 {
   cursor: pointer;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--rr-murekkep, #1e2333);
 }
 .kutu8 {

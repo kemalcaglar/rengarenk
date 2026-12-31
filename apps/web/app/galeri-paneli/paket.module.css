@@ -1,8 +1,8 @@
 /* Bu dosya paket.tsx içindeki satır içi stillerden üretildi; değerler birebir aynıdır. */
 .baslik1 {
   margin: 0 0 18px;
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 21.5px;
+  font-weight: 700;
 }
 .metin1 {
   color: var(--rr-soluk, #5a6073);
@@ -13,8 +13,8 @@
   color: #11683f;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 14px;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 13px;
 }
 .metin3 {
   margin: 0 0 14px;
@@ -22,8 +22,8 @@
   color: #a3271f;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 14px;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 13px;
 }
 .kutu1 {
   margin: 0 0 14px;
@@ -31,7 +31,7 @@
   color: #a3271f;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: 13px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -43,8 +43,8 @@
   background: #ff8a5b;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 18px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -54,9 +54,9 @@
   background: #fff6df;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: 13px;
   color: #7a5300;
-  font-weight: 600;
+  font-weight: 500;
 }
 .kutu2 {
   display: flex;
@@ -72,35 +72,35 @@
   min-width: 0;
 }
 .metin5 {
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--rr-baglanti, #2450c8);
 }
 .baslik2 {
   margin: 4px 0 2px;
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 19.5px;
+  font-weight: 700;
 }
 .metin6 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 .metin7 {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   font-weight: 500;
 }
 .liste1 {
   margin: 14px 0 0;
   padding-left: 18px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   color: #3a4052;
 }
 .metin8 {
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu4 {
@@ -114,8 +114,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 18px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -125,8 +125,8 @@
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 16px;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -141,8 +141,8 @@
   border: 0;
   background: none;
   padding: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--rr-baglanti, #2450c8);
   cursor: pointer;
   font-family: inherit;
@@ -151,27 +151,27 @@
   border: 0;
   background: none;
   padding: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   color: #a3271f;
   cursor: pointer;
   font-family: inherit;
 }
 .metin9 {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #7a5300;
 }
 .liste2 {
   margin: 8px 0 10px;
   padding-left: 18px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   color: #3a4052;
 }
 .metin10 {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu6 {
@@ -184,12 +184,12 @@
 }
 .baslik3 {
   margin: 0 0 10px;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .metin11 {
   margin: 0 0 14px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu7 {
@@ -199,7 +199,7 @@
   gap: 8px;
   padding: 10px 0;
   border-top: 1px solid #eef0f5;
-  font-size: 14px;
+  font-size: 13px;
 }
 .metin12 {
   display: flex;
@@ -209,11 +209,11 @@
 .metin13 {
   font-size: 12px;
   color: var(--rr-soluk, #5a6073);
-  font-weight: 600;
+  font-weight: 500;
 }
 .metin14 {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .kutu8 {
@@ -225,13 +225,13 @@
 }
 .baslik4 {
   margin: 0 0 4px;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .metin15 {
   margin: 0 0 14px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   color: #7a5300;
 }
 .kutu9 {
@@ -247,35 +247,35 @@
   border: 1px solid var(--rr-cizgi, #e3e6ef);
 }
 .metin16 {
-  font-size: 17px;
+  font-size: 15px;
 }
 .metin17 {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   margin-top: 4px;
 }
 .metin18 {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
-  font-weight: 600;
+  font-weight: 500;
 }
 .liste3 {
   margin: 10px 0 12px;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.6;
   flex: 1;
 }
 .metin19 {
   margin: 0 0 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #7a5300;
-  font-weight: 600;
+  font-weight: 500;
 }
 .metin20 {
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-baglanti, #2450c8);
 }
 .kutu12 {
@@ -288,8 +288,8 @@
   background: var(--rr-mavi, #5b8cff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 12px;
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-maviYazi, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -299,8 +299,8 @@
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 10px 12px;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
@@ -320,15 +320,15 @@
 }
 .baslik5 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
 }
 .metin21 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   color: #11683f;
   background: #e7faf0;
   padding: 4px 10px;
@@ -340,10 +340,10 @@
   gap: 10px;
   padding: 14px 0;
   border-bottom: 1px solid #eef0f5;
-  font-size: 15px;
+  font-size: 14px;
 }
 .metin22 {
-  font-weight: 700;
+  font-weight: 600;
 }
 .kutu16 {
   display: flex;
@@ -351,8 +351,8 @@
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid #eef0f5;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   color: #11683f;
 }
 .kutu17 {
@@ -370,7 +370,7 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 9px 10px;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
 }
 .dugme8 {
@@ -379,21 +379,21 @@
   background: var(--rr-kart, #ffffff);
   border-radius: calc(var(--rr-buton-kose) * 10 / 14);
   padding: 9px 14px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   cursor: pointer;
   font-family: inherit;
 }
 .metin23 {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #a3271f;
-  font-weight: 700;
+  font-weight: 500;
 }
 .metin24 {
   margin: 10px 0 14px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .gorsel1 {
@@ -407,8 +407,8 @@
   gap: 12px;
 }
 .etiket1 {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .girdi2 {
   display: block;
@@ -418,13 +418,13 @@
   border: 1px solid #d5dae5;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px;
-  font-size: 15px;
+  font-size: 14px;
   font-family: inherit;
 }
 .etiket2 {
   display: flex;
   gap: 10px;
-  font-size: 14px;
+  font-size: 13px;
   align-items: flex-start;
 }
 .girdi3 {
@@ -451,8 +451,8 @@
 .baslik6 {
   margin: 0;
   padding: 16px 18px;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
   border-bottom: 1px solid #eef0f5;
 }
 .kutu22 {
@@ -463,27 +463,27 @@
   gap: 10px;
   padding: 12px 18px;
   border-bottom: 1px solid #eef0f5;
-  font-size: 14px;
+  font-size: 13px;
 }
 .metin25 {
-  font-weight: 700;
+  font-weight: 600;
   flex: 1 1 260px;
 }
 .metin26 {
-  font-weight: 800;
+  font-weight: 600;
 }
 .metin27 {
   margin-left: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #11683f;
 }
 .metin28 {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .metin29 {
   margin: 0;
   padding: 14px 18px;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--rr-soluk, #5a6073);
 }

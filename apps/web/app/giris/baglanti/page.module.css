@@ -16,14 +16,14 @@
 }
 .baslik1 {
   margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 19.5px;
+  font-weight: 700;
 }
 .metin1 {
   margin: 0 0 18px;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: #a3271f;
-  font-weight: 700;
+  font-weight: 500;
 }
 .bag1 {
   display: inline-block;
@@ -31,20 +31,20 @@
   color: var(--rr-maviYazi, #1e2333);
   border-radius: var(--rr-buton-kose);
   padding: 12px 20px;
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
 }
 .metin2 {
   margin: 14px 0 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .bag2 {
   color: var(--rr-baglanti, #2450c8);
-  font-weight: 700;
+  font-weight: 600;
 }
 .metin3 {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: var(--rr-soluk, #5a6073);
 }

@@ -5,7 +5,7 @@
   padding: 18px 24px 64px;
 }
 .yol {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   margin-bottom: 10px;
 }
@@ -19,17 +19,17 @@
 }
 .baslik {
   margin: 0;
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 21.5px;
+  font-weight: 700;
   letter-spacing: -0.4px;
 }
 .soluk {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
 }
 .hata {
   color: #a3271f;
-  font-weight: 700;
+  font-weight: 600;
 }
 .bulunamadi {
   max-width: 520px;
@@ -46,8 +46,8 @@
   border-radius: calc(var(--rr-kart-kose) * 14 / 18);
   padding: 12px 16px;
   margin-bottom: 14px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: #3a4052;
 }
 .duzen {
@@ -78,7 +78,7 @@
     padding: 14px 14px 48px;
   }
   .baslik {
-    font-size: 21px;
+    font-size: 17px;
   }
   .yan {
     max-width: none;
@@ -94,13 +94,13 @@
 }
 .altBaslik {
   margin: 0 0 12px;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
 }
 .yanBaslik {
   margin: 0 0 6px;
-  font-size: 15.5px;
-  font-weight: 800;
+  font-size: 14.5px;
+  font-weight: 600;
 }
 .bilgiler {
   column-gap: 28px;
@@ -112,10 +112,10 @@
   gap: 12px;
   padding: 11px 0;
   border-bottom: 1px solid #eef0f5;
-  font-size: 14.5px;
+  font-size: 13.5px;
 }
 .deger {
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 .yakin {
@@ -123,7 +123,7 @@
 }
 .dipNot {
   margin: 10px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rr-soluk, #5a6073);
 }
 .hasarDuzen {
@@ -143,8 +143,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .lejantOge {
   display: inline-flex;
@@ -166,17 +166,17 @@
   padding: 11px 14px;
 }
 .parcaAd {
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 .parcaDurum {
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #7a5300;
 }
 .isaret {
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .iyi {
   color: #11683f;
@@ -186,7 +186,7 @@
 }
 .aciklama {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.65;
   color: #2e3344;
   white-space: pre-line;
@@ -203,7 +203,7 @@
   display: inline-flex;
   align-items: center;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   padding: 3px 9px;
   border-radius: var(--rr-etiket-kose);
 }
@@ -221,8 +221,8 @@
   gap: 6px;
 }
 .cip {
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   padding: 5px 10px;
   border-radius: var(--rr-etiket-kose);
   background: #f3f5fa;
@@ -234,8 +234,8 @@
   border-top: 1px solid #eef0f5;
 }
 .fiyat {
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 24.5px;
+  font-weight: 700;
   letter-spacing: -0.5px;
 }
 .raporDugme {
@@ -249,19 +249,19 @@
   background: #eef3ff;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 12px 14px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--rr-murekkep, #1e2333);
   text-align: left;
   cursor: pointer;
   font-family: inherit;
 }
 .raporTarih {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--rr-soluk, #5a6073);
 }
 .raporAc {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--rr-baglanti, #2450c8);
 }
 .dugmeler {
@@ -276,8 +276,8 @@
   text-align: center;
   border-radius: calc(var(--rr-buton-kose) * 12 / 14);
   padding: 11px 16px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   text-decoration: none;
   font-family: inherit;
 }

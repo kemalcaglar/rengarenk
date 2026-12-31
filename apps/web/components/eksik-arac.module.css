@@ -3,8 +3,8 @@
   background: transparent;
   border: 0;
   padding: 4px 0;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rr-baglanti, #2450c8);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -39,12 +39,12 @@
 }
 .baslik {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
 }
 .aciklama {
   margin: 4px 0 14px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--rr-soluk, #5a6073);
   line-height: 1.5;
 }
@@ -56,8 +56,8 @@
 .etiket {
   display: block;
   margin-top: 10px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .girdi {
   display: block;
@@ -69,7 +69,7 @@
   background: var(--rr-kart, #ffffff);
   color: inherit;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
 }
 .yil {
@@ -81,8 +81,8 @@
 .hata {
   margin: 10px 0 0;
   color: #a3271f;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .eylemler {
   display: flex;
@@ -96,8 +96,8 @@
   color: inherit;
   border-radius: var(--rr-buton-kose);
   padding: 12px 14px;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
   font-family: inherit;
 }
@@ -108,8 +108,8 @@
   color: var(--rr-maviYazi, #1e2333);
   border-radius: var(--rr-buton-kose);
   padding: 12px 14px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
   font-family: inherit;
 }

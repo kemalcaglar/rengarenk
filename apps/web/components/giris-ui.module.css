@@ -1,14 +1,14 @@
 /* Bu dosya giris-ui.tsx içindeki satır içi stillerden üretildi; değerler birebir aynıdır. */
 .metin1 {
   margin: 12px 0 0;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #a3271f;
 }
 .metin2 {
   margin: 0 0 16px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: #11683f;
   background: #e7faf0;
   border-radius: var(--rr-buton-kose);
@@ -27,8 +27,8 @@
   background: var(--rr-cizgi, #e3e6ef);
 }
 .metin4 {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .bag1 {
   display: flex;
@@ -42,8 +42,8 @@
   padding: 13px;
   background: #ffffff;
   color: #1f1f1f;
-  font-size: 15.5px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 600;
   text-decoration: none;
 }
 .gorsel1 {
@@ -83,9 +83,9 @@
 }
 .baslik1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 23px;
   line-height: 1.2;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.5px;
 }
 .kutu4 {
@@ -107,8 +107,8 @@
   flex: none;
 }
 .metin6 {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 .kutu6 {
   margin-top: auto;
@@ -117,14 +117,14 @@
 }
 .metin7 {
   margin: 0;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 .bag2 {
   display: inline-block;
   margin-top: 6px;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 .kutu7 {
   min-width: 0;

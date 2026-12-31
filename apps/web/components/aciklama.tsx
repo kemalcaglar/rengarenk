@@ -26,7 +26,7 @@ export function AciklamaGoster({
       {...kaydir}
       style={{
         margin: 0,
-        fontSize: 15,
+        fontSize: 14,
         lineHeight: 1.65,
         color: '#2E3344',
         whiteSpace: 'pre-line',

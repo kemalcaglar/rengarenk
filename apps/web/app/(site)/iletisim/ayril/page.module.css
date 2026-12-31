@@ -12,12 +12,12 @@
 }
 .baslik1 {
   margin: 0 0 8px;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 700;
 }
 .metin1 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
 }
 .metin2 {
   color: #a3271f;
@@ -29,5 +29,5 @@
   margin: 16px 0 0;
 }
 .bag1 {
-  font-weight: 700;
+  font-weight: 600;
 }
