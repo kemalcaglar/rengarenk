@@ -860,6 +860,19 @@ pnpm format        # Biome ile biçimlendir
   `lineHeight` yazı boyuyla aynı oranda küçüldü; seçili/seçilmemiş kalınlıklar (`on ? … : …`) aynıya düşerse seçili
   olan bir kademe kalın kalır; açıklama varsayılanı 13,5. Logo ve araç kapağı (`arac-kapak.tsx`) değişmedi. Mobilde
   yeni stil yazarken de bu ölçeğe uy.
+- **Yedek, izleme, SOPS (1 Ocak 2027, sahip "senin yapacağın her şeyi yap"; Karar 56):** veritabanı imajı
+  `deploy/postgres` (PostgreSQL 16 + pgBackRest), WAL arşivi açık, depo Lightsail bucket `rengarenk-yedek-14cd0fa3`
+  (eu-west-1, şifreli; `/gunluk` 30, `/aylik` 12). Sırlar sunucuda `.env.yedek`, dolu kopyası gizli klasörde
+  `yedek-pgbackrest.conf`. Betik `deploy/yedek/yedek.sh` (cron `deploy/yedek/crontab`: gece tam, 10 dk artımlı durumu,
+  5 dk konsol isteği, ayın 2'si geri yükleme testi, pazar derleme önbelleği temizliği) `backup_runs`'a yazar. Lightsail
+  günlük anlık görüntü açık. Provada arşiv kapalı (`compose.prova.yml` `command: !override [postgres]`). Uyarılar:
+  `yedek` ve `sistem` kuralları (servis 3 yoklama düşük, 5xx %5, disk %85; `STAFF_ALERT_LIMITS`), sağlık yoklamasında
+  `disk`. Lightsail alarmları sahibin şirket e-postasına. SOPS: `.sops.yaml`, şifreli kopyalar `deploy/sirlar/`, anahtar
+  gizli klasörde `sops-age-anahtari.txt`, araçlar `Rengarenk Proje Harici\araclar\`; sunucuda ayar değişince
+  `bash deploy/sirlar/guncelle.sh` ve commit. Kurulum kullanıcısının Route 53, SNS ve bütçe yetkisi yok (kendi yetkini
+  genişletme, sahibe sor). Sunucu diski 1 Ocak 2027'de %80'di (eski imajlar + önbellek); eski imajları düzenli sil.
+  API testleri ortak paketin derlenmiş kopyasını kullanır: ortak pakete ekleme yaptıysan önce `pnpm --filter
+  @rengarenk/shared build`.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];

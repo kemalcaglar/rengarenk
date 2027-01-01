@@ -1,6 +1,6 @@
 # Canlıya geçiş listesi
 
-Son güncelleme: 7 Aralık 2026 (kod ve sunucu ayarlarıyla karşılaştırılarak doğrulandı). Siteyi ve uygulamayı herkese açmadan önce yapılacak her işi ve nasıl yapılacağını
+Son güncelleme: 1 Ocak 2027 (kod, sunucu ayarları ve yayındaki yasal metinlerle karşılaştırılarak doğrulandı). Siteyi ve uygulamayı herkese açmadan önce yapılacak her işi ve nasıl yapılacağını
 toplar. Biten maddenin kutusunu işaretle (`[ ]` → `[x]`); Claude da iş bitince işaretler.
 
 **Kim yapar:**
@@ -13,23 +13,30 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 
 ---
 
-## Şu an ne durumda (7 Aralık 2026)
+## Şu an ne durumda (1 Ocak 2027)
 
 | Konu | Durum |
 | --- | --- |
-| Sunucu | AWS Frankfurt'ta `rengarenk-1` çalışıyor, kapalı test olarak. Siteye yalnızca izin verilen 4 IP adresi, sunucu bağlantısına (SSH) 2 adres girebiliyor. Adres `beta.rengarenksite.com` |
-| Yazılım | 64 kararın kodu bitti (Garajım `garaj` anahtarının arkasında). Testler, lint ve tip denetimi temiz. Test sunucusunda `test-4a28c2e` (7 Aralık 2026); GitHub'a gönderilmemiş commit'ler var (gönderim sahip onayıyla) |
-| Konsol girişi | Google Workspace ile açık, sahip hesabın tanımlı |
-| E-posta (SES) | Hazır: alan adı doğrulandı, **üretim erişimi verildi** (günde 50.000 e-posta) |
-| Google ile üye girişi | **Yayında** (21 Kasım 2026, sahip): kök alan adının dönüş adresi eklendi |
-| Yasal metinler | **9 metnin hepsi yayında** (6 Aralık 2026, sahip onayıyla; künye dahil). Barındırma yeri AWS Frankfurt |
-| Telefon kodu | **WhatsApp'tan gidiyor** (6 Aralık 2026): `VERIFY_CHANNELS=whatsapp`, `KAPALI_TEST=1`; `ekran` yedeği 15 Aralık 2026'da beta herkese açılırken kaldırıldı |
-| Galeri denemesi | Kapalı testte sahte kurum doğrulaması, sahte EİDS ve sahte ödeme açık (`GALLERY_VERIFY_PROVIDER`, `EIDS_PROVIDER`, `PAYMENT_PROVIDER` = `fake`; sahip kararı 23 Kasım 2026). Para hareketi yok. Rehber: `docs/GALERI-TEST-REHBERI.md` |
-| SMS | **WhatsApp'a geçildi** (sahip kararı, 22 Kasım 2026): doğrulama kodu ve kritik bildirimler WhatsApp'tan, kampanya yalnızca e-posta ve bildirimle. SMS kapalı yedek: test sunucusunda `SMS_PROVIDER=none`; `WHATSAPP_PROVIDER=meta` (6 Aralık 2026) |
-| Push, yapay zekâ | **Açık:** push Firebase (Android) ve Apple (iPhone), yapay zekâ AWS Bedrock (Amazon Nova 2 Lite; Claude Haiku 5.5 kota açılınca) |
-| Ödeme, fatura, mağaza | Ödeme kapalı testte sahte; fatura (Nilvera) ve mağaza kapalı (`none`). Kod hazır, canlı ayar bekleniyor. Henüz yazılmayan: mobilde RevenueCat (İYS'ye izinler CSV ile elle yüklenir) |
-| Yedek, izleme, sırların şifrelenmesi | **Henüz kurulmadı** |
-| AWS kredisi | Activate kabul edildi: 1.000 USD (21 Kasım 2026). Kasım'ın ilk 20 gününde kullanım 11,95 USD, tamamı krediden |
+| Sunucu | AWS Frankfurt'ta `rengarenk-1`. Site kök alan adında (`rengarenksite.com`; `www` ve `beta` oraya yönlenir), 443 herkese açık (beta, 15 Aralık 2026), SSH yalnızca sahibin iki adresine. Yeni üyelik (`bakim.uyelik`) ve satın alma (`bakim.odeme`) bakımla kapalı |
+| Yazılım | 64 kararın kodu bitti. Test sunucusunda `test-033e4eb` (31 Aralık 2026); GitHub güncel |
+| Konsol girişi | Google Workspace + zorunlu iki adımlı doğrulama |
+| E-posta (SES) | Hazır, üretim erişimi var (günde 50.000) |
+| Google ve Apple ile giriş | Açık |
+| Yasal metinler | 9 metin yayında, ama **üçünün iyzico'lu yeni sürümü onay bekliyor** (kullanım koşulları, KVKK aydınlatma, ön bilgilendirme; yayındakiler "PayTR" diyor) ve **"Teslimat ve iade şartları" hiç yayınlanmadı** |
+| Telefon kodu | WhatsApp'tan (`VERIFY_CHANNELS=whatsapp`); Meta işletme doğrulaması bekleniyor |
+| EİDS | **Gerçek Bakanlık bağlantısı açık** (31 Aralık 2026, `EIDS_PROVIDER=bakanlik`); sahip kendi aracıyla denedi, plakayla marka/model/yıl geliyor. Garajım açık |
+| Galeri kurum doğrulaması | Sahte (`GALLERY_VERIFY_PROVIDER=fake`, `KAPALI_TEST=1`); açılışta `none`, başvurular konsoldan elle onaylanır |
+| Ödeme, fatura, mağaza | iyzico sözleşmesi onaylı, canlı anahtarlar gizli klasörde; test sunucusunda ödeme sahte (sandbox bekleniyor). Nilvera canlı hesabı hazır, iyzico ile açılır. Mobilde satın alma (RevenueCat) yazılmadı |
+| Push, yapay zekâ | Açık: Firebase (Android), Apple (iPhone), AWS Bedrock (Amazon Nova 2 Lite) |
+| Yedek, izleme, sırlar | **Kuruldu** (1 Ocak 2027): gece tam + 5 dakikada bir artımlı yedek İrlanda'da, günlük anlık görüntü, sırların şifreli kopyası depoda, servis, disk, yedek ve 5xx uyarıları. Kalanlar bölüm 5'te |
+| AWS kredisi | Activate: 1.000 USD (21 Kasım 2026) |
+
+### Sıradaki en önemli işler
+
+1. **Sen:** AWS ile KVKK standart sözleşmesi ve 5 iş günü içinde Kurum'a bildirim (bölüm 1). Bu olmadan üyelik açılmaz.
+2. **Sen:** iyzico'lu yasal metinleri ve "Teslimat ve iade şartları"nı konsoldan onayla (bölüm 1).
+3. **Sen:** iyzico sandbox hesabı ve anahtarları (bölüm 3), İYS başvurusu, Meta işletme doğrulaması, Google Play hesabı.
+4. **Claude:** yedek ve SOPS kuruldu, izleme büyük ölçüde açık (1 Ocak 2027, bölüm 5); sırada mağaza sayfası metinleri (bölüm 6).
 
 ---
 
@@ -62,14 +69,15 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 
 ## 1. Şirket ve hukuk (çoğu hesap bunları ister)
 
-- [ ] **Şirket kuruluşu ve vergi levhası** (henüz kurulmadıysa).
+- [x] **Şirket kuruluşu ve vergi levhası.** Şahıs işletmesi (işe başlama 1 Aralık 2026), esnaf sicil 118630, Yomra
+  Esnaf ve Sanatkârlar Odası, KEP `kemal.caglar.2@hs01.kep.tr`; künyede yazılı. Aşağıdaki eski notlar tarihçedir.
   - Neden: SMS başlığı, PayTR, e-Arşiv, Apple kurumsal hesabı, ETBİS, İYS ve Meta işletme doğrulaması şirket ister.
   - Nasıl: mali müşavirle. Şirket unvanı, adresi, vergi numarası ve MERSİS numarası, ön bilgilendirme formu ile
     sözleşmelere yazılacak; bunları Claude'a ilet.
 - [ ] **Marka tescili başvurusu (Türk Patent).** İleti Merkezi, `RENGARENK` başlığı için marka tescili istedi.
   - Nasıl: turkpatent.gov.tr üzerinden e-Devlet ile ya da bir marka vekili aracılığıyla başvur. Başvuru belgesini
     İleti Merkezi'ne gönder.
-- [ ] **Avukat görüşmesi.** Bilgi notu ve 46 soruluk liste PDF olarak hazır: masaüstünde
+- [x] **Avukat görüşmesi** (sahibin isteğiyle yapılmış sayıldı; `YAPILACAKLAR.md` 4. adım). Bilgi notu ve 46 soruluk liste PDF olarak hazır: masaüstünde
   `Rengarenk-avukat-gorusme-notu.pdf` (19 Kasım 2026). Kaynaklar:
   - `docs/kapsam/01-urun-kapsami.md` › Karar 37 ve 39'daki "Avukata sorulacaklar".
   - Yasal metin taslakları: `docs/kapsam/06-yasal-metin-taslaklari.md`.
@@ -83,14 +91,18 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
     bildirimin biçimini avukat söyler.
   - Aynı işlem, açıldıkça öteki yurt dışı aktarımlar için de yapılır: WhatsApp (Meta; telefon numarası ve kritik
     bildirim metni gider), Firebase/Apple push, Meta ve Google reklam ölçümü, hata raporlama.
-- [x] **Yasal metinleri güncelle ve yayınla.** 9 metnin hepsi yayında (6 Aralık 2026, sahip onayıyla).
+- [ ] **Yasal metinleri güncelle ve yayınla.** 9 metnin hepsi yayında (6 Aralık 2026, sahip onayıyla). **Açık (1 Ocak
+  2027):** kullanım koşulları, KVKK aydınlatma ve ön bilgilendirmenin iyzico'lu 4. sürümleri taslakta; "Teslimat ve iade
+  şartları" (`teslimat_iade`) hiç yayınlanmadı. iyzico ile gerçek satıştan önce onayla.
   - Nasıl (sonraki değişiklikler): Konsol › Görünüm › Yardım ve yasal metinler › ilgili metin › düzenle › Onaya gönder,
     sonra Onay kuyruğu. Bu metinleri yalnızca sen onaylayabilirsin. Esaslı değişiklikte kullanıcılardan yeniden onay
     istenir.
-- [ ] **ETBİS kaydı** (e-ticaret bilgi sistemi; Karar 39 yayın öncesi listesi).
+- [x] **ETBİS kaydı** (5 Aralık 2026). **Açık:** ödeme kuruluşunu iyzico olarak güncelle, uygulama mağazaya çıkınca 30
+  gün içinde uygulamayı ekle, KEP adresi boşsa gir (`YAPILACAKLAR.md` 13. adım).
   - Nasıl: şirket yetkilisi etbis.ticaret.gov.tr'ye e-Devlet ile girer ve `rengarenksite.com`'u kaydeder.
   - Kayıttan sonra verilen karekodu Claude'a gönder; sitenin altına konur.
 - [ ] **İYS kaydı** (ileti yönetim sistemi; sahip kararı 21 Kasım 2026: entegratör yok, izinler elle yüklenir).
+  Şahıs işletmesinde MERSİS olmadığı için elle başvuru: `YAPILACAKLAR.md` 14. adım (e-posta, taahhütnamenin aslı, onay).
   - Nasıl: şirket kurulunca iys.org.tr'de hizmet sağlayıcı olarak kaydol (marka: Rengarenksite). Entegratöre para
     verilmez; API gerekmez.
   - Onay ve retler kanal başına kaydedilir: Konsol › Uyum ve KVKK › Rıza ve çerez kayıtları › **İYS'ye aktarım**.
@@ -120,7 +132,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
     (kod, talep ve mesaj bildirimi) bundan etkilenmez.
 - [x] **TSB yazılı izni.** Gerek yok (6 Aralık 2026): TSB listenin herkese açık veri olduğunu, izin gerekmediğini söyledi.
   Kasko bedeli yine saklanmaz ve gösterilmez (Karar 33).
-- [ ] **VERBİS:** 50 çalışan ve 100 milyon TL bilanço altında zorunlu değil (Karar 37); bir şey yapmana gerek yok.
+- [x] **VERBİS:** 50 çalışan ve 100 milyon TL bilanço altında zorunlu değil (Karar 37); bir şey yapmana gerek yok.
   Avukat aksini söylerse kayıt yapılır.
 
 ---
@@ -172,6 +184,9 @@ Bunlar olmadan yeni kullanıcı üye olamaz ya da e-posta alamaz.
 Bunlar gelmeden site satın alma kapalı açılabilir.
 
 - [ ] **iyzico (web ödemesi ve galeri aboneliği; 8 Aralık 2026'da PayTR'nin yerine, PayTR başvuruyu kabul etmedi).**
+  **Durum (1 Ocak 2027):** sözleşme onaylandı, canlı anahtarlar gizli klasörde (`iyzicoApiAnahtarı.txt`), para çekmeyen
+  denetim geçti. Bekleyen: sandbox hesabı ve anahtarları (sahip kararı: önce sandbox), kart saklama ve 3D'siz çekim
+  talebi, yeni yasal metinlerin yayını.
   Web sitesi ölçütleri ve sıradaki işler `docs/YAPILACAKLAR.md` 18. adımda. Bağdaştırıcı hazır (8 Aralık 2026):
   ödeme formu çerçevede açılır, dönüş `https://api.rengarenksite.com/odeme/iyzico/donus/<sipariş>`, sonuç imzalı sorguyla
   alınır; dönüş gelmezse işçi formun anahtarıyla sorar. İade yürütücüsü iyzico'nun iade ucuna (ödeme no'suyla) bağlı.
@@ -198,7 +213,7 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
     `NILVERA_EFATURA_SERI=RGR`. Canlı ortam yalnızca gerçek iyzico ödemesiyle açılır (`env.ts` denetler).
   - İade belgesi hazır: kullanılmamış bireysel satış 7 gün içindeyse e-Arşiv iptal edilir; gider pusulası ve kurumsal
     alıcının iade faturası Konsol › Ödemeler › İadeler'e elle yüklenir (YAPILACAKLAR 19. adım).
-- [ ] **Apple Developer Program.** Apple, şahıs şirketlerinin "bireysel" hesapla kaydolmasını istiyor; o zaman mağazada
+- [x] **Apple Developer Program** (bireysel hesap açık, App Store Connect'te uygulama kayıtlı, TestFlight'a ilk derleme yüklendi). Apple, şahıs şirketlerinin "bireysel" hesapla kaydolmasını istiyor; o zaman mağazada
   satıcı adı olarak senin adın görünür (Apple'ın güncel kuralına bak). Kurumsal hesap (şirket adı görünür) tüzel kişilik
   ve D-U-N-S numarası ister. Hesap yıllık ücretli. Sonra App Store Small Business Program'a başvur (komisyon %15).
 - [ ] **Google Play Console** (tek seferlik ücret). Kişisel hesaplarda yayından önce belirli sayıda test kullanıcısıyla
@@ -208,7 +223,7 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
   - Webhook adresi `https://api.rengarenksite.com/odeme/magaza`. Yetki başlığı en az 24 karakterlik rastgele bir değer
     olur; Claude üretip sunucuya girer.
   - Uygulama tarafı (`react-native-purchases`) hesap açılınca Claude tarafından yazılır.
-- [ ] **Firebase (push bildirimi).**
+- [x] **Firebase (push bildirimi).**
   - [x] Proje `rengarenksite-firebase` (24 Kasım 2026). Uygulamalar "Rengarenk Android" ve "Rengarenk iOS"
     (`com.rengarenksite.app`). Ayar dosyaları `apps/mobile` altında, Git dışında. EAS'ta dosya değişkeni
     (`GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`), `app.config.ts` okur.
@@ -233,13 +248,14 @@ Bunlar gelmeden site satın alma kapalı açılabilir.
 
 Gelene kadar galeri başvuruları insana düşer; konsoldan sen ya da çalışan onaylar.
 
-- [ ] **EİDS (Ticaret Bakanlığı).** Bakanlıktan entegrasyon erişimi iste (eids@ticaret.gov.tr'ye e-posta: Firma Kodu,
+- [x] **EİDS (Ticaret Bakanlığı).** Servis bilgileri 31 Aralık 2026'da geldi; test sunucusunda `EIDS_PROVIDER=bakanlik`,
+  sahibin aracıyla doğrulandı (plakayla marka, model, yıl geliyor). Aşağıdaki eski notlar tarihçedir. Bakanlıktan entegrasyon erişimi iste (eids@ticaret.gov.tr'ye e-posta: Firma Kodu,
   Basic Authentication, sunucu IP'si ve `returnUrl`; ayrıntı ve e-posta taslağı `EIDS-REHBERI.md`, sıra
   `YAPILACAKLAR.md` › 17. adım). Firma Kodu geldi, kod hazır (25 Aralık 2026). Servis kullanıcı adı ve şifresi gelince
   `.env.prod`'a `EIDS_PROVIDER=bakanlik`, `EIDS_FIRMA_KODU`, `EIDS_KULLANICI`, `EIDS_SIFRE` yazılır ve kendi aracınla
   denenir (kendi plakan yetkili, başka plaka yetkisiz). Gelene kadar canlıda `EIDS_PROVIDER=none`
   kalır ve galerinin portföy araçları alıcılara gösterilmez. Galeriler taleplere yine mesaj atabilir.
-- [ ] **Garajım (Karar 60–64).** Kullanıcının garaj aracı da EİDS ile doğrulanır; erişim gelene kadar canlıda `garaj`
+- [x] **Garajım (Karar 60–64).** EİDS gerçek olduğu için açık kalır. Kullanıcının garaj aracı da EİDS ile doğrulanır; erişim gelene kadar canlıda `garaj`
   özellik anahtarı kapalı kalır. Garaj bildirimleri (alıcı var, hatırlatma) WhatsApp'tan gitmez; WhatsApp istenirse Meta'da
   yardımcı türünde şablon onaylatılmalı.
 - [ ] **Yetki belgesi, GİB vergi, MERSİS doğrulaması.** Kurum erişimi gelince Claude bağdaştırıcıyı yazar
@@ -251,21 +267,29 @@ Gelene kadar galeri başvuruları insana düşer; konsoldan sen ya da çalışan
 
 Bu bölümü Claude yapar; senden yalnızca onay ve birkaç bilgi ister.
 
-- [ ] **Yedek (Karar 56).**
-  - Hemen: Lightsail'de günlük otomatik anlık görüntü açılır (birkaç dakikalık iş, küçük aylık ücret).
-  - Sonra: pgBackRest ile günlük tam ve sürekli artımlı veritabanı yedeği, başka bir AB bölgesine kopya.
-  - Ayda bir geri yükleme provası yapılır; Konsol › Sistem › Sistem sağlığı ve yedek yedekleri gösterir.
-  - Söylemen yeterli: "yedeği kur".
-- [ ] **Sırların şifrelenmesi (SOPS).** `.env.prod` ve `.env.iade` şifrelenip depoya konur. Şifre anahtarı (age)
-  yalnızca sende ve bir yedekte durur; Claude nasıl saklayacağını adım adım gösterir.
-- [ ] **İzleme.**
-  - Hata bildirimi için GlitchTip (`SENTRY_DSN`).
-  - Sunucu ölçümleri ve günlükler (Prometheus, Grafana, Loki).
-  - Site çökerse sana e-posta giden uyarılar.
+- [x] **Yedek (Karar 56; 1 Ocak 2027).** pgBackRest: her gece tam yedek ve 5 dakikada bir sürekli artımlı (WAL), AES-256
+  şifreli, İrlanda'da (eu-west-1) Lightsail deposunda; günlükler 30 gün, aylıklar 12 ay. Lightsail'in günlük anlık
+  görüntüsü (son 7 gün) açık. Ayın 2'sinde otomatik geri yükleme testi; ilk test geçti. Aksarsa sahibe kritik uyarı.
+  Ayrıntı `deploy/README.md` › Yedek ve geri yükleme.
+  - **Senin işin:** gizli klasördeki `yedek-pgbackrest.conf` ve `sops-age-anahtari.txt`'nin bir kopyasını bilgisayar
+    dışında da sakla (şifre yöneticisi ya da çevrimdışı bellek). Sunucu kaybolursa yedek yalnızca bunlarla açılır.
+- [x] **Sırların şifrelenmesi (SOPS; 1 Ocak 2027).** `.env.prod`, `.env.iade`, `.env.yedek`, `seaweedfs.s3.json`
+  şifreli olarak `deploy/sirlar/`'da; anahtar gizli klasörde `sops-age-anahtari.txt`. Sunucuda bir ayar değişince
+  `bash deploy/sirlar/guncelle.sh`.
+- [ ] **İzleme.** Yapılanlar (1 Ocak 2027): servis 3 dakikadır yanıt vermezse, API 5xx oranı %5'i aşarsa, disk %85'i
+  aşarsa ya da yedek aksarsa sahibe kritik uyarı (konsol + şirket e-postası); Lightsail alarmları (sunucu durumu,
+  işlemci, patlama kapasitesi). Kalanlar:
+  - **Senin işin:** AWS'nin `kemal.caglar@rengarenksite.com`'a gönderdiği "Lightsail notification contact" doğrulama
+    e-postasındaki bağlantıya tıkla; yoksa alarm e-postası gelmez.
+  - Dışarıdan HTTP yoklaması (Route 53 + SNS): kurulum kullanıcısına (`rengarenk-kurulum`) Route 53 sağlık denetimi,
+    CloudWatch alarmı ve SNS yetkisi verirsen Claude kurar (ayda yaklaşık 3 USD).
+  - GlitchTip (hata ayrıntısı, gruplanmış hatalar): `hata.rengarenksite.com` için DNS A kaydı (63.184.9.173) açarsan
+    Claude aynı sunucuya kurar. Şimdilik hatalar sunucu günlüğünde, oranı Sistem sağlığı ekranında.
 - [ ] **5651 erişim kayıtları.** Uygulama kayıtları zaten 2 yıl saklanıyor. Web sunucusunun erişim günlüklerinin de
   bütünlük özetiyle 2 yıl saklanması gerekiyorsa (avukata sor) Claude Caddy günlüğünü açar ve saklama düzenini kurar.
-- [ ] **AWS bütçe uyarısı.** Şu an aylık 10 USD; kullanım ayda yaklaşık 18 USD (krediden düşüyor), uyarı boşuna çalar. Gerçek aylık tutara göre güncelle
-  (AWS konsolu › Billing › Budgets), ya da Claude'dan iste.
+- [ ] **AWS bütçe uyarısı.** Bütçe `rengarenk-aylik` 10 USD; Aralık 2026'nın gerçek tutarı 45,29 USD (krediden düştü),
+  yedek ve anlık görüntüyle birkaç dolar artar. **Senin işin:** AWS konsolu › Billing › Budgets › `rengarenk-aylik` ›
+  Edit › tutarı 60 USD yap (kurulum kullanıcısının bütçe değiştirme yetkisi yok).
 - [ ] **Yük testi ve sızma testi.**
   - Yük testini Claude yazar ve canlı provasında çalıştırır.
   - Sızma testi için dış bir firma önerilir (yılda bir; teknik tasarım §13). Firmaya test edilecek adresleri ve
@@ -310,7 +334,8 @@ yapar, ama her biri için önce senin onayını ister.
    ve çalışan hesapları yerelden değil sunucunun kendisinden taşındı (`veri-aktar.py` + çalışan tabloları, fiyat
    listesi, zamanlanmış raporlar). O günden sonra yeni üyelik kapalı; açılışta yalnızca o tarihten sonraki test
    hesapları kalır.
-3. [ ] **Sunucu ayarları (`.env.prod`):**
+3. [ ] **Sunucu ayarları (`.env.prod`):** (`WEB_HOSTS`/`WEB_ORIGIN` 25 Aralık 2026'da yapıldı; EİDS `bakanlik` kalır)
+   Açılışta ayrıca Konsol › Özellik anahtarları'nda `bakim.uyelik` kapatılır; `bakim.odeme` gerçek ödeme açılınca.
    - `WEB_HOSTS=rengarenksite.com`
    - `WEB_ORIGIN=https://rengarenksite.com`
    - `VERIFY_CHANNELS=whatsapp` (SMS gelince `whatsapp,sms`)
@@ -322,7 +347,7 @@ yapar, ama her biri için önce senin onayını ister.
    - Ayrıca hazır olan sağlayıcılar açılır.
 
    `www.rengarenksite.com` ve `beta.` kök adrese yönlendirilir (Caddy `YONLENDIRME_HOSTS`, 25 Aralık 2026'da eklendi).
-4. [ ] **DNS:** alan adı firmasının panelinde yalnızca `rengarenksite.com` ve `www` **A kayıtları** (bugün
+4. [x] **DNS** (25 Aralık 2026, site kök alan adına geçti; tanıtım sitesi kapandı): alan adı firmasının panelinde yalnızca `rengarenksite.com` ve `www` **A kayıtları** (bugün
    104.247.165.131, Güzel Hosting) `63.184.9.173` olur. Güzel Hosting'deki tanıtım sayfası bununla kapanır.
    **MX kaydına** (Google Workspace e-postası, `smtp.google.com`) ve SES ile Google'ın TXT/CNAME doğrulama kayıtlarına
    dokunulmaz; yoksa şirket e-postası ve gönderim durur. `beta.` kaydı bir süre yönlendirme olarak kalabilir.

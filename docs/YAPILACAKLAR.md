@@ -274,7 +274,9 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 17. adım: EİDS ve kurum doğrulamaları için Ticaret Bakanlığı'na başvur
 
-- [ ] **Ne:**
+- [x] **EİDS bitti (31 Aralık 2026):** Firma Kodu ve servis bilgileri geldi, test sunucusunda gerçek Bakanlık bağlantısı
+  açık, sahibin aracıyla doğrulandı. Yetki belgesi, GİB ve MERSİS erişimi yok: galeri başvuruları elle incelenir.
+- **Ne:**
   - EİDS erişimi olmadan galerinin portföy aracı ve bireyselin garaj aracı canlıda yayına giremez (yönetmelik
     m.22/1-b ve ç; aykırılık başına 228.000 TL'ye kadar ceza).
   - Yetki belgesi, GİB ve MERSİS erişimi gelirse galeri başvuruları otomatik kontrol edilir. Gelmezse elle incelenir.
@@ -309,7 +311,8 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   bilgide logo bandı. Yapılacaklar:
   1. [ ] Konsol › Yasal metinler: yeni taslakları yayınla (Kullanım koşulları, KVKK, Ön bilgilendirme'de PayTR → iyzico;
      yeni "Teslimat ve iade şartları"). Sahip onayıyla.
-  2. [ ] Tanıtım sitesinin yeni paketini Güzel Hosting'e yükle (`deploy/tanitim/README.md`).
+  2. [x] ~~Tanıtım sitesinin yeni paketini Güzel Hosting'e yükle.~~ Gerek kalmadı: tanıtım sitesi 25 Aralık 2026'da
+     kapandı, site kök alan adında (`/hakkimizda`, `/teslimat-ve-iade`, `/fiyatlar`).
   3. [ ] iyzico başvurusunda site adresi olarak rengarenksite.com'u ver.
   4. [ ] iyzico'nun incelemesi (12 Aralık 2026): abonelik paketleri, fiyat ve içerikleri sitede satın alınabilir şekilde
      görünmeli. Tanıtım sitesine `fiyatlar.html` eklendi (paketler, ek hizmetler, "Nasıl satın alınır?"; menüde ve alt
@@ -380,7 +383,7 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
   4. [x] App Store Connect'te uygulama kaydı (3 Aralık 2026, sahibin bildirdiği) (Bundle ID `com.rengarenksite.app`). Ad: Rengarenksite (sahip kararı, 3 Aralık
      2026; marka adı da Rengarenksite).
   5. [x] App Store için ikinci anahtar: Sign in with Apple (3 Aralık 2026; Apple'a karşı denendi, test sunucusunda açık).
-  6. [ ] İlk iPhone derlemesi ve TestFlight.
+  6. [x] İlk iPhone derlemesi ve TestFlight (15 Aralık 2026). Gerçek iPhone'da deneme bekliyor.
 - **Maliyet:** yılda 99 USD (Türkiye'de yaklaşık 1.029 TL). Satışlardan %15 komisyon.
 
 ### 21. adım: Google Play Console
@@ -407,7 +410,10 @@ olup olmadığı bilinmiyor; Bağ-Kur buna bağlı.
 
 ### 23. adım: Yedek, sırların şifrelenmesi, izleme
 
-- [ ] **Ne:**
+- [x] **Yedek ve SOPS kuruldu, izlemenin çoğu açık (1 Ocak 2027).** Kalanlar `docs/CANLIYA-GECIS.md` › 5'te: Lightsail
+  alarm e-postasını doğrula, AWS bütçesini 60 USD yap, iki gizli dosyanın bilgisayar dışı kopyası; isteğe bağlı Route 53
+  yetkisi ve GlitchTip için DNS kaydı.
+- **Ne:**
   - Lightsail günlük anlık görüntüsü ve veritabanı yedeği (Karar 56).
   - `.env.prod` ve `.env.iade`'nin SOPS ile şifrelenmesi.
   - Hata bildirimi ve sunucu uyarıları.

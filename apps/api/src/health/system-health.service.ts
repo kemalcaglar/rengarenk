@@ -1,6 +1,8 @@
+import { statfs } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
 import { type Prisma, uuidv7 } from '@rengarenk/db';
+import { STAFF_ALERT_LIMITS } from '@rengarenk/shared';
 import type { Redis } from 'ioredis';
 import type { Actor } from '../approvals/approval.service.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -22,9 +24,11 @@ export const SERVISLER = [
   ['onbellek', 'Önbellek (Redis)'],
   ['depo', 'Dosya deposu (SeaweedFS)'],
   ['eposta', 'E-posta sunucusu'],
+  ['disk', 'Sunucu diski'],
 ] as const;
 type Servis = (typeof SERVISLER)[number][0];
-type Sonuc = { ok: boolean; ms: number | null; not?: string };
+/** `uyari`: çalışıyor ama dikkat istiyor (disk %85'i aştı) */
+export type Sonuc = { ok: boolean; ms: number | null; not?: string; uyari?: boolean };
 
 const tarih = (d: Date) =>
   new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', timeZone: 'Europe/Istanbul' }).format(d);
@@ -72,6 +76,26 @@ export class SystemHealthService {
       return { ok: true, ms: r.ms, ...(r.v ? { not: r.v } : {}) };
     } catch (e) {
       return { ok: false, ms: null, not: (e as Error).message.slice(0, 120) };
+    }
+  }
+
+  /**
+   * Sunucu diski: kapsayıcının kök dosya sistemi sunucunun diskindedir (Docker katmanları), doluluğu sunucununkidir.
+   * %85'te uyarı (eski imajlar ve derleme önbelleği birikir), %95'te hata.
+   */
+  private async disk(): Promise<Sonuc> {
+    try {
+      const s = await statfs('/');
+      const oran = 1 - Number(s.bavail) / Number(s.blocks);
+      const not = `%${Math.round(oran * 100)} dolu`;
+      return {
+        ok: oran < STAFF_ALERT_LIMITS.diskHata,
+        ms: null,
+        not,
+        ...(oran >= STAFF_ALERT_LIMITS.diskUyari ? { uyari: true } : {}),
+      };
+    } catch {
+      return { ok: false, ms: null, not: 'okunamadı' };
     }
   }
 
@@ -136,6 +160,7 @@ export class SystemHealthService {
       }),
       depo: await this.dene(async () => void (await this.http(this.env.S3_ENDPOINT))),
       eposta: await this.dene(() => this.tcp(this.env.SMTP_HOST, this.env.SMTP_PORT)),
+      disk: await this.disk(),
     };
     const dakika = new Date(Math.floor(now.getTime() / 60_000) * 60_000);
     await this.db.healthSample.upsert({
@@ -145,6 +170,11 @@ export class SystemHealthService {
     });
     await this.db.healthSample.deleteMany({ where: { at: { lt: new Date(now.getTime() - 35 * DAY) } } });
     return sonuc;
+  }
+
+  /** Son 15 dakikanın API istek özeti (çalışan uyarısı: 5xx oranı); Redis yoksa null */
+  async sonIstekler(now = new Date()) {
+    return this.redis ? istekOzeti(this.redis, now, 0.25) : null;
   }
 
   /** Konsol: ölçüler, servisler ve yedek */
@@ -203,7 +233,13 @@ export class SystemHealthService {
     const servisler = SERVISLER.map(([key, ad]) => {
       const r = son?.r[key];
       const durum: 'iyi' | 'uyari' | 'kotu' | 'yok' =
-        eski || !r ? 'yok' : !r.ok ? 'kotu' : r.not && key !== 'kuyruk' ? 'uyari' : 'iyi';
+        eski || !r
+          ? 'yok'
+          : !r.ok
+            ? 'kotu'
+            : r.uyari || (r.not && key !== 'kuyruk' && key !== 'disk')
+              ? 'uyari'
+              : 'iyi';
       return {
         key,
         ad,

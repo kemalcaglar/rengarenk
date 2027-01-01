@@ -528,6 +528,11 @@ while (!stopping) {
   if (Date.now() - lastSaglik > 60_000) {
     lastSaglik = Date.now();
     await saglik.yokla().catch((err: Error) => log.error(`sağlık yoklaması: ${err.message}`));
+    // Servis 3 dakikadır yanıt vermiyorsa, 5xx oranı arttıysa ya da disk %85'i aştıysa sahibe kritik uyarı
+    await saglik
+      .sonIstekler()
+      .then((istekler) => uyarilar.sistem(new Date(), istekler))
+      .catch((err: Error) => log.error(`sistem uyarısı: ${err.message}`));
   }
   // Web analitiği ve arama günlüğü: Redis'teki günlük sayılar beş dakikada bir veritabanına
   if (Date.now() - lastAnalitik > 5 * 60_000) {

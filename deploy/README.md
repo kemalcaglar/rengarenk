@@ -25,9 +25,11 @@ olarak açık (aşağıda); açılıştan önce canlı sunucu olur. Denemeler bu
 2. **DNS:** `rengarenksite.com`, `www`, `api`, `yonetim` kayıtları uygulama sunucusunun IP adresine.
 3. **Dosyalar:** bu klasördeki `compose.prod.yml` ve `Caddyfile` → `/srv/rengarenk/`.
 4. **Ortam değişkenleri:** `.env.prod.example`'dan `/srv/rengarenk/.env.prod`. İade yürütücü için ayrıca `.env.iade.example`'dan `/srv/rengarenk/.env.iade` (yalnızca `iade-yurutucu` kapsayıcısı okur; iyzico iade bilgileri yalnızca burada). Değerlerin SOPS ile
-   şifreli kopyası depoya konacak (`deploy/secrets.prod.enc.env`; henüz kurulmadı, `docs/CANLIYA-GECIS.md` bölüm 5). Canlı kipte API
+   şifreli kopyası depoda (`deploy/sirlar/`, aşağıda "Sırlar"). Canlı kipte API
    eksik değerle açılmaz; neyin eksik olduğunu günlüğe yazar.
 5. **Dosya deposu anahtarları:** `seaweedfs.s3.example.json`'dan `/srv/rengarenk/seaweedfs.s3.json`.
+   5a. **Yedek:** `postgres/` ve `yedek/` klasörleri → `/srv/rengarenk/`, `.env.yedek.example`'dan `/srv/rengarenk/.env.yedek`
+   (aşağıda "Yedek ve geri yükleme").
 6. **Google ile yönetim girişi (T10):** Google Cloud Console › API'ler ve Hizmetler › Kimlik bilgileri ›
    OAuth istemci kimliği (Web uygulaması). Yetkili yönlendirme adresi:
    `https://yonetim.rengarenksite.com/api/oturum/google/donus`. İzin ekranı türü: Dahili (yalnızca Workspace
@@ -46,16 +48,16 @@ olarak açık (aşağıda); açılıştan önce canlı sunucu olur. Denemeler bu
 KVKK standart sözleşmesi bildirilene kadar sunucu bir test ortamıdır. 15 Aralık 2026'dan beri beta herkese açık (443); sahip gerçek kişi
 verisini kapalı test olarak kabul etti, canlıya geçmeden test kullanıcıları silinir.
 
-| Konu            | Değer                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Sunucu          | Lightsail `rengarenk-1`, `eu-central-1a`, Ubuntu 24.04, `large_3_0` (8 GB, 2 vCPU, 160 GB), 4 GB takas                         |
-| Sabit IP        | `rengarenk-ip` → 63.184.9.173 (IPv6 da açık)                                                                                   |
-| SSH             | `ssh -i ~/.ssh/rengarenk_lightsail deploy@63.184.9.173` (anahtar yalnızca sahibin bilgisayarında)                              |
-| Güvenlik duvarı | 80 herkese (yalnızca TLS sertifikası ve HTTPS'e yönlendirme); 443 herkese (15 Aralık 2026, beta testi), 22 sahibin adreslerine |
-| Adresler        | `rengarenksite.com` (site; `www` ve `beta` oraya yönlenir, 25 Aralık 2026), `api.`, `yonetim.`                                 |
-| Klasör          | `/srv/rengarenk`: `compose.prod.yml`, `Caddyfile`, `.env.prod`, `.env.iade`, `seaweedfs.s3.json`                               |
+| Konu            | Değer                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Sunucu          | Lightsail `rengarenk-1`, `eu-central-1a`, Ubuntu 24.04, `large_3_0` (8 GB, 2 vCPU, 160 GB), 4 GB takas                                |
+| Sabit IP        | `rengarenk-ip` → 63.184.9.173 (IPv6 da açık)                                                                                          |
+| SSH             | `ssh -i ~/.ssh/rengarenk_lightsail deploy@63.184.9.173` (anahtar yalnızca sahibin bilgisayarında)                                     |
+| Güvenlik duvarı | 80 herkese (yalnızca TLS sertifikası ve HTTPS'e yönlendirme); 443 herkese (15 Aralık 2026, beta testi), 22 sahibin adreslerine        |
+| Adresler        | `rengarenksite.com` (site; `www` ve `beta` oraya yönlenir, 25 Aralık 2026), `api.`, `yonetim.`                                        |
+| Klasör          | `/srv/rengarenk`: `compose.prod.yml`, `Caddyfile`, `.env.prod`, `.env.iade`, `.env.yedek`, `seaweedfs.s3.json`, `postgres/`, `yedek/` |
 
-- Sırlar sunucuda `openssl rand` ile üretildi; `.env.prod` yalnızca sunucuda (SOPS kurulunca şifreli kopyası depoya).
+- Sırlar sunucuda `openssl rand` ile üretildi; `.env.prod` sunucuda, şifreli kopyası depoda (aşağıda "Sırlar").
   `TAG`, `POSTGRES_PASSWORD` ve `WEB_HOSTS` de bu dosyada (`--env-file .env.prod`).
 - İmajlar GitHub'a gitmeden sunucuda derlenir: `git archive HEAD` → `~/kaynak`, `~/derle.sh` (etiket
   `test-<commit>`). Canlıda da aynı yol kullanılır (sahip kararı, 19 Kasım 2026); `deploy.yml` kullanılmaz.
@@ -68,9 +70,11 @@ verisini kapalı test olarak kabul etti, canlıya geçmeden test kullanıcılar�
      `$C up -d --no-deps web api admin worker` (iade yürütücüsü ayrı sürümde kalır; ona dokunulmaz).
   5. Duman testi (`curl --resolve <alan>:443:127.0.0.1`): `api.` `/health` 200, `beta.` 200, `yonetim.` 307 (girişe
      yönlendirir); günlüklerde hata yok.
-- **Eski imajlar** (3 Aralık 2026'da sahip isteğiyle temizlendi): her sürüm dört imaj bırakır. Çalışan sürüm, önceki iki
-  sürüm (geri dönüş) ve iade yürütücünün sürümü kalır; kalanlar `docker rmi`, derleme artıkları `docker builder prune
-  --filter until=48h`. Geri dönüş: `.env.prod`'da `TAG=test-<önceki>`, `up -d --no-deps web api admin worker`.
+- **Disk ve eski imajlar:** her sürüm dört imaj bırakır ve derleme önbelleği büyür (1 Ocak 2027'de disk %80'e
+  ulaşmıştı: 62 GB eski imaj, 54 GB önbellek). Çalışan sürüm, önceki sürüm (geri dönüş) ve iade yürütücünün sürümü
+  kalır; kalanlar `docker rmi`. Önbellek pazar günleri kendiliğinden `docker builder prune -f --keep-storage 10GB`
+  (`yedek/crontab`). Disk %85'i aşarsa sahibe kritik uyarı gelir (Sistem sağlığı › Sunucu diski). Geri dönüş:
+  `.env.prod`'da `TAG=test-<önceki>`, `up -d --no-deps web api admin worker`.
 - Sahibin IP adresi değişirse: `aws lightsail put-instance-public-ports --profile rengarenk --region eu-central-1
   --instance-name rengarenk-1 ...` ile 443 ve 22 kuralındaki adres güncellenir.
 - Google OAuth (13 Kasım 2026): iki ayrı Google Cloud projesi. `rengarenk-yonetim` kitlesi Dahili (yalnızca
@@ -90,7 +94,8 @@ verisini kapalı test olarak kabul etti, canlıya geçmeden test kullanıcılar�
 - Yapay zekâ (7 Aralık 2026): `AI_PROVIDER=bedrock` (Amazon Nova 2 Lite, AB profili; Claude Haiku 5.5 AWS kotası
   açılınca). Teknik özellikler elle girilir; eski `AI_ARASTIRMA_*` ayarları artık okunmaz.
   İstekler maskelenir; kapalı testte gerçek kullanıcı verisi yok. Garajım anahtarı (`garaj`) test sunucusunda açık.
-- Bekleyenler: yedek, izleme, SOPS.
+- Yedek, izleme ve SOPS 1 Ocak 2027'de kuruldu (aşağıda). Bekleyen: GlitchTip (hata ayrıntısı; alt alan adı için DNS
+  kaydı ister), Route 53 dış yoklaması (kurulum kullanıcısına yetki ister).
 - SMS (22 Kasım 2026, sahip kararı: SMS'in yerine WhatsApp): sunucuda `SMS_PROVIDER=none`, kapalı yedek. İleti Merkezi
   anahtarları `.env.prod`'da duruyor; yedek açılırsa `SMS_PROVIDER=iletimerkezi`, `SMS_SENDER_ID=RENGARENK` (başlık
   onaylanınca) ve `VERIFY_CHANNELS=whatsapp,sms`.
@@ -149,21 +154,49 @@ docker compose $P down -v                   # bitince sil (veriler dahil)
 
 Adresler: web http://localhost:18080, API http://localhost:14000, konsol http://localhost:13001.
 
-## Henüz kurulmayanlar
+## Yedek ve geri yükleme (Karar 56; 1 Ocak 2027)
 
-- Yedek: pgBackRest ile günlük tam, sürekli artımlı yedek; başka bir AB bölgesindeki Lightsail depolama alanına (`eu-west-1`); ayda bir geri yükleme provası (Karar 56).
-  Konsol › Sistem sağlığı ve yedek yedek bilgisini `backup_runs` tablosundan okur. Yedekleme betiği her çalışmada bir
-  satır yazar (kişisel veri içermez):
+- **Veritabanı:** pgBackRest (`postgres/Dockerfile`: PostgreSQL 16 + pgBackRest, ayar `postgres/pgbackrest.conf`).
+  WAL arşivi açık (`archive_mode=on`, `archive_timeout=300`): her değişiklik en geç 5 dakikada İrlanda'ya gider.
+  Depo Lightsail bucket `rengarenk-yedek-14cd0fa3` (eu-west-1, AES-256 şifreli): `/gunluk` her gece 03.30 tam yedek,
+  30 tane; `/aylik` ayın 1'inde tam yedek, 12 tane. Sırlar `/srv/rengarenk/.env.yedek`'te (`PGBACKREST_REPO*`);
+  dolu kopyası sahibin gizli klasöründe `yedek-pgbackrest.conf` — **sunucu kaybolursa yedek yalnızca bununla açılır.**
+- **Sunucunun tamamı:** Lightsail otomatik anlık görüntü her gece 04.00 (Türkiye), son 7 gün (dosya deposu dahil).
+- **Betik:** `yedek/yedek.sh` (deploy kullanıcısının cron'u, `yedek/crontab`; günlük `~/yedek.log`):
+  `gunluk`, `artimli` (WAL arşivinin durumu), `istek` (konsoldan istenen test), `test` (ayın 2'sinde 05.00).
+  Her iş `backup_runs`'a satır yazar; Konsol › Sistem sağlığı ve yedek gösterir. Tam yedek 36 saati geçerse, WAL
+  2 saattir yazılamıyorsa ya da test hata verirse sahibe kritik uyarı (`yedek` kuralı).
+- **Geri yükleme testi:** son yedek ayrı bir kapsayıcıya ve birime (`rengarenk-geri-yukleme-testi`) geri yüklenir,
+  arşivleme kapalı açılır, üye/talep sayılır, birim silinir. Canlıya dokunmaz. İlk test 1 Ocak 2027: 1,5 dakika.
+- **Gerçek geri yükleme** (yalnızca sahibin onayıyla; canlı veri değişir): `C="docker compose -f compose.prod.yml
+  --env-file .env.prod"`; önce `$C stop api worker web admin iade-yurutucu postgres`, sonra
+  `docker run --rm --env-file .env.yedek -v rengarenk_pg_data:/var/lib/postgresql/data -u postgres --entrypoint
+  pgbackrest rengarenk-postgres:16-pgbackrest --stanza=rengarenk --delta restore` (belirli ana dönmek için
+  `--type=time "--target=2027-01-05 14:30:00+03"`), sonra `$C up -d`. Yeni sunucuda önce `.env.yedek` gizli klasördeki
+  dosyadan yazılır.
 
-  ```sql
-  INSERT INTO backup_runs (id, kind, status, size_bytes, location, started_at, finished_at)
-  VALUES (gen_random_uuid(), 'tam', 'basarili', 30064771072, 'Lightsail depolama · eu-west-1', now() - interval '41 min', now());
-  -- kind: tam | artimli | geri_yukleme_testi · status: istendi | calisiyor | basarili | hata
-  ```
+## İzleme (1 Ocak 2027)
 
-  Konsoldaki "Geri yükleme testini şimdi başlat" `status = 'istendi'` bir `geri_yukleme_testi` satırı açar. Sunucudaki
-  zamanlanmış görev bu satırı alır (`calisiyor`), yedeği ayrı bir ortama geri yükler (canlıya dokunmaz), bitince
-  `basarili` ya da `hata` ve `started_at`/`finished_at` yazar. Görev ayda bir kendiliğinden de çalışır.
-- İzleme: Prometheus, Grafana, Loki, Alertmanager, GlitchTip (Teknik tasarım §13). API `/metrics` hazır.
-- SOPS ile şifreli `.env.prod`.
+- **İçeriden:** işçi dakikada bir servisleri ve sunucu diskini yoklar (`health_samples`); bir servis 3 dakikadır yanıt
+  vermiyorsa, son 15 dakikada API isteklerinin %5'inden fazlası 5xx ile bittiyse ya da disk %85'i aştıysa sahibe
+  kritik uyarı (`sistem` kuralı: konsolda ve şirket e-postasına).
+- **Lightsail alarmları** (kişi: sahibin şirket e-postası; AWS'nin doğrulama e-postası onaylanmalı):
+  `rengarenk-1-durum` (sunucu durum denetimi, veri gelmezse de alarm), `rengarenk-1-islemci` (30 dk %90 üstü),
+  `rengarenk-1-patlama-kapasitesi` (%10 altı).
+- **Bekleyen:** dışarıdan HTTP yoklaması (Route 53 sağlık denetimi + SNS e-postası; `rengarenk-kurulum` kullanıcısına
+  `route53:*HealthCheck*`, `cloudwatch:PutMetricAlarm`, `sns:CreateTopic/Subscribe` yetkisi gerekir) ve hata ayrıntısı
+  için GlitchTip (`hata.` alt alan adı için DNS kaydı).
+
+## Sırlar (SOPS; 1 Ocak 2027)
+
+- `.env.prod`, `.env.iade`, `.env.yedek` ve `seaweedfs.s3.json`'un şifreli kopyası `deploy/sirlar/` altında (SOPS +
+  age, kural `.sops.yaml`). Gizli anahtar sahibin gizli klasöründe `sops-age-anahtari.txt`; ikinci bir kopyası şifre
+  yöneticisinde ya da çevrimdışı bir bellekte durmalı (anahtar kaybolursa şifreli kopyalar açılmaz).
+- Araçlar `Rengarenk Proje Harici\araclar\` (`sops.exe` 3.13.3, sağlama doğrulandı; `age.exe` 1.4.0).
+- Sunucudaki dosyalardan biri her değiştiğinde: `bash deploy/sirlar/guncelle.sh` (iner, şifrelenir, açılıp
+  sunucudakiyle karşılaştırılır, düz kopya silinir) ve commit.
+- Açmak: `SOPS_AGE_KEY_FILE=<gizli>/sops-age-anahtari.txt sops decrypt deploy/sirlar/env.prod.sops.env`.
+
+## Diğer
+
 - E-posta: Amazon SES (Karar 50) hazır: alan adı doğrulandı, üretim erişimi verildi.

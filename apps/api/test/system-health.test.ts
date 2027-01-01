@@ -34,6 +34,7 @@ describe('Sistem sağlığı ve yedek (YonetimSistem.dc.html › saglik; Karar 5
     const r = await h.yokla();
     expect(r.veritabani.ok).toBe(true);
     expect(r.onbellek.ok).toBe(true);
+    expect(r.disk.not).toMatch(/^%\d+ dolu$/);
     // Test veritabanında pg-boss kurulu değil (işçi yok): yoklama bunu açıkça söyler
     expect(r.kuyruk.not).toMatch(/iş bekliyor$|pg-boss kurulmamış/);
     expect(await db.healthSample.count()).toBe(1);
@@ -48,7 +49,7 @@ describe('Sistem sağlığı ve yedek (YonetimSistem.dc.html › saglik; Karar 5
       'Yanıt süresi (p95)',
       'Kuyruk',
     ]);
-    expect(o.servisler).toHaveLength(8);
+    expect(o.servisler).toHaveLength(9);
     expect(o.servisler.find((s: { key: string }) => s.key === 'veritabani')).toMatchObject({
       ad: 'Veritabanı (PostgreSQL)',
       durum: 'iyi',

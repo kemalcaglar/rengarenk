@@ -211,6 +211,21 @@ export const STAFF_ALERT_RULES = {
     izin: 'kategori.ayarla',
     yol: '/entegrasyonlar/fotograflar',
   },
+  // Sistem (Karar 56)
+  yedek: {
+    ad: 'Veritabanı yedeği aksadı',
+    kosul:
+      'Son başarılı tam yedek 36 saatten eskiyse, sürekli artımlı yedek 2 saattir yazılamıyorsa ya da geri yükleme testi hata verdiyse',
+    kritik: true,
+    yol: '/sistem-sagligi',
+  },
+  sistem: {
+    ad: 'Servis yanıt vermiyor, hatalar arttı ya da disk doluyor',
+    kosul:
+      'Bir servis (site, API, veritabanı, arama, kuyruk, önbellek, dosya deposu, e-posta) 3 dakikadır yanıt vermiyorsa, son 15 dakikada API isteklerinin %5’inden fazlası sunucu hatasıyla (5xx) bittiyse ya da sunucu diski %85’i aştıysa',
+    kritik: true,
+    yol: '/sistem-sagligi',
+  },
 } as const satisfies Record<string, StaffAlertRule>;
 
 export type StaffAlertKey = keyof typeof STAFF_ALERT_RULES;
@@ -230,6 +245,15 @@ export const STAFF_ALERT_LIMITS = {
   kvkkKalanGun: 7,
   imhaKalanGun: 14,
   verbisOrani: 0.8,
+  /** Yedek (Karar 56): son başarılı tam yedeğin ve son arşivlenen WAL'ın en çok yaşı (saat) */
+  yedekTamSaat: 36,
+  yedekArtimliSaat: 2,
+  /** Sunucu diski doluluk oranı: uyarı ve hata */
+  diskUyari: 0.85,
+  diskHata: 0.95,
+  /** API sunucu hataları (5xx): son 15 dakikada en az bu kadar istek varsa oran bakılır */
+  sunucuHataOrani: 0.05,
+  sunucuHataEnAz: 20,
 } as const;
 
 export const staffAlertReadSchema = z

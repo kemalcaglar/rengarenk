@@ -64,14 +64,26 @@ services:
     profiles: [migrate]
     depends_on: { postgres: { condition: service_healthy } }
 
-  # Yedek: pgBackRest ile başka bir AB bölgesine (Karar 56). Parola .env.prod'da, DATABASE_URL ile aynı.
+  # Yedek: pgBackRest ile başka bir AB bölgesine (Karar 56; deploy/postgres, betik deploy/yedek/yedek.sh). Parola
+  # .env.prod'da, DATABASE_URL ile aynı. Yedek sırları .env.yedek'te (örnek deploy/.env.yedek.example).
   postgres:
-    image: postgres:16
+    image: rengarenk-postgres:16-pgbackrest
+    build: ./postgres
     restart: unless-stopped
+    env_file: [{ path: .env.yedek, required: false }]
     environment:
       POSTGRES_USER: rengarenk
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-}"
       POSTGRES_DB: rengarenk
+    # Sürekli artımlı yedek: her WAL dosyası pgBackRest ile iki depoya; en geç 5 dakikada bir dosya kapanır
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=rengarenk archive-push %p
+      - -c
+      - archive_timeout=300
     volumes: [pg_data:/var/lib/postgresql/data]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U rengarenk"], interval: 5s, retries: 30 }
 

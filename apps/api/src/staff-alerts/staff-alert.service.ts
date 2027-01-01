@@ -24,6 +24,7 @@ import { ENV, type Env } from '../config/env.js';
 import { DashboardService } from '../dashboard/dashboard.service.js';
 import { ExperimentService } from '../dashboard/experiments.service.js';
 import { type Db, PRISMA } from '../database/prisma.js';
+import { SERVISLER, type Sonuc } from '../health/system-health.service.js';
 import { EMAIL_SENDER, type EmailSender } from '../notifications/channels.js';
 import { isGunuFarki } from '../notifications/iys.js';
 import { grantsFor } from '../staff/permissions.js';
@@ -375,8 +376,97 @@ export class StaffAlertService {
       olcu: await this.anaOlcu(now),
       hedef: await this.hedefSapma(now),
       deney: await this.deneySonuc(now),
+      yedek: await this.yedek(now),
     };
     return sonuc;
+  }
+
+  /**
+   * Sistem (Karar 56; işçi her yoklamadan sonra çağırır): bir servis son 3 dakikalık yoklamanın üçünde de yanıt
+   * vermediyse servis başına 6 saatte bir, disk %85'i aştıysa günde bir kritik uyarı. Veritabanı ya da işçi tamamen
+   * düşerse bu uyarı yazılamaz; onu dışarıdan yoklama (AWS Route 53 sağlık denetimi, e-posta) yakalar.
+   */
+  async sistem(now = new Date(), istekler?: { istek: number; hata: number } | null) {
+    let n = 0;
+    if (
+      istekler &&
+      istekler.istek >= STAFF_ALERT_LIMITS.sunucuHataEnAz &&
+      istekler.hata / istekler.istek > STAFF_ALERT_LIMITS.sunucuHataOrani
+    )
+      n += await this.raise('sistem', {
+        dedupe: `5xx:${Math.floor(now.getTime() / 3_600_000)}`,
+        title: `API hataları arttı: son 15 dakikada %${Math.round((istekler.hata / istekler.istek) * 100)}`,
+        body: `${istekler.istek} isteğin ${istekler.hata}'i sunucu hatasıyla (5xx) bitti. Sunucuda: docker compose logs api --since 20m.`,
+      });
+    const son = await this.db.healthSample.findMany({
+      where: { at: { gte: new Date(now.getTime() - 5 * 60_000) } },
+      orderBy: { at: 'desc' },
+      take: 3,
+    });
+    if (son.length < 3) return n;
+    const sonuclar = son.map((o) => o.results as unknown as Partial<Record<string, Sonuc>>);
+    for (const [key, ad] of SERVISLER) {
+      if (key === 'disk' || !sonuclar.every((r) => r[key] && !r[key].ok)) continue;
+      n += await this.raise('sistem', {
+        dedupe: `${key}:${Math.floor(now.getTime() / (6 * 3_600_000))}`,
+        title: `${ad} yanıt vermiyor`,
+        body: `Son 3 dakikalık yoklamanın üçünde de yanıt yok (${sonuclar[0]?.[key]?.not ?? 'hata'}). Ayrıntı Sistem sağlığı ve yedek ekranında.`,
+      });
+    }
+    const disk = sonuclar[0]?.disk;
+    if (disk && (disk.uyari || !disk.ok))
+      n += await this.raise('sistem', {
+        dedupe: `disk:${Math.floor(now.getTime() / DAY)}`,
+        title: `Sunucu diski ${disk.not ?? 'dolu'}`,
+        body: 'Disk dolarsa veritabanı ve yedek durur. Eski sürüm imajları ve derleme önbelleği silinebilir (deploy/README.md › Disk).',
+      });
+    return n;
+  }
+
+  /**
+   * Yedek (Karar 56): sunucudaki betik (`deploy/yedek/yedek.sh`) `backup_runs`'a yazar. Yedek hiç kurulmamışsa
+   * (tabloda tam yedek yok) bakılmaz. Tam yedek 36 saatten eskiyse, artımlı 2 saattir yazılamıyorsa ya da son geri
+   * yükleme testi hata verdiyse günde bir kritik uyarı.
+   */
+  async yedek(now = new Date()) {
+    const sonTam = await this.db.backupRun.findFirst({
+      where: { kind: 'tam' },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!sonTam) return 0;
+    const [basariliTam, artimli, test] = await Promise.all([
+      this.db.backupRun.findFirst({
+        where: { kind: 'tam', status: 'basarili' },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.db.backupRun.findFirst({ where: { kind: 'artimli' }, orderBy: { createdAt: 'desc' } }),
+      this.db.backupRun.findFirst({
+        where: { kind: 'geri_yukleme_testi', status: { in: ['basarili', 'hata'] } },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+    const saat = (d: Date | null | undefined) => (d ? (now.getTime() - d.getTime()) / 3_600_000 : Infinity);
+    const sorunlar: string[] = [];
+    const tamYasi = saat(basariliTam?.finishedAt ?? basariliTam?.createdAt);
+    if (tamYasi > STAFF_ALERT_LIMITS.yedekTamSaat)
+      sorunlar.push(
+        basariliTam
+          ? `son başarılı tam yedek ${Math.floor(tamYasi)} saat önce`
+          : 'hiç başarılı tam yedek yok',
+      );
+    if (sonTam.status === 'hata') sorunlar.push('son tam yedek hata verdi');
+    if (
+      artimli &&
+      (artimli.status === 'hata' || saat(artimli.finishedAt) > STAFF_ALERT_LIMITS.yedekArtimliSaat)
+    )
+      sorunlar.push('sürekli artımlı yedek (WAL arşivi) yazılamıyor');
+    if (test?.status === 'hata') sorunlar.push('son geri yükleme testi hata verdi');
+    if (!sorunlar.length) return 0;
+    return this.raise('yedek', {
+      dedupe: `${Math.floor(now.getTime() / DAY)}`,
+      title: 'Veritabanı yedeği aksadı',
+      body: `${sorunlar.join('; ')}. Ayrıntı Sistem sağlığı ve yedek ekranında; sunucuda deploy/yedek/yedek.sh günlüğü ~/yedek.log.`,
+    });
   }
 
   /** KVKK başvurusunda yasal süreye 7 gün kala (Karar 58) */

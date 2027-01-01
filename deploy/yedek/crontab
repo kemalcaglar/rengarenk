@@ -1,0 +1,8 @@
+# Rengarenksite yedek ve disk bakımı zamanlaması (Karar 56). Sunucuda: crontab /srv/rengarenk/yedek/crontab
+# Saatler sunucu saatiyle (Europe/Istanbul). Günlük ~/yedek.log.
+30 3 * * *    /srv/rengarenk/yedek/yedek.sh gunluk  >> /home/deploy/yedek.log 2>&1
+*/10 * * * *  /srv/rengarenk/yedek/yedek.sh artimli >> /home/deploy/yedek.log 2>&1
+*/5 * * * *   /srv/rengarenk/yedek/yedek.sh istek   >> /home/deploy/yedek.log 2>&1
+0 5 2 * *     /srv/rengarenk/yedek/yedek.sh test    >> /home/deploy/yedek.log 2>&1
+# Disk: her kurulum sunucuda derlendiği için derleme önbelleği birikir; pazar 04.30'da son 10 GB'ı kalır
+30 4 * * 0    docker builder prune -f --keep-storage 10GB >> /home/deploy/temizlik.log 2>&1

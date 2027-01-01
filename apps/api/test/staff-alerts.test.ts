@@ -211,6 +211,89 @@ describe('çalışan uyarıları (Karar 40, 41, 57, 58, 59)', () => {
     expect(g?.title).toMatch(/^Ajanın işlemlerinin %\d/);
   });
 
+  it('yedek: kurulmadıysa sessiz; tam yedek eskiyse, artımlı aksarsa ya da test hata verirse günde bir kritik', async () => {
+    const simdi = new Date('2027-03-01T09:00:00Z');
+    const saatOnce = (h: number) => new Date(simdi.getTime() - h * 3_600_000);
+    expect(await uyarilar.yedek(simdi)).toBe(0);
+
+    const tam = uuidv7();
+    await db.backupRun.createMany({
+      data: [
+        { id: tam, kind: 'tam', status: 'basarili', createdAt: saatOnce(10), finishedAt: saatOnce(10) },
+        {
+          id: uuidv7(),
+          kind: 'artimli',
+          status: 'basarili',
+          createdAt: saatOnce(1),
+          finishedAt: saatOnce(1),
+        },
+      ],
+    });
+    expect(await uyarilar.yedek(simdi)).toBe(0);
+
+    // 40 saat sonra: tam yedek eski, artımlı da durmuş
+    const sonra = new Date(simdi.getTime() + 30 * 3_600_000);
+    expect(await uyarilar.yedek(sonra)).toBeGreaterThan(0);
+    expect(await uyarilar.yedek(sonra)).toBe(0); // aynı gün bir kez
+    const [u] = await benim(ids.sahip, 'yedek');
+    expect(u?.critical).toBe(true);
+    expect(u?.body).toContain('40 saat önce');
+    expect(u?.body).toContain('WAL arşivi');
+
+    await db.backupRun.create({
+      data: { id: uuidv7(), kind: 'geri_yukleme_testi', status: 'hata', createdAt: saatOnce(0.5) },
+    });
+    const ertesi = new Date(simdi.getTime() + 48 * 3_600_000);
+    await db.backupRun.update({ where: { id: tam }, data: { finishedAt: ertesi, createdAt: ertesi } });
+    await db.backupRun.create({
+      data: { id: uuidv7(), kind: 'artimli', status: 'basarili', createdAt: ertesi, finishedAt: ertesi },
+    });
+    expect(await uyarilar.yedek(ertesi)).toBeGreaterThan(0);
+    const son = (await benim(ids.sahip, 'yedek')).at(-1);
+    expect(son?.body).toBe(
+      'son geri yükleme testi hata verdi. Ayrıntı Sistem sağlığı ve yedek ekranında; sunucuda deploy/yedek/yedek.sh günlüğü ~/yedek.log.',
+    );
+    await db.backupRun.deleteMany({});
+  });
+
+  it('sistem: servis 3 yoklamadır düşükse ve disk %85’i aştıysa kritik; tek düşüş uyarı açmaz', async () => {
+    const simdi = new Date('2027-04-01T10:00:30Z');
+    const iyi = { ok: true, ms: 5 };
+    const ornek = (dk: number, veritabani: object, disk: object) =>
+      db.healthSample.create({
+        data: {
+          at: new Date(Date.UTC(2027, 3, 1, 10, dk)),
+          results: { api: iyi, veritabani, arama: iyi, disk },
+        },
+      });
+    const dusuk = { ok: false, ms: null, not: 'zaman aşımı' };
+    const disk = { ok: true, ms: null, not: '%53 dolu' };
+    await ornek(0, dusuk, disk);
+    await ornek(-1, iyi, disk);
+    await ornek(-2, dusuk, disk);
+    expect(await uyarilar.sistem(simdi)).toBe(0);
+
+    await db.healthSample.deleteMany({});
+    const dolu = { ok: true, ms: null, not: '%87 dolu', uyari: true };
+    await ornek(0, dusuk, dolu);
+    await ornek(-1, dusuk, disk);
+    await ornek(-2, dusuk, disk);
+    expect(await uyarilar.sistem(simdi)).toBeGreaterThan(0);
+    expect(await uyarilar.sistem(simdi)).toBe(0); // aynı dönemde bir kez
+    const gelen = (await benim(ids.sahip, 'sistem')).map((u) => u.title);
+    expect(gelen).toEqual(['Veritabanı (PostgreSQL) yanıt vermiyor', 'Sunucu diski %87 dolu']);
+    // Yoklamalar eskiyse (işçi durmuş) bakılmaz
+    expect(await uyarilar.sistem(new Date('2027-04-01T11:00:00Z'))).toBe(0);
+    // API 5xx oranı: az istekte bakılmaz; %5'i aşınca saatte bir
+    const sonra = new Date('2027-04-01T12:00:00Z');
+    expect(await uyarilar.sistem(sonra, { istek: 10, hata: 5 })).toBe(0);
+    expect(await uyarilar.sistem(sonra, { istek: 100, hata: 5 })).toBe(0);
+    expect(await uyarilar.sistem(sonra, { istek: 100, hata: 12 })).toBeGreaterThan(0);
+    expect(await uyarilar.sistem(sonra, { istek: 100, hata: 12 })).toBe(0);
+    expect((await benim(ids.sahip, 'sistem')).at(-1)?.title).toBe('API hataları arttı: son 15 dakikada %12');
+    await db.healthSample.deleteMany({});
+  });
+
   it('e-posta şirket adresine gider; kritik konu etiketli, bağlantı konsola', async () => {
     const posta = new MemoryEmail();
     const s = new StaffAlertService(db, app.get<Env>(ENV), app.get(AuditService), posta);

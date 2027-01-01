@@ -14,6 +14,8 @@ services:
   postgres:
     environment: { POSTGRES_PASSWORD: prova }
     volumes: !override [prova_pg:/var/lib/postgresql/data]
+    # Provada yedek yok: WAL arşivi kapalı (açık kalsa arşivlenemeyen WAL birikirdi)
+    command: !override [postgres]
 
   caddy:
     ports: !override ["18080:18080", "14000:14000", "13001:13001"]

@@ -14,6 +14,7 @@
       "!**/.expo",
       "!**/node_modules",
       "!**/.turbo",
+      "!deploy/sirlar",
       "!**/dist-check",
       "!**/coverage",
       "!**/*.gen.ts",

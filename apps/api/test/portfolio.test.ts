@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { readFirstSheet } from '@rengarenk/catalog';
 import { uuidv7 } from '@rengarenk/db';
-import { BULK_COLUMNS, gallerySlug } from '@rengarenk/shared';
+import { BULK_COLUMNS, gallerySlug, RULE_6M_6000KM_UNTIL } from '@rengarenk/shared';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
@@ -137,10 +137,11 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
     expect(c.status).toBe(201);
     expect(c.body.durum).toBe('DRAFT');
     const id = c.body.id as string;
-    expect(c.body.kurallar.find((k: { key: string }) => k.key === 'alti_ay')).toMatchObject({
-      ok: false,
-      engel: true,
-    });
+    // 6 ay / 6.000 km (geçici m.2) yalnızca RULE_6M_6000KM_UNTIL'e kadar; sonrası ortak paketin birim testinde
+    const altiAyGecerli = new Date() < new Date(`${RULE_6M_6000KM_UNTIL}T00:00:00+03:00`);
+    const altiAy = c.body.kurallar.find((k: { key: string }) => k.key === 'alti_ay');
+    if (altiAyGecerli) expect(altiAy).toMatchObject({ ok: false, engel: true });
+    else expect(altiAy).toBeUndefined();
 
     // Fotoğraf: tür baytlardan; en az 6 olmadan gönderilemez
     expect((await raw(`${base}/${id}/photos`, g.token, PDF, 'image/jpeg')).status).toBe(400);
@@ -148,9 +149,11 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
     expect((await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token)).status).toBe(422);
     await fotolar(g.token, g.accountId, id, 3);
     // İlk tescil olmadan 6 ay / 6.000 km kontrolü engel
-    const engel = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
-    expect(engel.status).toBe(422);
-    expect(engel.body.message).toContain('İlk tescil');
+    if (altiAyGecerli) {
+      const engel = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
+      expect(engel.status).toBe(422);
+      expect(engel.body.message).toContain('İlk tescil');
+    }
     await call(app, 'PUT', `${base}/${id}`, arac(), g.token);
 
     // Ekspertiz raporu (PDF, tarih)
