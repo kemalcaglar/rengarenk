@@ -9,10 +9,10 @@ import stil from './page.module.css';
 
 /** Google dönüşünden gelen hata kodları */
 const GOOGLE_HATA: Record<string, string> = {
-  google: 'Google girişi tamamlanamadı, yeniden dene.',
+  google: 'Google girişi tamamlanamadı, lütfen yeniden deneyin.',
   google_iptal: 'Google girişi iptal edildi.',
-  google_eposta: 'Bu e-postayla bir hesap var. E-posta ve şifrenle giriş yap.',
-  google_kapali: 'Google ile giriş şu an kapalı; e-posta ve şifrenle devam et.',
+  google_eposta: 'Bu e-postayla bir hesap var. Lütfen e-posta ve şifrenizle giriş yapın.',
+  google_kapali: 'Google ile giriş şu an kapalı; e-posta ve şifrenizle devam edebilirsiniz.',
 };
 
 /**
@@ -34,7 +34,7 @@ export default function Giris() {
     const q = new URLSearchParams(window.location.search);
     const h = q.get('hata');
     if (h) setError(GOOGLE_HATA[h] ?? GOOGLE_HATA.google ?? null);
-    if (q.get('sifre') === 'yenilendi') setBilgi('Şifren değişti. Yeni şifrenle giriş yapabilirsin.');
+    if (q.get('sifre') === 'yenilendi') setBilgi('Şifreniz değişti. Yeni şifrenizle giriş yapabilirsiniz.');
   }, []);
 
   function gir(e: FormEvent) {
@@ -58,7 +58,7 @@ export default function Giris() {
         Giriş yap
       </h1>
       <p className={stil.metin1}>
-        Hesabın yok mu?{' '}
+        Hesabınız yok mu?{' '}
         <Link href={uyeOl} className={stil.bag1}>
           Üye ol
         </Link>
@@ -111,7 +111,9 @@ export default function Giris() {
           {busy ? 'Giriş yapılıyor…' : 'Giriş yap'}
         </button>
         <Hata>{error}</Hata>
-        <p className={stil.metin2}>Google ile üye olduysan "Google ile devam et"i kullan.</p>
+        <p className={stil.metin2}>
+          Google ile üye olduysanız "Google ile devam et" düğmesini kullanabilirsiniz.
+        </p>
       </form>
     </GirisDuzeni>
   );

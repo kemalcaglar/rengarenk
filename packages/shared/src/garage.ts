@@ -124,7 +124,7 @@ export const garageVehicleSchema = z
       .max(10_000_000_000)
       .nullable()
       .optional(),
-    il: z.string().trim().min(2, 'Aracın bulunduğu ili seç').max(40),
+    il: z.string().trim().min(2, 'Aracın bulunduğu ili seçin').max(40),
     ilce: z.string().trim().max(60).nullable().optional(),
     haberVer: z.boolean().default(true),
     muayene: tarih,
@@ -132,7 +132,7 @@ export const garageVehicleSchema = z
     kasko: tarih,
   })
   .superRefine((v, ctx) => {
-    if (!v.marka && !v.markaAd) ctx.addIssue({ code: 'custom', path: ['marka'], message: 'Marka seç' });
+    if (!v.marka && !v.markaAd) ctx.addIssue({ code: 'custom', path: ['marka'], message: 'Marka seçin' });
   });
 export type GarageVehicleInput = z.input<typeof garageVehicleSchema>;
 export type GarageVehicleData = z.output<typeof garageVehicleSchema>;
@@ -159,7 +159,7 @@ export const garageVerifySchema = z.object({
 /** Garajdan talebe iletme (Karar 61) */
 export const garageForwardSchema = z.object({
   talepNo: z.coerce.number().int().positive(),
-  metin: z.string().trim().min(2, 'Kısa bir mesaj yaz').max(1000),
+  metin: z.string().trim().min(2, 'Kısa bir mesaj yazın').max(1000),
   fiyatGoster: z.boolean().default(false),
 });
 

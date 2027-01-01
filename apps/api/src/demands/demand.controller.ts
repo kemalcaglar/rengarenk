@@ -54,7 +54,7 @@ const teknikBildirSchema = z
       .enum(TEKNIK_ALANLARI.map((a) => a.key) as [string, ...string[]])
       .nullable()
       .optional(),
-    not: z.string().trim().min(5, 'Neyin yanlış olduğunu kısaca yaz').max(1000),
+    not: z.string().trim().min(5, 'Lütfen neyin yanlış olduğunu kısaca yazın').max(1000),
   })
   .strict();
 

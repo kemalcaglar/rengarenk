@@ -66,7 +66,7 @@ export default function Ayarlar() {
       setMevcut('');
       setYeni('');
       setSifreVar(true);
-      Alert.alert('Şifren kaydedildi', 'Diğer cihazlardaki oturumların kapandı.');
+      Alert.alert('Şifreniz kaydedildi', 'Diğer cihazlardaki oturumlarınız kapandı.');
     } catch (e) {
       Alert.alert('Kaydedilemedi', (e as Error).message);
     } finally {
@@ -103,7 +103,7 @@ export default function Ayarlar() {
       await istek('/me/email', { method: 'POST', body: { eposta: eposta.trim() } });
       setEposta('');
       setT(await istek<Tercihler>('/me/notification-preferences'));
-      Alert.alert('Bağlantı gönderildi', 'E-postandaki "E-postamı doğrula" düğmesine bas.');
+      Alert.alert('Bağlantı gönderildi', 'E-postanızdaki "E-postamı doğrula" düğmesine basın.');
     } catch (e) {
       Alert.alert('Gönderilemedi', (e as Error).message);
     } finally {
@@ -219,8 +219,8 @@ export default function Ayarlar() {
               </T>
               <T style={{ marginTop: 2, fontSize: 12.5, color: colors.muted }}>
                 {sifreVar
-                  ? 'E-posta ve şifrenle giriş yapabilirsin.'
-                  : 'Google ya da Apple ile giriş yapıyorsun. İstersen şifre de belirleyebilirsin.'}
+                  ? 'E-posta ve şifrenizle giriş yapabilirsiniz.'
+                  : 'Google ya da Apple ile giriş yapıyorsunuz. İsterseniz şifre de belirleyebilirsiniz.'}
               </T>
               {sifreVar ? (
                 <TInput
@@ -344,8 +344,8 @@ export default function Ayarlar() {
                 color: colors.muted,
               }}
             >
-              Kampanya e-postaları ticari elektronik ileti onayınla gönderilir ve İYS’ye kaydedilir; kampanya
-              WhatsApp’tan gönderilmez. Onayını istediğin zaman geri alabilirsin.
+              Kampanya e-postaları ticari elektronik ileti onayınızla gönderilir ve İYS’ye kaydedilir;
+              kampanya WhatsApp’tan gönderilmez. Onayınızı istediğiniz zaman geri alabilirsiniz.
             </T>
           </View>
         </ScrollView>

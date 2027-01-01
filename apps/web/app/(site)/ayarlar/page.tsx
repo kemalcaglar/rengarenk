@@ -126,7 +126,7 @@ export default function Ayarlar() {
         body: { tercihler: [{ konu, kanal: k.kanal, acik: !k.acik }] },
       });
       setT(r);
-    }, 'Bildirim tercihin kaydedildi.');
+    }, 'Bildirim tercihiniz kaydedildi.');
   }
 
   const maske = ben ? `+90 5XX XXX XX ${ben.phone.slice(-2)}` : '';
@@ -180,7 +180,7 @@ export default function Ayarlar() {
                     },
                   });
                   setBen((b) => (b ? { ...b, ...r } : b));
-                }, 'Profilin kaydedildi.');
+                }, 'Profiliniz kaydedildi.');
               }}
             >
               <div className={`rr-iki-sutun ${stil.kutu5}`}>
@@ -202,7 +202,7 @@ export default function Ayarlar() {
                     }}
                     className={stil.girdi2}
                   >
-                    <option value="">Seç</option>
+                    <option value="">Seçin</option>
                     {ILLER.map((i) => (
                       <option key={i.plaka} value={i.ad}>
                         {i.ad}
@@ -218,7 +218,7 @@ export default function Ayarlar() {
                     onChange={(e) => setIlce(e.target.value)}
                     className={stil.girdi2}
                   >
-                    <option value="">{il ? 'Seç' : 'Önce il seç'}</option>
+                    <option value="">{il ? 'Seçin' : 'Önce il seçin'}</option>
                     {(ILLER.find((i) => i.ad === il)?.ilceler ?? []).map((x) => (
                       <option key={x} value={x}>
                         {x}
@@ -242,8 +242,8 @@ export default function Ayarlar() {
                     setBen((b) => (b ? { ...b, nameMode: m } : b));
                   },
                   m === 'tam'
-                    ? 'Yeni taleplerde adın tam görünecek.'
-                    : 'Yeni taleplerde soyadının baş harfi görünecek.',
+                    ? 'Yeni taleplerde adınız tam görünecek.'
+                    : 'Yeni taleplerde soyadınızın baş harfi görünecek.',
                 )
               }
             />
@@ -277,7 +277,7 @@ export default function Ayarlar() {
                       await istek('/me/email', { method: 'POST', body: { eposta: yeniEposta } });
                       setYeniEposta('');
                       setT(await istek<Tercihler>('/me/notification-preferences'));
-                    }, 'Doğrulama bağlantısı gönderildi. E-postandaki düğmeye bas.');
+                    }, 'Doğrulama bağlantısı gönderildi. E-postanızdaki düğmeye basmanız yeterli.');
                   }}
                   className={stil.kutu8}
                 >
@@ -329,7 +329,9 @@ export default function Ayarlar() {
             </h2>
             <p className={stil.metin8}>
               Güvenlik ve ödeme bildirimleri kapatılamaz.
-              {t.eposta?.dogrulandi ? '' : ' E-posta bildirimleri için Profil bölümünden e-postanı doğrula.'}
+              {t.eposta?.dogrulandi
+                ? ''
+                : ' E-posta bildirimleri için Profil bölümünden e-postanızı doğrulamanız gerekiyor.'}
             </p>
             <div className={stil.kutu10}>
               <span className={stil.metin9}>Bildirim</span>
@@ -375,8 +377,8 @@ export default function Ayarlar() {
               </div>
             ))}
             <p className={stil.metin15}>
-              Kampanya e-postaları ticari elektronik ileti onayınla gönderilir ve İYS’ye kaydedilir; kampanya
-              WhatsApp’tan gönderilmez. Onayını istediğin zaman geri alabilirsin.
+              Kampanya e-postaları ticari elektronik ileti onayınızla gönderilir ve İYS’ye kaydedilir;
+              kampanya WhatsApp’tan gönderilmez. Onayınızı istediğiniz zaman geri alabilirsiniz.
             </p>
           </section>
         ) : null}

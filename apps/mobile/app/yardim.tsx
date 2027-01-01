@@ -101,7 +101,7 @@ export default function Yardim() {
 
   async function gonder(yineDe = false) {
     if (form.metin.trim().length < 10) {
-      setHata('Açıklamayı en az 10 karakterle yaz.');
+      setHata('Açıklamayı en az 10 karakterle yazın.');
       return;
     }
     setHata(null);
@@ -288,11 +288,11 @@ export default function Yardim() {
                     {m.id ? (
                       m.id in oy ? (
                         <T style={{ fontSize: 12, color: colors.muted, marginTop: 8 }}>
-                          Teşekkürler, yanıtın kaydedildi.
+                          Teşekkürler, yanıtınız kaydedildi.
                         </T>
                       ) : (
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
-                          <T style={{ fontSize: 12, color: colors.muted }}>Bu yanıt işine yaradı mı?</T>
+                          <T style={{ fontSize: 12, color: colors.muted }}>Bu yanıt işinize yaradı mı?</T>
                           {(
                             [
                               [true, 'Evet'],
@@ -335,10 +335,10 @@ export default function Yardim() {
         >
           <T style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>Güvenli alışveriş için</T>
           {[
-            'Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” gönderme.',
-            'Mesajla gelen ödeme linklerine tıklama; Rengarenksite senden mesajla ödeme istemez.',
-            'Satışı noterde yap, ödemeyi satış anında güvenli ödeme sistemiyle tamamla.',
-            'Ekspertiz raporunu kendin seçtiğin bir yerde yaptır.',
+            'Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” göndermeyin.',
+            'Mesajla gelen ödeme linklerine tıklamayın; Rengarenksite sizden mesajla ödeme istemez.',
+            'Satışı noterde yapın, ödemeyi satış anında güvenli ödeme sistemiyle tamamlayın.',
+            'Ekspertiz raporunu kendi seçtiğiniz bir yerde yaptırın.',
           ].map((m) => (
             <T key={m} style={{ fontSize: 12.5, lineHeight: 18.5, color: '#2E3344', marginBottom: 4 }}>
               • {m}
@@ -375,7 +375,7 @@ export default function Yardim() {
                   }}
                 >
                   <T style={{ fontSize: 12.5, fontWeight: '500', color: '#11683F' }}>
-                    Sevindik. Başka bir sorunda yine buradan yazabilirsin.
+                    Sevindik. Başka bir sorununuzda yine buradan yazabilirsiniz.
                   </T>
                 </View>
               ) : null}
@@ -389,10 +389,10 @@ export default function Yardim() {
                   }}
                 >
                   <T style={{ fontSize: 12.5, fontWeight: '500', color: '#11683F' }}>
-                    Destek talebin alındı · No {gonderildi}
+                    Destek talebiniz alındı · No {gonderildi}
                   </T>
                   <T style={{ fontSize: 12.5, color: '#11683F', marginTop: 2 }}>
-                    Yanıtımız hem e-postana hem de bildirimlerine gelecek.
+                    Yanıtımız hem e-postanıza hem de bildirimlerinize gelecek.
                   </T>
                 </View>
               ) : null}
@@ -528,7 +528,8 @@ export default function Yardim() {
           )}
         </View>
         <T style={{ fontSize: 12, color: colors.muted, paddingHorizontal: 4 }}>
-          Acil bir dolandırıcılık durumunda önce bankanı ara, sonra mesajı “Şikayet et” ile bize bildir.
+          Acil bir dolandırıcılık durumunda önce bankanızı arayın, sonra mesajı “Şikayet et” ile bize
+          bildirin.
         </T>
       </ScrollView>
     </SafeAreaView>

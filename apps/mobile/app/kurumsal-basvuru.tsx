@@ -38,11 +38,14 @@ interface Basvuru {
 
 const WEB = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
 const ADIM = [
-  ['İşletme türün nedir?', 'İstenen belgeler işletme türüne göre değişir.'],
-  ['İşletme bilgileri', 'Vergi levhandaki bilgilerle aynı olmalı.'],
+  ['İşletme türünüz nedir?', 'İstenen belgeler işletme türüne göre değişir.'],
+  ['İşletme bilgileri', 'Vergi levhanızdaki bilgilerle aynı olmalı.'],
   ['Yetki ve belgeler', ''],
   ['Hesabın sahibi', 'Bu kişi hesabın sahibi olur; paketleri ve ekibi yönetir.'],
-  ['Kontrol et ve gönder', 'Başvurunu yönetici ekibimiz inceler; sonucu e-postayla ve bildirimle iletiriz.'],
+  [
+    'Kontrol et ve gönder',
+    'Başvurunuzu yönetici ekibimiz inceler; sonucu e-postayla ve bildirimle iletiriz.',
+  ],
 ] as const;
 const ALAN: { id: keyof GalleryApplicationDraft; ad: string; sayi?: true }[] = [
   { id: 'unvan', ad: 'Ticari unvan' },
@@ -123,13 +126,15 @@ export default function KurumsalBasvuru() {
       tam.success
         ? null
         : (tam.error.issues.find((i) => yollar.includes(String(i.path[0])))?.message ?? null);
-    if (n === 1) return veri.tur ? null : 'İşletme türünü seç';
+    if (n === 1) return veri.tur ? null : 'İşletme türünü seçin';
     if (n === 2)
       return ilk(['unvan', 'gorunenAd', 'vergiNo', 'vergiDairesi', 'mersis', 'il', 'ilce', 'adres']);
     if (n === 3) return ilk(['yetkiNo']);
     if (n === 4) {
-      if (!adBol(adSoyad).soyad) return 'Adını ve soyadını yaz';
-      return ilk(['sahip']) ?? (sozlesme ? null : 'Galeri hizmet sözleşmesini ve aydınlatma metnini onayla');
+      if (!adBol(adSoyad).soyad) return 'Adınızı ve soyadınızı yazın';
+      return (
+        ilk(['sahip']) ?? (sozlesme ? null : 'Galeri hizmet sözleşmesini ve aydınlatma metnini onaylayın')
+      );
     }
     return null;
   }
@@ -205,7 +210,7 @@ export default function KurumsalBasvuru() {
           if (!izin.granted) {
             Alert.alert(
               'Kamera izni gerekli',
-              'Ayarlardan kamera iznini açabilir ya da dosyalardan seçebilirsin.',
+              'Ayarlardan kamera iznini açabilir ya da dosyalardan seçebilirsiniz.',
             );
             return;
           }
@@ -324,7 +329,7 @@ export default function KurumsalBasvuru() {
               fontWeight: '500',
             }}
           >
-            Ekibimiz ek belge istedi: {b.not} Belgeyi yükleyip başvurunu yeniden gönder.
+            Ekibimiz ek belge istedi: {b.not} Belgeyi yükleyip başvurunuzu yeniden gönderebilirsiniz.
           </T>
         ) : null}
         {b === undefined ? <T style={{ color: colors.muted }}>Yükleniyor…</T> : null}
@@ -483,8 +488,8 @@ export default function KurumsalBasvuru() {
                         }}
                       >
                         {dogru.sonuc === 'kaldi'
-                          ? `${dogru.not ?? 'Doğrulanamadı'}. Numara doğruysa başvurun ekibimizce incelenir.`
-                          : 'Otomatik doğrulama şu an yapılamıyor; belgen ekibimizce elle kontrol edilecek.'}
+                          ? `${dogru.not ?? 'Doğrulanamadı'}. Numara doğruysa başvurunuz ekibimizce incelenir.`
+                          : 'Otomatik doğrulama şu an yapılamıyor; belgeniz ekibimizce elle kontrol edilecek.'}
                       </T>
                     ) : null}
                   </>
@@ -547,7 +552,7 @@ export default function KurumsalBasvuru() {
               })}
             </View>
             <T style={{ marginTop: 8, marginHorizontal: 4, fontSize: 12, color: colors.muted }}>
-              Kamerayla çekebilir veya dosyalardan seçebilirsin · PDF, JPG, PNG
+              Kamerayla çekebilir veya dosyalardan seçebilirsiniz · PDF, JPG, PNG
             </T>
           </>
         ) : null}
@@ -701,7 +706,7 @@ export default function KurumsalBasvuru() {
                   <T style={{ fontSize: 12.5, fontWeight: '500', color: '#5A3D00' }}>
                     Eksik: {eksikBelgeler.map((d) => d.ad).join(', ')}.
                   </T>{' '}
-                  Şimdi gönderebilirsin; eksikler yüklenene kadar inceleme bekler.{' '}
+                  Şimdi gönderebilirsiniz; eksikler yüklenene kadar inceleme bekler.{' '}
                   <T
                     style={{
                       fontSize: 12.5,
@@ -852,7 +857,7 @@ function MobilDurum({ b }: { b: Basvuru }) {
   const kontrol = Boolean(b.kontrolEdildi);
   const yetkiTamam = b.yetki === 'gecti' || b.yetki === 'uyari';
   const adimlar = [
-    { ad: 'Başvuru alındı', not: 'Belgelerin ve bilgilerin kaydedildi', bitti: true },
+    { ad: 'Başvuru alındı', not: 'Belgeleriniz ve bilgileriniz kaydedildi', bitti: true },
     tur?.yetkiVar
       ? {
           ad: !kontrol
@@ -871,20 +876,20 @@ function MobilDurum({ b }: { b: Basvuru }) {
     },
     {
       ad: ret ? 'Başvuru sonuçlanmadı' : `Hesap açılır, ${GALLERY_TRIAL.gun} günlük deneme başlar`,
-      not: ret ? (b.not ?? '') : 'Onaydan sonra çalışanlarını davet edebilirsin',
+      not: ret ? (b.not ?? '') : 'Onaydan sonra çalışanlarınızı davet edebilirsiniz',
       bitti: onay,
     },
   ];
   return (
     <>
       <T accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
-        {onay ? 'Başvurun onaylandı' : ret ? 'Başvurun onaylanmadı' : 'Başvurun alındı'}
+        {onay ? 'Başvurunuz onaylandı' : ret ? 'Başvurunuz onaylanmadı' : 'Başvurunuz alındı'}
       </T>
       <T style={{ marginTop: 6, marginBottom: 18, fontSize: 12.5, color: colors.muted, lineHeight: 17.5 }}>
         {onay
-          ? `${GALLERY_TRIAL.gun} günlük ücretsiz denemen başladı.`
+          ? `${GALLERY_TRIAL.gun} günlük ücretsiz denemeniz başladı.`
           : ret
-            ? 'Gerekçeyi aşağıda görebilirsin; eksikleri tamamlayıp yeniden başvurabilirsin.'
+            ? 'Gerekçeyi aşağıda görebilirsiniz; eksikleri tamamlayıp yeniden başvurabilirsiniz.'
             : 'Yönetici ekibimiz inceler; sonucu e-postayla ve bildirimle iletiriz. Genellikle 1 iş günü sürer.'}
       </T>
       {adimlar.map((a, i) => {

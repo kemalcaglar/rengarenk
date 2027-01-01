@@ -387,7 +387,7 @@ export function Konum({ value, onChange }: { value: unknown; onChange: (v: unkno
       <Secici
         etiket="İlçe"
         deger={v.ilce}
-        bos={il ? 'Tüm ilçeler' : 'Önce il seç'}
+        bos={il ? 'Tüm ilçeler' : 'Önce il seçin'}
         disabled={!il}
         secenekler={(il?.ilceler ?? []).map((x) => ({ key: x, ad: x }))}
         onSec={(k) => onChange({ il: v.il, ...(k ? { ilce: k } : {}) })}
@@ -508,7 +508,7 @@ export function Alan({
         {govde}
         {alt ?? (
           <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
-            Aracı en çok bu tutara almak istiyorsun; satıcılar bu bütçeye uyan araçlarla yazar.
+            Aracı en çok bu tutara almak istiyorsunuz; satıcılar bu bütçeye uyan araçlarla yazar.
           </T>
         )}
       </View>
@@ -794,7 +794,7 @@ export function ParcaSecimi({
           lejant
           onParca={(k) => onChange({ parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
         />
-        <T style={{ fontSize: 12, color: colors.muted }}>Parçaya dokunarak da değiştirebilirsin.</T>
+        <T style={{ fontSize: 12, color: colors.muted }}>Parçaya dokunarak da değiştirebilirsiniz.</T>
       </View>
       <View style={{ ...kartStil, marginTop: 12, padding: 0 }}>
         {PAINT_PARTS.map((p, i) => (

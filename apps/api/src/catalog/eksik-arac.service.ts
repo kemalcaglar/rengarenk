@@ -39,7 +39,7 @@ export class EksikAracService {
     });
     if (gun >= EKSIK_ARAC_GUNLUK)
       throw new HttpException(
-        'Bugün için bildirim sınırına ulaştın; yarın yeniden deneyebilirsin',
+        'Bugün için bildirim sınırına ulaştınız; yarın yeniden deneyebilirsiniz',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     return this.db.$transaction(async (tx) => {

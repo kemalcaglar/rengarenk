@@ -30,7 +30,10 @@ export class RateLimiter implements OnModuleDestroy {
       return;
     }
     if (count > limit) {
-      throw new HttpException('Çok fazla istek, biraz sonra tekrar dene', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException(
+        'Çok fazla istek gönderildi. Lütfen biraz sonra tekrar deneyin',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
   }
 

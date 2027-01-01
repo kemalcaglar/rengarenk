@@ -195,7 +195,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
         accessibilityRole="text"
         style={{ marginTop: 10, fontSize: 12.5, fontWeight: '500', color: '#11683F' }}
       >
-        Teşekkürler, bildirimin ekibimize ulaştı.
+        Teşekkürler, bildiriminiz ekibimize ulaştı.
       </T>
     );
   if (!acik)
@@ -212,7 +212,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
 
   async function gonder() {
     setHata(null);
-    if (not.trim().length < 5) return setHata('Neyin yanlış olduğunu kısaca yaz');
+    if (not.trim().length < 5) return setHata('Neyin yanlış olduğunu kısaca yazın');
     setDurum('gonderiliyor');
     try {
       await istek('/demands/teknik-bildir', { method: 'POST', body: { no: talepNo, motor, alan, not } });

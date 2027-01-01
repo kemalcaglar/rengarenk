@@ -96,7 +96,7 @@ export function GaleriKarsilama({ g }: { g: Galeri }) {
         </T>
         <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3 }}>
           {g.paket} paket
-          {g.gunluk ? ' · Bugün kalan ilk mesaj hakkın ' : ' · Mesaj göndermek için paket seç'}
+          {g.gunluk ? ' · Bugün kalan ilk mesaj hakkınız ' : ' · Mesaj göndermek için paket seçin'}
           {g.gunluk ? (
             <T style={{ fontSize: 12.5, fontWeight: '500' }}>
               {g.gunluk.kalan} / {g.gunluk.toplam}
@@ -121,7 +121,9 @@ export function HakKarti({ g }: { g: Galeri }) {
       style={{ ...kart, marginHorizontal: 12, padding: 14, backgroundColor: tints.yellow }}
     >
       <T style={{ fontSize: 14, fontWeight: '600' }}>
-        {g.gunluk ? `Bugün ${g.gunluk.kalan} ilk mesaj hakkın kaldı` : 'Paketin yok; ilk mesaj gönderemezsin'}
+        {g.gunluk
+          ? `Bugün ${g.gunluk.kalan} ilk mesaj hakkınız kaldı`
+          : 'Paketiniz yok; ilk mesaj gönderemezsiniz'}
       </T>
       <T style={{ fontSize: 12, color: '#5A3D00', marginTop: 3 }}>
         {g.paket} paket{g.gunluk ? ` · günde ${g.gunluk.toplam}` : ''} · ek hak {g.ek} · Paket ve ek haklar ›
@@ -186,7 +188,7 @@ export function ArananModeller({ a }: { a: NonNullable<HomeResponse['aranan']> }
                 color: m.arac ? '#11683F' : '#7A5300',
               }}
             >
-              {m.arac ? `Portföyünde ${m.arac}` : 'Portföyünde yok'}
+              {m.arac ? `Portföyünüzde ${m.arac}` : 'Portföyünüzde yok'}
             </T>
           </View>
         ))}
@@ -202,7 +204,7 @@ export function ArananModeller({ a }: { a: NonNullable<HomeResponse['aranan']> }
 export function TaleplerimOzeti({ liste }: { liste: NonNullable<HomeResponse['taleplerim']> }) {
   return (
     <View>
-      <Baslik yazi="Aktif taleplerin" sag="Taleplerim" git={() => router.push('/(sekmeler)/taleplerim')} />
+      <Baslik yazi="Aktif talepleriniz" sag="Taleplerim" git={() => router.push('/(sekmeler)/taleplerim')} />
       <View style={{ gap: 8, paddingHorizontal: 12 }}>
         {liste.length ? (
           liste.map((t) => (
@@ -225,7 +227,7 @@ export function TaleplerimOzeti({ liste }: { liste: NonNullable<HomeResponse['ta
             style={{ ...kart, padding: 12 }}
           >
             <T style={{ fontSize: 12.5, color: colors.muted }}>
-              Yayında talebin yok. <T style={{ fontSize: 12.5, fontWeight: '500' }}>Talep oluştur ›</T>
+              Yayında talebiniz yok. <T style={{ fontSize: 12.5, fontWeight: '500' }}>Talep oluştur ›</T>
             </T>
           </Pressable>
         )}
@@ -398,9 +400,9 @@ export function KategoriKutulari({ kategoriler }: { kategoriler: PublicCategory[
 
 const ROZETLER = [
   'Galeriler yetki belgesiyle doğrulanır',
-  'Numaran sen izin verene kadar gizli',
+  'Numaranız siz izin verene kadar gizli',
   'Mesajlar güvenlik kurallarıyla denetlenir',
-  'Kişisel verin Türkiye’de saklanır',
+  'Kişisel verileriniz KVKK’ya uygun korunur',
 ];
 
 export function GuvenRozetleri() {
@@ -473,9 +475,9 @@ export function GaleriCagri() {
         borderLeftColor: '#9B7BFF',
       }}
     >
-      <T style={{ fontSize: 14.5, fontWeight: '600' }}>Galeri misin? Alıcılar seni bekliyor</T>
+      <T style={{ fontSize: 14.5, fontWeight: '600' }}>Galeri misiniz? Alıcılar sizi bekliyor</T>
       <T style={{ fontSize: 12.5, color: colors.inkSoft, marginTop: 3 }}>
-        İlan vermeden, aradığı aracı yazan alıcılara ulaş. İlk 30 gün ücretsiz.
+        İlan vermeden, aradığı aracı yazan alıcılara ulaşın. İlk 30 gün ücretsiz.
       </T>
       <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link, marginTop: 8 }}>
         Galeri başvurusu ›

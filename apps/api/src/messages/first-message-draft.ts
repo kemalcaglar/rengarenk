@@ -37,14 +37,14 @@ export class FirstMessageDraft {
       select: { id: true, userId: true, status: true, title: true, headline: true },
     });
     if (d?.status !== 'PUBLISHED') throw new NotFoundException('Talep yayında değil');
-    if (d.userId === userId) throw new ForbiddenException('Kendi talebine yazamazsın');
+    if (d.userId === userId) throw new ForbiddenException('Kendi talebinize yazamazsınız');
     const uye = b.hesap
       ? await this.db.accountMember.findUnique({
           where: { accountId_userId: { accountId: b.hesap, userId } },
           include: { account: { select: { gallery: { select: { accountId: true } } } } },
         })
       : null;
-    if (b.hesap && !uye) throw new ForbiddenException('Bu hesap adına yazamazsın');
+    if (b.hesap && !uye) throw new ForbiddenException('Bu hesap adına yazamazsınız');
     const galeri = Boolean(uye?.account.gallery);
 
     // Araç: seçilen ya da eşleştirmenin en yüksek puanlı aracı (yalnızca galeri, yalnızca yayında)
@@ -93,9 +93,9 @@ export class FirstMessageDraft {
 
     const r = await this.ai.run({
       task: 'talep_asistani',
-      promptVersion: 'ilk-mesaj-v1',
+      promptVersion: 'ilk-mesaj-v2',
       size: 'kucuk',
-      system: `${galeri ? 'Bir galeri adına' : 'Bir satıcı olarak'} alıcının talebine kısa ve kibar bir ilk mesaj yaz. Taslaktaki araç bilgilerini koru, yeni bilgi uydurma. Telefon, IBAN, bağlantı yazma, kapora ya da ön ödeme isteme. Türkçe, en çok üç cümle.${sira ? ' Taslaktan farklı bir anlatım kullan.' : ''}`,
+      system: `${galeri ? 'Bir galeri adına' : 'Bir satıcı olarak'} alıcının talebine kısa ve kibar bir ilk mesaj yaz. Alıcıya her zaman "siz" diye hitap et; resmî yaz, samimi ya da argo ifade kullanma. Taslaktaki araç bilgilerini koru, yeni bilgi uydurma. Telefon, IBAN, bağlantı yazma, kapora ya da ön ödeme isteme. Türkçe, en çok üç cümle.${sira ? ' Taslaktan farklı bir anlatım kullan.' : ''}`,
       prompt: JSON.stringify({ talep, arac: ad }),
       taslak: kural,
       maxOutputTokens: 200,

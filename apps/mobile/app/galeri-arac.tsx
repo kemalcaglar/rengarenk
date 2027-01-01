@@ -155,7 +155,7 @@ export default function GaleriArac() {
   async function kaydet(): Promise<Detay | null> {
     const r = portfolioVehicleSchema.safeParse(v);
     if (!r.success) {
-      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol et');
+      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol edin');
       return null;
     }
     const x = id
@@ -259,7 +259,7 @@ export default function GaleriArac() {
         <T style={{ marginHorizontal: 4, marginBottom: 10, fontSize: 12.5, color: colors.muted }}>
           {d && d.durum !== 'DRAFT'
             ? `${d.durumAd}${d.not ? ` · ${d.not}` : ''}`
-            : 'Katalogdan seç, plakayı gir, fotoğrafları çek. 3 dakika sürer.'}
+            : 'Aracı katalogdan seçip plakayı girmeniz ve fotoğrafları çekmeniz yeterli. 3 dakika sürer.'}
         </T>
         {hata ? (
           <T
@@ -390,8 +390,8 @@ export default function GaleriArac() {
             </Etiketli>
           </View>
           <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted }}>
-            Marka, model ve yıl zorunlu; yakıt, kasa, motor ve versiyonu bilmiyorsan "Fark etmez"
-            diyebilirsin. Araç seçilince vitesi kendiliğinden yazılır.
+            Marka, model ve yıl zorunlu; yakıt, kasa, motor ve versiyonu bilmiyorsanız "Fark etmez"
+            diyebilirsiniz. Araç seçilince vitesi kendiliğinden yazılır.
           </T>
         </View>
 
@@ -447,7 +447,7 @@ export default function GaleriArac() {
           </View>
           {eidsYok ? null : (
             <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted }}>
-              Plaka EİDS ilan yetkisi sorgusu için kullanılır; alıcılara gösterilmez. Araç sahibi galerine
+              Plaka EİDS ilan yetkisi sorgusu için kullanılır; alıcılara gösterilmez. Araç sahibi galerinize
               e-Devlet'te ilan yetkisi verdiyse araç hemen yayına girer.
             </T>
           )}
@@ -545,7 +545,7 @@ export default function GaleriArac() {
             {(d?.fotolar ?? []).map((f, i) => (
               <Pressable
                 key={f.id}
-                accessibilityLabel={`Fotoğraf ${i + 1}, silmek için basılı tut`}
+                accessibilityLabel={`Fotoğraf ${i + 1}, silmek için basılı tutun`}
                 onLongPress={() =>
                   Alert.alert('Fotoğrafı sil', undefined, [
                     { text: 'Vazgeç', style: 'cancel' },
@@ -655,7 +655,7 @@ export default function GaleriArac() {
                 } catch (e) {
                   if (e instanceof IstekHatasi && e.body.code === 'eids_kimlik')
                     throw new Error(
-                      'Önce galerini e-Devlet ile doğrula: Portföy sayfasının üstündeki “e-Devlet ile doğrula” düğmesi. Araç taslak olarak kaydedildi.',
+                      'Önce galerinizi e-Devlet ile doğrulamanız gerekiyor: Portföy sayfasının üstündeki “e-Devlet ile doğrula” düğmesi. Araç taslak olarak kaydedildi.',
                     );
                   throw e;
                 }

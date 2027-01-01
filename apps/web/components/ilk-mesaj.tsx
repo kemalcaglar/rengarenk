@@ -117,7 +117,7 @@ export function IlkMesaj({
   }, [d?.hesap, secili?.id, aracId]);
 
   const hakVar = (d?.gunluk?.kalan ?? 0) > 0 || (d?.ek ?? 0) > 0;
-  const gunlukAd = secili?.galeri ? 'Bugün kalan ilk mesaj hakkın' : 'Bugün kalan ücretsiz mesaj hakkın';
+  const gunlukAd = secili?.galeri ? 'Bugün kalan ilk mesaj hakkınız' : 'Bugün kalan ücretsiz mesaj hakkınız';
 
   async function gonder() {
     setHata(null);
@@ -149,7 +149,7 @@ export function IlkMesaj({
 
         {d && d.hesaplar.length > 1 ? (
           <label className={stil.etiket1}>
-            Kimin adına yazıyorsun
+            Kimin adına yazıyorsunuz
             <select
               value={secili?.id ?? ''}
               onChange={(e) => {
@@ -171,7 +171,7 @@ export function IlkMesaj({
           <label className={stil.etiket1}>
             Araç kartı (isteğe bağlı)
             <select value={aracId} onChange={(e) => setAracId(e.target.value)} className={stil.girdi1}>
-              <option value="">Kart ekleme</option>
+              <option value="">Kart eklenmesin</option>
               {araclar.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.ad}
@@ -225,8 +225,8 @@ export function IlkMesaj({
           </span>
         </div>
         <p className={stil.metin8}>
-          Yalnızca metin. Telefon, IBAN, bağlantı yazma ve kapora isteme. Alıcı cevap verene kadar ikinci
-          mesaj atılamaz.
+          Yalnızca metin. Telefon, IBAN ve bağlantı paylaşılmaz, kapora istenmez. Alıcı cevap verene kadar
+          ikinci mesaj atılamaz.
         </p>
         {secili?.galeri && yasalUyari ? <p className={stil.metin9}>{yasalUyari}</p> : null}
         {d?.gunluk ? (
@@ -236,7 +236,7 @@ export function IlkMesaj({
               {d.gunluk.kalan} / {d.gunluk.toplam}
             </strong>
             {d.ek ? ` · ek hak ${d.ek}` : ''}
-            {!hakVar ? ' · Bugünkü hakkın bitti; ek mesaj paketi ödemelerle açılacak.' : ''}
+            {!hakVar ? ' · Bugünkü hakkınız bitti; ek mesaj paketi ödemelerle açılacak.' : ''}
           </p>
         ) : null}
         {d?.engel || hata ? (

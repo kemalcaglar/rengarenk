@@ -737,12 +737,12 @@ export class DemandService {
   private moderasyonKontrol(d: { status: string; passiveReason: string | null }) {
     if (d.status === 'PASSIVE' && d.passiveReason === 'moderasyon') {
       throw new ConflictException(
-        'Talep moderasyon kararıyla yayından kaldırıldı; kararı bildirimlerden görüp itiraz edebilirsin',
+        'Talep moderasyon kararıyla yayından kaldırıldı; kararı bildirimlerden görüp itiraz edebilirsiniz',
       );
     }
     if (d.status === 'PASSIVE' && d.passiveReason === 'yonetim') {
       throw new ConflictException(
-        'Talep Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yaz',
+        'Talep Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yazabilirsiniz',
       );
     }
   }
@@ -767,7 +767,9 @@ export class DemandService {
     this.expect(d, ['PASSIVE']);
     this.moderasyonKontrol(d);
     if (!d.expiresAt || d.expiresAt <= new Date()) {
-      throw new ConflictException('Talebin süresi doldu; yeniden yayına almak için uzat');
+      throw new ConflictException(
+        'Talebinizin süresi doldu; yeniden yayına almak için süresini uzatabilirsiniz',
+      );
     }
     return this.change(
       d,
@@ -796,7 +798,7 @@ export class DemandService {
       throw new ConflictException(`Talep bitişine ${EXTEND_WINDOW_DAYS} günden az kalınca uzatılabilir`);
     }
     if (d.status === 'PASSIVE' && d.passiveReason !== 'sure_doldu' && d.expiresAt && d.expiresAt > now) {
-      throw new ConflictException('Talebin süresi dolmadı; yeniden yayına alabilirsin');
+      throw new ConflictException('Talebinizin süresi dolmadı; yeniden yayına alabilirsiniz');
     }
     const def = await this.definition(d.categoryId, d.schemaVersion as number);
     const data = d.data as unknown as DemandData;
@@ -990,7 +992,7 @@ export class DemandService {
   private async own(userId: string, id: string) {
     const d = await this.db.demand.findUnique({ where: { id } });
     if (!d) throw new NotFoundException('Talep bulunamadı');
-    if (d.userId !== userId) throw new ForbiddenException('Bu talep senin değil');
+    if (d.userId !== userId) throw new ForbiddenException('Bu talep size ait değil');
     return d;
   }
 
@@ -1080,7 +1082,7 @@ export class DemandService {
       include: { children: { where: { enabled: true }, select: { id: true } } },
     });
     if (!c?.enabled || !c.publishedVersion) throw new BadRequestException('Kategori bulunamadı ya da kapalı');
-    if (c.children.length) throw new BadRequestException('Alt kategori seç');
+    if (c.children.length) throw new BadRequestException('Lütfen bir alt kategori seçin');
     return c;
   }
 
@@ -1274,7 +1276,7 @@ export class DemandService {
         where: { id: d.id, status: d.status },
         data: data as Prisma.DemandUpdateManyMutationInput,
       });
-      if (r.count !== 1) throw new ConflictException('Talep bu sırada değişti; sayfayı yenile');
+      if (r.count !== 1) throw new ConflictException('Talep bu sırada değişti; lütfen sayfayı yenileyin');
       const updated = await tx.demand.findUniqueOrThrow({
         where: { id: d.id },
         include: { category: { select: { slug: true, name: true } } },

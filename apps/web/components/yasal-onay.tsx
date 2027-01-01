@@ -55,8 +55,8 @@ export function YasalOnay() {
           Metinlerimizi güncelledik
         </h2>
         <p className={stil.metin1}>
-          Devam etmeden önce güncel sürümleri okuyup onaylaman gerekiyor. Hangi sürümü ne zaman onayladığın
-          kaydedilir.
+          Devam etmeden önce güncel sürümleri okuyup onaylamanız gerekiyor. Hangi sürümü ne zaman
+          onayladığınız kaydedilir.
         </p>
         {liste.map((x) => (
           <section key={x.key} aria-label={x.ad} className={stil.kutu3}>

@@ -123,7 +123,7 @@ export const portfolioVehicleSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-HJ-NPR-Z0-9]{6}$/, 'Şasi numarasının son 6 hanesini yaz')
+      .regex(/^[A-HJ-NPR-Z0-9]{6}$/, 'Şasi numarasının son 6 hanesini yazın')
       .optional(),
     /** İlk tescil tarihi (ilk tescil süresi kuralı, `TESCIL_KURALI`) */
     ilkTescil: z.iso.date().optional(),
@@ -149,7 +149,7 @@ export const portfolioVehicleSchema = z
     disNo: z.string().trim().max(60).optional(),
   })
   .superRefine((v, ctx) => {
-    if (!v.marka && !v.markaAd) ctx.addIssue({ code: 'custom', path: ['marka'], message: 'Marka seç' });
+    if (!v.marka && !v.markaAd) ctx.addIssue({ code: 'custom', path: ['marka'], message: 'Marka seçin' });
     if (v.plaka !== undefined && v.plaka !== '' && !normalizePlate(v.plaka)) {
       ctx.addIssue({ code: 'custom', path: ['plaka'], message: 'Plaka geçerli değil (ör. 34 ABC 123)' });
     }
@@ -203,7 +203,7 @@ export function portfolioRules(
           key: 'alti_ay',
           ok: false,
           engel: true,
-          metin: `İlk tescil tarihini yaz (${ad} kontrolü)`,
+          metin: `İlk tescil tarihini yazın (${ad} kontrolü)`,
         });
       } else {
         const sinir = new Date(`${v.ilkTescil}T00:00:00+03:00`);
@@ -251,7 +251,7 @@ export function portfolioRules(
       engel: !v.fiyatBeyani,
       metin: v.fiyatBeyani
         ? 'Fiyatın üretici tavsiye fiyatını aşmadığı beyan edildi'
-        : 'Fiyatın üretici tavsiye fiyatını aşmadığını onayla',
+        : 'Fiyatın üretici tavsiye fiyatını aşmadığını onaylamanız gerekiyor',
     });
   }
   return out;

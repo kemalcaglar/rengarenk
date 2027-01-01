@@ -112,7 +112,7 @@ export class GalleryApplicationService {
     });
     if (!a) return null;
     if (!EDITABLE.includes(a.status)) {
-      throw new ConflictException('Başvurun inceleniyor; şu an değiştirilemez');
+      throw new ConflictException('Başvurunuz inceleniyor; şu an değiştirilemez');
     }
     return a;
   }
@@ -122,7 +122,7 @@ export class GalleryApplicationService {
     const member = await this.db.accountMember.findFirst({
       where: { userId, account: { kind: 'BUSINESS', status: { in: ['ACTIVE', 'SUSPENDED'] } } },
     });
-    if (member) throw new ConflictException('Zaten bir kurumsal hesabın var');
+    if (member) throw new ConflictException('Zaten bir kurumsal hesabınız var');
     const a = await this.editable(userId);
     const data = { ...((a?.data as GalleryApplicationDraft | undefined) ?? {}), ...draft };
     if (draft.sahip)
@@ -144,9 +144,9 @@ export class GalleryApplicationService {
   /** Belge yükler; aynı türün yeni dosyası öncekinin yerine geçer (eskisi kayıtta kalır). */
   async upload(userId: string, kind: string, fileName: string, body: Uint8Array) {
     const a = await this.editable(userId);
-    if (!a) throw new NotFoundException('Önce başvuru taslağını başlat');
+    if (!a) throw new NotFoundException('Önce başvuru taslağını başlatmanız gerekiyor');
     const tur = (a.data as GalleryApplicationDraft).tur;
-    if (!tur) throw new BadRequestException('Önce işletme türünü seç');
+    if (!tur) throw new BadRequestException('Lütfen önce işletme türünü seçin');
     if (!BUSINESS_KIND_DEFS[tur].belgeler.some((b) => b.key === kind)) {
       throw new BadRequestException('Bu belge türü seçilen işletme türünde istenmiyor');
     }
@@ -154,7 +154,7 @@ export class GalleryApplicationService {
       throw new BadRequestException('Dosya en çok 10 MB olabilir');
     }
     const mime = sniff(body);
-    if (!mime) throw new BadRequestException('Yalnızca PDF, JPEG, PNG ya da WEBP yükleyebilirsin');
+    if (!mime) throw new BadRequestException('Yalnızca PDF, JPEG, PNG ya da WEBP yükleyebilirsiniz');
     const id = uuidv7();
     const storageKey = `basvuru/${a.id}/${id}`;
     await this.storage.put(storageKey, body, mime);
@@ -180,7 +180,7 @@ export class GalleryApplicationService {
     if (!d.tur || !BUSINESS_KIND_DEFS[d.tur].yetkiVar) {
       throw new BadRequestException('Bu işletme türünde yetki belgesi istenmiyor');
     }
-    if (!d.yetkiNo?.trim()) throw new BadRequestException('Yetki belgesi numarasını gir');
+    if (!d.yetkiNo?.trim()) throw new BadRequestException('Lütfen yetki belgesi numarasını girin');
     return this.verifier.yetkiBelgesi(d.yetkiNo.trim(), d.tur);
   }
 

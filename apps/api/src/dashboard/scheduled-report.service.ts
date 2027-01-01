@@ -666,7 +666,8 @@ export class ScheduledReportService {
           ay: ayYil(now),
           ilkModel: r.modeller[0]?.ad ?? '',
           modeller: r.modeller.map(
-            (m) => `${m.ad} (${m.talep} talep, ${m.arac ? `portföyünde ${m.arac} araç` : 'portföyünde yok'})`,
+            (m) =>
+              `${m.ad} (${m.talep} talep, ${m.arac ? `portföyünüzde ${m.arac} araç` : 'portföyünüzde yok'})`,
           ),
           oneri: r.oneri,
         },

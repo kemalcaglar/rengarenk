@@ -52,7 +52,7 @@ export default function Itiraz() {
 
   async function gonder() {
     if (metin.trim().length < 10) {
-      setHata('İtirazını en az 10 karakterle yaz.');
+      setHata('Lütfen itirazınızı en az 10 karakterle yazın.');
       return;
     }
     setMesgul(true);
@@ -75,7 +75,7 @@ export default function Itiraz() {
     <main className={`rr-sayfa ${stil.kutu1}`}>
       <h1 className={stil.baslik1}>Moderasyon kararı</h1>
       <p className={stil.metin1}>
-        Bir şikayet üzerine içeriğini inceledik. Karara katılmıyorsan 7 gün içinde itiraz edebilirsin.
+        Bir şikayet üzerine içeriğinizi inceledik. Karara katılmıyorsanız 7 gün içinde itiraz edebilirsiniz.
       </p>
       {hata && !k ? (
         <p role="alert" className={stil.metin2}>
@@ -106,8 +106,8 @@ export default function Itiraz() {
                   <dt className={stil.metin5}>Askı</dt>
                   <dd className={stil.metin7}>
                     {k.aski.until
-                      ? `${tarih(k.aski.until, true)} saatine kadar mesaj gönderemezsin.`
-                      : 'Karar sonuçlanana kadar mesaj gönderemezsin.'}
+                      ? `${tarih(k.aski.until, true)} saatine kadar mesaj gönderemezsiniz.`
+                      : 'Karar sonuçlanana kadar mesaj gönderemezsiniz.'}
                   </dd>
                 </div>
               ) : null}
@@ -134,20 +134,20 @@ export default function Itiraz() {
                   }}
                 >
                   {k.itiraz.durum === 'acik'
-                    ? 'İtirazın inceleniyor. Sonuçlanınca bildirim göndereceğiz.'
+                    ? 'İtirazınız inceleniyor. Sonuçlanınca bildirim göndereceğiz.'
                     : k.itiraz.durum === 'kabul'
-                      ? 'İtirazını haklı bulduk; karar geri alındı.'
-                      : `İtirazını inceledik; karar geçerli.${k.itiraz.sonuc ? ` ${k.itiraz.sonuc}` : ''}`}
+                      ? 'İtirazınızı haklı bulduk; karar geri alındı.'
+                      : `İtirazınızı inceledik; karar geçerli.${k.itiraz.sonuc ? ` ${k.itiraz.sonuc}` : ''}`}
                 </p>
               </>
             ) : k.itirazEdebilir ? (
               <>
                 <p className={stil.metin10}>
-                  {tarih(k.itirazSonu, true)} saatine kadar bir kez itiraz edebilirsin. Kararı veren dışında
+                  {tarih(k.itirazSonu, true)} saatine kadar bir kez itiraz edebilirsiniz. Kararı veren dışında
                   bir moderatör inceler.
                 </p>
                 <label htmlFor="itiraz-metin" className={stil.etiket1}>
-                  Neden katılmıyorsun?
+                  Neden katılmıyorsunuz?
                 </label>
                 <textarea
                   id="itiraz-metin"

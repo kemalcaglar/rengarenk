@@ -561,7 +561,9 @@ export class NotificationService implements OnModuleDestroy {
       where: { tokenHash: createHash('sha256').update(kod).digest('hex') },
     });
     if (c?.purpose !== 'dogrulama' || c.usedAt || c.expiresAt < new Date()) {
-      throw new NotFoundException('Bağlantının süresi dolmuş ya da kullanılmış; yeniden gönder');
+      throw new NotFoundException(
+        'Bağlantının süresi dolmuş ya da bağlantı kullanılmış; yeni bir doğrulama bağlantısı isteyebilirsiniz',
+      );
     }
     await this.db.$transaction(async (tx) => {
       await tx.emailChallenge.update({ where: { id: c.id }, data: { usedAt: new Date() } });

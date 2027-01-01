@@ -170,8 +170,8 @@ export function KatalogSecici({
           if (!canli) return;
           const hata =
             e instanceof CokIstek
-              ? 'Çok fazla istek; biraz sonra tekrar dene.'
-              : 'Liste yüklenemedi, tekrar dene.';
+              ? 'Çok fazla istek gönderildi; lütfen biraz sonra tekrar deneyin.'
+              : 'Liste yüklenemedi, lütfen tekrar deneyin.';
           setDurumlar((d) => ({ ...d, [sutun]: { sorgu, yukleniyor: false, hata, secenekler: [] } }));
         });
     }
@@ -368,11 +368,11 @@ export function KatalogSecici({
             </T>
             <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 3, lineHeight: 17.5 }}>
               {aktif === 'yil' && tekYil
-                ? 'Aracın model yılını seç.'
+                ? 'Aracın model yılını seçin.'
                 : aktif === 'yil' && aralik
                   ? aralik.bas === null
-                    ? 'Önce başlangıç yılına dokun.'
-                    : `Başlangıç ${aralik.bas}. Şimdi bitiş yılına dokun.`
+                    ? 'Önce başlangıç yılına dokunun.'
+                    : `Başlangıç ${aralik.bas}. Şimdi bitiş yılına dokunun.`
                   : katalogSorusu(kategori, aktif).ipucu}
             </T>
           </View>
@@ -406,7 +406,7 @@ export function KatalogSecici({
           ) : null}
           {d && !d.yukleniyor && !d.hata && d.secenekler.length === 0 ? (
             <T style={{ fontSize: 12.5, color: colors.muted }}>
-              Bu seçimde kayıt yok. “Fark etmez” diyerek geç.
+              Bu seçimde kayıt yok. “Fark etmez” diyerek geçebilirsiniz.
             </T>
           ) : null}
           <View
@@ -517,7 +517,9 @@ export function KatalogSecici({
         >
           <T style={{ fontSize: 15, fontWeight: '600' }}>Araç seçimi tamam</T>
           <T style={{ fontSize: 13, color: colors.inkSoft, lineHeight: 18.5 }}>{yol.join(' · ')}</T>
-          <T style={{ fontSize: 12.5, color: colors.inkSoft }}>Değiştirmek için yukarıdaki kutulara dokun.</T>
+          <T style={{ fontSize: 12.5, color: colors.inkSoft }}>
+            Değiştirmek için yukarıdaki kutulara dokunabilirsiniz.
+          </T>
         </View>
       )}
 
@@ -533,7 +535,7 @@ export function KatalogSecici({
           }}
         >
           <T style={{ flex: 1, fontSize: 12.5, lineHeight: 17.5 }}>
-            <T style={{ fontWeight: '600' }}>Bu kadarı yeterli.</T> İstersen kalanları geç.
+            <T style={{ fontWeight: '600' }}>Bu kadarı yeterli.</T> İsterseniz kalanları geçebilirsiniz.
           </T>
           <Pressable
             accessibilityRole="button"

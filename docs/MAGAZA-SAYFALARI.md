@@ -25,17 +25,17 @@ fiyat ya da "web'den satın al" yazılmaz; Apple uygulama dışı satın almaya 
 
 ## 2. Metinler
 
-**Alt başlık** (App Store, en çok 30 karakter; 23):
+**Alt başlık** (App Store, en çok 30 karakter; 27):
 
-> Aradığın aracı talep et
+> Aradığınız aracı talep edin
 
-**Kısa açıklama** (Google Play, en çok 80 karakter; 73):
+**Kısa açıklama** (Google Play, en çok 80 karakter; 77):
 
-> Aradığın aracı yaz; uygun aracı olan galeriler ve satıcılar sana ulaşsın.
+> Aradığınız aracı yazın; uygun aracı olan galeriler ve satıcılar size ulaşsın.
 
-**Tanıtım metni** (App Store, en çok 170 karakter; uygulama güncellemesi olmadan değişebilir):
+**Tanıtım metni** (App Store, en çok 170 karakter; 138; uygulama güncellemesi olmadan değişebilir):
 
-> İlan ilan gezme. Aradığın aracı bir kez yaz; uygun aracı olan galeriler ve satıcılar sana yazsın. Numaran gizli kalır.
+> İlan ilan gezmenize gerek yok. Aradığınız aracı bir kez yazın; uygun aracı olan galeriler ve satıcılar size yazsın. Numaranız gizli kalır.
 
 **Anahtar kelimeler** (App Store, en çok 100 karakter, virgülle, boşluksuz; 96):
 
@@ -43,18 +43,18 @@ fiyat ya da "web'den satın al" yazılmaz; Apple uygulama dışı satın almaya 
 
 **Açıklama** (iki mağazada aynı):
 
-> Rengarenksite'de ilanları tek tek gezmezsin: aradığın aracı talep olarak yazarsın, uygun aracı olan galeriler ve
-> bireysel satıcılar sana ulaşır.
+> Rengarenksite'de ilanları tek tek gezmenize gerek yok: aradığınız aracı talep olarak yazarsınız, uygun aracı olan
+> galeriler ve bireysel satıcılar size ulaşır.
 >
 > NASIL ÇALIŞIR
-> • Aradığın aracı seç: marka, model, yıl, yakıt, vites, kasa, bütçe ve boya-değişen tercihlerin.
-> • Birden fazla alternatif ekle: "Ya bu ya şu" dediğin araçları aynı talepte topla.
-> • Talebin yayına girer; aracı uyan galeriler ve satıcılar sana mesaj atar.
-> • Teklifleri karşılaştır, beğendiğinle yazış, aracı gör, karar ver.
+> • Aradığınız aracı seçersiniz: marka, model, yıl, yakıt, vites, kasa, bütçe ve boya-değişen tercihleriniz.
+> • Birden fazla alternatif ekleyebilirsiniz: "Ya bu ya şu" dediğiniz araçlar aynı talepte toplanır.
+> • Talebiniz yayına girer; aracı uyan galeriler ve satıcılar size mesaj gönderir.
+> • Teklifleri karşılaştırır, beğendiğiniz satıcıyla yazışır, aracı görüp kararınızı verirsiniz.
 >
-> NUMARAN SENDE
-> Telefon numaran sen açmadıkça kimseye görünmez. Bütün konuşmalar uygulamanın içinde; istediğin zaman engelleyebilir,
-> şikâyet edebilirsin.
+> NUMARANIZ SİZDE
+> Telefon numaranız siz açmadıkça kimseye görünmez. Bütün yazışmalar uygulamanın içinde yapılır; dilediğiniz zaman
+> engelleyebilir, şikâyet edebilirsiniz.
 >
 > GÜVENLİ ALIŞVERİŞ
 > • Galeriler başvuru ve belge kontrolünden geçer.
@@ -63,18 +63,19 @@ fiyat ya da "web'den satın al" yazılmaz; Apple uygulama dışı satın almaya 
 > • Satıcılar yıldız ve rozetlerle değerlendirilir.
 >
 > GARAJIM
-> Kendi aracını garajına ekle; e-Devlet doğrulamasıyla aracın sana ait olduğu onaylanır. Aracına uyan bir talep
-> çıktığında haber verelim, takas tekliflerinde aracını kullan.
+> Kendi aracınızı garajınıza ekleyebilirsiniz; e-Devlet doğrulamasıyla aracın size ait olduğu onaylanır. Aracınıza
+> uyan bir talep çıktığında size haber veririz; takas tekliflerinde aracınızı kullanabilirsiniz.
 >
 > GALERİLER İÇİN
-> Portföyünü ekle, sana uyan alıcı taleplerini anında gör, alıcıya ilk mesajı sen at. Ekip üyelerinle birlikte çalış.
+> Portföyünüzü ekleyerek size uyan alıcı taleplerini anında görebilir, alıcıya ilk mesajı siz gönderebilirsiniz. Ekip
+> üyelerinizle birlikte çalışabilirsiniz.
 >
 > Rengarenksite araç satışına aracılık etmez; alıcı ile satıcıyı buluşturur. Otomobil, arazi ve SUV, minivan,
 > motosiklet, ticari araç, karavan ve daha fazlası.
 
 **Bu sürümde yenilikler** (ilk sürüm):
 
-> Rengarenksite'nin ilk sürümü. Talebini oluştur, galerilerden ve satıcılardan teklif al.
+> Rengarenksite'nin ilk sürümü. Talebinizi oluşturabilir, galerilerden ve satıcılardan teklif alabilirsiniz.
 
 ## 3. Apple: App Privacy (Uygulama Gizliliği)
 

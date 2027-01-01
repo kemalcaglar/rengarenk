@@ -203,7 +203,7 @@ export function GaleriPaneli() {
 
   const eslesmeGoruldu = useCallback(() => setEslesme((e) => (e ? { ...e, yeni: 0 } : e)), []);
 
-  const benimAd = [me?.firstName, me?.lastName].filter(Boolean).join(' ') || 'Sen';
+  const benimAd = [me?.firstName, me?.lastName].filter(Boolean).join(' ') || 'Siz';
 
   return (
     <div className={stil.kutu1}>
@@ -311,7 +311,7 @@ export function GaleriPaneli() {
           ) : null}
           {p?.durum === 'SUSPENDED' ? (
             <p role="alert" className={stil.metin12}>
-              Galeri hesabın askıya alındı. Ayrıntı için destek ekibimize yaz.
+              Galeri hesabınız askıya alındı. Ayrıntı için destek ekibimize yazabilirsiniz.
             </p>
           ) : null}
           {davetler ? (
@@ -421,8 +421,8 @@ function Ozet({
       max: p.paket.portfoy === null ? 'sınırsız' : `${p.paket.portfoy} araç`,
       not:
         p.paket.portfoy === null
-          ? 'Sınırsız araç ekleyebilirsin'
-          : `${Math.max(0, p.paket.portfoy - aktif)} araç daha ekleyebilirsin`,
+          ? 'Sınırsız araç ekleyebilirsiniz'
+          : `${Math.max(0, p.paket.portfoy - aktif)} araç daha ekleyebilirsiniz`,
     },
     {
       label: 'Bugünkü ilk mesaj',
@@ -436,7 +436,7 @@ function Ozet({
       max: String(deneme ? GALLERY_TRIAL.talep : (plan?.aylikTalep ?? 0)),
       not:
         p.haklar.talep > 0
-          ? `${p.haklar.talep} talep hakkın var · galerin adına talep aç`
+          ? `${p.haklar.talep} talep hakkınız var · galeriniz adına talep açabilirsiniz`
           : 'Galerinin kendi araç arayışları için',
     },
     {
@@ -463,8 +463,8 @@ function Ozet({
       </p>
       {p.paket.saltOkunur ? (
         <p role="alert" className={stil.metin15}>
-          {deneme ? 'Deneme süren bitti.' : 'Paketin sona erdi.'} Paket seçene kadar yalnızca portföyünü
-          görüntüleyebilirsin.{' '}
+          {deneme ? 'Deneme süreniz bitti.' : 'Paketiniz sona erdi.'} Paket seçene kadar yalnızca portföyünüzü
+          görüntüleyebilirsiniz.{' '}
           <button type="button" onClick={() => git('paket')} className={stil.dugme6}>
             Paket seç
           </button>
@@ -493,17 +493,23 @@ function Ozet({
       {p.rol !== 'SALES' && !p.paket.saltOkunur ? (
         <p className={stil.metin17}>
           <Link href={`/talep-olustur?hesap=${p.accountId}`} className={stil.bag2}>
-            Galerin adına talep aç
+            Galeri adına talep aç
           </Link>{' '}
           <span className={stil.metin13}>
-            · aradığın aracı satıcılar bulsun; paketin talep hakkı kullanılır, alıcı olarak galerinin adı
-            görünür
+            · aradığınız aracı satıcılar bulsun; paketinizin talep hakkı kullanılır, alıcı olarak galerinin
+            adı görünür
           </span>
         </p>
       ) : null}
       <div className={`rr-uc-sutun ${stil.kutu14}`}>
         {[
-          [String(yeniEslesme), '#11683F', 'Yeni eşleşme', 'Portföyündeki araçlara uyan talepler', 'eslesme'],
+          [
+            String(yeniEslesme),
+            '#11683F',
+            'Yeni eşleşme',
+            'Portföyünüzdeki araçlara uyan talepler',
+            'eslesme',
+          ],
           [
             String(bekleyen),
             '#7A5300',
@@ -546,7 +552,7 @@ function Ozet({
       <section className={stil.kutu16} aria-labelledby="profil">
         <div className={stil.kutu17}>
           <h2 id="profil" className={stil.baslik2}>
-            Galeri profilin
+            Galeri profiliniz
           </h2>
           <Link href={`/galeri/${p.galeri.slug}`} className={stil.bag3}>
             Profili gör
@@ -582,7 +588,7 @@ function Ozet({
                 maxLength={1000}
                 value={hakkinda}
                 onChange={(e) => setHakkinda(e.target.value)}
-                placeholder="Galerini birkaç cümleyle anlat"
+                placeholder="Galerinizi birkaç cümleyle anlatın"
                 className={stil.girdi2}
               />
             </div>
@@ -724,7 +730,7 @@ function Ekip({ p, islem }: { p: Panel; islem: Islem }) {
               <span className={stil.metin26}>
                 <span className={stil.metin27}>
                   {u.ad}
-                  {u.sen ? <span className={stil.metin28}> · sen</span> : null}
+                  {u.sen ? <span className={stil.metin28}> · siz</span> : null}
                 </span>
                 <span className={stil.metin29}>Telefon doğrulandı · {u.telefon}</span>
               </span>
@@ -852,7 +858,8 @@ function Ekip({ p, islem }: { p: Panel; islem: Islem }) {
       </div>
       {doluKoltuk >= p.paket.calisan && davetEder ? (
         <p className={stil.metin36}>
-          Paketindeki kullanıcı sınırına ulaştın. Daha büyük bir pakete geçince yeni çalışan ekleyebilirsin.
+          Paketinizdeki kullanıcı sınırına ulaştınız. Daha büyük bir pakete geçince yeni çalışan
+          ekleyebilirsiniz.
         </p>
       ) : null}
     </>
@@ -868,14 +875,15 @@ function Davetler({
 }) {
   return (
     <>
-      <h1 className={stil.baslik1}>Galeri davetlerin</h1>
+      <h1 className={stil.baslik1}>Galeri davetleriniz</h1>
       <p className={stil.metin37}>
-        Kabul edince galerinin paneline erişirsin; mesajlarda galeri adıyla birlikte kendi adın görünür.
+        Kabul ettiğinizde galerinin paneline erişirsiniz; mesajlarda galeri adıyla birlikte kendi adınız
+        görünür.
       </p>
       <div className={stil.kutu23}>
         {davetler.length === 0 ? (
           <p className={stil.metin38}>
-            Bekleyen davetin kalmadı. <Link href="/kurumsal-basvuru">Kendi galerin için başvur</Link>
+            Bekleyen davetiniz kalmadı. <Link href="/kurumsal-basvuru">Kendi galeriniz için başvurun</Link>
           </p>
         ) : null}
         {davetler.map((d) => (
@@ -883,7 +891,7 @@ function Davetler({
             <span className={stil.metin39}>
               <span className={stil.metin27}>{d.galeri}</span>
               <span className={stil.metin29}>
-                {d.rolAd} olarak davet edildin · {tarih(d.bitis)} tarihine kadar geçerli
+                {d.rolAd} olarak davet edildiniz · {tarih(d.bitis)} tarihine kadar geçerli
               </span>
             </span>
             <button type="button" onClick={() => yanitla(d.id, false)} className={stil.dugme10}>

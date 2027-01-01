@@ -10,8 +10,8 @@ import './telefon.css';
 import stil from './layout.module.css';
 
 export const metadata: Metadata = {
-  title: 'Rengarenksite · Aradığın aracı söyle, satıcı seni bulsun',
-  description: 'Tersine ilan: talebini yaz, uygun aracı olan galeriler sana yazsın.',
+  title: 'Rengarenksite · Aradığınız aracı söyleyin, satıcı sizi bulsun',
+  description: 'Tersine ilan: talebinizi yazın, uygun aracı olan galeriler size yazsın.',
 };
 
 /** Kök çerçeve: yazı tipi, bakım duyurusu ve tam bakım ekranı. Sayfa çerçeveleri (site) ve giris'te. */

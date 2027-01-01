@@ -56,44 +56,44 @@ export const ACTION_REASONS: Record<
 > = {
   'talep.kaldir': [
     'Talep, Rengarenksite kullanım koşullarına uymadığı için yayından kaldırıldı.',
-    'Aynı araç için açılmış başka bir talebin yayında; bu talep kaldırıldı.',
+    'Aynı araç için açılmış başka bir talebiniz yayında; bu talep kaldırıldı.',
     'Talep bilgileri eksik ya da tutarsız olduğu için yayından kaldırıldı.',
   ],
-  'talep.yayinla': ['İnceleme tamamlandı; talebin yeniden yayında.'],
+  'talep.yayinla': ['İnceleme tamamlandı; talebiniz yeniden yayında.'],
   'arac.kaldir': [
     'Araç, Rengarenksite kullanım koşullarına uymadığı için yayından kaldırıldı.',
     'Araç bilgileri eksik ya da tutarsız olduğu için yayından kaldırıldı.',
     'Aynı araç portföyde birden çok kez yer alıyor; bu kayıt kaldırıldı.',
   ],
-  'arac.yayinla': ['İnceleme tamamlandı; aracın yeniden yayında.'],
+  'arac.yayinla': ['İnceleme tamamlandı; aracınız yeniden yayında.'],
   'garaj.kaldir': [
     'Araç, Rengarenksite kullanım koşullarına uymadığı için beklemeye alındı.',
     'Araç bilgileri eksik ya da tutarsız olduğu için beklemeye alındı.',
   ],
-  'garaj.yayinla': ['İnceleme tamamlandı; aracın yeniden etkin.'],
+  'garaj.yayinla': ['İnceleme tamamlandı; aracınız yeniden etkin.'],
   'talep.duzeltme': [
-    'Başlık aradığın aracı anlatmıyor; marka ve modeli yazarsan satıcılar daha kolay bulur.',
-    'Açıklamada talep dışı bilgi var; yalnızca aradığın aracı anlat.',
-    'Bütçe ve yıl aralığı birbiriyle uyuşmuyor; kontrol eder misin?',
+    'Başlık aradığınız aracı anlatmıyor; marka ve modeli yazarsanız satıcılar talebinizi daha kolay bulur.',
+    'Açıklamada talep dışı bilgi var; açıklamada yalnızca aradığınız aracı anlatmanızı rica ederiz.',
+    'Bütçe ve yıl aralığı birbiriyle uyuşmuyor; kontrol eder misiniz?',
   ],
   'talep.gizle': [
     'Talep, satış ilanı gibi yazılmış; Rengarenksite’de yalnızca aranan araç için talep açılır.',
     'Talepte yanıltıcı ya da uygunsuz içerik var.',
     'Aynı talep birden çok kez açılmış.',
   ],
-  'talep.kategori': ['Talebin bu kategoride daha çok satıcıya ulaşır.'],
+  'talep.kategori': ['Talebiniz bu kategoride daha çok satıcıya ulaşır.'],
   'arac.gizle': [
     'Araç fotoğrafları başka bir ilandan kopyalanmış görünüyor.',
     'Araç bilgileri ile fotoğraflar uyuşmuyor.',
     'Fiyat ya da araç bilgisi yanıltıcı.',
   ],
   'arac.belge': [
-    'Araç için güncel ekspertiz raporunu yükler misin?',
-    'Ruhsat bilgileriyle ilan bilgileri uyuşmuyor; ruhsatın ilgili sayfasını destek ekibine iletir misin?',
+    'Araç için güncel ekspertiz raporunu yükler misiniz?',
+    'Ruhsat bilgileriyle ilan bilgileri uyuşmuyor; ruhsatın ilgili sayfasını destek ekibimize iletir misiniz?',
   ],
   'arac.bildir': [
-    'Aracın fotoğraflarında plaka okunuyor; plakayı kapatarak yeniden yükler misin?',
-    'Araç uzun süredir yayında; hâlâ satışta değilse satıldı olarak işaretler misin?',
+    'Araç fotoğraflarında plaka okunuyor; plakayı kapatarak yeniden yükler misiniz?',
+    'Araç uzun süredir yayında; hâlâ satışta değilse satıldı olarak işaretler misiniz?',
   ],
 };
 

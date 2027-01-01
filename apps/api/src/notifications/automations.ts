@@ -68,7 +68,7 @@ export class AutomationService {
       const veri = {
         conversationId: c.id,
         satici: c.sellerAccount.gallery?.displayName ?? 'Bir satıcı',
-        talep: c.demand?.headline || c.demand?.title || 'Talebin',
+        talep: c.demand?.headline || c.demand?.title || 'Talebiniz',
       };
       n += await this.notifications.notify({ userIds: [c.buyerUserId], sablon: 'akis.okumadin', veri });
       await this.flows?.baslat('okumadin', [c.buyerUserId], { veri, conversationId: c.id }, c.id, now);

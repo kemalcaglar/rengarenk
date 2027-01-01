@@ -161,7 +161,7 @@ export class SignupService {
     const p = await this.db.pendingSignup.findUnique({ where: { id: challengeId } });
     const ch = await this.db.otpChallenge.findUnique({ where: { id: challengeId } });
     if (!p || !ch || p.expiresAt < new Date()) {
-      throw new NotFoundException('Üyelik isteğinin süresi doldu, bilgilerini yeniden gir');
+      throw new NotFoundException('Üyelik isteğinin süresi doldu. Lütfen bilgilerinizi yeniden girin');
     }
     const kod = await this.auth.sendCode(ch.phone, ip);
     await this.db.pendingSignup.update({ where: { id: p.id }, data: { id: kod.challengeId } });
@@ -183,7 +183,7 @@ export class SignupService {
     const ch = await this.auth.checkCode(challengeId, code);
     const p = await this.db.pendingSignup.findUnique({ where: { id: ch.id } });
     if (!p || p.expiresAt < new Date()) {
-      throw new NotFoundException('Üyelik isteğinin süresi doldu, bilgilerini yeniden gir');
+      throw new NotFoundException('Üyelik isteğinin süresi doldu. Lütfen bilgilerinizi yeniden girin');
     }
     await this.auth.assertNotBlocked({ phone: ch.phone, ip, kurulum });
     const platform = p.platform as Platform;
@@ -264,10 +264,10 @@ export class SignupService {
   }
 
   private readonly mesaj = {
-    eposta: 'Bu e-postayla bir hesap var. Giriş yap ya da şifreni sıfırla.',
+    eposta: 'Bu e-postayla kayıtlı bir hesap var. Giriş yapabilir ya da şifrenizi sıfırlayabilirsiniz.',
     telefon:
-      'Bu numara başka bir hesapta doğrulanmış. Hesap senin ise giriş yap; numaran değiştiyse destek ekibimize yaz.',
-    sosyal: 'Bu hesap zaten bir üyeliğe bağlı. Giriş yap.',
+      'Bu numara başka bir hesapta doğrulanmış. Hesap sizinse giriş yapabilirsiniz; numaranız değiştiyse destek ekibimize yazabilirsiniz.',
+    sosyal: 'Bu hesap zaten bir üyeliğe bağlı. Lütfen giriş yapın.',
   };
 
   private async assertFree(p: { eposta: string; telefon: string; sosyal: KayitJetonu | null }) {
@@ -346,7 +346,7 @@ export class SignupService {
     if (!this.google) throw new ServiceUnavailableException('Google ile giriş şu an kapalı');
     if (ip) await this.limiter.hit(`google:donus:${ip}`, 30, 3600);
     const ch = await this.db.userOauthChallenge.findUnique({ where: { stateHash: sha256(state) } });
-    const sure = new UnauthorizedException('Google girişinin süresi doldu, yeniden dene');
+    const sure = new UnauthorizedException('Google girişinin süresi doldu. Lütfen yeniden deneyin');
     if (!ch || ch.consumedAt || ch.expiresAt < new Date()) throw sure;
     const k = await this.db.userOauthChallenge.updateMany({
       where: { id: ch.id, consumedAt: null },
@@ -363,7 +363,7 @@ export class SignupService {
       });
     } catch (err) {
       if (!(err instanceof IdentityError)) this.log.error(err);
-      throw new UnauthorizedException('Google girişi doğrulanamadı, yeniden dene');
+      throw new UnauthorizedException('Google girişi doğrulanamadı. Lütfen yeniden deneyin');
     }
     return this.sosyal(
       'google',
@@ -397,7 +397,7 @@ export class SignupService {
       id = await this.apple.verify(b.kimlikJetonu);
     } catch (err) {
       if (!(err instanceof IdentityError)) this.log.error(err);
-      throw new UnauthorizedException('Apple girişi doğrulanamadı, yeniden dene');
+      throw new UnauthorizedException('Apple girişi doğrulanamadı. Lütfen yeniden deneyin');
     }
     return this.sosyal(
       'apple',
@@ -442,7 +442,9 @@ export class SignupService {
     if (!u && k.eposta && k.dogru) {
       const ayni = await this.db.user.findUnique({ where: { email: k.eposta } });
       if (ayni && !ayni.emailVerifiedAt) {
-        throw new ConflictException('Bu e-postayla bir hesap var. E-posta ve şifrenle giriş yap.');
+        throw new ConflictException(
+          'Bu e-postayla kayıtlı bir hesap var. Lütfen e-posta ve şifrenizle giriş yapın.',
+        );
       }
       if (ayni && !ayni[alan]) {
         u = ayni;
@@ -507,7 +509,7 @@ export class SignupService {
       if (c.tur !== 'kayit' || !c.kimlik) throw new Error('tür');
       return c;
     } catch {
-      throw new UnauthorizedException('Google ya da Apple girişinin süresi doldu, yeniden dene');
+      throw new UnauthorizedException('Google ya da Apple girişinin süresi doldu. Lütfen yeniden deneyin');
     }
   }
 
@@ -555,7 +557,9 @@ export class SignupService {
   async reset(kod: string, sifre: string, ip?: string) {
     if (ip) await this.limiter.hit(`sifre:yenile:${ip}`, 30, 3600);
     const c = await this.db.emailChallenge.findUnique({ where: { tokenHash: sha256(kod) } });
-    const gecersiz = new NotFoundException('Bağlantının süresi dolmuş ya da kullanılmış; yeniden iste');
+    const gecersiz = new NotFoundException(
+      'Bağlantının süresi dolmuş ya da bağlantı kullanılmış; yeni bir bağlantı isteyebilirsiniz',
+    );
     if (c?.purpose !== 'sifre' || c.usedAt || c.expiresAt < new Date()) throw gecersiz;
     const ozet = await hashPassword(sifre);
     await this.db.$transaction(async (tx) => {
@@ -598,7 +602,7 @@ export class SignupService {
     await this.limiter.hit(`sifre:degistir:${userId}`, 10, 3600);
     const u = await this.db.user.findUniqueOrThrow({ where: { id: userId } });
     if (u.passwordHash && !(b.mevcut && (await verifyPassword(b.mevcut, u.passwordHash)))) {
-      throw new ForbiddenException('Mevcut şifren hatalı');
+      throw new ForbiddenException('Mevcut şifreniz hatalı');
     }
     const ozet = await hashPassword(b.yeni);
     return this.db.$transaction(async (tx) => {

@@ -146,7 +146,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
   if (durum === 'tamam')
     return (
       <p role="status" className={stil.metin9}>
-        Teşekkürler, bildirimin ekibimize ulaştı.
+        Teşekkür ederiz, bildiriminiz ekibimize ulaştı.
       </p>
     );
   if (!acik)
@@ -160,7 +160,7 @@ function YanlisBildir({ talepNo, motor, ad }: { talepNo: number; motor: string; 
       <p className={stil.metin10}>
         Bildirmek için{' '}
         <Link href={`/giris?sonra=/talep/${talepNo}`} className={stil.bag1}>
-          giriş yap
+          giriş yapın
         </Link>
         .
       </p>

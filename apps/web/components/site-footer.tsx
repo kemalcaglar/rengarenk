@@ -49,7 +49,7 @@ export function SiteFooter() {
       <div className={stil.ust}>
         <div className={stil.marka}>
           <Logo />
-          <p className={stil.slogan}>Aradığın aracı söyle, satıcı seni bulsun.</p>
+          <p className={stil.slogan}>Aradığınız aracı söyleyin, satıcı sizi bulsun.</p>
           <p className={stil.not}>
             Rengarenksite araç satışına aracılık etmez; alıcı ve satıcı doğrudan görüşür. Ücret yalnızca
             Rengarenksite’nin kendi hizmetleri için alınır.

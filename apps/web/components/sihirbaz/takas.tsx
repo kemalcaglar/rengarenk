@@ -35,7 +35,7 @@ type Mod = 'hayir' | 'garaj' | 'evet';
 
 const SECENEKLER: { k: Mod; ad: string; alt: string }[] = [
   { k: 'hayir', ad: 'Takas yok', alt: 'Yalnızca nakit' },
-  { k: 'garaj', ad: 'Garajımdan araç vereceğim', alt: 'Doğrulanmış aracın ve üstüne nakit' },
+  { k: 'garaj', ad: 'Garajımdan araç vereceğim', alt: 'Doğrulanmış aracınız ve üstüne nakit' },
   { k: 'evet', ad: 'Takas olabilir', alt: 'Aracım garajımda değil; satıcıyla konuşurum' },
 ];
 
@@ -106,17 +106,17 @@ export function TakasSecimi({
 
       {mod === 'garaj' ? (
         <>
-          <span className={stil.etiket}>Garajından takas aracı</span>
+          <span className={stil.etiket}>Garajınızdan takas aracı</span>
           {adaylar === null ? (
             <p className={stil.not}>Yükleniyor…</p>
           ) : adaylar.length === 0 ? (
             <p role="alert" className={stil.bos}>
-              <span className={stil.bosBaslik}>Garajında araç yok</span>
+              <span className={stil.bosBaslik}>Garajınızda araç yok</span>
               Bu seçenekle devam etmek için önce{' '}
               <Link href="/garajim/ekle" target="_blank" className={stil.bag}>
-                garajına araç ekle
+                garajınıza araç ekleyip
               </Link>{' '}
-              ve e-Devlet ile doğrula; ya da yukarıdan başka bir takas seçeneği seç.
+              e-Devlet ile doğrulamanız gerekiyor ya da yukarıdan başka bir takas seçeneği seçebilirsiniz.
             </p>
           ) : (
             <div className={stil.araclar}>
@@ -153,12 +153,12 @@ export function TakasSecimi({
           )}
           {adaylar?.length && !adaylar.some((a) => a.dogrulandi) ? (
             <p role="alert" className={stil.bos}>
-              <span className={stil.bosBaslik}>Doğrulanmış aracın yok</span>
-              Takasa yalnızca e-Devlet ile doğrulanmış araç konabilir. Aracını{' '}
+              <span className={stil.bosBaslik}>Doğrulanmış aracınız yok</span>
+              Takasa yalnızca e-Devlet ile doğrulanmış araç konabilir. Aracınızı{' '}
               <Link href="/garajim" target="_blank" className={stil.bag}>
                 Garajım
               </Link>
-              {"'dan doğrula ya da başka bir takas seçeneği seç."}
+              {"'dan doğrulayabilir ya da başka bir takas seçeneği seçebilirsiniz."}
             </p>
           ) : adaylar?.some((a) => !a.dogrulandi) ? (
             <p className={stil.not}>
@@ -166,7 +166,7 @@ export function TakasSecimi({
               <Link href="/garajim" target="_blank" className={stil.bag}>
                 Garajım
               </Link>
-              {"'dan doğrulayabilirsin."}
+              {"'dan doğrulayabilirsiniz."}
             </p>
           ) : null}
           {/* "Üstüne nakit vermeyeceğim" işaretliyken tutar girilmez (sahip isteği, 14 Aralık 2026) */}
@@ -184,7 +184,7 @@ export function TakasSecimi({
           {secili && !secili.beklenenFiyat ? (
             <div className={stil.nakitSatir}>
               <label htmlFor="takas-fiyat" className={stil.etiketKucuk}>
-                {secili.kisaAd} için beklediğin fiyat
+                {secili.kisaAd} için beklediğiniz fiyat
               </label>
               <div className={stil.nakit}>
                 <input
@@ -202,7 +202,7 @@ export function TakasSecimi({
                 <span className={stil.tl}>TL</span>
               </div>
               <span className={stil.toplamAlt}>
-                Yalnızca sen görürsün; garajındaki araca da kaydedilir ve uygun satıcıları bulmakta
+                Yalnızca siz görürsünüz; garajınızdaki araca da kaydedilir ve uygun satıcıları bulmakta
                 kullanılır.
               </span>
             </div>
@@ -213,7 +213,7 @@ export function TakasSecimi({
               <strong className={stil.toplamDeger}>{takasButcesi(secim.nakit, secili.kisaAd)}</strong>
               {secili.beklenenFiyat ? (
                 <span className={stil.toplamAlt}>
-                  {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL · yalnızca sana görünür
+                  {secili.kisaAd} için beklediğiniz: {binlik(secili.beklenenFiyat)} TL · yalnızca size görünür
                 </span>
               ) : null}
             </div>
@@ -224,8 +224,8 @@ export function TakasSecimi({
             </p>
           ) : null}
           <p className={stil.not}>
-            Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plaka numaran paylaşılmaz.
-            Pazarlık ve anlaşma senin ile satıcı arasındadır.
+            Takas aracınızın fotoğrafları ve ekspertizi talep sayfasında görünür; plaka numaranız paylaşılmaz.
+            Pazarlık ve anlaşma sizinle satıcı arasındadır.
           </p>
         </>
       ) : null}

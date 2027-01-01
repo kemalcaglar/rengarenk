@@ -148,7 +148,7 @@ export function PuanVer({
               style={{ marginTop: 16, backgroundColor: '#F6F8FD', borderRadius: radii.buton, padding: 12 }}
             >
               <T style={{ fontSize: 12, color: '#3A4052', lineHeight: 17.5 }}>
-                Yalnızca yıldız verilir, yorum yazılmaz. Puanın satıcıya isimsiz gider; profilinde tek tek
+                Yalnızca yıldız verilir, yorum yazılmaz. Puanınız satıcıya isimsiz gider; profilinde tek tek
                 puan değil,{' '}
                 <T style={{ fontSize: 12, fontWeight: '500', color: '#3A4052' }}>Güvenilir satıcı</T> ve{' '}
                 <T style={{ fontSize: 12, fontWeight: '500', color: '#3A4052' }}>Hızlı yanıt</T> gibi rozetler
@@ -201,7 +201,7 @@ export function PuanVer({
                 color: '#8A91A3',
               }}
             >
-              Bir sorun mu yaşadın? Şikayet et
+              Bir sorun mu yaşadınız? Şikayet et
             </T>
           </>
         ) : (
@@ -233,7 +233,8 @@ export function PuanVer({
               Teşekkürler
             </T>
             <T style={{ fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
-              Puanın kaydedildi. Aracı bulduysan talebini kapatabilirsin; satıcılar sana yazmayı bırakır.
+              Puanınız kaydedildi. Aracı bulduysanız talebinizi kapatabilirsiniz; satıcılar size yazmayı
+              bırakır.
             </T>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 18, alignSelf: 'stretch' }}>
               <Pressable

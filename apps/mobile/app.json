@@ -30,8 +30,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Kurumsal başvuru belgelerini ve araç fotoğraflarını çekmek için kamerana erişmemiz gerekiyor.",
-          "photosPermission": "Kurumsal başvuru belgelerini ve araç fotoğraflarını seçmek için fotoğraflarına erişmemiz gerekiyor.",
+          "cameraPermission": "Kurumsal başvuru belgelerini ve araç fotoğraflarını çekmek için kameranıza erişmemiz gerekiyor.",
+          "photosPermission": "Kurumsal başvuru belgelerini ve araç fotoğraflarını seçmek için fotoğraflarınıza erişmemiz gerekiyor.",
           "microphonePermission": false
         }
       ],

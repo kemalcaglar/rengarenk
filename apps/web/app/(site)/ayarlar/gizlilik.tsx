@@ -44,9 +44,9 @@ export function Engellediklerin({ bildir }: { bildir: (m: string | null, h?: str
   return (
     <section className={stil.kutu1} aria-labelledby="en">
       <h2 id="en" className={stil.baslik1}>
-        Engellediklerin
+        Engellediğiniz kişiler
       </h2>
-      <p className={stil.metin1}>Engellediğin kişiler sana mesaj gönderemez ve taleplerini göremez.</p>
+      <p className={stil.metin1}>Engellediğiniz kişiler size mesaj gönderemez ve taleplerinizi göremez.</p>
       {liste?.map((e) => (
         <div key={e.hesap} className={stil.kutu2}>
           <span>
@@ -69,7 +69,7 @@ export function Engellediklerin({ bildir }: { bildir: (m: string | null, h?: str
           </button>
         </div>
       ))}
-      {liste && !liste.length ? <p className={stil.metin4}>Engellediğin kimse yok.</p> : null}
+      {liste && !liste.length ? <p className={stil.metin4}>Engellediğiniz kimse yok.</p> : null}
     </section>
   );
 }
@@ -107,7 +107,7 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
         body: { acik: !reklam },
       });
       setReklam(r.acik);
-      bildir(r.acik ? 'Reklam ölçümüne izin verdin.' : 'Reklam ölçümü iznini geri aldın.');
+      bildir(r.acik ? 'Reklam ölçümüne izin verdiniz.' : 'Reklam ölçümü izniniz geri alındı.');
     } catch (e) {
       bildir(null, (e as Error).message);
     }
@@ -126,7 +126,7 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
       setChallengeId(r.challengeId);
       setAdim(ne);
       setKod(r.devCode ?? '');
-      bildir('Telefonuna doğrulama kodu gönderdik.');
+      bildir('Telefonunuza doğrulama kodu gönderdik.');
     } catch (e) {
       bildir(null, (e as Error).message);
     }
@@ -138,14 +138,14 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
         setKopyalar(
           await istek<Kopya[]>('/me/data-exports', { method: 'POST', body: { challengeId, code: kod } }),
         );
-        bildir('Verilerinin kopyası hazırlanıyor; hazır olunca bildirim ve e-posta göndereceğiz.');
+        bildir('Verilerinizin kopyası hazırlanıyor; hazır olunca bildirim ve e-posta göndereceğiz.');
       } else {
         const r = await istek<{ numara: string; sonTarih: string }>('/me/kvkk', {
           method: 'POST',
           body: { challengeId, code: kod, tur, metin },
         });
         setMetin('');
-        bildir(`Başvurun alındı · ${r.numara}. En geç ${tarih(r.sonTarih)} tarihine kadar yanıtlayacağız.`);
+        bildir(`Başvurunuz alındı · ${r.numara}. En geç ${tarih(r.sonTarih)} tarihine kadar yanıtlayacağız.`);
         await yukle();
       }
       setAdim(null);
@@ -210,7 +210,7 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
         <span className={stil.metin5}>
           <span className={stil.metin2}>Verilerimi indir</span>
           <span className={stil.metin3}>
-            Profil, talepler, mesajlar, ödemeler ve rızaların. Doğrulama kodundan sonra 24 saat içinde
+            Profil, talepler, mesajlar, ödemeler ve rızalarınız. Doğrulama kodundan sonra 24 saat içinde
             hazırlanır; bağlantı 7 gün geçerli.
           </span>
           {son ? (
@@ -221,7 +221,7 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
                   ? `${tarih(son.istendi)} tarihinde istendi · hazırlanıyor`
                   : son.durum === 'suresi_doldu'
                     ? 'Son kopyanın süresi doldu'
-                    : 'Hazırlanamadı; yeniden dene'}
+                    : 'Hazırlanamadı; lütfen yeniden deneyin'}
             </span>
           ) : null}
         </span>
@@ -265,7 +265,7 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
               </select>
             </label>
             <label className={stil.etiket3}>
-              Talebin
+              Talebiniz
               <textarea
                 rows={4}
                 value={metin}
@@ -309,8 +309,8 @@ export function KisiselVerilerim({ bildir }: { bildir: (m: string | null, h?: st
           <span className={stil.metin12}>
             <span className={stil.metin2}>Reklam ölçümü</span>
             <span className={stil.metin3}>
-              Talep ve ödeme gibi adımların, reklamlarımızı ölçmek için Meta ve Google'a özet bilgiyle
-              bildirilmesi. Mesajların ve talep açıklaman hiçbir zaman gönderilmez.
+              Talep ve ödeme gibi adımlarınızın, reklamlarımızı ölçmek için Meta ve Google'a özet bilgiyle
+              bildirilmesi. Mesajlarınız ve talep açıklamanız hiçbir zaman gönderilmez.
             </span>
           </span>
           <Anahtar acik={reklam} ad="Reklam ölçümü" onClick={reklamDegistir} />
@@ -362,8 +362,8 @@ export function SifreBolumu({
       setYeni('');
       bildir(
         r.kapananOturum
-          ? `Şifren kaydedildi; diğer ${r.kapananOturum} cihazdaki oturum kapandı.`
-          : 'Şifren kaydedildi.',
+          ? `Şifreniz kaydedildi; diğer ${r.kapananOturum} cihazdaki oturum kapandı.`
+          : 'Şifreniz kaydedildi.',
       );
     } catch (e) {
       bildir(null, (e as Error).message);
@@ -381,10 +381,10 @@ export function SifreBolumu({
           </h2>
           <span className={stil.metin14}>
             {var_
-              ? 'E-posta ve şifrenle giriş yapabilirsin.'
+              ? 'E-posta ve şifrenizle giriş yapabilirsiniz.'
               : google
-                ? 'Google ile giriş yapıyorsun. İstersen şifre de belirleyebilirsin.'
-                : 'Henüz şifre belirlemedin.'}
+                ? 'Google ile giriş yapıyorsunuz. İsterseniz şifre de belirleyebilirsiniz.'
+                : 'Henüz şifre belirlemediniz.'}
           </span>
         </span>
         {acik ? null : (
@@ -427,7 +427,7 @@ export function SifreBolumu({
             />
           </label>
           <span className={stil.metin15}>
-            En az 8 karakter; içinde harf ve rakam olsun. Bu cihaz dışındaki oturumların kapanır.
+            En az 8 karakter; içinde harf ve rakam olmalı. Bu cihaz dışındaki oturumlarınız kapanır.
           </span>
           <span className={stil.metin16}>
             <button type="submit" disabled={busy} className={stil.dugme5}>

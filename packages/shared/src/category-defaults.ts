@@ -169,18 +169,18 @@ const boya = () =>
     filter: false,
     step: 'boya_hasar',
     scope: 'talep',
-    help: 'Her parça için kabul ettiğin en fazla işlemi seç.',
+    help: 'Her parça için kabul ettiğiniz en fazla işlemi seçebilirsiniz.',
   });
 const islemKabul = () =>
   liste({
     key: 'islemKabul',
-    label: 'Kabul ettiğin işlemler',
+    label: 'Kabul edilen işlemler',
     type: 'multiselect',
     filter: false,
     step: 'boya_hasar',
     scope: 'talep',
     options: opts('sasi:Şasi işlemi', 'podye:Podye işlemi', 'airbag:Airbag açılmış', 'agir:Ağır hasar kaydı'),
-    help: 'Seçmediğin işlemlerden biri olan araçlar sana yazamaz.',
+    help: 'Seçmediğiniz işlemlerden biri olan araçların sahipleri size yazamaz.',
   });
 
 /** Binek uzantısı (04-kategori-semalari: Otomobil; Arazi, SUV & Pickup; Elektrikli; Minivan & Panelvan) */
@@ -495,7 +495,7 @@ const parcaAlanlari = (): CategoryField[] => [
     type: 'text',
     filter: false,
     scope: 'talep',
-    help: 'Biliyorsan yaz; eski parçanın üstünde ya da faturada yazar.',
+    help: 'Biliyorsanız yazabilirsiniz; eski parçanın üstünde ya da faturada yazar.',
   }),
   liste({
     key: 'durum',
@@ -1083,7 +1083,7 @@ export const DEFAULT_CATEGORIES: DefaultCategory[] = [
       {
         catalog: 'ana',
         legalNotice:
-          "Onarım bedeli piyasa değerinin %60'ını aşan araç ağır hasarlı sayılır; pert araç hurda tescillidir ve trafiğe çıkamaz. Hasar kaydını ve tescil durumunu satın almadan önce doğrula.",
+          "Onarım bedeli piyasa değerinin %60'ını aşan araç ağır hasarlı sayılır; pert araç hurda tescillidir ve trafiğe çıkamaz. Satın almadan önce hasar kaydını ve tescil durumunu doğrulamanızı öneririz.",
       },
     ),
   },

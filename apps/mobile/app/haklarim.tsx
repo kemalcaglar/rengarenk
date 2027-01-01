@@ -31,12 +31,12 @@ const AD: Record<string, [string, (talep?: string) => string]> = {
   uzatma: ['Talep uzatma', () => '30 gün, ücretsiz uzatmadan sonra'],
   mesaj_10: ['Ek ilk mesaj', () => '10 mesaj, süresi dolmaz'],
   mesaj_30: ['Ek ilk mesaj', () => '30 mesaj, süresi dolmaz'],
-  ust_sira_7: ['Üst sıra', (t) => `7 gün · ${t ?? 'talebin'}`],
-  ust_sira_30: ['Üst sıra', (t) => `30 gün · ${t ?? 'talebin'}`],
+  ust_sira_7: ['Üst sıra', (t) => `7 gün · ${t ?? 'talebiniz'}`],
+  ust_sira_30: ['Üst sıra', (t) => `30 gün · ${t ?? 'talebiniz'}`],
   acil_7: ['Acil arıyorum', () => '7 gün · pembe etiket'],
-  vitrin_7: ['Ana sayfa vitrini', (t) => `7 gün · ${t ?? 'talebin'}`],
+  vitrin_7: ['Ana sayfa vitrini', (t) => `7 gün · ${t ?? 'talebiniz'}`],
   // Garajım (Karar 60): garajda aynı anda 1 araç daha, 12 ay, kendiliğinden yenilenmez
-  garaj_yeri: ['Ek garaj yeri', () => '12 ay · garajında 1 araç daha'],
+  garaj_yeri: ['Ek garaj yeri', () => '12 ay · garajınızda 1 araç daha'],
 };
 
 const kart = {
@@ -99,7 +99,7 @@ export default function Haklarim() {
       const r = await satinAl(niyet, istek, `${ad} · ${not(talep?.baslik)} · ${tl(secili.mobilKurus)}`);
       if (r === 'tamam') {
         await yukle();
-        Alert.alert('Satın alma tamamlandı', 'Hakların hesabına eklendi; web sitesinde de geçerli.');
+        Alert.alert('Satın alma tamamlandı', 'Haklarınız hesabınıza eklendi; web sitesinde de geçerlidir.');
       }
     } catch (e) {
       Alert.alert('Satın alınamadı', (e as Error).message);
@@ -148,7 +148,7 @@ export default function Haklarim() {
       </View>
       {durum !== 'uye' ? (
         <View style={{ flex: 1, backgroundColor: colors.background, padding: 16 }}>
-          <T style={{ fontSize: 13, color: colors.muted }}>Haklarını görmek için giriş yap.</T>
+          <T style={{ fontSize: 13, color: colors.muted }}>Haklarınızı görmek için giriş yapın.</T>
         </View>
       ) : !o ? (
         <View
@@ -277,7 +277,7 @@ export default function Haklarim() {
                   </ScrollView>
                 ) : (
                   <T style={{ fontSize: 12.5, color: '#7A5300' }}>
-                    Yayında talebin yok; öne çıkarma yayındaki bir talebe uygulanır.
+                    Yayında talebiniz yok; öne çıkarma yayındaki bir talebe uygulanır.
                   </T>
                 )}
               </View>
@@ -319,10 +319,10 @@ export default function Haklarim() {
                     </View>
                   ))
                 ) : (
-                  <T style={{ padding: 12, fontSize: 12.5, color: colors.muted }}>Henüz ödemen yok.</T>
+                  <T style={{ padding: 12, fontSize: 12.5, color: colors.muted }}>Henüz ödemeniz yok.</T>
                 )}
                 <T style={{ padding: 12, fontSize: 12, color: colors.muted }}>
-                  Uygulamadan aldıklarının faturası {ios ? 'Apple' : 'Google Play'} tarafından e-postana
+                  Uygulamadan aldıklarınızın faturası {ios ? 'Apple' : 'Google Play'} tarafından e-postanıza
                   gönderilir.
                 </T>
               </View>

@@ -377,7 +377,9 @@ export default async function Talepler({ searchParams }: { searchParams: Promise
             <div>
               <h1 className={css.h1}>{baslik}</h1>
               <p className={css.sayi}>
-                {y ? `${binlik(y.toplam)} talep` : 'Talepler şu an yüklenemedi; biraz sonra yeniden dene.'}
+                {y
+                  ? `${binlik(y.toplam)} talep`
+                  : 'Talepler şu an yüklenemedi; lütfen biraz sonra yeniden deneyin.'}
               </p>
             </div>
             <div className={css.araclar}>

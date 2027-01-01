@@ -42,7 +42,7 @@ export default function SifreYenile() {
         Yeni şifre belirle
       </h1>
       <p className={stil.metin1}>
-        Şifren değişince bütün cihazlarda oturumun kapanır; yeni şifrenle yeniden giriş yaparsın.
+        Şifreniz değişince bütün cihazlarda oturumunuz kapanır; yeni şifrenizle yeniden giriş yaparsınız.
       </p>
       {kod === null ? null : kod ? (
         <form onSubmit={kaydet}>
@@ -59,7 +59,7 @@ export default function SifreYenile() {
             minLength={8}
             className={stil.girdi1}
           />
-          <p className={stil.metin2}>En az 8 karakter; içinde harf ve rakam olsun.</p>
+          <p className={stil.metin2}>En az 8 karakter; içinde harf ve rakam olmalı.</p>
           <label htmlFor="tekrar" className={stil.etiket2}>
             Yeni şifre (tekrar)
           </label>
@@ -79,8 +79,8 @@ export default function SifreYenile() {
         </form>
       ) : (
         <Hata>
-          Bağlantı eksik. E-postadaki düğmeye yeniden bas ya da{' '}
-          <Link href="/sifremi-unuttum">yeni bağlantı iste</Link>.
+          Bağlantı eksik. E-postadaki düğmeye yeniden basabilir ya da{' '}
+          <Link href="/sifremi-unuttum">yeni bağlantı isteyebilirsiniz</Link>.
         </Hata>
       )}
     </GirisDuzeni>

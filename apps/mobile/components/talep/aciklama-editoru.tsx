@@ -134,7 +134,8 @@ export function AciklamaEditoru({
       />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 4 }}>
         <T style={{ flex: 1, fontSize: 12, color: colors.muted }}>
-          Yazıyı seçip düğmeye bas. Telefon, IBAN veya bağlantı yazma; iletişimi aşağıdan ayarla.
+          Yazıyı seçip düğmeye basabilirsiniz. Telefon, IBAN veya bağlantı yazmayın; iletişim tercihlerini
+          aşağıdan ayarlayabilirsiniz.
         </T>
         <T style={{ fontSize: 12, color: uzunluk > ACIKLAMA_SINIR ? '#A3271F' : colors.muted }}>
           {uzunluk} / {ACIKLAMA_SINIR}

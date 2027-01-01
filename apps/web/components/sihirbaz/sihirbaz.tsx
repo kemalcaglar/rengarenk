@@ -49,34 +49,34 @@ const ADIMLAR = [
   {
     key: 'kategori',
     ad: 'Kategori',
-    baslik: 'Ne arıyorsun?',
-    alt: 'Önce kategoriyi seç; sonraki adımlar kategoriye göre değişir.',
+    baslik: 'Ne arıyorsunuz?',
+    alt: 'Önce kategoriyi seçin; sonraki adımlar kategoriye göre değişir.',
   },
   {
     key: 'ana_arac',
     ad: 'Araç',
-    baslik: 'Hangi aracı arıyorsun?',
-    alt: 'Sırayla soruyoruz, her seferinde tek soru. Marka, model ve yıl yeterli; gerisini bilmiyorsan “Fark etmez” de.',
+    baslik: 'Hangi aracı arıyorsunuz?',
+    alt: 'Sırayla soruyoruz, her seferinde tek soru. Marka, model ve yıl yeterli; gerisini bilmiyorsanız “Fark etmez” diyebilirsiniz.',
   },
   {
     key: 'kriterler',
     ad: 'Tercihler',
     baslik: 'Birkaç tercih daha',
-    alt: 'Hepsi isteğe bağlı; boş bıraktığın soru “Fark etmez” sayılır. Yalnızca senin için önemli olanı seç.',
+    alt: 'Hepsi isteğe bağlı; boş bıraktığınız soru “Fark etmez” sayılır. Yalnızca sizin için önemli olanları seçmeniz yeterli.',
   },
   {
     key: 'boya_hasar',
     ad: 'Boya ve hasar',
-    baslik: 'Boya, değişen ve hasar tercihlerin',
-    alt: 'Her parça için neyi kabul ettiğini seç; şema seçimlerine göre renklenir.',
+    baslik: 'Boya, değişen ve hasar tercihleriniz',
+    alt: 'Her parça için neyi kabul ettiğinizi seçebilirsiniz; şema seçimlerinize göre renklenir.',
   },
   {
     key: 'konum_iletisim',
     ad: 'Konum ve bütçe',
     baslik: 'Konum, bütçe ve iletişim',
-    alt: 'Konumunu, bütçeni ve satıcıların sana nasıl ulaşacağını belirle.',
+    alt: 'Konumunuzu, bütçenizi ve satıcıların size nasıl ulaşacağını belirleyebilirsiniz.',
   },
-  { key: 'onizleme', ad: 'Önizleme', baslik: 'Talebini kontrol et ve yayınla', alt: '' },
+  { key: 'onizleme', ad: 'Önizleme', baslik: 'Talebinizi kontrol edip yayınlayın', alt: '' },
 ] as const;
 type AdimKey = (typeof ADIMLAR)[number]['key'];
 
@@ -435,7 +435,9 @@ export function Sihirbaz() {
   async function kategoriSec(slug: string) {
     setUyari(null);
     if (duzenle) {
-      setUyari('Yayındaki talebin kategorisi değiştirilemez; başka kategoride yeni talep oluştur.');
+      setUyari(
+        'Yayındaki talebin kategorisi değiştirilemez; başka kategoride yeni talep oluşturabilirsiniz.',
+      );
       return;
     }
     if (taslak?.category.slug === slug) {
@@ -445,7 +447,7 @@ export function Sihirbaz() {
     if (
       taslak &&
       Object.keys(veri.alanlar).length > 0 &&
-      !window.confirm('Kategori değişirse girdiğin bilgiler silinir. Devam edilsin mi?')
+      !window.confirm('Kategori değişirse girdiğiniz bilgiler silinir. Devam edilsin mi?')
     )
       return;
     setBusy(true);
@@ -487,10 +489,10 @@ export function Sihirbaz() {
         h.push({
           path: 'alternatifler.0.butce',
           message: !takasAdaylari?.some((a) => a.dogrulandi)
-            ? 'Garajında takasa verebileceğin doğrulanmış araç yok. Garajına araç ekle ya da başka bir takas seçeneği seç.'
+            ? 'Garajınızda takasa verebileceğiniz doğrulanmış araç yok. Garajınıza araç ekleyebilir ya da başka bir takas seçeneği seçebilirsiniz.'
             : takasSecim.aracId
-              ? 'Takas aracın için beklediğin fiyatı yaz'
-              : 'Garajından takasa vereceğin aracı seç',
+              ? 'Takas aracınız için beklediğiniz fiyatı yazın'
+              : 'Garajınızdan takasa vereceğiniz aracı seçin',
         });
     }
     return h;
@@ -508,7 +510,7 @@ export function Sihirbaz() {
         const h = adimEksikleri(a.key);
         if (!h.length) continue;
         setHatalar(h);
-        setUyari('Devam etmek için işaretli bilgileri tamamla.');
+        setUyari('Devam etmek için işaretli bilgileri tamamlamanız gerekiyor.');
         adimDenetimi.current = true;
         const ilk = h[0]?.path.split('.') ?? [];
         if (ilk[0] === 'alternatifler') setAlt(Number(ilk[1]) || 0);
@@ -546,8 +548,8 @@ export function Sihirbaz() {
         {
           path: 'alternatifler.0.butce',
           message: takasSecim.aracId
-            ? 'Takas aracın için beklediğin fiyatı yaz'
-            : 'Garajından takasa vereceğin aracı seç',
+            ? 'Takas aracınız için beklediğiniz fiyatı yazın'
+            : 'Garajınızdan takasa vereceğiniz aracı seçin',
         },
       ]);
       setAdim('konum_iletisim');
@@ -730,7 +732,7 @@ export function Sihirbaz() {
             <h1 className={stil.baslik1}>{tanim.baslik}</h1>
             <p className={stil.metin14}>
               {adim === 'onizleme'
-                ? `Her şey doğruysa talebini yayınla; ${taslak?.schema?.rules.listingDays ?? 30} gün boyunca satıcılar seni bulsun.`
+                ? `Her şey doğruysa talebinizi yayınlayabilirsiniz; ${taslak?.schema?.rules.listingDays ?? 30} gün boyunca satıcılar sizi bulsun.`
                 : tanim.alt}
             </p>
 
@@ -989,7 +991,7 @@ export function Sihirbaz() {
                       </div>
                     ))}
                 </div>
-                <h2 className={stil.baslik3}>Satıcılar sana nasıl ulaşsın?</h2>
+                <h2 className={stil.baslik3}>Satıcılar size nasıl ulaşsın?</h2>
                 <div className={stil.kutu16}>
                   <Satir
                     baslik="Uygulama içi mesaj"
@@ -998,7 +1000,7 @@ export function Sihirbaz() {
                   />
                   <Satir
                     baslik="Telefon numaramı göster"
-                    alt={`${haklar?.telefonMaske ?? 'Numaran'} · Numaran talep sayfasında giriş yapmış kullanıcılara görünür ve satıcılar mesaj limiti olmadan arayabilir.`}
+                    alt={`${haklar?.telefonMaske ?? 'Numaranız'} · Numaranız talep sayfasında giriş yapmış kullanıcılara görünür ve satıcılar mesaj limiti olmadan arayabilir.`}
                     sag={
                       <Anahtar
                         on={iletisim.phoneVisible}
@@ -1035,7 +1037,7 @@ export function Sihirbaz() {
                   />
                   <Satir
                     baslik="Adım talep sayfasında kısaltılsın"
-                    alt="Açıksa soyadının yalnızca baş harfi görünür (ör. Ayşe Y.)."
+                    alt="Açıksa soyadınızın yalnızca baş harfi görünür (ör. Ayşe Y.)."
                     sag={
                       <Anahtar
                         on={iletisim.nameMode === 'kisa'}
@@ -1246,7 +1248,7 @@ function AnaArac({
       ) : null}
       {katalog && katalogVar ? (
         <p className={stil.metin31}>
-          Başka bir yıl, motor ya da paket de olur diyorsan bir sonraki adımda alternatif ekleyebilirsin.
+          Başka bir yıl, motor ya da paket de olur diyorsanız bir sonraki adımda alternatif ekleyebilirsiniz.
         </p>
       ) : null}
     </>
@@ -1361,7 +1363,7 @@ function Kriterler({
           ) : (
             <div className={stil.bilinen}>
               <div className={stil.bilinenUst}>
-                <span className={stil.bilinenBaslik}>Seçiminden bildiklerimiz · tekrar sormuyoruz</span>
+                <span className={stil.bilinenBaslik}>Seçiminizden bildiklerimiz · tekrar sormuyoruz</span>
                 <button type="button" onClick={() => setSecici(true)} className={stil.bilinenDegistir}>
                   Araç seçimini değiştir
                 </button>
@@ -1401,7 +1403,7 @@ function Kriterler({
               gecildi
             />
             {!f.required && (f.type === 'number' || f.type === 'range') && deger(f) === undefined ? (
-              <span className={stil.metin34}>Boş bırakırsan “Fark etmez” sayılır.</span>
+              <span className={stil.metin34}>Boş bırakırsanız “Fark etmez” sayılır.</span>
             ) : null}
           </div>
         );
@@ -1580,12 +1582,12 @@ function Onizleme({
       {rules?.legalNotice ? <p className={stil.metin38}>{rules.legalNotice}</p> : null}
       {duzenle ? null : haklar?.galeri ? (
         <p className={stil.metin39}>
-          Talep {haklar.galeri} adına yayınlanır; alıcı olarak galerinin adı görünür. Paketindeki öne çıkarma
-          hakkını yayından sonra Taleplerim'den kullanabilirsin.
+          Talep {haklar.galeri} adına yayınlanır; alıcı olarak galerinin adı görünür. Paketinizdeki öne
+          çıkarma hakkınızı yayından sonra Taleplerim'den kullanabilirsiniz.
         </p>
       ) : (
         <>
-          <h2 className={stil.baslik5}>Talebini öne çıkar (isteğe bağlı)</h2>
+          <h2 className={stil.baslik5}>Talebinizi öne çıkarın (isteğe bağlı)</h2>
           <div className={stil.kutu35}>
             {ONE_CIKARMA.map((b) => {
               const on = oneCikar.includes(b.key);
@@ -1606,8 +1608,8 @@ function Onizleme({
           </div>
           <p className={stil.metin43}>
             {oneCikar.length
-              ? 'Talebin yayınlanınca seçtiklerin ödeme sayfasında sepetine eklenir; ödeyince hemen başlar.'
-              : 'İstersen talebin yayındayken Haklarım ve ödemeler sayfasından da öne çıkarabilirsin.'}
+              ? 'Talebiniz yayınlanınca seçtikleriniz ödeme sayfasında sepetinize eklenir; ödeme yapılınca hemen başlar.'
+              : 'İsterseniz talebiniz yayındayken Haklarım ve ödemeler sayfasından da öne çıkarabilirsiniz.'}
           </p>
         </>
       )}
@@ -1632,8 +1634,8 @@ function Onizleme({
               {haklar.galeri
                 ? `${haklar.galeri} galerisinin ${haklar.talep} talep hakkı var; bu talep paketin bir hakkını kullanır.`
                 : haklar.ucretsizTalep
-                  ? 'Bu telefon numarasıyla 1 ücretsiz talep hakkın var; bu talep ücretsiz yayınlanır.'
-                  : `${haklar.talep} talep hakkın var; bu talep bir hakkını kullanır.`}
+                  ? 'Bu telefon numarasıyla 1 ücretsiz talep hakkınız var; bu talep ücretsiz yayınlanır.'
+                  : `${haklar.talep} talep hakkınız var; bu talep bir hakkınızı kullanır.`}
             </span>
           </div>
         ) : haklar.galeri ? (
@@ -1642,16 +1644,16 @@ function Onizleme({
             <a href="/galeri-paneli?bolum=paket" className={stil.metin9}>
               Galeri paneli › Paket ve faturalar
             </a>
-            'dan ek talep alabilirsin; talebin taslak olarak saklanıyor.
+            'dan ek talep alabilirsiniz; talebiniz taslak olarak saklanıyor.
           </div>
         ) : (
           <div className={stil.kutu37}>
-            Ücretsiz talep hakkını kullandın. Ek talep {fiyat('ek_talep', BIREYSEL_FIYATLAR.ekTalep.tl)} TL,
-            3'lü paket {fiyat('talep_paketi', BIREYSEL_FIYATLAR.talepPaketi.tl)} TL.{' '}
+            Ücretsiz talep hakkınızı kullandınız. Ek talep {fiyat('ek_talep', BIREYSEL_FIYATLAR.ekTalep.tl)}{' '}
+            TL, 3'lü paket {fiyat('talep_paketi', BIREYSEL_FIYATLAR.talepPaketi.tl)} TL.{' '}
             <a href="/haklarim?sepet=ek_talep" className={stil.metin9}>
               Ek talep hakkı al
             </a>
-            ; talebin taslak olarak saklanıyor, hakkı alınca buradan yayınlayabilirsin.
+            ; talebiniz taslak olarak saklanıyor, hakkı aldığınızda buradan yayınlayabilirsiniz.
           </div>
         )
       ) : null}
@@ -1717,7 +1719,7 @@ function Ozet({
   ];
   return (
     <aside aria-label="Talep özeti" className={stil.kutu38}>
-      <h2 className={stil.baslik6}>Talebin özeti</h2>
+      <h2 className={stil.baslik6}>Talep özeti</h2>
       <dl className={stil.liste5}>
         {satirlar.map((s, i) => (
           <div key={s.label} className={stil.kutu39}>
@@ -1730,7 +1732,8 @@ function Ozet({
         ))}
       </dl>
       <p className={stil.metin48}>
-        Yarım kalan talebin taslak olarak saklanır; istediğin zaman kaldığın adımdan devam edebilirsin.
+        Yarım kalan talebiniz taslak olarak saklanır; istediğiniz zaman kaldığınız adımdan devam
+        edebilirsiniz.
       </p>
     </aside>
   );

@@ -187,7 +187,7 @@ export default function UyeOl() {
                 <T style={{ fontSize: 13.5, lineHeight: 19.5 }}>{UYELIK_KAPALI_METNI}</T>
               </View>
               <T style={{ marginTop: 16, fontSize: 13.5, color: colors.muted }}>
-                Zaten üye misin?{' '}
+                Zaten üye misiniz?{' '}
                 <T
                   style={{ fontSize: 13.5, fontWeight: '500', color: colors.link }}
                   onPress={() => router.replace('/giris')}
@@ -205,7 +205,7 @@ export default function UyeOl() {
                 Üye ol
               </T>
               <T style={{ marginBottom: 18, fontSize: 13.5, color: colors.muted }}>
-                Zaten üye misin?{' '}
+                Zaten üye misiniz?{' '}
                 <T
                   style={{ fontSize: 13.5, fontWeight: '500', color: colors.link }}
                   onPress={() => router.replace('/giris')}
@@ -223,8 +223,8 @@ export default function UyeOl() {
                   }}
                 >
                   <T style={{ fontSize: 13, fontWeight: '500' }}>
-                    {sosyal.saglayici === 'apple' ? 'Apple' : 'Google'} hesabınla devam ediyorsun. Gelen
-                    bilgiler değiştirilemez. Son adım: telefon numaranı doğrula.
+                    {sosyal.saglayici === 'apple' ? 'Apple' : 'Google'} hesabınızla devam ediyorsunuz. Gelen
+                    bilgiler değiştirilemez. Son adım: telefon numaranızı doğrulayın.
                   </T>
                 </View>
               ) : (
@@ -321,7 +321,7 @@ export default function UyeOl() {
                 />
               </View>
               <T style={{ marginTop: 6, fontSize: 12, color: colors.muted }}>
-                Numarana bir kez doğrulama kodu göndereceğiz (WhatsApp). Bir numarayla yalnızca bir hesap
+                Numaranıza bir kez doğrulama kodu göndereceğiz (WhatsApp). Bir numarayla yalnızca bir hesap
                 açılabilir.
               </T>
               <T style={{ marginTop: 14, fontSize: 12, lineHeight: 18, color: colors.muted }}>
@@ -339,7 +339,7 @@ export default function UyeOl() {
                 >
                   KVKK aydınlatma metnini
                 </T>{' '}
-                okumuş olursun.
+                okumuş olursunuz.
               </T>
               <Hata>{error}</Hata>
               <View style={{ flex: 1, minHeight: 20 }} />
@@ -360,7 +360,7 @@ export default function UyeOl() {
                 accessibilityRole="header"
                 style={{ marginTop: 12, marginBottom: 6, fontSize: 21.5, fontWeight: '700' }}
               >
-                Telefonunu doğrula
+                Telefonunuzu doğrulayın
               </T>
               <T style={{ marginBottom: 22, fontSize: 13.5, color: colors.muted }}>
                 +90 {rakam.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')} numarasına{' '}
@@ -426,7 +426,7 @@ export default function UyeOl() {
               </Pressable>
               <Hata>{error}</Hata>
               <T style={{ marginTop: 12, fontSize: 12, color: colors.muted }}>
-                Kodu kimseyle paylaşma; Rengarenksite çalışanları kodunu asla sormaz.
+                Kodu kimseyle paylaşmayın; Rengarenksite çalışanları kodunuzu asla sormaz.
               </T>
             </>
           ) : null}
@@ -437,7 +437,7 @@ export default function UyeOl() {
                 accessibilityRole="header"
                 style={{ marginTop: 24, marginBottom: 6, fontSize: 21.5, fontWeight: '700' }}
               >
-                Hoş geldin, {ad}!
+                Hoş geldiniz, {ad}!
               </T>
               <View
                 style={{
@@ -454,13 +454,13 @@ export default function UyeOl() {
               >
                 <Ikon d="onay" color="#11683F" />
                 <T style={{ flex: 1, fontSize: 13, color: '#11683F', fontWeight: '500' }}>
-                  Telefon numaran doğrulandı. 1 ücretsiz talep hakkın hazır.
+                  Telefon numaranız doğrulandı. 1 ücretsiz talep hakkınız hazır.
                 </T>
               </View>
               {sosyal ? null : (
                 <T style={{ marginBottom: 22, fontSize: 13.5, color: colors.muted }}>
                   {eposta} adresine bir doğrulama bağlantısı gönderdik; bildirimleri e-postayla almak için
-                  bağlantıya bas.
+                  bağlantıya basmanız yeterli.
                 </T>
               )}
               <View style={{ flex: 1, minHeight: 20 }} />

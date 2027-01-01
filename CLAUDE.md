@@ -873,6 +873,14 @@ pnpm format        # Biome ile biçimlendir
   genişletme, sahibe sor). Sunucu diski 1 Ocak 2027'de %80'di (eski imajlar + önbellek); eski imajları düzenli sil.
   API testleri ortak paketin derlenmiş kopyasını kullanır: ortak pakete ekleme yaptıysan önce `pnpm --filter
   @rengarenk/shared build`.
+- **Müşteriye "siz" dili (1 Ocak 2027, sahip kararı: "karşımızdaki kişiler arkadaşımız değil, müşterimiz"):** kullanıcının
+  gördüğü her metin (web, mobil, e-posta, bildirim, hata iletisi, yapay zekânın kullanıcıya yazdığı yanıt, mağaza ve
+  yasal metinler) `docs/YAZIM-DILI.md`'deki kurallarla: hitap "siz", cümle içinde çıplak emir yok ("…seçebilirsiniz",
+  "…girmeniz gerekiyor"), düğme etiketleri kısa ve iyeliksiz ("Araç ekle", "Talep yaz"), argo ve ünlem yok. Yönetim
+  konsolunun iç metinleri değişmedi. Yasal metinler ilan sitelerinin resmî dilinde (sözleşmede "Kullanıcı", aydınlatmada
+  "siz"); dolu sürüm gizli klasörde `yasal-metinler-dolu.md`, sunucuya `yasal:yukle` ile taslak olarak girer. İki
+  WhatsApp şablonu Meta'da eski dille onaylı: `onizleme` Meta'daki metinle aynı kalır, yeni metin onaylanınca değişir.
+  Yeni metin yazarken bu kurala uy.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];

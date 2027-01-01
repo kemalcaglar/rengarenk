@@ -98,7 +98,7 @@ export function EidsKimlikKutusu({
       {!durum.acik ? (
         <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
           e-Devlet doğrulaması henüz açılmadı. Ticaret Bakanlığı bağlantısı tamamlanınca buradan
-          doğrulayabileceksin.
+          doğrulayabileceksiniz.
         </T>
       ) : durum.gecerli ? (
         <T style={{ fontSize: 12.5, color: '#11683F', lineHeight: 18.5 }}>
@@ -110,8 +110,8 @@ export function EidsKimlikKutusu({
         <>
           <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
             {durum.galeri
-              ? 'Araçlarını ilana koymadan önce galerini temsile yetkili kişi (sahip ya da yönetici) e-Devlet ile bir kez doğrulanır. Ticaret Bakanlığı vergi numaranla yetkini kontrol eder; doğrulama bir yıl geçerlidir.'
-              : 'Aracını doğrulamadan önce kimliğini e-Devlet ile bir kez doğrularsın. Doğrulama bir yıl geçerlidir; T.C. kimlik numaran bize gelmez.'}
+              ? 'Araçlarınızı ilana koymadan önce galerinizi temsile yetkili kişi (sahip ya da yönetici) e-Devlet ile bir kez doğrulanır. Ticaret Bakanlığı vergi numaranızla yetkinizi kontrol eder; doğrulama bir yıl geçerlidir.'
+              : 'Aracınızı doğrulamadan önce kimliğinizi e-Devlet ile bir kez doğrularsınız. Doğrulama bir yıl geçerlidir; T.C. kimlik numaranız bize gelmez.'}
           </T>
           <Pressable
             accessibilityRole="button"

@@ -38,16 +38,23 @@ export const KATALOG_ZORUNLU: readonly KatalogSutunu[] = ['marka', 'model', 'yil
  * – yeni tasarım"). Web ve mobil aynı metni kullanır.
  */
 export const KATALOG_SORULARI: Record<KatalogSutunu, { soru: string; ipucu: string }> = {
-  marka: { soru: 'Hangi marka?', ipucu: 'Yazmaya başla ya da listeden seç.' },
+  marka: { soru: 'Hangi marka?', ipucu: 'Yazmaya başlayabilir ya da listeden seçebilirsiniz.' },
   model: { soru: 'Hangi model?', ipucu: 'Bu markanın Türkiye’de satılmış modelleri.' },
   yil: {
     soru: 'Hangi model yılı?',
-    ipucu: 'Bir yıl seç. Birkaç yıla açıksan aşağıdan “Yıl aralığı seç”e dokun.',
+    ipucu:
+      'Bir yıl seçebilirsiniz. Birkaç yıla açıksanız aşağıdaki “Yıl aralığı seç” düğmesini kullanabilirsiniz.',
   },
   yakit: { soru: 'Yakıt türü?', ipucu: 'Yalnızca bu model ve yılda satılanlar.' },
   kasa: { soru: 'Hangi kasa?', ipucu: 'Kasayı seçince kasa tipini ayrıca sormuyoruz.' },
-  motor: { soru: 'Hangi motor?', ipucu: 'Bilmiyorsan “Fark etmez” de; satıcılar sana seçenek sunar.' },
-  versiyon: { soru: 'Donanım paketi?', ipucu: 'Paket adı ilanlarda yazar; emin değilsen geç.' },
+  motor: {
+    soru: 'Hangi motor?',
+    ipucu: 'Emin değilseniz “Fark etmez” diyebilirsiniz; satıcılar size seçenek sunar.',
+  },
+  versiyon: {
+    soru: 'Donanım paketi?',
+    ipucu: 'Paket adı ilanlarda yazar; emin değilseniz bu soruyu geçebilirsiniz.',
+  },
   arac: { soru: 'Tam olarak hangisi?', ipucu: 'Vites bu seçimden gelir, sonra sorulmaz.' },
 };
 
@@ -83,7 +90,9 @@ export const katalogSutunAdi = (kategori: string, k: KatalogSutunu) =>
 /** Sütunun kategorideki sorusu; adı değişen sütunda "Makine türü?" gibi kısa soru ve genel ipucu */
 export function katalogSorusu(kategori: string, k: KatalogSutunu): { soru: string; ipucu: string } {
   const ad = (KATALOG_ETIKETLERI[kategori] as Partial<Record<KatalogSutunu, string>> | undefined)?.[k];
-  return ad ? { soru: `${ad}?`, ipucu: 'Listeden seç; emin değilsen “Fark etmez” de.' } : KATALOG_SORULARI[k];
+  return ad
+    ? { soru: `${ad}?`, ipucu: 'Listeden seçebilir, emin değilseniz “Fark etmez” diyebilirsiniz.' }
+    : KATALOG_SORULARI[k];
 }
 
 /** "Kalanları geç": verilen sütunlardan seçilmemiş ve zorunlu olmayanlar "Fark etmez" sayılır */

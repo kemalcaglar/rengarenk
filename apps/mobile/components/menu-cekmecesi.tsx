@@ -123,7 +123,7 @@ export function MenuCekmecesi({ acik, kapat }: { acik: boolean; kapat: () => voi
               {durum === 'uye' ? (me?.displayName ?? 'Hesabım') : 'Giriş yap veya üye ol'}
             </T>
             <T style={{ fontSize: 12, color: colors.muted }}>
-              {durum === 'uye' ? 'Hesabım ve taleplerim' : 'İlk talebin ücretsiz'}
+              {durum === 'uye' ? 'Hesabım ve taleplerim' : 'İlk talebiniz ücretsiz'}
             </T>
           </View>
           <T style={{ fontSize: 16, color: '#AEB5C4' }}>›</T>

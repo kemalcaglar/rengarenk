@@ -79,7 +79,7 @@ const yonetimNotu = (v: {
   statusNote: string | null;
 }) =>
   v.staffRemovedAt
-    ? `Rengarenksite ekibi yayından kaldırdı: ${v.staffRemovedNote ?? ''} Ayrıntı için Yardım › Destek’ten yaz.`
+    ? `Rengarenksite ekibi yayından kaldırdı: ${v.staffRemovedNote ?? ''} Ayrıntı için Yardım › Destek’ten bize yazabilirsiniz.`
     : v.statusNote;
 
 @Injectable()
@@ -109,7 +109,7 @@ export class PortfolioService {
       if (m.account.status !== 'ACTIVE') throw new ForbiddenException('Galeri hesabı askıda');
       if (saltOkunur) {
         throw new ForbiddenException(
-          `${plan === 'deneme' ? 'Deneme süren bitti' : 'Paketin sona erdi'}; paket seçene kadar portföyünü yalnızca görüntüleyebilirsin`,
+          `${plan === 'deneme' ? 'Deneme süreniz bitti' : 'Paketiniz sona erdi'}; paket seçene kadar portföyünüzü yalnızca görüntüleyebilirsiniz`,
         );
       }
     }
@@ -215,7 +215,7 @@ export class PortfolioService {
     const cat = await this.category(d.kategori);
     await this.checkCatalog(d);
     if ((await this.capacity(c)) <= 0) {
-      throw new ConflictException(`Paketinde en çok ${c.limit} araçlık portföy olabilir`);
+      throw new ConflictException(`Paketinizde en çok ${c.limit} araçlık portföy olabilir`);
     }
     const id = uuidv7();
     await this.db.$transaction(async (tx) => {
@@ -325,9 +325,9 @@ export class PortfolioService {
       throw new BadRequestException('Fotoğraf en çok 8 MB olabilir');
     const mime = sniff(body);
     if (!mime || mime === 'application/pdf')
-      throw new BadRequestException('Yalnızca JPG, PNG ya da WEBP fotoğraf yükleyebilirsin');
+      throw new BadRequestException('Yalnızca JPG, PNG ya da WEBP fotoğraf yükleyebilirsiniz');
     const n = await this.db.portfolioPhoto.count({ where: { vehicleId: id } });
-    if (n >= PHOTO_MAX) throw new ConflictException(`En fazla ${PHOTO_MAX} fotoğraf yükleyebilirsin`);
+    if (n >= PHOTO_MAX) throw new ConflictException(`En fazla ${PHOTO_MAX} fotoğraf yükleyebilirsiniz`);
     const pid = uuidv7();
     const storageKey = `portfoy/${id}/${pid}`;
     await this.storage.put(storageKey, body, mime);
@@ -562,7 +562,9 @@ export class PortfolioService {
     if (engel) throw new UnprocessableEntityException(engel.metin);
     const fotolar = await this.db.portfolioPhoto.count({ where: { vehicleId: id } });
     if (fotolar < PHOTO_MIN)
-      throw new UnprocessableEntityException(`En az ${PHOTO_MIN} fotoğraf yükle (şu an ${fotolar})`);
+      throw new UnprocessableEntityException(
+        `En az ${PHOTO_MIN} fotoğraf yüklemeniz gerekiyor (şu an ${fotolar})`,
+      );
     const eids = eidsRequired(root);
     if (eids && !v.plate) throw new UnprocessableEntityException('EİDS doğrulaması için plaka gerekir');
     // Aynı araç başka galeride de ilanda olabilir (Bakanlık esası; ilanlar birbirini gösterir), galerinin kendi
@@ -578,7 +580,7 @@ export class PortfolioService {
           select: { id: true },
         })
       : null;
-    if (ayni) throw new ConflictException('Bu plakayla portföyünde açık bir ilan zaten var');
+    if (ayni) throw new ConflictException('Bu plakayla portföyünüzde açık bir ilan zaten var');
     const ad = eids ? (await this.names([v]))(v) : null;
     const sorgu = eids
       ? await this.sorgula(c, v.no, v.plate as string, {
@@ -641,12 +643,12 @@ export class PortfolioService {
     if (v.status !== 'PASSIVE') throw new ConflictException('Yalnızca pasif araç yeniden yayına alınır');
     if (v.moderatedAt) {
       throw new ConflictException(
-        'Araç moderasyon kararıyla yayından kaldırıldı; kararı bildirimlerden görüp itiraz edebilirsin',
+        'Araç moderasyon kararıyla yayından kaldırıldı; kararı bildirimlerden görüp itiraz edebilirsiniz',
       );
     }
     if (v.staffRemovedAt) {
       throw new ConflictException(
-        'Araç Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yaz',
+        'Araç Rengarenksite ekibi tarafından yayından kaldırıldı; ayrıntı için Yardım › Destek’ten bize yazabilirsiniz',
       );
     }
     let eidsVeri = {};
@@ -741,8 +743,8 @@ export class PortfolioService {
               passiveAt: now,
               statusNote:
                 r.durum === 'kimlik'
-                  ? 'Galerinin e-Devlet doğrulamasının süresi doldu; yeniden doğrulayıp aracı yeniden yayına al'
-                  : 'EİDS ilan yetkisinin süresi doldu; araç sahibi e-Devlet’te yetkiyi uzatınca yeniden yayına al',
+                  ? 'Galerinizin e-Devlet doğrulamasının süresi doldu; yeniden doğruladıktan sonra aracı yeniden yayına alabilirsiniz'
+                  : 'EİDS ilan yetkisinin süresi doldu; araç sahibi e-Devlet’te yetkiyi uzatınca aracı yeniden yayına alabilirsiniz',
             },
           });
           await this.audit.record(
@@ -922,7 +924,7 @@ export class PortfolioService {
     const uye = await this.db.accountMember.findUnique({
       where: { accountId_userId: { accountId: v.accountId, userId } },
     });
-    if (uye) throw new BadRequestException('Kendi galerinin aracını favoriye ekleyemezsin');
+    if (uye) throw new BadRequestException('Kendi galerinizin aracını favorilere ekleyemezsiniz');
     await this.db.vehicleFavorite.createMany({ data: [{ userId, vehicleId: v.id }], skipDuplicates: true });
   }
 

@@ -135,7 +135,7 @@ export function BildirimAcilir({ okunmamis }: { okunmamis: number }) {
               {liste === null ? (
                 <p className={stil.metin3}>Yükleniyor…</p>
               ) : liste.length === 0 ? (
-                <p className={stil.metin3}>Henüz bildirimin yok.</p>
+                <p className={stil.metin3}>Henüz bildiriminiz yok.</p>
               ) : (
                 liste.map((b) => (
                   <button

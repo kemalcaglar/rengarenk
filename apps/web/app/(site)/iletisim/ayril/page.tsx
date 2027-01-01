@@ -23,8 +23,8 @@ export default function Ayril() {
           {durum === 'bekliyor'
             ? 'İşleniyor…'
             : durum === 'tamam'
-              ? 'Kampanya ve duyuru iletilerinden ayrıldın; ticari ileti onayın geri alındı. Hesabınla ilgili işlemsel bildirimler (ödeme, mesaj, güvenlik) gelmeye devam eder.'
-              : 'Bağlantı geçersiz. Tercihlerini Ayarlar › Bildirimler bölümünden değiştirebilirsin.'}
+              ? 'Kampanya ve duyuru iletilerinden ayrıldınız; ticari ileti onayınız geri alındı. Hesabınızla ilgili işlemsel bildirimler (ödeme, mesaj, güvenlik) gelmeye devam eder.'
+              : 'Bağlantı geçersiz. Tercihlerinizi Ayarlar › Bildirimler bölümünden değiştirebilirsiniz.'}
         </p>
         <p className={stil.metin4}>
           <Link href="/ayarlar?bolum=bildirim" className={stil.bag1}>

@@ -301,7 +301,7 @@ export function Alan({
           onChange={(e) => onChange(e.target.value || undefined)}
           className={stil.girdi1}
         >
-          <option value="">Seç</option>
+          <option value="">Seçin</option>
           {(f.options ?? []).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -372,7 +372,7 @@ export function Alan({
         />
         {alt ?? (
           <span className={stil.metin15}>
-            Aracı en çok bu tutara almak istiyorsun; satıcılar bu bütçeye uyan araçlarla yazar.
+            Aracı en çok bu tutara almak istiyorsunuz; satıcılar bu bütçeye uyan araçlarla yazar.
           </span>
         )}
       </div>
@@ -554,7 +554,7 @@ export function Konum({
             onChange={(e) => onChange(e.target.value ? { il: e.target.value } : undefined)}
             className={stil.girdi1}
           >
-            <option value="">Seç</option>
+            <option value="">Seçin</option>
             {ILLER.map((i) => (
               <option key={i.plaka} value={i.ad}>
                 {i.ad}
@@ -573,7 +573,7 @@ export function Konum({
             onChange={(e) => onChange({ il: v.il, ...(e.target.value ? { ilce: e.target.value } : {}) })}
             className={stil.girdi1}
           >
-            <option value="">{il ? 'Tüm ilçeler' : 'Önce il seç'}</option>
+            <option value="">{il ? 'Tüm ilçeler' : 'Önce il seçin'}</option>
             {(il?.ilceler ?? []).map((x) => (
               <option key={x} value={x}>
                 {x}

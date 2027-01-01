@@ -120,11 +120,11 @@ export default function Destek() {
         ) : null}
         {liste && !liste.length ? (
           <p className={stil.metin2}>
-            Henüz destek talebin yok. Sorunun yanıtını{' '}
+            Henüz destek talebiniz yok. Sorunuzun yanıtını{' '}
             <Link href="/yardim" className={stil.bag2}>
               Yardım merkezinde
             </Link>{' '}
-            bulamazsan oradan bize yazabilirsin.
+            bulamazsanız oradan bize yazabilirsiniz.
           </p>
         ) : null}
         <div className={stil.kutu4}>
@@ -185,7 +185,7 @@ export default function Destek() {
               </div>
               {y.puanVerebilir ? (
                 <div className={stil.kutu16}>
-                  <div className={stil.kutu17}>Sorunun nasıl çözüldü?</div>
+                  <div className={stil.kutu17}>Sorununuz nasıl çözüldü?</div>
                   <fieldset aria-label="Puan, 5 üzerinden" className={stil.kutu18}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
@@ -201,7 +201,7 @@ export default function Destek() {
                   </fieldset>
                 </div>
               ) : y.puan ? (
-                <div className={stil.kutu19}>Puanın için teşekkürler: {y.puan} / 5</div>
+                <div className={stil.kutu19}>Puanınız için teşekkür ederiz: {y.puan} / 5</div>
               ) : null}
               <form
                 onSubmit={(e) => {
@@ -218,7 +218,9 @@ export default function Destek() {
                   value={metin}
                   onChange={(e) => setMetin(e.target.value)}
                   maxLength={2000}
-                  placeholder={y.durum === 'cozuldu' ? 'Yazarsan talebin yeniden açılır' : 'Mesaj yaz'}
+                  placeholder={
+                    y.durum === 'cozuldu' ? 'Yazarsanız talebiniz yeniden açılır' : 'Mesajınızı yazın'
+                  }
                   className={stil.girdi1}
                 />
                 <button type="submit" className={stil.dugme5}>

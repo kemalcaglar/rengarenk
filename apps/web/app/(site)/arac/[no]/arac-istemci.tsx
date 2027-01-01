@@ -102,7 +102,7 @@ export function Iletisim({ no }: { no: number }) {
       {yaz ? (
         <div className={stil.kutu4}>
           <label htmlFor="arac-mesaj" className={stil.etiket1}>
-            Galeriye mesajın
+            Galeriye mesajınız
           </label>
           <textarea
             id="arac-mesaj"
@@ -198,7 +198,7 @@ export function AracFavori({ no }: { no: number }) {
         }}
         className={cx(stil.dugme7, fav ? stil.dugme8 : stil.dugme9)}
       >
-        {fav ? '♥ Favorilerinde' : '♡ Favorilere ekle'}
+        {fav ? '♥ Favorilerde' : '♡ Favorilere ekle'}
       </button>
       {hata ? (
         <span role="alert" className={stil.metin5}>

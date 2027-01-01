@@ -308,12 +308,13 @@ export class SubscriptionsService {
     } else {
       plan = input.plan;
       const degisim = planChangeKind(this.etkin(sub), { plan: input.plan, donem: input.donem });
-      if (degisim === 'ayni') throw new ConflictException('Zaten bu paketi kullanıyorsun');
+      if (degisim === 'ayni') throw new ConflictException('Zaten bu paketi kullanıyorsunuz');
       if (degisim === 'sonraki_donem') {
         throw new BadRequestException('Alt pakete ve ödeme dönemi değişikliğine sonraki dönemde geçilir');
       }
       if (degisim === 'yukseltme') {
-        if (sub?.status !== 'ACTIVE') throw new BadRequestException('Önce bekleyen ödemeyi tamamla');
+        if (sub?.status !== 'ACTIVE')
+          throw new BadRequestException('Önce bekleyen ödemeyi tamamlamanız gerekiyor');
         kind = 'yukseltme';
         donem = sub.period as SubPeriod;
         net = prorateKurus(
@@ -323,7 +324,8 @@ export class SubscriptionsService {
           sub.currentPeriodEnd,
           now,
         );
-        if (net < 100) throw new BadRequestException('Dönem bitmek üzere; yeni pakete yenilemede geç');
+        if (net < 100)
+          throw new BadRequestException('Dönem bitmek üzere; yeni pakete yenileme sırasında geçebilirsiniz');
         ad = `${plans[plan].ad} pakete geçiş · ${tarih(sub.currentPeriodEnd)} tarihine kadar fark`;
         yenilemeNotu = `${tarih(sub.currentPeriodEnd)} tarihinde ${plans[plan].ad} paket ${tlYaz(withVat(netOf(plan, donem)))} ile yenilenir.`;
       } else {
@@ -363,7 +365,8 @@ export class SubscriptionsService {
       const bekleyen = await tx.order.count({
         where: { accountId, kind: { not: 'urun' }, status: 'PENDING', channel: 'otomatik' },
       });
-      if (bekleyen) throw new ConflictException('Yenileme ödemesi işleniyor; birazdan yeniden dene');
+      if (bekleyen)
+        throw new ConflictException('Yenileme ödemesi işleniyor; lütfen biraz sonra yeniden deneyin');
       const surumler = await this.consents.recordSubscription(tx, userId, meta.ip);
       await tx.order.create({
         data: {
@@ -441,7 +444,7 @@ export class SubscriptionsService {
 ${alan('Kart üzerindeki isim', 'cc_owner', 'maxlength="50" autocomplete="cc-name"')}
 ${alan('Kart numarası', 'card_number', 'inputmode="numeric" maxlength="16" autocomplete="cc-number"')}
 <div style="display:flex;gap:10px">${alan('Ay', 'expiry_month', 'inputmode="numeric" maxlength="2" placeholder="AA" autocomplete="cc-exp-month"')}${alan('Yıl', 'expiry_year', 'inputmode="numeric" maxlength="2" placeholder="YY" autocomplete="cc-exp-year"')}${alan('CVV', 'cvv', 'inputmode="numeric" maxlength="4" autocomplete="cc-csc"')}</div>
-<p style="font-size:12.5px;color:#5A6073;margin:12px 0 0">Kart bilgilerin doğrudan PayTR'ye gönderilir; Rengarenksite sunucularına gelmez. Kart PayTR'de saklanır ve sonraki dönemler bu karttan çekilir.</p>
+<p style="font-size:12.5px;color:#5A6073;margin:12px 0 0">Kart bilgileriniz doğrudan PayTR'ye gönderilir; Rengarenksite sunucularına gelmez. Kart PayTR'de saklanır ve sonraki dönemler bu karttan çekilir.</p>
 <button style="width:100%;border:0;border-radius:12px;padding:14px;margin-top:14px;font:800 15px system-ui;background:#1E2333;color:#fff;cursor:pointer">Öde ve kartı kaydet</button></form>`),
     };
   }
@@ -452,7 +455,7 @@ ${alan('Kart numarası', 'card_number', 'inputmode="numeric" maxlength="16" auto
     if (!sub || sub.status === 'ENDED') throw new BadRequestException('Etkin bir abonelik yok');
     const degisim = planChangeKind(this.etkin(sub), next);
     if (degisim === 'yukseltme')
-      throw new BadRequestException('Üst pakete hemen geçilir; ödeme ekranından devam et');
+      throw new BadRequestException('Üst pakete hemen geçilir; ödeme ekranından devam edebilirsiniz');
     const ayni = degisim === 'ayni';
     await this.db.$transaction(async (tx) => {
       await tx.subscription.update({

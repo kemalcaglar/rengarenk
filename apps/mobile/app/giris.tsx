@@ -103,7 +103,7 @@ export default function Giris() {
             Giriş yap
           </T>
           <T style={{ marginBottom: 20, fontSize: 13.5, color: colors.muted }}>
-            Hesabın yok mu?{' '}
+            Hesabınız yok mu?{' '}
             <T
               style={{ fontSize: 13.5, fontWeight: '500', color: colors.link }}
               onPress={() => router.push('/uye-ol')}

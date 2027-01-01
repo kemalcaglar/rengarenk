@@ -143,7 +143,7 @@ export function ProfilVeIletisim() {
                 setBen({ ...ben, ...r });
               },
               'Kaydedildi',
-              'Profilin kaydedildi.',
+              'Profiliniz kaydedildi.',
             )
           }
           style={{
@@ -159,13 +159,13 @@ export function ProfilVeIletisim() {
         </Pressable>
 
         <T style={{ marginTop: 16, marginBottom: 8, fontSize: 12.5, fontWeight: '500' }}>
-          Talep sayfalarında adın nasıl görünsün?
+          Talep sayfalarında adınız nasıl görünsün?
         </T>
         <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
           {(
             [
-              ['tam', 'Adın ve soyadın tam görünür'],
-              ['kisa', 'Soyadının yalnızca baş harfi görünür'],
+              ['tam', 'Adınız ve soyadınız tam görünür'],
+              ['kisa', 'Soyadınızın yalnızca baş harfi görünür'],
             ] as const
           ).map(([m, not]) => {
             const on = ben.nameMode === m;
@@ -242,7 +242,9 @@ export function ProfilVeIletisim() {
                 />
               ) : (
                 <>
-                  <T style={{ fontSize: 12, color: colors.muted }}>Yeni numarana gelen 6 haneli kodu gir.</T>
+                  <T style={{ fontSize: 12, color: colors.muted }}>
+                    Yeni numaranıza gelen 6 haneli kodu girin.
+                  </T>
                   <TInput
                     accessibilityLabel="WhatsApp kodu"
                     placeholder="6 haneli kod"
@@ -284,8 +286,8 @@ export function ProfilVeIletisim() {
                             setKod('');
                             await yukle();
                           },
-                          'Numaran değişti',
-                          'Diğer cihazlardaki oturumların kapandı.',
+                          'Numaranız değişti',
+                          'Diğer cihazlardaki oturumlarınız kapandı.',
                         )
                   }
                   style={{
@@ -321,11 +323,11 @@ export function ProfilVeIletisim() {
           İletişim tercihleri
         </T>
         <T style={{ marginTop: 2, fontSize: 12.5, color: colors.muted }}>
-          Yeni talepler bu ayarlarla açılır. Her talepte ayrıca değiştirebilirsin.
+          Yeni talepler bu ayarlarla açılır. Her talepte ayrıca değiştirebilirsiniz.
         </T>
         {(
           [
-            ['Rengarenksite mesajları', 'Satıcılar sana her zaman uygulama içinden yazabilir', null],
+            ['Rengarenksite mesajları', 'Satıcılar size her zaman uygulama içinden yazabilir', null],
             [
               'Telefon numaramı göster',
               'Talep sayfasında iletişim kutusunda görünür',
@@ -333,7 +335,7 @@ export function ProfilVeIletisim() {
             ],
             [
               'WhatsApp ile yazılabilsin',
-              'Telefon numaran açıkken WhatsApp düğmesi de görünür',
+              'Telefon numaranız açıkken WhatsApp düğmesi de görünür',
               () => iletisim({ whatsappVisible: !ben.whatsappVisible }),
             ],
           ] as const
@@ -365,7 +367,7 @@ export function ProfilVeIletisim() {
         <View style={{ borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 12 }}>
           <T style={{ fontSize: 13.5, fontWeight: '500' }}>Aranabileceğim saatler</T>
           <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
-            Bu saatlerin dışında numaran talep sayfasında gizlenir
+            Bu saatlerin dışında numaranız talep sayfasında gizlenir
           </T>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
             <Secici

@@ -73,18 +73,18 @@ const ORNEK: Record<string, unknown> = {
   neden: 'Kart reddedildi',
   conversationId: 'ornek',
   kod: 'ornek-kod',
-  baslik: 'Hafta sonu: talebini öne çıkar',
+  baslik: 'Hafta sonu talebinizi öne çıkarın',
   metin: 'Üst sıra 7 gün %20 indirimli.',
   url: '/haklarim',
   dugme: 'İncele',
   link: 'https://rengarenksite.com/taleplerim',
-  karar: '24 saat askı: mesaj gönderemezsin',
-  gerekce: 'Mesajında kapora istendi.',
+  karar: '24 saat askı: mesaj gönderemezsiniz',
+  gerekce: 'Mesajınızda kapora istendi.',
   rapor: 'ornek',
   sonuc: 'İnceledik ve gerekli işlemi yaptık.',
   hak: '5 ek ilk mesaj',
   numara: 'D-20952',
-  yanit: 'Merhaba, günlük 5 ücretsiz ilk mesaj hakkın her gece 00.00’da yenilenir.',
+  yanit: 'Merhaba, günlük 5 ücretsiz ilk mesaj hakkınız her gece 00.00’da yenilenir.',
 };
 const ornek = (t: NotifyTemplate) =>
   Object.fromEntries(templateVariables(t).map((v) => [v, ORNEK[v] ?? `örnek ${v}`]));

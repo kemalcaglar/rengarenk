@@ -170,7 +170,7 @@ export default function AracEkrani() {
         {arac ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={fav ? 'Favorilerinde · çıkar' : 'Favorilere ekle'}
+            accessibilityLabel={fav ? 'Favorilerinizde · çıkar' : 'Favorilere ekle'}
             accessibilityState={{ selected: fav }}
             onPress={favori}
             style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
@@ -348,7 +348,7 @@ export default function AracEkrani() {
                 </Pressable>
               ) : null}
               <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted, lineHeight: 17 }}>
-                Bilgiler galerinin beyanıdır; ekspertiz raporuyla karşılaştır.
+                Bilgiler galerinin beyanıdır; ekspertiz raporuyla karşılaştırmanızı öneririz.
               </T>
             </View>
 
@@ -398,7 +398,7 @@ export default function AracEkrani() {
                   lineHeight: 17,
                 }}
               >
-                Aracı görmeden kapora veya ön ödeme gönderme. Ödemeyi noterde satış sırasında yap.
+                Aracı görmeden kapora veya ön ödeme göndermeyin. Ödemeyi noterde, satış sırasında yapın.
               </T>
             </View>
             <T
@@ -487,7 +487,7 @@ export default function AracEkrani() {
               {arac ? `${arac.ad} · ${arac.galeri.ad}` : ''}
             </T>
             <TextInput
-              accessibilityLabel="Mesajın"
+              accessibilityLabel="Mesajınız"
               multiline
               maxLength={MESSAGE_MAX}
               value={metin}

@@ -83,22 +83,22 @@ const KIRALAMA: { ad: string; alt: string; segment?: string }[] = [
   { ad: 'Ticari', alt: 'Panelvan, minibüs', segment: 'minivan' },
 ];
 const ADIMLAR = [
-  ['kategori', 'Kategori', 'Ne arıyorsun?', 'Önce ne tür bir araç aradığını seç.'],
-  ['ana_arac', 'Araç', 'Hangi aracı arıyorsun?', 'Tek tek soruyoruz. Marka, model ve yıl yeterli.'],
+  ['kategori', 'Kategori', 'Ne arıyorsunuz?', 'Önce ne tür bir araç aradığınızı seçin.'],
+  ['ana_arac', 'Araç', 'Hangi aracı arıyorsunuz?', 'Tek tek soruyoruz. Marka, model ve yıl yeterli.'],
   ['kriterler', 'Tercihler', 'Birkaç tercih daha', 'Hepsi isteğe bağlı; boş bırakılan “Fark etmez” sayılır.'],
   [
     'boya_hasar',
     'Boya ve hasar',
     'Boya, değişen ve hasar',
-    'Hazır bir seçimle başla ya da parça parça belirle.',
+    'Hazır bir seçimle başlayabilir ya da parça parça belirleyebilirsiniz.',
   ],
   [
     'konum_iletisim',
     'Konum ve bütçe',
     'Konum, bütçe ve iletişim',
-    'Konumunu, bütçeni ve satıcıların sana nasıl ulaşacağını seç.',
+    'Konumunuzu, bütçenizi ve satıcıların size nasıl ulaşacağını seçin.',
   ],
-  ['onizleme', 'Önizleme', 'Kontrol et ve yayınla', 'Her şey doğruysa yayınla; satıcılar sana yazsın.'],
+  ['onizleme', 'Önizleme', 'Kontrol et ve yayınla', 'Her şey doğruysa yayınlayın; satıcılar size yazsın.'],
 ] as const;
 type AdimKey = (typeof ADIMLAR)[number][0];
 
@@ -426,10 +426,10 @@ export default function TalepOlustur() {
         h.push({
           path: 'alternatifler.0.butce',
           message: !takasAdaylari?.some((a) => a.dogrulandi)
-            ? 'Garajında takasa verebileceğin doğrulanmış araç yok. Garajına araç ekle ya da başka bir takas seçeneği seç.'
+            ? 'Garajınızda takasa verebileceğiniz doğrulanmış araç yok. Garajınıza araç ekleyebilir ya da başka bir takas seçeneği seçebilirsiniz.'
             : takasArac.aracId
-              ? 'Takas aracın için beklediğin fiyatı yaz'
-              : 'Garajından takasa vereceğin aracı seç',
+              ? 'Takas aracınız için beklediğiniz fiyatı yazın'
+              : 'Garajınızdan takasa vereceğiniz aracı seçin',
         });
     }
     return h;
@@ -447,7 +447,7 @@ export default function TalepOlustur() {
         const h = adimEksikleri(k);
         if (!h.length) continue;
         setHatalar(h);
-        setUyari('Devam etmek için işaretli bilgileri tamamla.');
+        setUyari('Devam etmek için işaretli bilgileri tamamlayın.');
         adimDenetimi.current = true;
         const ilk = h[0]?.path.split('.') ?? [];
         if (ilk[0] === 'alternatifler') setAlt(Number(ilk[1]) || 0);
@@ -517,8 +517,8 @@ export default function TalepOlustur() {
         {
           path: 'alternatifler.0.butce',
           message: takasArac.aracId
-            ? 'Takas aracın için beklediğin fiyatı yaz'
-            : 'Garajından takasa vereceğin aracı seç',
+            ? 'Takas aracınız için beklediğiniz fiyatı yazın'
+            : 'Garajınızdan takasa vereceğiniz aracı seçin',
         },
       ]);
       setAdim('konum_iletisim');
@@ -766,7 +766,7 @@ export default function TalepOlustur() {
                 <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
                   {taslak
                     ? 'Taslak açıldıktan sonra hesap değişmez.'
-                    : 'Galeri adına talepte paketin talep hakkı kullanılır, alıcı olarak galerinin adı görünür.'}
+                    : 'Galeri adına talepte galeri paketinin talep hakkı kullanılır, alıcı olarak galerinin adı görünür.'}
                 </T>
               </View>
             ) : null}
@@ -942,8 +942,8 @@ export default function TalepOlustur() {
                     ) : null}
                     {katalogVar ? (
                       <T style={{ fontSize: 12, color: colors.muted, marginTop: 10, lineHeight: 16.5 }}>
-                        Marka, model ve yıl zorunlu; diğerlerinde "Fark etmez" diyebilirsin. Başka yıl, motor
-                        ya da versiyon da olur diyorsan sonraki adımda alternatif ekle.
+                        Marka, model ve yıl zorunlu; diğerlerinde "Fark etmez" diyebilirsiniz. Başka yıl,
+                        motor ya da versiyon da olur diyorsanız sonraki adımda alternatif ekleyebilirsiniz.
                       </T>
                     ) : null}
                   </>,
@@ -1073,7 +1073,7 @@ export default function TalepOlustur() {
                     ? kart(
                         <>
                           <T style={{ fontSize: 13, fontWeight: '500', marginBottom: 8 }}>
-                            Hasar geçmişi · kabul ettiklerin
+                            Hasar geçmişi · kabul ettikleriniz
                           </T>
                           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                             {(f.options ?? []).map((o) => {
@@ -1096,7 +1096,7 @@ export default function TalepOlustur() {
                             })}
                           </View>
                           <T style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
-                            Seçmediklerin kabul edilmez.
+                            Seçmedikleriniz kabul edilmez.
                           </T>
                         </>,
                       )
@@ -1158,7 +1158,7 @@ export default function TalepOlustur() {
               )
               .map((f) => kart(<Alan f={f} value={deger(f)} onChange={yaz(f)} hata={hataOf(f)} />, f.key))}
             <T style={{ fontSize: 14, fontWeight: '600', marginTop: 10, marginBottom: 8 }}>
-              Satıcılar sana nasıl ulaşsın?
+              Satıcılar size nasıl ulaşsın?
             </T>
             <View style={{ ...kartStil, padding: 0 }}>
               {[
@@ -1183,7 +1183,7 @@ export default function TalepOlustur() {
                 },
                 {
                   ad: 'Telefon numaramı göster',
-                  alt: `${haklar?.telefonMaske ?? 'Numaran'} · talep sayfasında giriş yapmış kullanıcılara görünür.`,
+                  alt: `${haklar?.telefonMaske ?? 'Numaranız'} · talep sayfasında giriş yapmış kullanıcılara görünür.`,
                   sag: (
                     <Anahtar
                       label="Telefon numaramı göster"
@@ -1202,8 +1202,8 @@ export default function TalepOlustur() {
                 {
                   ad: 'WhatsApp’tan yazılabilsin',
                   alt: iletisim.phoneVisible
-                    ? 'Numaran açık olduğu için kullanılabilir.'
-                    : 'Önce telefon numaranı göstermelisin.',
+                    ? 'Numaranız açık olduğu için kullanılabilir.'
+                    : 'Önce telefon numaranızı göstermeniz gerekiyor.',
                   sag: (
                     <Anahtar
                       label="WhatsApp’tan yazılabilsin"
@@ -1218,7 +1218,7 @@ export default function TalepOlustur() {
                 },
                 {
                   ad: 'Adım kısaltılsın',
-                  alt: 'Soyadının yalnızca baş harfi görünür (ör. Ayşe Y.).',
+                  alt: 'Soyadınızın yalnızca baş harfi görünür (ör. Ayşe Y.).',
                   sag: (
                     <Anahtar
                       label="Adım kısaltılsın"
@@ -1499,7 +1499,7 @@ function Kriterler({
             }}
           >
             <T style={{ fontSize: 12.5, fontWeight: '500', color: '#11683F' }}>
-              Seçiminden bildiklerimiz · tekrar sormuyoruz
+              Seçiminizden bildiklerimiz · tekrar sormuyoruz
             </T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {bilinen.map((x) => (
@@ -1545,7 +1545,7 @@ function Kriterler({
             />
             {!f.required && (f.type === 'number' || f.type === 'range') && deger(f) === undefined ? (
               <T style={{ fontSize: 12, color: colors.muted, marginTop: 8 }}>
-                Boş bırakırsan “Fark etmez” sayılır.
+                Boş bırakırsanız “Fark etmez” sayılır.
               </T>
             ) : null}
           </>,
@@ -1717,8 +1717,8 @@ function Onizleme({
           </View>
           <T style={{ fontSize: 12, color: colors.muted, marginTop: 8 }}>
             {haklar?.galeri
-              ? `Talep ${haklar.galeri} adına yayınlanır. Paketindeki öne çıkarma hakkını yayından sonra Taleplerim'den kullanabilirsin.`
-              : 'Öne çıkarmayı talebin yayındayken Hesabım › Haklarım ve ödemeler’den alabilirsin.'}
+              ? `Talep ${haklar.galeri} adına yayınlanır. Paketinizdeki öne çıkarma hakkını yayından sonra Taleplerim'den kullanabilirsiniz.`
+              : 'Öne çıkarmayı talebiniz yayındayken Hesabım › Haklarım ve ödemeler’den alabilirsiniz.'}
           </T>
         </>
       )}
@@ -1739,8 +1739,8 @@ function Onizleme({
               {haklar.galeri
                 ? `${haklar.galeri} galerisinin ${haklar.talep} talep hakkı var.`
                 : haklar.ucretsizTalep
-                  ? 'İlk talebin ücretsiz.'
-                  : `${haklar.talep} talep hakkın var.`}{' '}
+                  ? 'İlk talebiniz ücretsiz.'
+                  : `${haklar.talep} talep hakkınız var.`}{' '}
               {rules?.listingNote ?? `${rules?.listingDays ?? 30} gün yayında kalır`}; 7, 3 ve 1 gün önce
               hatırlatırız.
             </T>
@@ -1750,8 +1750,8 @@ function Onizleme({
             <T style={{ fontSize: 12.5, color: '#7A5300', fontWeight: '500', lineHeight: 17.5 }}>
               {/* Karar 38: galeri hesabında uygulamada satın alma yönlendirmesi yok */}
               {haklar.galeri
-                ? `${haklar.galeri} galerisinin bu ayki talep hakkı bitti. Talebin taslak olarak saklanıyor.`
-                : `Ücretsiz talep hakkını kullandın. Ek talep ₺${fiyatYaz(BIREYSEL_FIYATLAR.ekTalep.mobil)}; Hesabım › Haklarım ve ödemeler'den alabilirsin. Talebin taslak olarak saklanıyor.`}
+                ? `${haklar.galeri} galerisinin bu ayki talep hakkı bitti. Talebiniz taslak olarak saklanıyor.`
+                : `Ücretsiz talep hakkınızı kullandınız. Ek talep ₺${fiyatYaz(BIREYSEL_FIYATLAR.ekTalep.mobil)}; Hesabım › Haklarım ve ödemeler'den alabilirsiniz. Talebiniz taslak olarak saklanıyor.`}
             </T>
           </View>
         )
@@ -1787,13 +1787,13 @@ function Asistan({ doldur }: { doldur: (metin: string) => Promise<AsistanSonucu>
       }}
     >
       <T style={{ fontSize: 14, fontWeight: '600', color: '#4B2FA6' }}>
-        ✦ Aradığın aracı kendi cümlelerinle yaz
+        ✦ Aradığınız aracı kendi cümlelerinizle yazın
       </T>
       <T style={{ fontSize: 12, color: '#5A6073', marginTop: 3, marginBottom: 8, lineHeight: 16.5 }}>
-        Asistan formu doldurur; adımları kontrol edip talebini sen yayınlarsın.
+        Asistan formu doldurur; adımları kontrol edip talebinizi siz yayınlarsınız.
       </T>
       <TInput
-        accessibilityLabel="Aradığın araç"
+        accessibilityLabel="Aradığınız araç"
         multiline
         numberOfLines={3}
         maxLength={ASSISTANT_TEXT_MAX}
@@ -1845,10 +1845,10 @@ function Asistan({ doldur }: { doldur: (metin: string) => Promise<AsistanSonucu>
         <T style={{ marginTop: 8, fontSize: 12.5, lineHeight: 17.5 }}>
           {sonuc.doldurulan.length
             ? `Asistan doldurdu: ${sonuc.doldurulan.map((d) => `${d.alan}: ${d.deger}`).join(' · ')}`
-            : 'Metinden bir alan çıkaramadım; marka, model, yıl ya da bütçe yazmayı dene.'}
+            : 'Metinden bir bilgi çıkarılamadı; marka, model, yıl ya da bütçe yazmayı deneyebilirsiniz.'}
           {sonuc.eksik.length
             ? `
-Senin doldurman gerekenler: ${sonuc.eksik.join(', ')}`
+Sizin doldurmanız gerekenler: ${sonuc.eksik.join(', ')}`
             : ''}
         </T>
       ) : null}

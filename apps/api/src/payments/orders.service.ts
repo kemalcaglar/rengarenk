@@ -249,7 +249,7 @@ export class OrdersService {
     // Galeri hesabıyla liste fiyatı; bireysel alımda fiyat deneyindeki kol (Karar 56)
     const fiyat = galeri ? await this.pricing.current() : await this.pricing.bookFor(userId, true);
     if (galeri && galleryAccess(galeri.gallery, new Date(), plansOf(fiyat)).saltOkunur) {
-      throw new ForbiddenException('Ek paket almak için önce bir paket seç');
+      throw new ForbiddenException('Ek paket almak için önce bir paket seçmeniz gerekiyor');
     }
     const accountId = galeri?.accountId ?? (await this.personal(userId));
     const user = await this.db.user.findUniqueOrThrow({ where: { id: userId }, select: { phone: true } });
@@ -355,7 +355,7 @@ export class OrdersService {
         where: { id },
         data: { status: 'FAILED', failReason: `Ödeme başlatılamadı: ${(e as Error).message}`.slice(0, 300) },
       });
-      throw new ServiceUnavailableException('Ödeme şu an başlatılamadı; birazdan yeniden dene');
+      throw new ServiceUnavailableException('Ödeme şu an başlatılamadı; lütfen biraz sonra yeniden deneyin');
     }
     return { no, odemeAdresi, toplamKurus: toplam };
   }
@@ -371,7 +371,8 @@ export class OrdersService {
     const kalemler: Kalem[] = [];
     for (const u of b.urunler) {
       if (u === 'abonelik') {
-        if (!galeri || !b.plan || !b.donem) throw new BadRequestException('Paket ve ödeme dönemini seç');
+        if (!galeri || !b.plan || !b.donem)
+          throw new BadRequestException('Lütfen paket ve ödeme dönemini seçin');
         const brut = withVat(planNetKurus(b.plan, b.donem, plansOf(fiyat)));
         kalemler.push({ urun: u, ad: 'Galeri paketi', adet: 1, birimKurus: brut, tutarKurus: brut });
         continue;

@@ -111,7 +111,7 @@ export default function UyeOl() {
   function adim1(e: FormEvent) {
     e.preventDefault();
     if (!zorunlu) {
-      setError('Devam etmek için kullanım koşullarını ve KVKK aydınlatma metnini onayla.');
+      setError('Devam etmek için kullanım koşullarını ve KVKK aydınlatma metnini onaylamanız gerekiyor.');
       return;
     }
     run(async () => {
@@ -165,7 +165,7 @@ export default function UyeOl() {
         </h1>
         <Bilgi>{UYELIK_KAPALI_METNI}</Bilgi>
         <p className={stil.metin4}>
-          Zaten üye misin?{' '}
+          Zaten üye misiniz?{' '}
           <Link href={`/giris${sonra ? `?sonra=${encodeURIComponent(sonra)}` : ''}`} className={stil.bag1}>
             Giriş yap
           </Link>
@@ -188,15 +188,15 @@ export default function UyeOl() {
             Üye ol
           </h1>
           <p className={stil.metin4}>
-            Zaten üye misin?{' '}
+            Zaten üye misiniz?{' '}
             <Link href={`/giris${sonra ? `?sonra=${encodeURIComponent(sonra)}` : ''}`} className={stil.bag1}>
               Giriş yap
             </Link>
           </p>
           {google ? (
             <p className={stil.metin5}>
-              Google hesabınla devam ediyorsun. Google'dan gelen bilgiler değiştirilemez. Son adım: telefon
-              numaranı doğrula.
+              Google hesabınızla devam ediyorsunuz. Google'dan gelen bilgiler değiştirilemez. Son adım:
+              telefon numaranızı doğrulamak.
             </p>
           ) : (
             <>
@@ -270,7 +270,7 @@ export default function UyeOl() {
                   className={stil.girdi1}
                 />
                 <p id="sifre-not" className={stil.metin6}>
-                  En az 8 karakter; içinde harf ve rakam olsun.
+                  En az 8 karakter; içinde harf ve rakam olmalı.
                 </p>
               </>
             )}
@@ -293,7 +293,7 @@ export default function UyeOl() {
               />
             </div>
             <p id="tel-not" className={stil.metin6}>
-              Numarana bir kez doğrulama kodu göndereceğiz (WhatsApp). Bir numarayla yalnızca bir hesap
+              Numaranıza bir kez doğrulama kodu göndereceğiz (WhatsApp). Bir numarayla yalnızca bir hesap
               açılabilir.
             </p>
             <div className={stil.kutu4}>
@@ -342,7 +342,7 @@ export default function UyeOl() {
       {step === 2 && kod ? (
         <form onSubmit={adim2}>
           <h1 id="form-baslik" className={stil.baslik1}>
-            Telefonunu doğrula
+            Telefonunuzu doğrulayın
           </h1>
           <p className={stil.metin4}>
             +90 {showPhone(phone)} {kodMetni}{' '}
@@ -390,7 +390,7 @@ export default function UyeOl() {
           </button>
           <Hata>{error}</Hata>
           <p className={stil.metin10}>
-            Kodu kimseyle paylaşma; Rengarenksite çalışanları kodunu asla sormaz.
+            Kodu kimseyle paylaşmayın; Rengarenksite çalışanları kodunuzu asla sormaz.
           </p>
         </form>
       ) : null}
@@ -398,7 +398,7 @@ export default function UyeOl() {
       {step === 3 ? (
         <div>
           <h1 id="form-baslik" className={stil.baslik1}>
-            Hoş geldin, {ad}!
+            Hoş geldiniz, {ad}!
           </h1>
           <div className={stil.kutu8}>
             <svg
@@ -414,12 +414,14 @@ export default function UyeOl() {
             >
               <path d="M5 12l5 5 9-10" />
             </svg>
-            <span className={stil.metin11}>Telefon numaran doğrulandı. 1 ücretsiz talep hakkın hazır.</span>
+            <span className={stil.metin11}>
+              Telefon numaranız doğrulandı. 1 ücretsiz talep hakkınız hazır.
+            </span>
           </div>
           {google ? null : (
             <p className={stil.metin4}>
               {eposta} adresine bir doğrulama bağlantısı gönderdik; bildirimleri e-postayla almak için
-              bağlantıya bas.
+              bağlantıya basmanız yeterli.
             </p>
           )}
           <button

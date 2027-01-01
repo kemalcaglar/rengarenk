@@ -131,7 +131,7 @@ export default function Garajim() {
             <h1 className={stil.baslik1}>Garajım</h1>
             {o ? (
               <p className={stil.metin1}>
-                Garaj yerin:{' '}
+                Garaj yeriniz:{' '}
                 <strong className={stil.koyu}>
                   {o.kapasite.etkin} / {o.kapasite.toplam} dolu
                 </strong>{' '}
@@ -172,9 +172,9 @@ export default function Garajim() {
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
           <p className={stil.bilgiMetin}>
-            <strong>Garajın yalnızca sana görünür.</strong> Plaka, şasi numarası ve kimlik bilgin hiçbir zaman
-            gösterilmez. Aracını sen iletmedikçe kimse göremez; aracına uyan bir talep açıldığında sana haber
-            veririz.
+            <strong>Garajınız yalnızca size görünür.</strong> Plaka, şasi numarası ve kimlik bilginiz hiçbir
+            zaman gösterilmez. Aracınızı siz iletmedikçe kimse göremez; aracınıza uyan bir talep açıldığında
+            size haber veririz.
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export default function Garajim() {
                 <div className={stil.kartUst}>
                   <Link
                     href={`/garaj-araci/${a.id}`}
-                    aria-label={`${a.ad} · aracın sayfası`}
+                    aria-label={`${a.ad} · araç sayfası`}
                     className={stil.gorsel}
                     style={{ background: tint }}
                   >
@@ -279,11 +279,11 @@ export default function Garajim() {
                   </div>
                   <div className={stil.sag}>
                     <div className={stil.fiyatKutu}>
-                      <span className={stil.fiyatEtiket}>Beklediğin fiyat</span>
+                      <span className={stil.fiyatEtiket}>Beklediğiniz fiyat</span>
                       <span className={stil.fiyat}>
                         {a.veri.beklenenFiyat ? tl(a.veri.beklenenFiyat) : 'Yazılmadı'}
                       </span>
-                      <span className={stil.fiyatNot}>Yalnızca sana ve ilettiğin kişiye görünür</span>
+                      <span className={stil.fiyatNot}>Yalnızca size ve ilettiğiniz kişiye görünür</span>
                     </div>
                     {beklemede && a.yonetimNotu != null ? (
                       <Link
@@ -327,9 +327,9 @@ export default function Garajim() {
                   </div>
                 </div>
                 <div className={stil.kartAlt}>
-                  <section className={stil.talipler} aria-label="Aracına talip olanlar">
+                  <section className={stil.talipler} aria-label="Aracınıza talip olanlar">
                     <div className={stil.talipBas}>
-                      <h3 className={stil.baslik3}>Aracına talip olanlar</h3>
+                      <h3 className={stil.baslik3}>Aracınıza talip olanlar</h3>
                       {t?.sayi ? (
                         <span className={stil.talipOzet}>
                           <TalipSayaci t={t} />
@@ -345,7 +345,9 @@ export default function Garajim() {
                     </div>
                     <div className={stil.talipListe}>
                       {beklemede ? (
-                        <p className={stil.bos}>Araç beklemede; etkin yapınca talip olanları görürsün.</p>
+                        <p className={stil.bos}>
+                          Araç beklemede; etkin yaptığınızda talip olanları görebilirsiniz.
+                        </p>
                       ) : t && t.liste.length === 0 ? (
                         <p className={stil.bos}>Şu an uyan talep yok. Açıldığında haber veririz.</p>
                       ) : (
@@ -379,7 +381,7 @@ export default function Garajim() {
                             ) : (
                               <span
                                 className={stil.kilitli}
-                                title="Aracı iletmek için önce e-Devlet ile doğrula"
+                                title="Aracı iletmek için önce e-Devlet ile doğrulamanız gerekiyor"
                               >
                                 İletmek için doğrula
                               </span>
@@ -396,9 +398,9 @@ export default function Garajim() {
                       alt={
                         haber
                           ? a.veri.beklenenFiyat
-                            ? 'Bütçesi beklediğin fiyata yakın yeni talepte · haftada en fazla 3'
+                            ? 'Bütçesi beklediğiniz fiyata yakın yeni talepte · haftada en fazla 3'
                             : 'Uyan her yeni talepte · haftada en fazla 3'
-                          : 'Kapalı · talip olanları yine burada görürsün'
+                          : 'Kapalı · talip olanları yine burada görebilirsiniz'
                       }
                       degis={() =>
                         dene(
@@ -469,13 +471,13 @@ export default function Garajim() {
 
           {o && o.araclar.length === 0 ? (
             <div className={stil.ilk}>
-              <strong className={stil.ilkBaslik}>Garajın boş</strong>
+              <strong className={stil.ilkBaslik}>Garajınız boş</strong>
               <span className={stil.ilkAlt}>
-                Aracını ekle; uyan bir talep açıldığında haber verelim. İstersen aracını talep sahiplerine
-                iletir ya da yeni talebinde takasa koyarsın.
+                Aracınızı eklerseniz uyan bir talep açıldığında haber veririz. İsterseniz aracınızı talep
+                sahiplerine iletebilir ya da yeni talebinizde takasa koyabilirsiniz.
               </span>
               <Link href="/garajim/ekle" className={stil.ekle}>
-                İlk aracını ekle
+                İlk aracı ekle
               </Link>
             </div>
           ) : null}
@@ -486,10 +488,10 @@ export default function Garajim() {
                 <strong className={stil.dahaBaslik}>Bir araç daha mı var?</strong>
                 <span className={stil.dahaAlt}>
                   {o.kapasite.ekler.length
-                    ? `Ek garaj yerlerin: ${o.kapasite.ekler.map((e) => `${tarihYaz(e.bitis)}'e kadar`).join(', ')}.`
+                    ? `Ek garaj yerleriniz: ${o.kapasite.ekler.map((e) => `${tarihYaz(e.bitis)}'e kadar`).join(', ')}.`
                     : dolu
-                      ? 'Ücretsiz garaj yerin dolu. Ek garaj yeriyle aynı anda bir araç daha tutarsın.'
-                      : 'Garajında boş yer var; aracını hemen ekleyebilirsin.'}
+                      ? 'Ücretsiz garaj yeriniz dolu. Ek garaj yeriyle aynı anda bir araç daha tutabilirsiniz.'
+                      : 'Garajınızda boş yer var; aracınızı hemen ekleyebilirsiniz.'}
                 </span>
               </div>
               <button type="button" onClick={() => (dolu ? setYer('al') : ekle())} className={stil.ikincil}>
@@ -509,7 +511,7 @@ export default function Garajim() {
           kapat={() => setIlet(null)}
           iletildi={() => {
             setIlet(null);
-            setToast('Aracın iletildi. Talep sahibi yanıtlayınca Mesajlarım’da görürsün.');
+            setToast('Aracınız iletildi. Talep sahibi yanıtlayınca Mesajlarım’da görebilirsiniz.');
             yukle().catch(() => undefined);
           }}
         />
@@ -522,10 +524,10 @@ export default function Garajim() {
               {cik.kisaAd} garajdan çıksın mı?
             </h2>
             <p className={stil.pencereAlt}>
-              İlettiğin kartlarda "Bu araç artık satışta değil" yazar. Takasa koyduğun bir talep varsa
+              İlettiğiniz kartlarda "Bu araç artık satışta değil" yazar. Takasa koyduğunuz bir talep varsa
               takassız sürer.
             </p>
-            <div role="radiogroup" aria-label="Neden çıkarıyorsun" className={stil.secenekler}>
+            <div role="radiogroup" aria-label="Aracı neden çıkarıyorsunuz" className={stil.secenekler}>
               {GARAGE_REMOVE_REASONS.map((r) => {
                 const on = neden === r.key;
                 return (

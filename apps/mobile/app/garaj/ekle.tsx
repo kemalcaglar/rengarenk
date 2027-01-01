@@ -57,11 +57,11 @@ const ADIMLAR = [
   'e-Devlet doğrulaması',
 ] as const;
 const ALT = [
-  'Katalogdan seç; teknik bilgiler kendiliğinden gelir.',
+  'Aracı katalogdan seçtiğinizde teknik bilgiler kendiliğinden gelir.',
   'Talep sahipleri iletilen kartta bunları görür.',
-  'İlettiğin kişi aracını bu fotoğraflarla görür.',
-  'Beklediğin fiyatı ve ne zaman haber vereceğimizi seç.',
-  'Aracın senin olduğunu Ticaret Bakanlığı üzerinden doğrularız.',
+  'İlettiğiniz kişi aracınızı bu fotoğraflarla görür.',
+  'Beklediğiniz fiyatı ve ne zaman haber vereceğimizi seçebilirsiniz.',
+  'Aracın size ait olduğunu Ticaret Bakanlığı üzerinden doğrularız.',
 ];
 const BOS_HASAR: Damage = {
   parcalar: {},
@@ -197,7 +197,7 @@ export default function GarajaEkle() {
       await fn();
     } catch (e) {
       if (e instanceof IstekHatasi && e.body.code === 'garaj_dolu') {
-        Alert.alert('Garajın dolu', e.message, [
+        Alert.alert('Garajınız dolu', e.message, [
           {
             text: 'Garajıma dön',
             onPress: () => router.replace({ pathname: '/garaj', params: { dolu: '1' } }),
@@ -215,12 +215,12 @@ export default function GarajaEkle() {
   async function kaydet(): Promise<GarajDetay | null> {
     const r = garageVehicleSchema.safeParse(v);
     if (!r.success) {
-      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol et');
+      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol edin');
       return null;
     }
     for (const t of [v.muayene, v.trafik, v.kasko])
       if (!tarihGecerli(t)) {
-        setHata('Tarihleri YYYY-AA-GG biçiminde yaz (ör. 2027-03-14)');
+        setHata('Tarihleri YYYY-AA-GG biçiminde yazın (ör. 2027-03-14)');
         return null;
       }
     const x = id
@@ -235,7 +235,7 @@ export default function GarajaEkle() {
     calis('ileri', async () => {
       if (adim === 3) {
         if ((d?.fotolar.length ?? 0) < GARAGE_PHOTO_MIN) {
-          setHata(`En az ${GARAGE_PHOTO_MIN} fotoğraf ekle`);
+          setHata(`En az ${GARAGE_PHOTO_MIN} fotoğraf eklemeniz gerekiyor`);
           return;
         }
         setAdim(4);
@@ -520,7 +520,7 @@ export default function GarajaEkle() {
               </Etiketli>
             </View>
             <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted }}>
-              Garaj yalnızca sana görünür. Garaja plakalı kara taşıtları eklenir.
+              Garaj yalnızca size görünür. Garaja plakalı kara taşıtları eklenir.
             </T>
           </View>
         ) : null}
@@ -579,7 +579,7 @@ export default function GarajaEkle() {
               {(d?.fotolar ?? []).map((f, i) => (
                 <Pressable
                   key={f.id}
-                  accessibilityLabel={`Fotoğraf ${i + 1}, büyütmek için dokun, seçenekler için basılı tut`}
+                  accessibilityLabel={`Fotoğraf ${i + 1}, büyütmek için dokunun, seçenekler için basılı tutun`}
                   onPress={() => setBuyuk(i)}
                   onLongPress={() =>
                     Alert.alert('Fotoğraf', undefined, [
@@ -673,7 +673,7 @@ export default function GarajaEkle() {
             />
             <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
               {d?.fotolar.length ?? 0} / en az {GARAGE_PHOTO_MIN} · ilk fotoğraf kapak olur · dokununca büyür,
-              basılı tutunca kapak yap ya da sil
+              basılı tutunca kapak yapma ve silme seçenekleri açılır
             </T>
             <T
               style={{
@@ -686,7 +686,7 @@ export default function GarajaEkle() {
                 padding: 10,
               }}
             >
-              Fotoğraflarda plakan görünmesin.
+              Fotoğraflarda plakanızın görünmemesine dikkat edin.
             </T>
             <Pressable
               accessibilityRole="button"
@@ -713,7 +713,7 @@ export default function GarajaEkle() {
         {adim === 4 ? (
           <View style={kartStil}>
             <View style={ikili}>
-              <Etiketli ad="Beklediğin fiyat (TL)" tam>
+              <Etiketli ad="Beklediğiniz fiyat (TL)" tam>
                 <TInput
                   keyboardType="number-pad"
                   placeholder="İsteğe bağlı"
@@ -741,13 +741,13 @@ export default function GarajaEkle() {
               </Etiketli>
             </View>
             <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
-              Fiyat yalnızca sana görünür; iletirken kartta göstermeyi sen seçersin.
+              Fiyat yalnızca size görünür; iletirken kartta gösterilip gösterilmeyeceğini siz seçersiniz.
             </T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
               <View style={{ flex: 1 }}>
                 <T style={{ fontSize: 13, fontWeight: '500' }}>Alıcı çıkarsa haber ver</T>
                 <T style={{ fontSize: 12, color: colors.muted }}>
-                  Uyan yeni talep açılınca; haftada en çok 3. Kanallar Ayarlar'daki tercihlerin.
+                  Uyan yeni talep açılınca; haftada en çok 3. Kanallar Ayarlar'daki tercihleriniz.
                 </T>
               </View>
               <Switch value={v.haberVer ?? true} onValueChange={(x) => set('haberVer', x)} />
@@ -782,9 +782,9 @@ export default function GarajaEkle() {
             {e === 'DOGRULANDI' ? (
               <View style={{ alignItems: 'center', paddingVertical: 12 }}>
                 <T style={{ fontSize: 28 }}>✅</T>
-                <T style={{ fontSize: 15, fontWeight: '600', marginTop: 6 }}>Aracın garajında</T>
+                <T style={{ fontSize: 15, fontWeight: '600', marginTop: 6 }}>Aracınız garajınızda</T>
                 <T style={{ fontSize: 12.5, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
-                  EİDS'den yetki doğrulaması yapıldı. Uyan taleplere iletebilir, takasa koyabilirsin.
+                  EİDS'den yetki doğrulaması yapıldı. Uyan taleplere iletebilir, takasa koyabilirsiniz.
                 </T>
                 {d?.eids ? (
                   <T style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 4 }}>
@@ -824,9 +824,9 @@ export default function GarajaEkle() {
                       </Etiketli>
                     </View>
                     <T style={{ marginTop: 8, fontSize: 11.5, color: colors.muted, lineHeight: 17 }}>
-                      Senin, eşinin ya da 1.–2. derece yakınının aracı olabilir; araç senin adına değilse
-                      sahibi e-Devlet'te sana ilan yetkisi vermeli. Plaka şifreli saklanır, kimseye
-                      gösterilmez ve araç garajından çıkınca silinir.
+                      Sizin, eşinizin ya da 1.–2. derece yakınınızın aracı olabilir; araç sizin adınıza
+                      değilse sahibinin e-Devlet'te size ilan yetkisi vermesi gerekir. Plaka şifreli saklanır,
+                      kimseye gösterilmez ve araç garajınızdan çıkınca silinir.
                     </T>
                     <Pressable
                       accessibilityRole="button"

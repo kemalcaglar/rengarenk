@@ -36,11 +36,11 @@ export default function GirisBaglantisi() {
         // Bozuk ya da eksik kopyalanmış bağlantı da süresi dolmuş gibi anlatılır
         setHata(
           r.status === 400 || !d.message
-            ? 'Bağlantının süresi dolmuş ya da kullanılmış. Destek ekibimizden yenisini iste.'
+            ? 'Bağlantının süresi dolmuş ya da kullanılmış. Destek ekibimizden yenisini isteyebilirsiniz.'
             : d.message,
         );
       })
-      .catch(() => setHata('Bağlantı açılamadı; internet bağlantını kontrol et.'));
+      .catch(() => setHata('Bağlantı açılamadı; lütfen internet bağlantınızı kontrol edin.'));
   }, [router]);
 
   return (
@@ -56,17 +56,17 @@ export default function GirisBaglantisi() {
               Telefonla giriş yap
             </Link>
             <p className={stil.metin2}>
-              Telefonuna ulaşamıyorsan{' '}
+              Telefonunuza ulaşamıyorsanız{' '}
               <Link href="/yardim" className={stil.bag2}>
-                destek ekibimize yaz
+                destek ekibimize yazabilirsiniz
               </Link>
               .
             </p>
           </>
         ) : (
           <p className={stil.metin3}>
-            Destek ekibimizin gönderdiği bağlantıyı doğruluyoruz. Girdikten sonra numaranı Ayarlar › Profil
-            bölümünden değiştirebilirsin.
+            Destek ekibimizin gönderdiği bağlantıyı doğruluyoruz. Girdikten sonra numaranızı Ayarlar › Profil
+            bölümünden değiştirebilirsiniz.
           </p>
         )}
       </section>

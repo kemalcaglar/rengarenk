@@ -161,8 +161,8 @@ export function KatalogSecici({
           if (!canli) return;
           const hata =
             e instanceof CokIstek
-              ? 'Çok fazla istek; biraz sonra tekrar dene.'
-              : 'Liste yüklenemedi, tekrar dene.';
+              ? 'Çok fazla istek geldi; lütfen biraz sonra tekrar deneyin.'
+              : 'Liste yüklenemedi, lütfen tekrar deneyin.';
           setDurumlar((d) => ({ ...d, [sutun]: { sorgu, yukleniyor: false, hata, secenekler: [] } }));
         });
     }
@@ -259,7 +259,7 @@ export function KatalogSecici({
 
   return (
     <div className={stil.kap}>
-      <fieldset className={stil.kutular} aria-label="Seçimin">
+      <fieldset className={stil.kutular} aria-label="Seçiminiz">
         {kilitli ? (
           <span className={cx(stil.kutu, stil.kutuSecili)}>
             <span className={stil.kutuAd}>Araç</span>
@@ -309,11 +309,11 @@ export function KatalogSecici({
               <h3 className={stil.soruBaslik}>{katalogSorusu(kategori, aktif).soru}</h3>
               <p className={stil.ipucu}>
                 {aktif === 'yil' && tekYil
-                  ? 'Aracın model yılını seç.'
+                  ? 'Aracın model yılını seçin.'
                   : aktif === 'yil' && aralik
                     ? aralik.bas === null
-                      ? 'Önce başlangıç yılına dokun.'
-                      : `Başlangıç ${aralik.bas}. Şimdi bitiş yılına dokun.`
+                      ? 'Önce başlangıç yılını seçin.'
+                      : `Başlangıç ${aralik.bas}. Şimdi bitiş yılını seçin.`
                     : katalogSorusu(kategori, aktif).ipucu}
               </p>
             </div>
@@ -346,7 +346,7 @@ export function KatalogSecici({
             </p>
           ) : null}
           {d && !d.yukleniyor && !d.hata && d.secenekler.length === 0 ? (
-            <p className={stil.bilgi}>Bu seçimde kayıt yok. “Fark etmez” diyerek geçebilirsin.</p>
+            <p className={stil.bilgi}>Bu seçimde kayıt yok. “Fark etmez” diyerek geçebilirsiniz.</p>
           ) : null}
           {ara && d && liste.length === 0 && d.secenekler.length > 0 ? (
             <p className={stil.bilgi}>“{arama}” ile eşleşen bir seçenek yok.</p>
@@ -416,8 +416,8 @@ export function KatalogSecici({
               </button>
               <span className={stil.ipucu}>
                 {aralik
-                  ? 'İki yıla dokun; aradaki bütün yıllar seçilir.'
-                  : 'Birden çok yıl olabilirse aralık seç.'}
+                  ? 'İki yıl seçtiğinizde aradaki bütün yıllar seçilir.'
+                  : 'Birden çok yıl olabilirse aralık seçebilirsiniz.'}
               </span>
             </div>
           ) : null}
@@ -431,7 +431,7 @@ export function KatalogSecici({
               >
                 Fark etmez
               </button>
-              <span className={stil.ipucu}>Satıcılar bu konuda sana seçenek sunar.</span>
+              <span className={stil.ipucu}>Satıcılar bu konuda size seçenek sunar.</span>
             </div>
           )}
         </section>
@@ -443,7 +443,7 @@ export function KatalogSecici({
           <div>
             <p className={stil.tamamBaslik}>Araç seçimi tamam</p>
             <p className={stil.tamamMetin}>{yol.join(' · ')}</p>
-            <p className={stil.ipucu}>Değiştirmek istersen yukarıdaki kutulara dokun.</p>
+            <p className={stil.ipucu}>Değiştirmek isterseniz yukarıdaki kutulara dokunabilirsiniz.</p>
           </div>
         </div>
       )}
@@ -451,7 +451,7 @@ export function KatalogSecici({
       {aktif && hazir && kalanVar && !zorunlu ? (
         <div className={stil.kisaYol}>
           <p>
-            <strong>Bu kadarı yeterli.</strong> Kalan soruları cevaplarsan sana daha uygun araçlar gelir.
+            <strong>Bu kadarı yeterli.</strong> Kalan soruları cevaplarsanız size daha uygun araçlar gelir.
           </p>
           <button type="button" onClick={hepsiniGec} className={stil.ikincil}>
             Kalanları geç

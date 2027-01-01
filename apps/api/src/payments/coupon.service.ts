@@ -80,7 +80,7 @@ export class CouponService {
       throw new BadRequestException(`Kupon ${tarih(c.startsAt)} tarihinde başlıyor`);
     if (durum === 'tukendi') throw new BadRequestException('Kuponun kullanım sınırı doldu');
     if (durum !== 'aktif') throw new BadRequestException('Kupon geçerli değil');
-    if (kullandi) throw new BadRequestException('Bu kuponu daha önce kullandın');
+    if (kullandi) throw new BadRequestException('Bu kuponu daha önce kullandınız');
     if (c.audience !== 'herkes' && c.audience !== hesap.kitle)
       throw new BadRequestException(
         c.audience === 'galeri' ? 'Kupon yalnızca galeriler için' : 'Kupon yalnızca bireysel üyeler için',

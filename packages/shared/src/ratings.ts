@@ -149,16 +149,16 @@ export function badgeProgress(
   if (f.yanitSohbet < h.enAzSohbet)
     hizliEksik.push(`son ${h.gun} günde ${h.enAzSohbet - f.yanitSohbet} sohbet daha`);
   if (f.ortancaDakika === null || f.ortancaDakika >= h.ortancaDakika) {
-    hizliEksik.push(`ortanca ilk yanıtın ${sureIlgi(h.ortancaDakika)} altına inmeli`);
+    hizliEksik.push(`ortanca ilk yanıt süreniz ${sureIlgi(h.ortancaDakika)} altına inmeli`);
   }
   const guvenEksik: string[] = [];
   if (!f.onayliGaleri) guvenEksik.push('onaylı galeri olmalı');
   if (f.yildizSayisi < g.enAzYildiz) guvenEksik.push(`${g.enAzYildiz - f.yildizSayisi} yıldız daha`);
   if (f.yildizSayisi > 0 && (f.yildizOrtalama ?? 0) < g.enAzOrtalama) {
-    guvenEksik.push(`yıldız ortalaman ${ondalik(g.enAzOrtalama)} ve üstü olmalı`);
+    guvenEksik.push(`yıldız ortalamanız ${ondalik(g.enAzOrtalama)} ve üstü olmalı`);
   }
   if (f.sikayetOrani >= g.sikayetOraniAlti)
-    guvenEksik.push(`şikâyet oranın %${ondalik(g.sikayetOraniAlti * 100)} altına inmeli`);
+    guvenEksik.push(`şikâyet oranınız %${ondalik(g.sikayetOraniAlti * 100)} altına inmeli`);
   return [
     { rozet: 'onay', var: has.has('onay'), eksik: has.has('onay') ? [] : ['galeri doğrulaması'] },
     { rozet: 'hizli', var: has.has('hizli'), eksik: has.has('hizli') ? [] : hizliEksik },

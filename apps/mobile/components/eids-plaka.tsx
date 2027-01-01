@@ -121,7 +121,7 @@ export function EidsPlakaSorgu({
         ))}
         <T style={{ fontSize: 12, lineHeight: 17.5 }}>
           Model yılı bu kayıttan gelir, değiştirilemez. Katalogda tek karşılığı olan bilgiler seçildi;
-          kalanları aşağıdan seç. Kilometre, renk ve hasar e-Devlet'te yok, onları sen yazarsın.
+          kalanları aşağıdan seçebilirsiniz. Kilometre, renk ve hasar e-Devlet'te yok, bunları siz yazarsınız.
         </T>
         <Pressable
           accessibilityRole="button"
@@ -165,7 +165,7 @@ export function EidsPlakaSorgu({
     >
       <T style={{ fontSize: 13.5, fontWeight: '500' }}>Plakayla e-Devlet'ten getir</T>
       <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
-        Plakayı yazınca marka, model ve model yılı Ticaret Bakanlığı'ndan gelir; aracın da e-Devlet ile
+        Plakayı yazınca marka, model ve model yılı Ticaret Bakanlığı'ndan gelir; aracınız da e-Devlet ile
         doğrulanır.
       </T>
       {kimlik.durum.gecerli ? (
@@ -215,7 +215,7 @@ export function EidsPlakaSorgu({
         </T>
       ) : null}
       <T style={{ fontSize: 12, color: colors.muted }}>
-        İstersen plakasız devam et; aracı katalogdan seçersin, doğrulamayı sonra yaparsın.
+        İsterseniz plakasız devam edebilirsiniz; aracı katalogdan seçer, doğrulamayı sonra yaparsınız.
       </T>
     </View>
   );

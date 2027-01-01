@@ -162,7 +162,7 @@ export default function Garajim() {
         // Birden çok etkin araç varsa hangisinin beklemeye alınacağı sorulur
         const etkinler = (o?.araclar ?? []).filter((y) => y.durum === 'AKTIF');
         if (etkinler.length < 2) throw e;
-        Alert.alert('Garaj yerin dolu', 'Hangi araç beklemeye alınsın?', [
+        Alert.alert('Garaj yeriniz dolu', 'Hangi araç beklemeye alınsın?', [
           ...etkinler.map((y) => ({
             text: y.kisaAd,
             onPress: () =>
@@ -268,7 +268,7 @@ export default function Garajim() {
                   {o.kapasite.ekler.length
                     ? ` · ${o.kapasite.ekler.length} ek yer (${o.kapasite.ekler.map((x) => uzunTarih(x.bitis)).join(', ')} bitiyor)`
                     : ''}
-                  {' · '}Garaj yalnızca sana görünür
+                  {' · '}Garaj yalnızca size görünür
                 </T>
               </View>
             </View>
@@ -276,7 +276,7 @@ export default function Garajim() {
             {o.araclar.length === 0 ? (
               <View style={{ ...kart, padding: 20, alignItems: 'center' }}>
                 <T style={{ fontSize: 28 }}>🔑</T>
-                <T style={{ fontSize: 14, fontWeight: '600', marginTop: 6 }}>Garajın boş</T>
+                <T style={{ fontSize: 14, fontWeight: '600', marginTop: 6 }}>Garajınız boş</T>
                 <T
                   style={{
                     fontSize: 12.5,
@@ -286,7 +286,8 @@ export default function Garajim() {
                     lineHeight: 18.5,
                   }}
                 >
-                  Aracını ekle; uyan bir talep açılınca haber verelim, aracını tek dokunuşla iletebil.
+                  Aracınızı eklerseniz uyan bir talep açılınca haber veririz; aracınızı tek dokunuşla
+                  iletebilirsiniz.
                 </T>
                 <Pressable
                   accessibilityRole="button"
@@ -374,7 +375,7 @@ export default function Garajim() {
                       {[a.ozet, a.ekspertiz ? 'Ekspertizli' : null].filter(Boolean).join(' · ')}
                     </T>
                     <T style={{ fontSize: 12.5, marginTop: 6 }}>
-                      Beklediğin:{' '}
+                      Beklediğiniz:{' '}
                       <T style={{ fontSize: 12.5, fontWeight: '500' }}>
                         {a.veri.beklenenFiyat ? `${binlik(a.veri.beklenenFiyat)} TL` : 'Yazılmadı'}
                       </T>
@@ -392,7 +393,7 @@ export default function Garajim() {
                         <T style={{ fontSize: 12.5, color: '#4A3500', lineHeight: 18.5 }}>
                           {a.yonetimNotu != null
                             ? `Rengarenksite ekibi bu aracı beklemeye aldı${a.yonetimNotu ? `: ${a.yonetimNotu}` : ''}. Talip bildirimi gelmez, iletilemez ve takasa konamaz.`
-                            : 'Ek garaj yerin bittiği için bu araç beklemede: talip bildirimi gelmez, iletilemez ve takasa konamaz.'}
+                            : 'Ek garaj yerinizin süresi bittiği için bu araç beklemede: talip bildirimi gelmez, iletilemez ve takasa konamaz.'}
                         </T>
                         <Pressable
                           accessibilityRole="button"
@@ -419,7 +420,7 @@ export default function Garajim() {
                       >
                         <View style={{ flex: 1 }}>
                           <T style={{ fontSize: 13, fontWeight: '500' }}>
-                            {a.talip.sayi ? `${a.talip.sayi} kişi aracına talip` : 'Şu an uyan talep yok'}
+                            {a.talip.sayi ? `${a.talip.sayi} kişi aracınıza talip` : 'Şu an uyan talep yok'}
                           </T>
                           <T style={{ fontSize: 12, color: colors.muted }}>
                             {a.talip.sayi
@@ -568,11 +569,11 @@ export default function Garajim() {
           }}
         >
           <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
-            Garajın dolu
+            Garajınız dolu
           </T>
           <T style={{ fontSize: 13, color: '#3A4052', marginTop: 6, lineHeight: 19.5 }}>
-            Garajında aynı anda {o?.kapasite.ucretsiz ?? 1} araç ücretsiz. Yeni bir araç eklemek için ek garaj
-            yeri al ya da bir aracını garajdan çıkar.
+            Garajınızda aynı anda {o?.kapasite.ucretsiz ?? 1} araç ücretsiz. Yeni bir araç eklemek için ek
+            garaj yeri alabilir ya da bir aracınızı garajdan çıkarabilirsiniz.
           </T>
           <View
             style={{
@@ -588,7 +589,7 @@ export default function Garajim() {
             <View style={{ flex: 1 }}>
               <T style={{ fontSize: 14, fontWeight: '600' }}>Ek garaj yeri</T>
               <T style={{ fontSize: 12, color: colors.muted }}>
-                12 ay · garajında 1 araç daha · kendiliğinden yenilenmez
+                12 ay · garajınızda 1 araç daha · kendiliğinden yenilenmez
               </T>
             </View>
             <T style={{ fontSize: 15, fontWeight: '600' }}>₺{fiyatYaz(o?.urun.mobil ?? 0)}</T>
@@ -640,7 +641,7 @@ export default function Garajim() {
           }}
         >
           <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
-            Aracına talip olanlar
+            Aracınıza talip olanlar
           </T>
           <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{talipler?.arac.ad}</T>
           {!talipler?.liste ? (
@@ -710,8 +711,8 @@ export default function Garajim() {
             Garajdan çıkar
           </T>
           <T style={{ fontSize: 12.5, color: '#3A4052', marginTop: 6, lineHeight: 18.5 }}>
-            {cikar?.ad} garajından çıkar. İlettiğin kartlarda "Bu araç artık satışta değil" görünür; takasa
-            koyduysan talebin takassız sürer.
+            {cikar?.ad} garajınızdan çıkarılacak. İlettiğiniz kartlarda "Bu araç artık satışta değil" görünür;
+            takasa koyduysanız talebiniz takassız sürer.
           </T>
           {GARAGE_REMOVE_REASONS.map((r) => (
             <Pressable

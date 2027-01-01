@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 /** Ön sorgu: plaka ve kişinin seçtiği kategori (garajda kök kategori, portföyde araç kategorisi) */
 export const eidsOnSorguSchema = z.object({
-  plaka: z.string().trim().min(4, 'Plakayı yaz').max(20),
+  plaka: z.string().trim().min(4, 'Plakayı yazın').max(20),
   kategori: z.string().trim().min(2).max(60),
 });
 

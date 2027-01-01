@@ -551,7 +551,7 @@ export function TalepDetay({
 
       {/* Galeri üyesine bu talebe uyan kendi portföy araçları: araç kartıyla ilk mesaja götürür */}
       {uyanlar[0] && yayinda && !sahip.isYou ? (
-        <section aria-label="Portföyünden uyan araçlar" className={stil.uyan}>
+        <section aria-label="Portföyünüzden uyan araçlar" className={stil.uyan}>
           <span className={stil.uyanIsaret}>
             <svg
               aria-hidden="true"
@@ -568,12 +568,12 @@ export function TalepDetay({
             </svg>
           </span>
           <div className={stil.uyanMetin}>
-            <div className={stil.uyanBaslik}>Portföyündeki {uyanlar.length} araç bu talebe uyuyor</div>
+            <div className={stil.uyanBaslik}>Portföyünüzdeki {uyanlar.length} araç bu talebe uyuyor</div>
             <div className={stil.uyanAlt} title={`${uyanlar[0].ad} · ${uyanlar[0].uyum}`}>
               {uyanlar[0].ad} · {new Intl.NumberFormat('tr-TR').format(uyanlar[0].km)} km · {uyanlar[0].uyum}
             </div>
           </div>
-          <span className={stil.uyanNot}>Yalnızca sana görünür</span>
+          <span className={stil.uyanNot}>Yalnızca size görünür</span>
           <button
             type="button"
             disabled={mesajKapali || undefined}
@@ -622,7 +622,7 @@ export function TalepDetay({
           />
           {cokAlt ? (
             <div className={stil.altAlan}>
-              <h2 className={stil.altBaslik}>Bu araçlardan biri olabilir · seçerek incele</h2>
+              <h2 className={stil.altBaslik}>Bu araçlardan biri olabilir · seçerek inceleyebilirsiniz</h2>
               <div role="tablist" aria-label="Alternatifler" className={stil.altKartlar}>
                 {t.data.alternatifler.map((x, i) => {
                   const b = x.butce as { min?: number; max?: number } | undefined;
@@ -721,7 +721,7 @@ export function TalepDetay({
           <div className={stil.iletisim}>
             {sahip.isYou ? (
               <Link href="/taleplerim" className={stil.kendi}>
-                Bu senin talebin · Taleplerim
+                Bu sizin talebiniz · Taleplerim
               </Link>
             ) : (
               // Telefonda mesaj düğmesi alttaki sabit çubukta (detay.module.css)
@@ -764,7 +764,7 @@ export function TalepDetay({
               ) : yayinda && !sahip.aramaSaati?.simdiGizli && sahip.phoneHidden ? (
                 <Link
                   href={`/giris?sonra=/talep/${t.no}`}
-                  aria-label="Numarayı görmek için giriş yap"
+                  aria-label="Numarayı görmek için giriş yapın"
                   className={stil.telefonGoster}
                 >
                   Göster

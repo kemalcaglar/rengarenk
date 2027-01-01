@@ -323,7 +323,7 @@ describe('Zamanlanmış raporlar (Karar 44)', () => {
       modeller: [{ sira: 1, ad: 'BMW 3 Serisi', talep: 2, arac: 0 }],
     });
     expect(liste[0]?.oneri).toBe(
-      'BMW 3 Serisi için Türkiye genelinde son 30 günde 2 talep açıldı; portföyünde yok. Bu modelden araç eklersen talep sahipleriyle eşleşirsin.',
+      'BMW 3 Serisi için Türkiye genelinde son 30 günde 2 talep açıldı; portföyünüzde yok. Bu modelden araç eklerseniz talep sahipleriyle eşleşebilirsiniz.',
     );
 
     const r = await db.scheduledReport.findUniqueOrThrow({ where: { key: 'galeri' } });

@@ -124,7 +124,7 @@ describe('üyelik ve giriş (Karar 18)', () => {
       bilgi('+905321112241', { eposta: testEposta('+905321112240').toUpperCase() }),
     );
     expect(ayniEposta.status).toBe(409);
-    expect(ayniEposta.body.message).toContain('Bu e-postayla bir hesap var');
+    expect(ayniEposta.body.message).toContain('Bu e-postayla kayıtlı bir hesap var');
     const ayniNumara = await call(
       app,
       'POST',

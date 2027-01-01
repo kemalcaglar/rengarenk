@@ -59,7 +59,7 @@ export const FLAG_TITLES: Record<MessageFlag, string> = {
   supheli: 'Dikkat: bu mesajda şüpheli bir ödeme ya da teslim yöntemi var.',
 };
 export const SECURITY_WARNING =
-  'Aracı görmeden ve noterde Güvenli Ödeme Sistemi dışında ödeme yapmayın. Şüpheleniyorsan satıcıyı şikayet et.';
+  'Aracı görmeden ve noterde Güvenli Ödeme Sistemi dışında ödeme yapmayın. Şüphelenirseniz satıcıyı şikâyet edebilirsiniz.';
 /** Mesaj kutusunun altındaki sabit not (Karar 25) */
 export const DEPOSIT_NOTE =
   'Yalnızca metin gönderilebilir. Kapora istemeyin ve vermeyin; ödemeyi noterde Güvenli Ödeme Sistemi ile yapın.';

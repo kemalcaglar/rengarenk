@@ -143,20 +143,20 @@ export function KurumsalBasvuru() {
       tam.success
         ? null
         : (tam.error.issues.find((i) => yollar.includes(String(i.path[0])))?.message ?? null);
-    if (n === 1) return veri.tur ? null : 'İşletme türünü seç';
+    if (n === 1) return veri.tur ? null : 'Lütfen işletme türünü seçin';
     if (n === 2)
       return ilk(['unvan', 'gorunenAd', 'vergiNo', 'vergiDairesi', 'mersis', 'il', 'ilce', 'adres']);
     if (n === 3) {
       const y = ilk(['yetkiNo']);
       if (y) return y;
       const yok = tur?.belgeler.find((d) => d.zorunlu && !b?.belgeler.some((x) => x.kind === d.key));
-      return yok ? `${yok.ad} yükle` : null;
+      return yok ? `Lütfen ${yok.ad} yükleyin` : null;
     }
     if (n === 4) {
-      if (!adBol(adSoyad).soyad) return 'Adını ve soyadını yaz';
+      if (!adBol(adSoyad).soyad) return 'Lütfen adınızı ve soyadınızı yazın';
       const s = ilk(['sahip']);
       if (s) return s;
-      return sozlesme ? null : 'Galeri hizmet sözleşmesini ve aydınlatma metnini onayla';
+      return sozlesme ? null : 'Lütfen galeri hizmet sözleşmesini ve aydınlatma metnini onaylayın';
     }
     return null;
   }
@@ -280,7 +280,7 @@ export function KurumsalBasvuru() {
       <main className={`rr-sayfa ${stil.kutu4}`}>
         <h1 className={stil.baslik1}>Kurumsal hesap başvurusu</h1>
         <p className={stil.metin6}>
-          Başvurun onaylanınca {GALLERY_TRIAL.gun} günlük ücretsiz deneme başlar; kart bilgisi istenmez.
+          Başvurunuz onaylanınca {GALLERY_TRIAL.gun} günlük ücretsiz deneme başlar; kart bilgisi istenmez.
         </p>
 
         <ol aria-label="Adımlar" className={`rr-bes-sutun ${stil.liste1}`}>
@@ -321,7 +321,7 @@ export function KurumsalBasvuru() {
           ) : null}
           {b?.durum === 'DOCS_REQUESTED' && b.not ? (
             <p role="status" className={stil.metin16}>
-              Ekibimiz ek belge istedi: {b.not} Belgeyi yükleyip başvurunu yeniden gönder.
+              Ekibimiz ek belge istedi: {b.not} Belgeyi yükleyip başvurunuzu yeniden gönderebilirsiniz.
             </p>
           ) : null}
 
@@ -329,7 +329,7 @@ export function KurumsalBasvuru() {
 
           {b !== undefined && !durumGorunumu && adim === 1 ? (
             <>
-              <h2 className={stil.baslik2}>İşletme türün nedir?</h2>
+              <h2 className={stil.baslik2}>İşletme türünüz nedir?</h2>
               <p className={stil.metin18}>İstenen belgeler işletme türüne göre değişir.</p>
               <div className="rr-dort-sutun">
                 {BUSINESS_KINDS.map((k: BusinessKindKey) => {
@@ -391,7 +391,7 @@ export function KurumsalBasvuru() {
                     }}
                     className={stil.girdi1}
                   >
-                    <option value="">İl seç</option>
+                    <option value="">İl seçin</option>
                     {ILLER.map((x) => (
                       <option key={x.plaka} value={x.ad}>
                         {x.ad}
@@ -410,7 +410,7 @@ export function KurumsalBasvuru() {
                     disabled={!il}
                     className={stil.girdi1}
                   >
-                    <option value="">İlçe seç</option>
+                    <option value="">İlçe seçin</option>
                     {(il?.ilceler ?? []).map((x) => (
                       <option key={x} value={x}>
                         {x}
@@ -497,12 +497,12 @@ export function KurumsalBasvuru() {
                         </svg>
                       ) : null}
                       {dogru.sonuc === 'gecti'
-                        ? `Doğrulandı: ${[dogru.unvan, dogru.il].filter(Boolean).join(', ')}. Bu numara profilinde ve portföy araçlarında görünecek.`
+                        ? `Doğrulandı: ${[dogru.unvan, dogru.il].filter(Boolean).join(', ')}. Bu numara profilinizde ve portföy araçlarınızda görünecek.`
                         : dogru.sonuc === 'kaldi'
-                          ? `${dogru.not ?? 'Doğrulanamadı'}. Numarayı kontrol et; doğruysa başvurun ekibimizce incelenir.`
+                          ? `${dogru.not ?? 'Doğrulanamadı'}. Lütfen numarayı kontrol edin; doğruysa başvurunuz ekibimizce incelenir.`
                           : dogru.sonuc === 'uyari'
                             ? `Doğrulandı, dikkat: ${dogru.not}.`
-                            : 'Otomatik doğrulama şu an yapılamıyor; belgen ekibimizce elle kontrol edilecek.'}
+                            : 'Otomatik doğrulama şu an yapılamıyor; belgeniz ekibimizce elle kontrol edilecek.'}
                     </div>
                   ) : null}
                 </div>
@@ -549,10 +549,10 @@ export function KurumsalBasvuru() {
 
           {!durumGorunumu && adim === 4 ? (
             <>
-              <h2 className={stil.baslik2}>Hesabın sahibi</h2>
+              <h2 className={stil.baslik2}>Hesap sahibi</h2>
               <p className={stil.metin18}>
                 Bu kişi hesabın sahibi olur; paketleri, ödemeleri ve ekibi yönetir. Diğer çalışanları onaydan
-                sonra davet edebilirsin.
+                sonra davet edebilirsiniz.
               </p>
               <div className={`rr-iki-sutun ${stil.kutu6}`}>
                 <div>
@@ -649,9 +649,9 @@ export function KurumsalBasvuru() {
 
           {!durumGorunumu && adim === 5 && tur ? (
             <>
-              <h2 className={stil.baslik2}>Kontrol et ve gönder</h2>
+              <h2 className={stil.baslik2}>Kontrol ve gönderim</h2>
               <p className={stil.metin18}>
-                Başvurunu yönetici ekibimiz inceler; sonucu e-postayla ve bildirimle iletiriz.
+                Başvurunuzu yönetici ekibimiz inceler; sonucu e-postayla ve bildirimle iletiriz.
               </p>
               <dl className={`rr-iki-sutun ${stil.liste2}`}>
                 {[
@@ -721,7 +721,7 @@ function DurumGorunumu({ b, yeniBasvuru, busy }: { b: Basvuru; yeniBasvuru: () =
             ? 'Bakanlık sisteminden otomatik kontrol'
             : b.yetki === 'gecti' || b.yetki === 'uyari'
               ? 'Bakanlık sisteminden otomatik kontrol'
-              : 'Otomatik doğrulama yapılamadı; belgen inceleniyor',
+              : 'Otomatik doğrulama yapılamadı; belgeniz inceleniyor',
           bitti: kontrol,
         }
       : { ad: 'Belgeler alındı', not: 'Yönetici incelemesine hazır', bitti: true },
@@ -735,8 +735,8 @@ function DurumGorunumu({ b, yeniBasvuru, busy }: { b: Basvuru; yeniBasvuru: () =
       not: ret
         ? (b.not ?? '')
         : onay
-          ? 'Hesabın açıldı; çalışanlarını davet edebilirsin'
-          : 'Onaydan sonra çalışanlarını davet edebilirsin',
+          ? 'Hesabınız açıldı; çalışanlarınızı davet edebilirsiniz'
+          : 'Onaydan sonra çalışanlarınızı davet edebilirsiniz',
       bitti: onay,
     },
   ];
@@ -744,14 +744,14 @@ function DurumGorunumu({ b, yeniBasvuru, busy }: { b: Basvuru; yeniBasvuru: () =
   return (
     <>
       <h2 className={stil.baslik2}>
-        {onay ? 'Başvurun onaylandı' : ret ? 'Başvurun onaylanmadı' : 'Başvurun alındı'}
+        {onay ? 'Başvurunuz onaylandı' : ret ? 'Başvurunuz onaylanmadı' : 'Başvurunuz alındı'}
       </h2>
       <p className={stil.metin33}>
         {onay
-          ? `${GALLERY_TRIAL.gun} günlük ücretsiz denemen başladı.`
+          ? `${GALLERY_TRIAL.gun} günlük ücretsiz denemeniz başladı.`
           : ret
-            ? 'Gerekçeyi aşağıda görebilirsin; eksikleri tamamlayıp yeniden başvurabilirsin.'
-            : 'Durumu bu sayfadan takip edebilirsin.'}
+            ? 'Gerekçeyi aşağıda görebilirsiniz; eksikleri tamamlayıp yeniden başvurabilirsiniz.'
+            : 'Durumu bu sayfadan takip edebilirsiniz.'}
       </p>
       <ol className={stil.liste3}>
         {adimlar.map((a, i) => {

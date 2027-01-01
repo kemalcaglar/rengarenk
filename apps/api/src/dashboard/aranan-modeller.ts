@@ -75,8 +75,8 @@ export async function arananModeller(db: Db, galeriler: AramaGalerisi[], now = n
         bolge,
         modeller,
         oneri: eksik
-          ? `${eksik.ad} için ${bolge} son 30 günde ${eksik.talep} talep açıldı; portföyünde yok. Bu modelden araç eklersen talep sahipleriyle eşleşirsin.`
-          : 'En çok aranan modellerin portföyünde var; fiyat ve fotoğrafları güncel tutmak eşleşmeleri artırır.',
+          ? `${eksik.ad} için ${bolge} son 30 günde ${eksik.talep} talep açıldı; portföyünüzde yok. Bu modelden araç eklerseniz talep sahipleriyle eşleşebilirsiniz.`
+          : 'En çok aranan modeller portföyünüzde var; fiyat ve fotoğrafları güncel tutmanız eşleşmeleri artırır.',
       };
     });
 }

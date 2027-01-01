@@ -68,7 +68,7 @@ export class SupportService {
     ]);
     if (acik >= ACIK_SINIR || bugun >= GUNLUK_SINIR) {
       throw new HttpException(
-        'Açık destek taleplerin yanıtlanınca yenisini açabilirsin; mevcut talebine yazabilirsin',
+        'Açık destek talepleriniz yanıtlanınca yenisini açabilirsiniz; şimdilik mevcut talebinize yazabilirsiniz',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -174,8 +174,8 @@ export class SupportService {
 
   async rate(userId: string, no: number, puan: number) {
     const t = await this.benim(userId, no);
-    if (t.status !== 'cozuldu') throw new ConflictException('Talep çözülünce puan verebilirsin');
-    if (t.rating) throw new ConflictException('Bu talebe puan verdin');
+    if (t.status !== 'cozuldu') throw new ConflictException('Talep çözüldükten sonra puan verebilirsiniz');
+    if (t.rating) throw new ConflictException('Bu talebe zaten puan verdiniz');
     await this.db.supportTicket.update({ where: { id: t.id }, data: { rating: puan } });
     return this.thread(userId, no);
   }

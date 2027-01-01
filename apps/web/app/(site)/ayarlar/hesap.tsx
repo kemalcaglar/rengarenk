@@ -42,7 +42,7 @@ export function HesabiKapat({ bildir }: { bildir: (m: string | null, h?: string 
       });
       setChallengeId(r.challengeId);
       setKod(r.devCode ?? '');
-      bildir('Telefonuna doğrulama kodu gönderdik.');
+      bildir('Telefonunuza doğrulama kodu gönderdik.');
     } catch (e) {
       bildir(null, (e as Error).message);
     }
@@ -72,21 +72,21 @@ export function HesabiKapat({ bildir }: { bildir: (m: string | null, h?: string 
         Hesabı kapat
       </h2>
       <ul className={stil.liste1}>
-        <li>Yayındaki taleplerin kapanır, satıcılar artık sana yazamaz.</li>
-        <li>Sohbetlerin karşı tarafta “Kapatılmış hesap” olarak görünür.</li>
+        <li>Yayındaki talepleriniz kapanır, satıcılar artık size yazamaz.</li>
+        <li>Sohbetleriniz karşı tarafta “Kapatılmış hesap” olarak görünür.</li>
         <li>
           {iade && iade.toplamKurus > 0 ? (
             <>
-              Web’den aldığın ve kullanmadığın haklar ödediğin tutar üzerinden kartına iade edilir:{' '}
+              Web’den aldığınız ve kullanmadığınız haklar ödediğiniz tutar üzerinden kartınıza iade edilir:{' '}
               <strong>{iade.satirlar.map((s) => `${s.ad} · ${tlYaz(s.tutarKurus)}`).join(', ')}</strong>.
               Başlamış öne çıkarmalar iade edilmez.
             </>
           ) : (
-            'Web’den aldığın ve kullanmadığın haklar ödediğin tutar üzerinden kartına iade edilir; şu an kullanılmamış hakkın yok. Başlamış öne çıkarmalar iade edilmez.'
+            'Web’den aldığınız ve kullanmadığınız haklar ödediğiniz tutar üzerinden kartınıza iade edilir; şu an kullanılmamış hakkınız yok. Başlamış öne çıkarmalar iade edilmez.'
           )}
         </li>
-        <li>App Store veya Google Play’den aldığın hakların iadesi mağaza üzerinden yapılır.</li>
-        <li>Fatura ve ödeme kayıtları yasal saklama süresi boyunca tutulur; diğer verilerin silinir.</li>
+        <li>App Store veya Google Play’den aldığınız hakların iadesi mağaza üzerinden yapılır.</li>
+        <li>Fatura ve ödeme kayıtları yasal saklama süresi boyunca tutulur; diğer verileriniz silinir.</li>
       </ul>
       {o?.engel ? (
         <p role="alert" className={stil.metin1}>
@@ -96,7 +96,7 @@ export function HesabiKapat({ bildir }: { bildir: (m: string | null, h?: string 
       {adim ? (
         <div className={stil.kutu2}>
           <label htmlFor="neden" className={stil.etiket1}>
-            Neden ayrılıyorsun? (isteğe bağlı)
+            Neden ayrılıyorsunuz? (isteğe bağlı)
           </label>
           <select
             id="neden"
@@ -122,7 +122,7 @@ export function HesabiKapat({ bildir }: { bildir: (m: string | null, h?: string 
               />
             </label>
           ) : (
-            <p className={stil.metin2}>Onaylamak için telefonuna bir doğrulama kodu göndereceğiz.</p>
+            <p className={stil.metin2}>Onaylamak için telefonunuza bir doğrulama kodu göndereceğiz.</p>
           )}
         </div>
       ) : null}

@@ -82,10 +82,10 @@ export class TrustService {
 
   async rate(userId: string, conversationId: string, stars: number, meta: { ip?: string; ua?: string }) {
     const e = await this.eligibility(userId, conversationId);
-    if (e.verilen !== null) throw new ConflictException('Bu sohbet için zaten yıldız verdin');
+    if (e.verilen !== null) throw new ConflictException('Bu sohbet için zaten yıldız verdiniz');
     if (!e.uygun) {
       throw new UnprocessableEntityException(
-        'Yıldızı, satıcının yanıt verdiği açık sohbetten sonraki 30 gün içinde verebilirsin',
+        'Yıldızı, satıcının yanıt verdiği açık sohbetten sonraki 30 gün içinde verebilirsiniz',
       );
     }
     const c = await this.db.conversation.findUniqueOrThrow({ where: { id: conversationId } });
@@ -120,7 +120,7 @@ export class TrustService {
       });
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-        throw new ConflictException('Bu sohbet için zaten yıldız verdin');
+        throw new ConflictException('Bu sohbet için zaten yıldız verdiniz');
       }
       throw err;
     }
@@ -442,7 +442,7 @@ export class TrustService {
     const uye = await this.db.accountMember.findUnique({
       where: { accountId_userId: { accountId, userId } },
     });
-    if (uye) throw new ForbiddenException('Kendi galerini takip edemezsin');
+    if (uye) throw new ForbiddenException('Kendi galerinizi takip edemezsiniz');
     if (takip) {
       await this.db.galleryFollow.upsert({
         where: { userId_accountId: { userId, accountId } },

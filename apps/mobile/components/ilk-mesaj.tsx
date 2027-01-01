@@ -174,9 +174,9 @@ export function IlkMesaj({
                 </View>
               </View>
             ) : null}
-            <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>Mesajın</T>
+            <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>Mesajınız</T>
             <TextInput
-              accessibilityLabel="Mesajın"
+              accessibilityLabel="Mesajınız"
               multiline
               maxLength={MESSAGE_MAX}
               value={metin}
@@ -219,17 +219,17 @@ export function IlkMesaj({
               </T>
             </View>
             <T style={{ fontSize: 12, color: colors.muted, lineHeight: 17, marginTop: 4 }}>
-              Yalnızca metin. Telefon, IBAN, bağlantı yazma ve kapora isteme. Alıcı cevap verene kadar ikinci
-              mesaj atılamaz.
+              Yalnızca metin. Telefon, IBAN ve bağlantı yazmayın, kapora istemeyin. Alıcı cevap verene kadar
+              ikinci mesaj atılamaz.
             </T>
             {d?.gunluk ? (
               <T style={{ fontSize: 12, color: '#3A4052', marginTop: 8 }}>
-                {galeri ? 'Bugün kalan ilk mesaj hakkın' : 'Bugün kalan ücretsiz mesaj hakkın'}:{' '}
+                {galeri ? 'Bugün kalan ilk mesaj hakkınız' : 'Bugün kalan ücretsiz mesaj hakkınız'}:{' '}
                 <T style={{ fontSize: 12, fontWeight: '500' }}>
                   {d.gunluk.kalan} / {d.gunluk.toplam}
                 </T>
                 {d.ek ? ` · ek hak ${d.ek}` : ''}
-                {!hakVar ? ' · Bugünkü hakkın bitti.' : ''}
+                {!hakVar ? ' · Bugünkü hakkınız bitti.' : ''}
               </T>
             ) : null}
             {hata || d?.engel ? (

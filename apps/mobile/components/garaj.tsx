@@ -89,7 +89,7 @@ export function UyumEtiketi({ uyum, fark }: { uyum: GarajUyum; fark: number }) {
     >
       {tam
         ? 'Tam uyuyor'
-        : `Bütçesine yakın · ${binlik(Math.abs(fark))} TL ${fark > 0 ? 'üstünde' : 'altında'} — pazarlıkla konuşabilirsin`}
+        : `Bütçesine yakın · ${binlik(Math.abs(fark))} TL ${fark > 0 ? 'üstünde' : 'altında'} — pazarlıkla konuşabilirsiniz`}
     </T>
   );
 }
@@ -145,8 +145,8 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
       <View style={kutu()}>
         <View style={{ backgroundColor: '#E7FAF0', borderRadius: butonOran(12), padding: 12 }}>
           <T style={{ fontSize: 12.5, lineHeight: 18.5 }}>
-            <T style={{ fontSize: 12.5, fontWeight: '500' }}>Aracını ilettin.</T> Yanıt gelince Mesajlar'da
-            görürsün.
+            <T style={{ fontSize: 12.5, fontWeight: '500' }}>Aracınızı ilettiniz.</T> Yanıt gelince
+            Mesajlar'da görürsünüz.
           </T>
           {gitti ? (
             <T
@@ -165,7 +165,7 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
   if (arac) {
     return (
       <View style={kutu()}>
-        <Etiket bg="#E7FAF0" renk="#11683F" yazi="Garajındaki aracın bu talebe uyuyor" />
+        <Etiket bg="#E7FAF0" renk="#11683F" yazi="Garajınızdaki aracınız bu talebe uyuyor" />
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 12, alignItems: 'center' }}>
           {arac.foto ? (
             <KucukFoto
@@ -203,7 +203,7 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
             </T>
           </View>
         </View>
-        <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>İlk mesajın</T>
+        <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>İlk mesajınız</T>
         <TextInput
           value={metin}
           onChangeText={setMetin}
@@ -247,7 +247,7 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
           <T style={{ fontSize: 14, fontWeight: '600', color: colors.onBlue }}>Garajımdan ilet</T>
         </Pressable>
         <T style={{ marginTop: 8, fontSize: 12, color: colors.muted, textAlign: 'center' }}>
-          İlk mesaj hakkından 1 düşer
+          İlk mesaj hakkınızdan 1 düşer
         </T>
         <T
           accessibilityRole="link"
@@ -269,10 +269,10 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
   if (dogrulanmamis) {
     return (
       <View style={kutu()}>
-        <Etiket bg="#FFF6DF" renk="#7A5300" yazi="Garajındaki aracın doğrulanmamış" />
+        <Etiket bg="#FFF6DF" renk="#7A5300" yazi="Garajınızdaki aracınız doğrulanmamış" />
         <T style={{ marginTop: 10, fontSize: 12.5, color: '#3A4052', lineHeight: 18.5 }}>
           <T style={{ fontSize: 12.5, fontWeight: '500' }}>{dogrulanmamis.ad}</T> bu talebe uyuyor. İletmek
-          için önce e-Devlet ile doğrula.
+          için önce e-Devlet ile doğrulamanız gerekiyor.
         </T>
         <Pressable
           accessibilityRole="button"
@@ -297,9 +297,10 @@ export function GarajIletKutusu({ talepNo, yayinda }: { talepNo: number; yayinda
   if (v.garajVar) return null;
   return (
     <View style={{ ...kutu(), borderStyle: 'dashed', borderColor: '#C9CFDB' }}>
-      <T style={{ fontSize: 13.5, fontWeight: '500' }}>Aracın bu talebe uyuyor mu?</T>
+      <T style={{ fontSize: 13.5, fontWeight: '500' }}>Aracınız bu talebe uyuyor mu?</T>
       <T style={{ marginTop: 6, fontSize: 12.5, color: colors.muted, lineHeight: 18.5 }}>
-        Aracını garajına ekle; uyan taleplere tek dokunuşla iletebilirsin. Garaj yalnızca sana görünür.
+        Aracınızı garajınıza eklerseniz uyan taleplere tek dokunuşla iletebilirsiniz. Garaj yalnızca size
+        görünür.
       </T>
       <Pressable
         accessibilityRole="button"
@@ -400,7 +401,7 @@ export function TakasKarti({ k }: { k: TakasKartVeri }) {
           </T>
           {k.beklenenFiyat ? (
             <T style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>
-              Beklediğin (yalnızca sen görürsün): {binlik(k.beklenenFiyat)} TL
+              Beklediğiniz (yalnızca siz görürsünüz): {binlik(k.beklenenFiyat)} TL
             </T>
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 }}>
@@ -492,7 +493,7 @@ export function TakasSecimi({
   const secim = sc.garaj ? 'garaj' : deger === true ? 'evet' : deger === false ? 'hayir' : null;
   const secenekler = [
     ['hayir', 'Takas yok', 'Yalnızca nakit'],
-    ['garaj', 'Garajımdan araç vereceğim', 'Doğrulanmış aracın ve üstüne nakit'],
+    ['garaj', 'Garajımdan araç vereceğim', 'Doğrulanmış aracınız ve üstüne nakit'],
     ['evet', 'Takas olabilir', 'Aracım garajımda değil; satıcıyla konuşurum'],
   ] as const;
   const secili = adaylar?.find((a) => a.id === sc.aracId);
@@ -549,7 +550,7 @@ export function TakasSecimi({
       </View>
       {secim === 'garaj' ? (
         <View style={{ marginTop: 14 }}>
-          <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 8 }}>Garajından takas aracı</T>
+          <T style={{ fontSize: 12.5, fontWeight: '500', marginBottom: 8 }}>Garajınızdan takas aracı</T>
           {adaylar === null ? null : adaylar.length === 0 ? (
             // Garajda araç yok: uyarı (sahip isteği, 15 Aralık 2026); seçim değişmeden ya da araç eklenmeden ilerlenmez
             <View
@@ -563,10 +564,10 @@ export function TakasSecimi({
                 padding: 12,
               }}
             >
-              <T style={{ fontSize: 13, fontWeight: '500', color: '#6B3A00' }}>Garajında araç yok</T>
+              <T style={{ fontSize: 13, fontWeight: '500', color: '#6B3A00' }}>Garajınızda araç yok</T>
               <T style={{ fontSize: 12.5, color: '#6B3A00', lineHeight: 17.5 }}>
-                Bu seçenekle devam etmek için önce garajına araç ekle ve e-Devlet ile doğrula; ya da yukarıdan
-                başka bir takas seçeneği seç.
+                Bu seçenekle devam etmek için önce garajınıza araç ekleyip e-Devlet ile doğrulamanız
+                gerekiyor; dilerseniz yukarıdan başka bir takas seçeneği seçebilirsiniz.
               </T>
               <T
                 accessibilityRole="link"
@@ -622,7 +623,7 @@ export function TakasSecimi({
                     <View style={{ flex: 1 }}>
                       <T style={{ fontSize: 13.5, fontWeight: '500' }}>{a.ad}</T>
                       <T style={{ fontSize: 12, color: a.dogrulandi ? colors.muted : '#A3271F' }}>
-                        {a.dogrulandi ? a.ozet : 'Önce e-Devlet ile doğrula'}
+                        {a.dogrulandi ? a.ozet : 'Önce e-Devlet ile doğrulanmalı'}
                       </T>
                     </View>
                   </Pressable>
@@ -643,7 +644,7 @@ export function TakasSecimi({
           {secili && !secili.beklenenFiyat ? (
             <>
               <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 14, marginBottom: 6 }}>
-                {secili.kisaAd} için beklediğin fiyat
+                {secili.kisaAd} için beklediğiniz fiyat
               </T>
               <View
                 style={{
@@ -657,7 +658,7 @@ export function TakasSecimi({
               >
                 <TextInput
                   keyboardType="number-pad"
-                  accessibilityLabel={`${secili.kisaAd} için beklediğin fiyat`}
+                  accessibilityLabel={`${secili.kisaAd} için beklediğiniz fiyat`}
                   value={sc.fiyat ? binlik(sc.fiyat) : ''}
                   onChangeText={(x) => onDegis(true, { ...sc, fiyat: Number(x.replace(/\D/g, '')) || null })}
                   placeholder="Ör. 1.450.000"
@@ -667,7 +668,7 @@ export function TakasSecimi({
                 <T style={{ fontWeight: '600', color: colors.muted }}>TL</T>
               </View>
               <T style={{ marginTop: 6, fontSize: 11.5, color: colors.muted }}>
-                Yalnızca sen görürsün; garajındaki araca da kaydedilir ve uygun satıcıları bulmakta
+                Yalnızca siz görürsünüz; garajınızdaki araca da kaydedilir ve uygun satıcıları bulmakta
                 kullanılır.
               </T>
             </>
@@ -682,7 +683,7 @@ export function TakasSecimi({
               </T>
               {secili.beklenenFiyat ? (
                 <T style={{ marginTop: 4, fontSize: 11.5, color: colors.muted }}>
-                  {secili.kisaAd} için beklediğin: {binlik(secili.beklenenFiyat)} TL · yalnızca sana görünür
+                  {secili.kisaAd} için beklediğiniz: {binlik(secili.beklenenFiyat)} TL · yalnızca size görünür
                 </T>
               ) : null}
             </View>
@@ -696,8 +697,8 @@ export function TakasSecimi({
             </T>
           ) : null}
           <T style={{ marginTop: 10, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
-            Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plakan görünmez. Pazarlık ve
-            anlaşma senin ile satıcı arasındadır.
+            Takas aracının fotoğrafları ve ekspertizi talep sayfasında görünür; plakanız görünmez. Pazarlık ve
+            anlaşma sizinle satıcı arasındadır.
           </T>
         </View>
       ) : null}

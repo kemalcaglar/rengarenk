@@ -103,10 +103,10 @@ function Pencere({
         {durum === 'tamam' ? (
           <>
             <h2 id="eksik-arac-baslik" className={stil.baslik}>
-              Bildirimin alındı
+              Bildiriminiz alındı
             </h2>
             <p role="status" className={stil.aciklama}>
-              Teşekkürler, ekibimiz aracı kataloğa eklemek için inceleyecek.
+              Teşekkür ederiz, ekibimiz aracı kataloğa eklemek için inceleyecek.
             </p>
             <button type="button" onClick={kapat} className={stil.ana}>
               Tamam
@@ -115,9 +115,11 @@ function Pencere({
         ) : (
           <form onSubmit={gonder}>
             <h2 id="eksik-arac-baslik" className={stil.baslik}>
-              Aradığın araç katalogda yok mu?
+              Aradığınız araç katalogda yok mu?
             </h2>
-            <p className={stil.aciklama}>Aracın bilgilerini yaz; ekibimiz inceleyip kataloğa ekler.</p>
+            <p className={stil.aciklama}>
+              Aracın bilgilerini yazmanız yeterli; ekibimiz inceleyip kataloğa ekler.
+            </p>
             <div className={stil.ikili}>
               <label className={stil.etiket}>
                 Marka

@@ -45,7 +45,7 @@ export async function YasalMetin({ textKey }: { textKey: string }) {
           </div>
         </article>
       ) : (
-        <p className={stil.metin4}>Metin şu an yüklenemedi; birazdan yeniden dene.</p>
+        <p className={stil.metin4}>Metin şu an yüklenemedi; lütfen birazdan yeniden deneyin.</p>
       )}
     </main>
   );

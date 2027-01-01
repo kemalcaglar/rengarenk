@@ -20,15 +20,15 @@ export const HELP_TOPICS = [
       ],
       [
         'Süresi dolan talebimi nasıl uzatırım?',
-        'Taleplerim sayfasında talebin altındaki “Uzat” düğmesini kullan. Her talep için bir kez ücretsiz uzatma hakkın var; sonrasında uzatma 99 TL’dir.',
+        'Taleplerim sayfasında talebinizin altındaki “Uzat” düğmesini kullanabilirsiniz. Her talep için bir kez ücretsiz uzatma hakkınız var; sonrasında uzatma 99 TL’dir.',
       ],
       [
         'Aracı bulunca ne yapmalıyım?',
-        '“Aracı buldum” düğmesine bas. Talebin kapanır, satıcılar sana yeni mesaj gönderemez; açık sohbetlerin ise yerinde kalır.',
+        '“Aracı buldum” düğmesine basmanız yeterli. Talebiniz kapanır, satıcılar size yeni mesaj gönderemez; açık sohbetleriniz ise yerinde kalır.',
       ],
       [
         'Açıklamaya telefon numaramı yazabilir miyim?',
-        'Hayır. Açıklamada telefon, IBAN veya bağlantı paylaşılamaz. Telefonunun görünmesini istiyorsan talepteki iletişim tercihlerinden aç.',
+        'Hayır. Açıklamada telefon, IBAN veya bağlantı paylaşılamaz. Telefon numaranızın görünmesini istiyorsanız talepteki iletişim tercihlerinden açabilirsiniz.',
       ],
     ],
   },
@@ -40,15 +40,15 @@ export const HELP_TOPICS = [
     sorular: [
       [
         'Satıcılar bana kaç kez yazabilir?',
-        'Her satıcı talebine bir ilk mesaj gönderebilir. Sen yanıt verirsen sohbet devam eder; yanıt vermezsen aynı satıcı tekrar yazamaz.',
+        'Her satıcı talebinize bir ilk mesaj gönderebilir. Siz yanıt verirseniz sohbet devam eder; yanıt vermezseniz aynı satıcı tekrar yazamaz.',
       ],
       [
         'Rahatsız edici bir mesaj aldım, ne yapmalıyım?',
-        'Sohbetin sağ üstündeki menüden “Engelle” veya “Şikayet et”i seç. Engellediğin kişi sana yazamaz ve taleplerini göremez.',
+        'Sohbetin sağ üstündeki menüden “Engelle” veya “Şikayet et” seçeneğini kullanabilirsiniz. Engellediğiniz kişi size yazamaz ve taleplerinizi göremez.',
       ],
       [
         'Telefon numaram kimlere görünür?',
-        'Yalnızca telefon iletişimine izin verdiğin taleplerde ve Ayarlar’da seçtiğin saatler içinde görünür.',
+        'Yalnızca telefon iletişimine izin verdiğiniz taleplerde ve Ayarlar’da seçtiğiniz saatler içinde görünür.',
       ],
     ],
   },
@@ -60,19 +60,19 @@ export const HELP_TOPICS = [
     sorular: [
       [
         'Uygulamadaki fiyatlar neden farklı?',
-        'iPhone ve Android uygulamasında ödeme App Store ve Google Play üzerinden alınır; mağaza komisyonu nedeniyle uygulama fiyatları web’den biraz yüksektir. Hangi kanaldan alırsan al, hakların hesabında her yerde geçerlidir.',
+        'iPhone ve Android uygulamasında ödeme App Store ve Google Play üzerinden alınır; mağaza komisyonu nedeniyle uygulama fiyatları web’den biraz yüksektir. Hangi kanaldan satın alırsanız alın, haklarınız hesabınızda her yerde geçerlidir.',
       ],
       [
         'Ücretsiz haklarım neler?',
-        'Telefon numaranı doğruladığında 1 ücretsiz talep hakkı ve satıcı olarak günde 5 ücretsiz ilk mesaj hakkı alırsın.',
+        'Telefon numaranızı doğruladığınızda 1 ücretsiz talep hakkı ve satıcı olarak günde 5 ücretsiz ilk mesaj hakkı alırsınız.',
       ],
       [
         'Satın aldığım hak iade edilir mi?',
-        'Ek talep ve mesaj haklarını kullanmadıysan 14 gün içinde iade isteyebilirsin; bir kısmını kullandıysan kalan kısım iade edilir. Öne çıkarma ve uzatma satın aldığın anda başladığı için iade edilmez. Hesabını kapatırsan web’den alıp kullanmadığın haklar ödediğin tutar üzerinden iade edilir. App Store veya Google Play’den yapılan satın alımlarda iade mağaza üzerinden istenir.',
+        'Ek talep ve mesaj haklarınızı kullanmadıysanız 14 gün içinde iade isteyebilirsiniz; bir kısmını kullandıysanız kalan kısım iade edilir. Öne çıkarma ve uzatma satın aldığınız anda başladığı için iade edilmez. Hesabınızı kapatırsanız web’den alıp kullanmadığınız haklar ödediğiniz tutar üzerinden iade edilir. App Store veya Google Play’den yapılan satın alımlarda iade mağaza üzerinden istenir.',
       ],
       [
         'Faturamı nereden indirebilirim?',
-        'Haklarım ve ödemeler sayfasındaki ödeme geçmişinden. E-arşiv faturan ayrıca e-postana gönderilir.',
+        'Haklarım ve ödemeler sayfasındaki ödeme geçmişinden. E-arşiv faturanız ayrıca e-posta adresinize gönderilir.',
       ],
     ],
   },
@@ -84,11 +84,11 @@ export const HELP_TOPICS = [
     sorular: [
       [
         'Galeri hesabı nasıl açılır?',
-        'Giriş ekranındaki “Kurumsal hesap başvurusu” ile başvur. Yetki belgen ve vergi bilgilerin doğrulandıktan sonra hesabın açılır ve 30 günlük deneme başlar.',
+        'Giriş ekranındaki “Kurumsal hesap başvurusu” ile başvurabilirsiniz. Yetki belgeniz ve vergi bilgileriniz doğrulandıktan sonra hesabınız açılır ve 30 günlük deneme başlar.',
       ],
       [
         'Portföyümü toplu yükleyebilir miyim?',
-        'Evet. Galeri panelinden Excel veya CSV dosyasıyla, Kurumsal pakette ayrıca API ile yükleyebilirsin. Her araç EİDS doğrulamasından sonra yayına girer.',
+        'Evet. Galeri panelinden Excel veya CSV dosyasıyla, Kurumsal pakette ayrıca API ile yükleyebilirsiniz. Her araç EİDS doğrulamasından sonra yayına girer.',
       ],
     ],
   },
@@ -100,11 +100,11 @@ export const HELP_TOPICS = [
     sorular: [
       [
         'Satıcı kapora istiyor, göndermeli miyim?',
-        'Hayır. Aracı görmeden hiçbir ödeme yapma. Kapora isteyen mesajlarda sana bir uyarı bandı gösteririz; mesajı “Şikayet et” ile bildirebilirsin.',
+        'Hayır. Aracı görmeden hiçbir ödeme yapmamanızı öneririz. Kapora isteyen mesajlarda size bir uyarı bandı gösteririz; mesajı “Şikayet et” ile bildirebilirsiniz.',
       ],
       [
         'Bana gelen ödeme linki güvenli mi?',
-        'Rengarenksite mesajla ödeme linki göndermez. Mesajdaki linklere tıklama, kart bilgisi girme.',
+        'Rengarenksite mesajla ödeme linki göndermez. Mesajdaki linklere tıklamamanızı ve kart bilgisi girmemenizi öneririz.',
       ],
     ],
   },
@@ -116,11 +116,11 @@ export const HELP_TOPICS = [
     sorular: [
       [
         'Telefon numaramı nasıl değiştiririm?',
-        'Ayarlar > Profil bölümünde “Numarayı değiştir”i seç ve yeni numarana WhatsApp’tan gelen kodu gir.',
+        'Ayarlar > Profil bölümündeki “Numarayı değiştir” seçeneğiyle yeni numaranıza WhatsApp’tan gelen kodu girmeniz yeterli.',
       ],
       [
         'Verilerimin kopyasını alabilir miyim?',
-        'Evet. Ayarlar > Gizlilik ve güvenlik bölümünden talep et; en geç 30 gün içinde e-postana gönderilir.',
+        'Evet. Ayarlar > Gizlilik ve güvenlik bölümünden talep edebilirsiniz; en geç 30 gün içinde e-posta adresinize gönderilir.',
       ],
     ],
   },
@@ -151,22 +151,22 @@ export const SUPPORT_MACROS = [
   {
     ad: 'Günlük hak yenilenmesi',
     metin:
-      'Bireysel üyelerde günlük 5 ücretsiz ilk mesaj hakkı her gece 00.00’da yenilenir. Satın aldığın ek haklar süresizdir; günlük hak bitince kendiliğinden kullanılır. Haklarım sayfasından ikisini birlikte görebilirsin.',
+      'Bireysel üyelerde günlük 5 ücretsiz ilk mesaj hakkı her gece 00.00’da yenilenir. Satın aldığınız ek haklar süresizdir; günlük hak bitince kendiliğinden kullanılır. Haklarım sayfasından ikisini birlikte görebilirsiniz.',
   },
   {
     ad: 'İade süreci',
     metin:
-      'İade isteğini inceleyip uygun tutarı hesaplıyoruz; iadeyi şirket yöneticimiz onayladıktan sonra kartına yapılır ve bankana göre birkaç gün içinde hesabına geçer. App Store veya Google Play’den yapılan satın alımlarda iade mağaza üzerinden istenir.',
+      'İade isteğinizi inceleyip uygun tutarı hesaplıyoruz; iade, şirket yöneticimiz onayladıktan sonra kartınıza yapılır ve bankanıza bağlı olarak birkaç gün içinde hesabınıza geçer. App Store veya Google Play’den yapılan satın alımlarda iade mağaza üzerinden istenir.',
   },
   {
     ad: 'Kapora uyarısı',
     metin:
-      'Aracı görmeden hiçbir ödeme yapma ve mesajla gelen ödeme bağlantılarına tıklama. Satışı noterde yap; ödemeyi satış anında güvenli ödeme sistemiyle tamamla. Şüpheli mesajı sohbetteki “Şikayet et” ile bildirebilirsin.',
+      'Aracı görmeden hiçbir ödeme yapmamanızı ve mesajla gelen ödeme bağlantılarına tıklamamanızı öneririz. Satışı noterde yapmanızı, ödemeyi satış anında güvenli ödeme sistemiyle tamamlamanızı rica ederiz. Şüpheli mesajı sohbetteki “Şikayet et” ile bildirebilirsiniz.',
   },
   {
     ad: 'Galeri başvuru belgeleri',
     metin:
-      'Galeri başvurusu için yetki belgesi, vergi levhası ve MERSİS numarası gerekir. Belgeleri başvuru sayfasından yükleyebilirsin; kontrol genellikle bir iş günü sürer.',
+      'Galeri başvurusu için yetki belgesi, vergi levhası ve MERSİS numarası gerekir. Belgeleri başvuru sayfasından yükleyebilirsiniz; kontrol genellikle bir iş günü sürer.',
   },
 ] as const;
 

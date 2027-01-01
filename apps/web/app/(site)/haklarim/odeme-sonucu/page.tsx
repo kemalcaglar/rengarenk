@@ -24,7 +24,7 @@ export default function OdemeSonucu() {
   }, []);
   return (
     <p className={cx(stil.metin1, hata ? stil.metin2 : stil.metin3)}>
-      {hata ? 'Ödeme tamamlanamadı. Sepete dönüp yeniden deneyebilirsin.' : 'Ödemen işleniyor…'}
+      {hata ? 'Ödeme tamamlanamadı. Sepete dönüp yeniden deneyebilirsiniz.' : 'Ödemeniz işleniyor…'}
     </p>
   );
 }

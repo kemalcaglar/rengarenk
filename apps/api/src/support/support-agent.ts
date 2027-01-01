@@ -107,7 +107,7 @@ export class SupportAgent {
       if (s?.until) {
         return {
           tur: 'yanit',
-          taslak: `Merhaba, hesabında ${tarihSaat(s.until)} saatine kadar süren bir kısıtlama var; bu süre içinde ilk mesaj ve mesaj gönderemezsin. Süre dolunca kısıtlama kendiliğinden kalkar. Karara katılmıyorsan bildirimdeki “Kararı gör, itiraz et” bağlantısından 7 gün içinde itiraz edebilirsin; itirazını kararı veren dışında bir moderatör inceler.`,
+          taslak: `Merhaba, hesabınızda ${tarihSaat(s.until)} saatine kadar süren bir kısıtlama var; bu süre içinde ilk mesaj ve mesaj gönderemezsiniz. Süre dolunca kısıtlama kendiliğinden kalkar. Karara katılmıyorsanız bildirimdeki “Kararı gör, itiraz et” bağlantısından 7 gün içinde itiraz edebilirsiniz; itirazınızı kararı veren dışında bir moderatör inceler.`,
           guven: 93,
           not: 'Hesap durumu: etkin askı kişinin kaydından yanıtlandı',
           gerekce: 'Hesap durumu sorusu; askının bitişi ve itiraz yolu kayıttan',
@@ -117,7 +117,7 @@ export class SupportAgent {
         return {
           tur: 'yanit',
           taslak:
-            'Merhaba, hesabında şu an süren bir kısıtlama görünmüyor. Hâlâ mesaj gönderemiyorsan hangi ekranda ve hangi uyarıyı gördüğünü yazar mısın? Ekip inceleyip sana dönecek.',
+            'Merhaba, hesabınızda şu an süren bir kısıtlama görünmüyor. Hâlâ mesaj gönderemiyorsanız hangi ekranda ve hangi uyarıyı gördüğünüzü yazabilir misiniz? Ekibimiz inceleyip size dönüş yapacak.',
           guven: 78,
           not: 'Hesap durumu: kayıtta kısıtlama yok, ekranın ayrıntısı gerekiyor',
           gerekce: 'Hesap durumu sorusu',
@@ -144,7 +144,7 @@ export class SupportAgent {
         const satinAldi = SATIN.test(k) && ek === 0;
         return {
           tur: 'yanit',
-          taslak: `Merhaba, kayıtlarına baktım: bugün ${gunluk} ücretsiz ilk mesaj hakkını kullandın; günlük ücretsiz hak her gece 00.00’da yenilenir. Satın aldığın ve süresi olmayan ${ek} ek ilk mesaj hakkın duruyor; günlük hak bitince kendiliğinden kullanılır. Ayrıca ${talep} talep hakkın var. Haklarım sayfasından hepsini birlikte görebilirsin.`,
+          taslak: `Merhaba, kayıtlarınızı inceledik: bugün ${gunluk} ücretsiz ilk mesaj hakkınızı kullandınız; günlük ücretsiz hak her gece 00.00’da yenilenir. Satın aldığınız ve süresi olmayan ${ek} ek ilk mesaj hakkınız duruyor; günlük hak bitince kendiliğinden kullanılır. Ayrıca ${talep} talep hakkınız var. Haklarım sayfasından hepsini birlikte görebilirsiniz.`,
           guven: satinAldi ? 80 : 93,
           not: satinAldi
             ? 'Hak bakiyesi: satın aldığını söylüyor ama ek hak görünmüyor; ödeme kaydına bakılmalı'
@@ -186,10 +186,10 @@ export class SupportAgent {
     });
     const r = await this.ai.run({
       task: 'destek',
-      promptVersion: 'destek-sohbet-v1',
+      promptVersion: 'destek-sohbet-v2',
       size: 'kucuk',
       system:
-        'Rengarenksite destek asistanı olarak kısa ve net yanıt ver. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
+        'Rengarenksite destek asistanı olarak kısa ve net yanıt ver. Kullanıcıya her zaman "siz" diye hitap et; kibar ve resmî yaz, samimi ya da argo ifade kullanma. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
       prompt: metin.slice(0, 2000),
       taslak: s.taslak,
       names: [u?.firstName, u?.lastName],
@@ -240,10 +240,10 @@ export class SupportAgent {
       : null;
     const r = await this.ai.run({
       task: 'destek',
-      promptVersion: 'destek-yanit-v1',
+      promptVersion: 'destek-yanit-v2',
       size: 'kucuk',
       system:
-        'Rengarenksite destek ekibi adına kısa, sıcak ve net bir yanıt yaz. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
+        'Rengarenksite destek ekibi adına kısa, kibar ve net bir yanıt yaz. Kullanıcıya her zaman "siz" diye hitap et; resmî yaz, samimi ya da argo ifade kullanma. Taslaktaki sayıları ve gerçekleri değiştirme, yeni bilgi ekleme, iade ya da hukuki taahhütte bulunma. Türkçe, en çok dört cümle.',
       prompt: metin.slice(0, 2000),
       taslak: s.taslak,
       names: [u?.firstName, u?.lastName],

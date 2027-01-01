@@ -23,8 +23,8 @@ export default async function SahteEdevlet() {
       <main className={`rr-sayfa ${stil.kutu}`}>
         <h1 className={stil.baslik}>Sahte e-Devlet</h1>
         <p className={stil.metin}>
-          Bu ekran yalnızca deneme ortamındadır; gerçek sistemde burada e-Devlet giriş ekranı açılır. Seçimine
-          göre Ticaret Bakanlığı'nın dönüşü taklit edilir.
+          Bu ekran yalnızca deneme ortamındadır; gerçek sistemde burada e-Devlet giriş ekranı açılır.
+          Seçiminize göre Ticaret Bakanlığı'nın dönüşü taklit edilir.
         </p>
         <a href={git(kod, 'Doğrulama başarılı')} className={stil.tamam}>
           Giriş yap (doğrulama başarılı)

@@ -129,7 +129,7 @@ export class PrivacyService {
     if (r?.userId !== userId) throw new NotFoundException('Dosya bulunamadı');
     if (r.status !== 'hazir' || !r.storageKey) throw new ConflictException('Dosya henüz hazır değil');
     if (r.expiresAt && r.expiresAt < new Date())
-      throw new GoneException('Bağlantının süresi doldu; yeniden iste');
+      throw new GoneException('Bağlantının süresi doldu; yeni bir bağlantı isteyebilirsiniz');
     const f = await this.storage.get(r.storageKey);
     await this.db.$transaction(async (tx) => {
       await tx.dataExport.update({ where: { id }, data: { downloadedAt: new Date() } });

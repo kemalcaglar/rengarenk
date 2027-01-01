@@ -46,7 +46,7 @@ export function Iletisim({
     kaydet(yeni, mesaj);
   };
   const satirlar: { ad: string; not: string; acik?: boolean; tikla?: () => void }[] = [
-    { ad: 'Rengarenksite mesajları', not: 'Satıcılar sana her zaman uygulama içinden yazabilir' },
+    { ad: 'Rengarenksite mesajları', not: 'Satıcılar size her zaman uygulama içinden yazabilir' },
     {
       ad: 'Telefon numaramı göster',
       not: 'Talep sayfasının sağındaki iletişim kutusunda görünür',
@@ -54,12 +54,12 @@ export function Iletisim({
       tikla: () =>
         degis(
           { phoneVisible: !v.phoneVisible },
-          v.phoneVisible ? 'Numaran yeni taleplerde gizli.' : 'Numaran yeni taleplerde görünecek.',
+          v.phoneVisible ? 'Numaranız yeni taleplerde gizli.' : 'Numaranız yeni taleplerde görünecek.',
         ),
     },
     {
       ad: 'WhatsApp ile yazılabilsin',
-      not: 'Telefon numaran açıkken WhatsApp düğmesi de görünür',
+      not: 'Telefon numaranız açıkken WhatsApp düğmesi de görünür',
       acik: v.whatsappVisible,
       tikla: () =>
         degis(
@@ -75,7 +75,9 @@ export function Iletisim({
       <h2 id="il" className={stil.baslik1}>
         İletişim tercihleri
       </h2>
-      <p className={stil.metin4}>Yeni talepler bu ayarlarla açılır. Her talepte ayrıca değiştirebilirsin.</p>
+      <p className={stil.metin4}>
+        Yeni talepler bu ayarlarla açılır. Her talepte ayrıca değiştirebilirsiniz.
+      </p>
       {satirlar.map((s) => (
         <div key={s.ad} className={stil.kutu2}>
           <span>
@@ -92,14 +94,17 @@ export function Iletisim({
       <div className={stil.kutu3}>
         <span className={stil.metin8}>
           <span className={stil.metin5}>Aranabileceğim saatler</span>
-          <span className={stil.metin6}>Bu saatlerin dışında numaran talep sayfasında gizlenir</span>
+          <span className={stil.metin6}>Bu saatlerin dışında numaranız talep sayfasında gizlenir</span>
         </span>
         <select
           aria-label="Başlangıç saati"
           value={v.callFrom}
           onChange={(e) => {
             const bas = Number(e.target.value);
-            degis({ callFrom: bas, callTo: Math.max(v.callTo, bas + 1) }, 'Aranabilir saatlerin kaydedildi.');
+            degis(
+              { callFrom: bas, callTo: Math.max(v.callTo, bas + 1) },
+              'Aranabilir saatleriniz kaydedildi.',
+            );
           }}
           className={stil.girdi1}
         >
@@ -117,7 +122,7 @@ export function Iletisim({
             const bit = Number(e.target.value);
             degis(
               { callTo: bit, callFrom: Math.min(v.callFrom, bit - 1) },
-              'Aranabilir saatlerin kaydedildi.',
+              'Aranabilir saatleriniz kaydedildi.',
             );
           }}
           className={stil.girdi1}
@@ -152,12 +157,12 @@ export function GorunenAd({
 }) {
   const ornek = (m: 'tam' | 'kisa') => demandOwnerName(ad || 'Ayşe', soyad || 'Yılmaz', m);
   const secenek: ['tam' | 'kisa', string][] = [
-    ['tam', 'Adın ve soyadın tam görünür'],
-    ['kisa', 'Soyadının yalnızca baş harfi görünür'],
+    ['tam', 'Adınız ve soyadınız tam görünür'],
+    ['kisa', 'Soyadınızın yalnızca baş harfi görünür'],
   ];
   return (
     <>
-      <span className={stil.metin10}>Talep sayfalarında adın nasıl görünsün?</span>
+      <span className={stil.metin10}>Talep sayfalarında adınız nasıl görünsün?</span>
       <div role="radiogroup" aria-label="Görünen ad" className={stil.kutu4}>
         {secenek.map(([m, not]) => {
           const on = secili === m;
@@ -262,8 +267,8 @@ export function NumaraDegistir({ bitti }: { bitti: (mesaj: string) => void }) {
               setKod('');
               bitti(
                 r.kapananOturum
-                  ? `Numaran değişti. Diğer ${r.kapananOturum} cihazdaki oturumun kapandı.`
-                  : 'Numaran değişti.',
+                  ? `Numaranız değişti. Diğer ${r.kapananOturum} cihazdaki oturumunuz kapandı.`
+                  : 'Numaranız değişti.',
               );
             });
           }}
@@ -287,7 +292,7 @@ export function NumaraDegistir({ bitti }: { bitti: (mesaj: string) => void }) {
             Doğrula
           </button>
           <span className={stil.metin12}>
-            Yeni numarana kod gönderdik.{devKod ? ` Geliştirme kodu: ${devKod}` : ''}
+            Yeni numaranıza kod gönderdik.{devKod ? ` Geliştirme kodu: ${devKod}` : ''}
           </span>
         </form>
       )}

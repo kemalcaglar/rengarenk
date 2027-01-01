@@ -55,7 +55,7 @@ export function Sikayet({ hedef, id, kapat }: { hedef: ReportTarget; id: string;
               {BASLIK[hedef]}
             </h2>
             <p className={stil.metin1}>
-              Şikayetini moderatörlerimiz inceler. Şikayet ettiğin kişi kimin şikayet ettiğini görmez.
+              Şikâyetinizi moderatörlerimiz inceler. Şikâyet ettiğiniz kişi kimin şikâyet ettiğini görmez.
             </p>
             <div role="radiogroup" aria-label="Neden" className={stil.kutu3}>
               {nedenler.map((k) => {
@@ -90,7 +90,7 @@ export function Sikayet({ hedef, id, kapat }: { hedef: ReportTarget; id: string;
                 onChange={(e) => setAciklama(e.target.value)}
                 maxLength={500}
                 rows={3}
-                placeholder="Ne oldu? Kısaca yaz."
+                placeholder="Ne oldu? Kısaca yazabilirsiniz."
                 className={stil.girdi1}
               />
             </label>
@@ -116,10 +116,10 @@ export function Sikayet({ hedef, id, kapat }: { hedef: ReportTarget; id: string;
         ) : (
           <>
             <h2 id="sikayet-baslik" className={stil.baslik1}>
-              Şikayetin alındı
+              Şikâyetiniz alındı
             </h2>
             <p className={stil.metin6}>
-              S-{no} numarasıyla inceleniyor. Sonuçlanınca sana bildirim göndereceğiz.
+              S-{no} numarasıyla inceleniyor. Sonuçlanınca size bildirim göndereceğiz.
             </p>
             <button type="button" onClick={kapat} className={stil.dugme8}>
               Tamam

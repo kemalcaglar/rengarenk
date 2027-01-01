@@ -38,11 +38,11 @@ export function Guven({ v, hesap }: { v: GuvenVerisi; hesap: string }) {
   return (
     <section className={stil.kutu1} aria-labelledby="guven">
       <h2 id="guven" className={stil.baslik1}>
-        Yıldızların ve rozetlerin
+        Yıldızlarınız ve rozetleriniz
       </h2>
       <p className={stil.metin1}>
-        Rozetler alıcı yıldızları, yanıt süren ve şikâyet oranınla her gece güncellenir. Alıcılar tek tek puan
-        görmez; yıldızı kimin verdiği sana da gösterilmez.
+        Rozetler alıcı yıldızları, yanıt süreniz ve şikâyet oranınızla her gece güncellenir. Alıcılar tek tek
+        puan görmez; yıldızı kimin verdiği size de gösterilmez.
       </p>
       <div className={stil.kutu2}>
         <div className={stil.kutu3}>
@@ -80,7 +80,7 @@ export function Guven({ v, hesap }: { v: GuvenVerisi; hesap: string }) {
                 {r.ad}
               </span>
               <span className={cx(stil.metin9, r.var ? stil.metin10 : stil.metin11)}>
-                {r.var ? 'Rozetin var' : `Kalan: ${r.eksik.join(', ')}`}
+                {r.var ? 'Rozetiniz var' : `Kalan: ${r.eksik.join(', ')}`}
               </span>
             </div>
           ))}
@@ -106,7 +106,7 @@ interface DusukYildiz {
 
 const tarih = (s: string) => new Date(s).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 const DURUM: Record<string, [string, string, string]> = {
-  acik: ['İtirazın moderasyonda', '#FFF6DF', '#7A5300'],
+  acik: ['İtirazınız moderasyonda', '#FFF6DF', '#7A5300'],
   kabul: ['İtiraz kabul edildi · yıldız hesaba katılmıyor', '#E7FAF0', '#11683F'],
   red: ['İtiraz reddedildi · yıldız geçerli', '#F3F5FA', '#3A4052'],
 };
@@ -133,7 +133,7 @@ function BirYildiz({ hesap }: { hesap: string }) {
   async function gonder(id: string) {
     setHata('');
     if (metin.trim().length < 10) {
-      setHata('İtirazını en az 10 karakterle anlat.');
+      setHata('Lütfen itirazınızı en az 10 karakterle açıklayın.');
       return;
     }
     setMesgul(true);
@@ -157,8 +157,8 @@ function BirYildiz({ hesap }: { hesap: string }) {
     <div id="bir-yildiz" className={stil.kutu9}>
       <h3 className={stil.baslik2}>1 yıldızlı değerlendirmeler</h3>
       <p className={stil.metin12}>
-        Haksız bulduğun 1 yıldıza {d.gun} gün içinde bir kez itiraz edebilirsin. Moderasyon sohbeti inceler;
-        kabul edilirse yıldız ortalamana katılmaz.
+        Haksız bulduğunuz 1 yıldıza {d.gun} gün içinde bir kez itiraz edebilirsiniz. Moderasyon sohbeti
+        inceler; kabul edilirse yıldız ortalamanıza katılmaz.
         {d.yetkili ? '' : ' İtirazı galerinin sahibi ya da yöneticisi yapar.'}
       </p>
       <div className={stil.kutu10}>

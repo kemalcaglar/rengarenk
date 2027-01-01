@@ -275,12 +275,13 @@ export class HelpService implements OnModuleInit {
     if (this.ai) {
       const r = await this.ai.run({
         task: 'destek',
-        promptVersion: 'yardim-makale-v1',
+        promptVersion: 'yardim-makale-v2',
         size: 'buyuk',
         system:
           'Rengarenksite tersine ilan pazaryerinin yardım merkezi için Türkçe, sade bir soru ve yanıt yaz. İlk satır soru, ' +
           'boş satırdan sonra en çok 120 kelimelik yanıt. Platform araç satışına aracılık etmez; ödeme, iade ve hukuki ' +
-          'konularda kesin söz verme, gerekirse destek ekibine yönlendir.',
+          'konularda kesin söz verme, gerekirse destek ekibine yönlendir. Okura her zaman "siz" diye hitap et; kibar ve resmî yaz, ' +
+          'emir kipi yerine bilgi ve olanak ver (ör. "Ayarlar bölümünden değiştirebilirsiniz").',
         prompt: `Konu: ${o.konuAd}\nSon 30 günde gelen destek taleplerinin konu satırları:\n${ornekler.join('\n')}`,
         taslak: `${kural.soru}\n\n${kural.cevap}`,
         maxOutputTokens: 600,

@@ -124,15 +124,15 @@ export class MessagesService {
     const g = m?.account.gallery;
     if (!m || !g) {
       if (m?.account.kind === 'INDIVIDUAL') return { userId, accountId: hesap, galeri: null };
-      throw new ForbiddenException('Bu hesap adına yazamazsın');
+      throw new ForbiddenException('Bu hesap adına yazamazsınız');
     }
     if (m.account.status !== 'ACTIVE') throw new ForbiddenException('Galeri hesabı askıda');
     const { plan, ozellik, saltOkunur } = galleryAccess(g, new Date(), await this.pricing.plans());
     if (saltOkunur) {
       throw new ForbiddenException(
         plan === 'deneme'
-          ? 'Deneme süren bitti; paket seçene kadar mesaj gönderemezsin'
-          : 'Paketin sona erdi; paket seçene kadar mesaj gönderemezsin',
+          ? 'Deneme süreniz bitti; paket seçene kadar mesaj gönderemezsiniz'
+          : 'Paketiniz sona erdi; paket seçene kadar mesaj gönderemezsiniz',
       );
     }
     return {
@@ -179,7 +179,7 @@ export class MessagesService {
     });
     if (bugunku >= sinir) {
       throw new ForbiddenException(
-        `Bugünkü kişisel ilk mesaj sınırın (${sinir}) doldu; sınırı galeri sahibi değiştirebilir`,
+        `Bugünkü kişisel ilk mesaj sınırınız (${sinir}) doldu; sınırı galeri sahibi değiştirebilir`,
       );
     }
   }
@@ -254,13 +254,13 @@ export class MessagesService {
     if (d.status !== 'PUBLISHED') throw new ConflictException('Talep yayında değil; satıcılar yazamaz');
     const s = await this.satici(userId, b.hesap);
     if (d.userId === userId || d.accountId === s.accountId) {
-      throw new ForbiddenException('Kendi talebine mesaj atamazsın');
+      throw new ForbiddenException('Kendi talebinize mesaj gönderemezsiniz');
     }
     if (s.galeri) {
       const uye = await this.db.accountMember.findUnique({
         where: { accountId_userId: { accountId: s.accountId, userId: d.userId } },
       });
-      if (uye) throw new ForbiddenException('Kendi galerinin çalışanının talebine yazamazsın');
+      if (uye) throw new ForbiddenException('Kendi galerinizin çalışanının talebine yazamazsınız');
     }
     if (
       await this.db.userBlock.findUnique({
@@ -391,7 +391,7 @@ export class MessagesService {
       ).some(([k, alan]) => h[alan] === true && !kabul.includes(k));
       if (islem) {
         throw new UnprocessableEntityException(
-          'Bu araçta alıcının kabul etmediği bir işlem var; bu araçla yazamazsın',
+          'Bu araçta alıcının kabul etmediği bir işlem var; bu araçla yazamazsınız',
         );
       }
     }
@@ -413,9 +413,10 @@ export class MessagesService {
       select: { damage: true, verify: true, status: true },
     });
     if (!v) throw new NotFoundException('Garaj aracı bulunamadı');
-    if (v.status !== 'AKTIF') throw new ConflictException('Bu araç etkin değil; garajında etkin yap');
+    if (v.status !== 'AKTIF')
+      throw new ConflictException('Bu araç etkin değil; garajınızda etkinleştirebilirsiniz');
     if (v.verify !== 'DOGRULANDI')
-      throw new UnprocessableEntityException('İletmek için aracı önce e-Devlet ile doğrula');
+      throw new UnprocessableEntityException('Aracı iletmek için önce e-Devlet ile doğrulamanız gerekiyor');
     if (def?.fields.some((f) => f.key === 'islemKabul')) {
       const kabul = (alanlar.islemKabul as string[] | undefined) ?? [];
       const h = v.damage as Record<string, unknown>;
@@ -429,7 +430,7 @@ export class MessagesService {
       ).some(([k, alan]) => h[alan] === true && !kabul.includes(k));
       if (islem) {
         throw new UnprocessableEntityException(
-          'Bu araçta alıcının kabul etmediği bir işlem var; bu araçla yazamazsın',
+          'Bu araçta alıcının kabul etmediği bir işlem var; bu araçla yazamazsınız',
         );
       }
     }
@@ -494,7 +495,7 @@ export class MessagesService {
     const uye = await this.db.accountMember.findUnique({
       where: { accountId_userId: { accountId: v.accountId, userId } },
     });
-    if (uye) throw new ForbiddenException('Kendi galerinin aracına yazamazsın');
+    if (uye) throw new ForbiddenException('Kendi galerinizin aracına yazamazsınız');
     const var_ = await this.db.conversation.findFirst({
       where: { origin: 'arac', vehicleId: v.id, buyerUserId: userId },
       select: { id: true },
@@ -516,7 +517,7 @@ export class MessagesService {
         });
         if (bugunku >= VEHICLE_MESSAGE_DAILY) {
           throw new HttpException(
-            `Bugün en çok ${VEHICLE_MESSAGE_DAILY} farklı araç için yazabilirsin`,
+            `Bugün en çok ${VEHICLE_MESSAGE_DAILY} farklı araç için yazabilirsiniz`,
             HttpStatus.TOO_MANY_REQUESTS,
           );
         }
@@ -545,7 +546,7 @@ export class MessagesService {
         await this.outbox.add(tx, 'mesaj.geldi', { conversationId: id, origin: 'arac' });
       });
     } catch (e) {
-      throw tekrar(e, 'Bu araç için zaten bir sohbetin var');
+      throw tekrar(e, 'Bu araç için zaten bir sohbetiniz var');
     }
     await this.bildir(id);
     return { id };
@@ -941,7 +942,7 @@ export class MessagesService {
       taraf === 'satici'
         ? c.demand
           ? 'Talep sahibi'
-          : 'Portföy aracın için yazdı'
+          : 'Portföy aracınız için yazdı'
         : g
           ? [
               'Galeri',

@@ -209,8 +209,8 @@ export default function Taleplerim() {
       >
         {durum === 'misafir' ? (
           <BosDurum
-            baslik="Taleplerini görmek için giriş yap"
-            metin="Aradığın aracı yaz; uygun aracı olan galeriler ve satıcılar sana yazsın. İlk talebin ücretsiz."
+            baslik="Taleplerinizi görmek için giriş yapın"
+            metin="Aradığınız aracı yazın; uygun aracı olan galeriler ve satıcılar size yazsın. İlk talebiniz ücretsiz."
           />
         ) : null}
         {suresiDolan && sekme === 'yayinda' ? (
@@ -238,10 +238,10 @@ export default function Taleplerim() {
           <BosDurum
             baslik={
               sekme === 'yayinda'
-                ? 'Yayında talebin yok'
-                : `${SEKMELER.find((s) => s[0] === sekme)?.[1]} talebin yok`
+                ? 'Yayında talebiniz yok'
+                : `${SEKMELER.find((s) => s[0] === sekme)?.[1]} talebiniz yok`
             }
-            metin="Aradığın aracı yaz; uygun aracı olan galeriler ve satıcılar sana yazsın. İlk talebin ücretsiz."
+            metin="Aradığınız aracı yazın; uygun aracı olan galeriler ve satıcılar size yazsın. İlk talebiniz ücretsiz."
           />
         ) : null}
         {gorunen.map((t, i) => (
@@ -361,14 +361,14 @@ export default function Taleplerim() {
                     }}
                   >
                     {t.duzeltme.alanlar.length
-                      ? `Düzeltme gerekiyor: talebinde ${
+                      ? `Düzeltme gerekiyor: talebinizde ${
                           t.duzeltme.alanlar.length > 1
                             ? `${t.duzeltme.alanlar.slice(0, -1).join(', ')} ve ${t.duzeltme.alanlar.at(-1)}`
                             : t.duzeltme.alanlar[0]
-                        } var. Talebin yayında, bu bilgiler başkalarına gizli. `
+                        } var. Talebiniz yayında, bu bilgiler başkalarına gizli. `
                       : ''}
                     {t.duzeltme.not ? `Destek ekibinin notu: ${t.duzeltme.not} ` : ''}
-                    Düzenle ile kaldırabilirsin.
+                    Düzenle ile kaldırabilirsiniz.
                   </T>
                 ) : null}
               </View>
@@ -543,9 +543,7 @@ export default function Taleplerim() {
                     alignItems: 'center',
                   }}
                 >
-                  <T style={{ color: colors.onBlue, fontSize: 13, fontWeight: '500' }}>
-                    Kaldığın yerden devam et
-                  </T>
+                  <T style={{ color: colors.onBlue, fontSize: 13, fontWeight: '500' }}>Taslağa devam et</T>
                 </Pressable>
               ) : null}
               {t.status === 'COMPLETED' || t.status === 'CLOSED' ? (
@@ -597,7 +595,7 @@ export default function Taleplerim() {
                     .map(
                       (k) =>
                         [
-                          `${PROMOTION_NAMES[k]} · hakkını kullan (${islemler.oneCikarmaHakki[k]})`,
+                          `${PROMOTION_NAMES[k]} · hakkı kullan (${islemler.oneCikarmaHakki[k]})`,
                           `promote:${k}`,
                           null,
                         ] as const,
@@ -667,10 +665,10 @@ export default function Taleplerim() {
             style={{ backgroundColor: colors.surface, borderRadius: kartOran(20), padding: 20 }}
           >
             <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700', marginBottom: 6 }}>
-              Tebrikler! Aracı nereden buldun?
+              Tebrikler! Aracı nereden buldunuz?
             </T>
             <T style={{ fontSize: 12.5, color: colors.muted, marginBottom: 14 }}>
-              {bulundu?.baslik} talebi kapanacak ve satıcılar artık mesaj gönderemeyecek. Mevcut sohbetlerin
+              {bulundu?.baslik} talebi kapanacak ve satıcılar artık mesaj gönderemeyecek. Mevcut sohbetleriniz
               açık kalır.
             </T>
             {FOUND_VIA.map((o) => {

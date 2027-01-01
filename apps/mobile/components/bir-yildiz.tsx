@@ -21,7 +21,7 @@ const tarih = (iso: string) =>
     new Date(iso),
   );
 const DURUM: Record<string, [string, string, string]> = {
-  acik: ['İtirazın moderasyonda', '#FFF6DF', '#7A5300'],
+  acik: ['İtirazınız moderasyonda', '#FFF6DF', '#7A5300'],
   kabul: ['Kabul edildi · yıldız sayılmıyor', '#E7FAF0', '#11683F'],
   red: ['Reddedildi · yıldız geçerli', '#F3F5FA', '#3A4052'],
 };
@@ -49,7 +49,7 @@ export function BirYildiz({ hesap }: { hesap: string }) {
   async function gonder(id: string) {
     setHata('');
     if (metin.trim().length < 10) {
-      setHata('İtirazını en az 10 karakterle anlat.');
+      setHata('İtirazınızı en az 10 karakterle açıklayın.');
       return;
     }
     setMesgul(true);
@@ -73,8 +73,8 @@ export function BirYildiz({ hesap }: { hesap: string }) {
     <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: '#EEF0F5', paddingTop: 12 }}>
       <T style={{ fontSize: 13, fontWeight: '500' }}>1 yıldızlı değerlendirmeler</T>
       <T style={{ marginTop: 4, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
-        Haksız bulduğun 1 yıldıza {d.gun} gün içinde bir kez itiraz edebilirsin. Kabul edilirse yıldız
-        ortalamana katılmaz.{d.yetkili ? '' : ' İtirazı galerinin sahibi ya da yöneticisi yapar.'}
+        Haksız bulduğunuz 1 yıldıza {d.gun} gün içinde bir kez itiraz edebilirsiniz. Kabul edilirse yıldız
+        ortalamanıza katılmaz.{d.yetkili ? '' : ' İtirazı galerinin sahibi ya da yöneticisi yapar.'}
       </T>
       {d.yildizlar.map((y) => {
         const durum = y.itiraz ? DURUM[y.itiraz.durum] : null;

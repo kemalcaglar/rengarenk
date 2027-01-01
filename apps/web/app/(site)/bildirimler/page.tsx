@@ -118,7 +118,7 @@ export default function Bildirimler() {
             </button>
           ))}
         </div>
-        {liste && !liste.length ? <p className={stil.metin1}>Henüz bildirimin yok.</p> : null}
+        {liste && !liste.length ? <p className={stil.metin1}>Henüz bildiriminiz yok.</p> : null}
         {gruplar.map(([ad, kosul]) => {
           const ogeler = (liste ?? []).filter((b) => kosul(new Date(b.zaman).getTime()));
           if (!ogeler.length) return null;
@@ -144,7 +144,9 @@ export default function Bildirimler() {
                         <span className={stil.metin8}>{once(b.zaman)}</span>
                       </span>
                       <span className={stil.metin9}>{b.metin}</span>
-                      {b.ticari ? <span className={stil.metin10}>Kampanya · onay verdiğin için</span> : null}
+                      {b.ticari ? (
+                        <span className={stil.metin10}>Kampanya · onay verdiğiniz için</span>
+                      ) : null}
                     </span>
                   </button>
                 ))}

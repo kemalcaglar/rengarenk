@@ -81,7 +81,7 @@ export const subscriptionCheckoutSchema = z
   .object({
     plan: z.enum(PAID_PLANS),
     donem: z.enum(SUB_PERIOD_KEYS),
-    eposta: z.email('Fatura için geçerli bir e-posta yaz').max(100),
+    eposta: z.email('Fatura için geçerli bir e-posta yazın').max(100),
     onay: onaylar,
     /** Kupon: yalnızca yeni abonelikte ilk ödemeye */
     kupon: couponCodeSchema.optional(),
@@ -96,7 +96,7 @@ export const subscriptionScheduleSchema = z
 
 /** Bekleyen yenilemeyi şimdi öde (ödeme alınamadıysa): yeni kart kaydedilir */
 export const subscriptionPaySchema = z
-  .object({ eposta: z.email('Fatura için geçerli bir e-posta yaz').max(100), onay: onaylar })
+  .object({ eposta: z.email('Fatura için geçerli bir e-posta yazın').max(100), onay: onaylar })
   .strict();
 
 /** Dönem sonunda iptal ya da iptali geri alma */

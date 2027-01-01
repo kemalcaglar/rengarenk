@@ -103,7 +103,7 @@ export class RatingAppealService {
     const r = await this.db.rating.findUnique({ where: { id: ratingId }, include: { appeal: true } });
     if (!r || r.sellerAccountId !== accountId || r.stars !== 1)
       throw new NotFoundException('Yıldız bulunamadı');
-    if (r.appeal) throw new ConflictException('Bu yıldıza zaten itiraz ettin');
+    if (r.appeal) throw new ConflictException('Bu yıldıza zaten itiraz ettiniz');
     if (!r.counted) throw new ConflictException('Bu yıldız zaten hesaba katılmıyor');
     if (r.createdAt.getTime() + RATING_APPEAL_DAYS * DAY < Date.now())
       throw new ConflictException(`İtiraz yıldızdan sonraki ${RATING_APPEAL_DAYS} gün içinde yapılır`);
@@ -135,7 +135,7 @@ export class RatingAppealService {
       });
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')
-        throw new ConflictException('Bu yıldıza zaten itiraz ettin');
+        throw new ConflictException('Bu yıldıza zaten itiraz ettiniz');
       throw err;
     }
     return this.list(userId, accountId);

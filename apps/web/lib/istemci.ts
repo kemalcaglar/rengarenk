@@ -91,7 +91,7 @@ export async function dosyaYukle<T>(path: string, file: File): Promise<T> {
       res.status === 413
         ? 'Dosya en çok 10 MB olabilir'
         : res.status === 415
-          ? 'Yalnızca PDF ya da fotoğraf yükleyebilirsin'
+          ? 'Yalnızca PDF ya da fotoğraf yükleyebilirsiniz'
           : (msg ?? 'Dosya yüklenemedi'),
       res.status,
       b,

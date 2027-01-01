@@ -165,7 +165,7 @@ export class HomeService {
     return c.map((x) => ({
       id: x.id,
       satici: x.sellerAccount.gallery?.displayName ?? 'Bireysel satıcı',
-      talep: x.demand?.headline || x.demand?.title || 'Talebin',
+      talep: x.demand?.headline || x.demand?.title || 'Talebiniz',
       okunmadi: x.buyerReadAt === null,
       zaman: x.createdAt.toISOString(),
     }));

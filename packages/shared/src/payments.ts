@@ -56,7 +56,7 @@ export const PRODUCTS: readonly Product[] = [
     key: 'uzatma',
     grup: 'talep',
     ad: 'Talep uzatma · 30 gün',
-    not: 'Ücretsiz uzatma hakkını kullandıktan sonra',
+    not: 'Ücretsiz uzatma hakkı kullanıldıktan sonra',
     tl: 99,
     mobil: 119.99,
     hak: { kind: 'uzatma', adet: 1 },
@@ -66,7 +66,7 @@ export const PRODUCTS: readonly Product[] = [
     key: 'mesaj_10',
     grup: 'mesaj',
     ad: 'Ek ilk mesaj · 10 adet',
-    not: 'Günlük 5 ücretsiz hakkın bitince kullanılır, süresi dolmaz',
+    not: 'Günlük 5 ücretsiz hak bitince kullanılır, süresi dolmaz',
     tl: 99,
     mobil: 119.99,
     hak: { kind: 'ilk_mesaj', adet: 10 },
@@ -96,7 +96,7 @@ export const PRODUCTS: readonly Product[] = [
     key: 'ust_sira_30',
     grup: 'one_cikarma',
     ad: 'Üst sıra · 30 gün',
-    not: 'Talebin yayın süresi boyunca',
+    not: 'Talebinizin yayın süresi boyunca',
     tl: 449,
     mobil: 539.99,
     oneCikarma: { tur: 'ust_sira', gun: 30 },
@@ -106,7 +106,7 @@ export const PRODUCTS: readonly Product[] = [
     key: 'acil_7',
     grup: 'one_cikarma',
     ad: 'Acil arıyorum etiketi · 7 gün',
-    not: 'Talebinin üstünde pembe etiket',
+    not: 'Talebinizin üstünde pembe etiket',
     tl: 79,
     mobil: 94.99,
     oneCikarma: { tur: 'acil', gun: 7 },
@@ -126,7 +126,7 @@ export const PRODUCTS: readonly Product[] = [
     key: 'garaj_yeri',
     grup: 'garaj',
     ad: 'Ek garaj yeri · 12 ay',
-    not: 'Garajında aynı anda 1 araç daha (Karar 60)',
+    not: 'Garajınızda aynı anda 1 araç daha (Karar 60)',
     tl: 149,
     mobil: 179.99,
     hak: { kind: 'garaj_yeri', adet: 1 },
@@ -172,11 +172,11 @@ const vkn = z.string().regex(/^\d{10,11}$/, 'Vergi no 10, T.C. kimlik no 11 hane
 export const billingSchema = z
   .object({
     ad: z.string().trim().min(3, 'Ad soyad en az 3 karakter').max(120),
-    eposta: z.email('Geçerli bir e-posta yaz').max(100),
+    eposta: z.email('Geçerli bir e-posta yazın').max(100),
     il: z.string().trim().min(2).max(40),
     ilce: z.string().trim().min(2).max(60),
     /** Açık adres (VUK: faturada zorunlu; il ve ilçe yetmez). Eski siparişlerde yok */
-    adres: z.string().trim().min(10, 'Açık adresi mahalle, sokak ve kapı no ile yaz').max(250).optional(),
+    adres: z.string().trim().min(10, 'Açık adresi mahalle, sokak ve kapı no ile yazın').max(250).optional(),
     /** Kurumsal fatura (Karar 31): vergi numarasıyla */
     kurumsal: z
       .object({
@@ -224,7 +224,7 @@ export const orderCreateSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['kalemler', i, 'talepNo'],
-          message: 'Öne çıkarılacak talebi seç',
+          message: 'Öne çıkarılacak talebi seçin',
         });
       }
     });
@@ -260,16 +260,16 @@ export const storeIntentSchema = z
   .strict()
   .superRefine((v, ctx) => {
     if (productByKey(v.urun)?.oneCikarma && !v.talepNo) {
-      ctx.addIssue({ code: 'custom', path: ['talepNo'], message: 'Öne çıkarılacak talebi seç' });
+      ctx.addIssue({ code: 'custom', path: ['talepNo'], message: 'Öne çıkarılacak talebi seçin' });
     }
   });
 export type StoreIntent = z.infer<typeof storeIntentSchema>;
 
 /** HaklarimMobil.dc.html alt bilgisi; uygulamada web fiyatından söz edilmez */
 export const STORE_NOTES = {
-  ios: 'Ödeme Apple hesabınla alınır. İade talepleri Apple üzerinden yapılır. Satın aldığın haklar web sitesinde de geçerlidir.',
+  ios: 'Ödeme Apple hesabınızla alınır. İade talepleri Apple üzerinden yapılır. Satın aldığınız haklar web sitesinde de geçerlidir.',
   android:
-    'Ödeme Google Play hesabınla alınır. İade talepleri Google Play üzerinden yapılır. Satın aldığın haklar web sitesinde de geçerlidir.',
+    'Ödeme Google Play hesabınızla alınır. İade talepleri Google Play üzerinden yapılır. Satın aldığınız haklar web sitesinde de geçerlidir.',
 } as const;
 
 /** "1.234,50 TL" */

@@ -97,7 +97,7 @@ export default function GarajAraci() {
       <div className={stil.sayfa}>
         <div className={stil.bulunamadi}>
           <h1 className={stil.baslik}>Araç bulunamadı</h1>
-          <p className={stil.soluk}>Bu araç garajdan çıkarılmış ya da sana gösterilemiyor.</p>
+          <p className={stil.soluk}>Bu araç garajdan çıkarılmış ya da size gösterilemiyor.</p>
           <Link href="/" className={stil.ikincil}>
             Ana sayfaya dön
           </Link>
@@ -168,9 +168,9 @@ export default function GarajAraci() {
         <h1 className={stil.baslik}>{a.ad}</h1>
         <span className={stil.soluk}>
           {a.rol === 'sahip'
-            ? 'Garajındaki araç · yalnızca sen ve ilettiğin kişiler görür'
+            ? 'Garajınızdaki araç · yalnızca siz ve ilettiğiniz kişiler görür'
             : a.rol === 'alici'
-              ? 'Bireysel satıcının garajından sana iletilen araç'
+              ? 'Bireysel satıcının garajından size iletilen araç'
               : 'Talep sahibinin takasa verdiği araç'}
         </span>
       </div>
@@ -246,7 +246,8 @@ export default function GarajAraci() {
                   </div>
                 ))}
                 <p className={stil.dipNot}>
-                  Boya, değişen ve hasar bilgileri araç sahibinin beyanıdır; ekspertiz raporuyla karşılaştır.
+                  Boya, değişen ve hasar bilgileri araç sahibinin beyanıdır; ekspertiz raporuyla
+                  karşılaştırmanızı öneririz.
                 </p>
               </div>
             </div>
@@ -255,7 +256,7 @@ export default function GarajAraci() {
           {a.aciklama ? (
             <section className={stil.kutu} aria-labelledby="aciklama">
               <h2 id="aciklama" className={stil.altBaslik}>
-                {a.rol === 'sahip' ? 'Araç hakkında notun' : 'Satıcının notu'}
+                {a.rol === 'sahip' ? 'Araç hakkında notunuz' : 'Satıcının notu'}
               </h2>
               <p className={stil.aciklama}>{a.aciklama}</p>
             </section>
@@ -285,7 +286,7 @@ export default function GarajAraci() {
                 <div className={stil.fiyat}>{tl(a.fiyat)}</div>
                 <div className={stil.soluk}>
                   {a.rol === 'sahip'
-                    ? 'Beklenen fiyatın · yalnızca sen görürsün'
+                    ? 'Beklediğiniz fiyat · yalnızca siz görürsünüz'
                     : 'Satıcının beklediği fiyat'}
                 </div>
               </div>

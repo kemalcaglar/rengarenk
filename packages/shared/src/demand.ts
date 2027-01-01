@@ -71,7 +71,7 @@ export const demandContactSchema = z
   })
   .strict()
   .refine((v) => !v.whatsappVisible || v.phoneVisible, {
-    message: 'WhatsApp için telefon numaranın görünmesine izin ver',
+    message: 'WhatsApp için telefon numaranızın görünmesine izin vermeniz gerekiyor',
     path: ['whatsappVisible'],
   });
 

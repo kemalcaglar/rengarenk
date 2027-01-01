@@ -13,9 +13,9 @@ const API = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://lo
 const YAKINDA = ['Emlak', 'İkinci el alışveriş'];
 
 const ADIMLAR = [
-  { no: 1, text: 'Aradığın aracı ve kriterlerini gir', tint: tints.blue, dot: colors.blue },
-  { no: 2, text: 'Uygun aracı olanlar sana mesaj atsın', tint: tints.pink, dot: colors.pink },
-  { no: 3, text: 'Görüş, incele, kendi aranızda anlaşın', tint: tints.green, dot: colors.green },
+  { no: 1, text: 'Aradığınız aracı ve kriterlerinizi girin', tint: tints.blue, dot: colors.blue },
+  { no: 2, text: 'Uygun aracı olanlar size mesaj atsın', tint: tints.pink, dot: colors.pink },
+  { no: 3, text: 'Görüşün, inceleyin, kendi aranızda anlaşın', tint: tints.green, dot: colors.green },
 ];
 
 /** Ziyaretçi düzeni (yayındaki sürüm); API'ye ulaşılamazsa tasarımdaki varsayılan */
@@ -87,10 +87,10 @@ export default async function Home() {
     <section className={`rr-karsi ${stil.kutu3}`} aria-labelledby="hero">
       <div className={stil.kutu4}>
         <h1 id="hero" className={stil.baslik2}>
-          Aradığın aracı söyle, satıcılar seni bulsun.
+          Aradığınız aracı söyleyin, satıcılar sizi bulsun.
         </h1>
         <p className={stil.metin5}>
-          İlan ilan gezmek yerine talebini bir kez yayınla. Uygun aracı olan galeriler ve satıcılar sana
+          İlan ilan gezmek yerine talebinizi bir kez yayınlayın. Uygun aracı olan galeriler ve satıcılar size
           yazsın.
         </p>
         <Link href="/talep-olustur" className={stil.bag2}>

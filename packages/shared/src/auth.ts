@@ -4,7 +4,7 @@ import { normalizeTrMobile } from './phone.js';
 export const phoneSchema = z.string().transform((v, ctx) => {
   const n = normalizeTrMobile(v);
   if (!n) {
-    ctx.addIssue({ code: 'custom', message: 'Geçerli bir cep telefonu numarası gir' });
+    ctx.addIssue({ code: 'custom', message: 'Geçerli bir cep telefonu numarası girin' });
     return z.NEVER;
   }
   return n;
@@ -43,8 +43,8 @@ export const TICARI_ILETI_KUTU = {
 };
 
 export const signupConsentsSchema = z.object({
-  kullanimKosullari: z.literal(true, 'Kullanım koşullarını kabul etmelisin'),
-  kvkkAydinlatma: z.literal(true, 'KVKK aydınlatma metnini okuduğunu işaretlemelisin'),
+  kullanimKosullari: z.literal(true, 'Kullanım koşullarını kabul etmeniz gerekiyor'),
+  kvkkAydinlatma: z.literal(true, 'KVKK aydınlatma metnini okuduğunuzu işaretlemeniz gerekiyor'),
   /** Eski istemciler; `ticariKanallar` varsa onay ondan hesaplanır */
   ticariIleti: z.boolean().default(false),
   ticariKanallar: ticariKanallarSchema.optional(),
@@ -105,14 +105,14 @@ export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email('Geçerli bir e-posta adresi gir').max(254, 'E-posta adresi çok uzun'));
+  .pipe(z.email('Geçerli bir e-posta adresi girin').max(254, 'E-posta adresi çok uzun'));
 
 /** Şifre: en az 8 karakter, içinde harf ve rakam */
 export const passwordSchema = z
   .string()
   .min(8, 'Şifre en az 8 karakter olmalı')
   .max(128, 'Şifre en çok 128 karakter olabilir')
-  .refine((s) => /\p{L}/u.test(s) && /\d/.test(s), 'Şifrede en az bir harf ve bir rakam olsun');
+  .refine((s) => /\p{L}/u.test(s) && /\d/.test(s), 'Şifrede en az bir harf ve bir rakam bulunmalı');
 
 /**
  * Üye ol, 1. adım: bilgiler ve telefon. Formla üye olan şifre verir; Google ya da Apple'dan gelen, girişte aldığı
@@ -132,13 +132,13 @@ export const registerStartSchema = z
   })
   .strict()
   .refine((b) => !!b.sifre !== !!b.kayitJetonu, {
-    message: 'Şifre belirle ya da Google veya Apple ile devam et',
+    message: 'Bir şifre belirleyin ya da Google veya Apple ile devam edin',
     path: ['sifre'],
   });
 export type RegisterStart = z.input<typeof registerStartSchema>;
 
 /** Telefon kodu (6 hane) */
-export const phoneCodeSchema = z.string().regex(/^\d{6}$/, '6 haneli kodu gir');
+export const phoneCodeSchema = z.string().regex(/^\d{6}$/, '6 haneli kodu girin');
 
 /** Üye ol, 2. adım: telefona gelen kod */
 export const registerVerifySchema = z
@@ -152,7 +152,7 @@ export const registerResendSchema = z.object({ challengeId: z.uuid() }).strict()
 export const loginSchema = z
   .object({
     eposta: emailSchema,
-    sifre: z.string().min(1, 'Şifreni gir').max(128),
+    sifre: z.string().min(1, 'Şifrenizi girin').max(128),
     platform: platformSchema,
     kurulum: installIdSchema.optional(),
   })

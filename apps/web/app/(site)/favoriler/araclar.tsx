@@ -31,7 +31,7 @@ export function FavoriAraclar({
   if (liste && liste.length === 0)
     return (
       <div className={stil.kutu1}>
-        Favori aracın yok. Galeri araç sayfalarındaki “Favorilere ekle” ile ekleyebilirsin.
+        Favori aracınız yok. Galeri araç sayfalarındaki “Favorilere ekle” ile ekleyebilirsiniz.
       </div>
     );
   return (

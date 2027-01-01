@@ -145,7 +145,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
     istek<{ durum: string; tur: string; toplamKurus: number }>(`/orders/${no}`)
       .then((s) => {
         if (s.durum === 'PAID' && s.tur === 'abonelik') olcumOlayi('Subscribe', no, s.toplamKurus);
-        if (s.durum === 'PAID') setBilgi('Ödemen alındı. Teşekkürler!');
+        if (s.durum === 'PAID') setBilgi('Ödemeniz alındı. Teşekkür ederiz.');
       })
       .catch(() => undefined);
   }, []);
@@ -161,7 +161,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
         if (s.tur === 'abonelik') olcumOlayi('Subscribe', siparis.no, s.toplamKurus);
         setSiparis(null);
         setSecim(null);
-        setBilgi('Ödemen alındı. Paketin ve hakların güncellendi.');
+        setBilgi('Ödemeniz alındı. Paketiniz ve haklarınız güncellendi.');
         await yukle().catch(() => undefined);
         onDegisti();
       } else if (s?.durum === 'FAILED' || s?.durum === 'CANCELLED') {
@@ -304,7 +304,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
         donem: a.donem,
         ad: `${p.ad} pakete geçiş`,
         tutarKurus: p.yukseltmeFarkiKurus ?? 0,
-        not: `Paket hemen değişir; ${tarih(a.bitis)} tarihine kadar kalan sürenin farkını ödersin. Bu ayın hak farkı hemen eklenir. Yenilemede ${p.ad} fiyatı uygulanır.`,
+        not: `Paket hemen değişir; ${tarih(a.bitis)} tarihine kadar kalan sürenin farkını ödersiniz. Bu ayın hak farkı hemen eklenir. Yenilemede ${p.ad} fiyatı uygulanır.`,
       });
       return;
     }
@@ -315,7 +315,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
       donem,
       ad: `${p.ad} paket · ${donem === 'aylik' ? 'Aylık' : 'Yıllık'}`,
       tutarKurus: withVat(net),
-      not: `${tl(net)} TL + KDV. Paket hemen başlar; dönem sonunda kayıtlı kartından kendiliğinden yenilenir.`,
+      not: `${tl(net)} TL + KDV. Paket hemen başlar; dönem sonunda kayıtlı kartınızdan kendiliğinden yenilenir.`,
     });
   };
   async function sonrakiDonem(plan: string, donem: string, mesaj: string) {
@@ -336,7 +336,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
           method: 'POST',
           body: { iptal: deger },
         }),
-      deger ? 'Aboneliğin dönem sonunda bitecek.' : 'İptal geri alındı; aboneliğin yenilenecek.',
+      deger ? 'Aboneliğiniz dönem sonunda bitecek.' : 'İptal geri alındı; aboneliğiniz yenilenecek.',
     );
     if (r) setV(r);
   }
@@ -359,7 +359,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
           <span>
             <strong>Yenileme ödemesi alınamadı.</strong>{' '}
             {a.sonrakiDeneme
-              ? `Kayıtlı kartın ${tarih(a.sonrakiDeneme)} tarihinde yeniden denenecek; ödeme alınamazsa paket askıya alınır.`
+              ? `Kayıtlı kartınız ${tarih(a.sonrakiDeneme)} tarihinde yeniden denenecek; ödeme alınamazsa paket askıya alınır.`
               : 'Ödeme alınamazsa paket askıya alınır.'}
           </span>
           {sahip && acik ? (
@@ -371,7 +371,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
                   tur: 'yenile',
                   ad: `${a.sonraki?.planAd ?? a.planAd} paket · ${a.sonraki?.donemAd ?? a.donemAd} yenileme`,
                   tutarKurus: a.yenilemeKurus,
-                  not: 'Yeni kartını kaydedip şimdi ödersin; dönem eski bitiş tarihinden başlar.',
+                  not: 'Yeni kartınızı kaydedip şimdi ödersiniz; dönem eski bitiş tarihinden başlar.',
                 })
               }
             >
@@ -382,8 +382,8 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
       ) : null}
       {v.paket.saltOkunur ? (
         <p role="alert" className={stil.metin4}>
-          {v.paket.key === 'deneme' ? 'Deneme süren bitti.' : 'Paketin sona erdi.'} Paket seçene kadar
-          yalnızca portföyünü görüntüleyebilirsin.
+          {v.paket.key === 'deneme' ? 'Deneme süreniz bitti.' : 'Paketiniz sona erdi.'} Paket seçene kadar
+          yalnızca portföyünüzü görüntüleyebilirsiniz.
         </p>
       ) : null}
 
@@ -471,7 +471,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
               ) : null}
               {a.iptal ? (
                 <p className={stil.metin9}>
-                  İptal ettin: paketin {tarih(a.bitis)} tarihine kadar açık kalır, sonra yenilenmez. Kalan
+                  İptal ettiniz: paketiniz {tarih(a.bitis)} tarihine kadar açık kalır, sonra yenilenmez. Kalan
                   süre için iade yapılmaz.
                 </p>
               ) : null}
@@ -495,8 +495,8 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
                 {v.paket.key === 'deneme'
                   ? `Deneme ${tarih(v.paket.denemeBitis)} tarihinde biter; kart istenmez, kendiliğinden ücretli pakete geçmez. Paket seçince deneme biter ve paket hemen başlar.`
                   : v.abonelik?.bitisNedeni === 'odeme_alinamadi'
-                    ? 'Yenileme ödemesi alınamadığı için paketin askıya alındı. Paket seçince hemen açılır.'
-                    : 'Paketin sona erdi. Paket seçince hemen açılır.'}
+                    ? 'Yenileme ödemesi alınamadığı için paketiniz askıya alındı. Paket seçince hemen açılır.'
+                    : 'Paketiniz sona erdi. Paket seçince hemen açılır.'}
               </p>
             </>
           )}
@@ -506,7 +506,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
           <h2 id="ek" className={stil.baslik3}>
             Ek paket al
           </h2>
-          <p className={stil.metin11}>Limit dolduğunda ay sonunu beklemeden ek hak alabilirsin.</p>
+          <p className={stil.metin11}>Limit dolduğunda ay sonunu beklemeden ek hak alabilirsiniz.</p>
           {v.ekPaketler.map((e) => (
             <div key={e.key} className={stil.kutu7}>
               <span>{EK_AD[e.key] ?? e.ad}</span>
@@ -555,16 +555,16 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
                 (v.kullanim.calisan > p.calisan || (p.portfoy !== null && v.kullanim.arac > p.portfoy)) ? (
                   <p className={stil.metin19}>
                     {v.kullanim.calisan > p.calisan
-                      ? `Ekibinde ${v.kullanim.calisan} kullanıcı var; bu pakette en çok ${p.calisan}. `
+                      ? `Ekibinizde ${v.kullanim.calisan} kullanıcı var; bu pakette en çok ${p.calisan}. `
                       : ''}
                     {p.portfoy !== null && v.kullanim.arac > p.portfoy
-                      ? `Portföyünde ${v.kullanim.arac} araç var; bu pakette en çok ${p.portfoy}. `
+                      ? `Portföyünüzde ${v.kullanim.arac} araç var; bu pakette en çok ${p.portfoy}. `
                       : ''}
                     Fazlası silinmez, ama yenisi eklenemez.
                   </p>
                 ) : null}
                 {p.degisim === 'ayni' ? (
-                  <span className={stil.metin20}>Mevcut paketin</span>
+                  <span className={stil.metin20}>Mevcut paketiniz</span>
                 ) : p.degisim === 'yeni' ? (
                   <div className={stil.kutu12}>
                     <button
@@ -777,7 +777,7 @@ export function Paket({ accountId, onDegisti }: { accountId: string; onDegisti: 
             </div>
           ))
         ) : (
-          <p className={stil.metin29}>Henüz faturan yok.</p>
+          <p className={stil.metin29}>Henüz faturanız yok.</p>
         )}
       </section>
     </>

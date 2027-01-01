@@ -49,7 +49,7 @@ export default async function VeriKaynaklari() {
           hiçbir yerde saklanmaz ve gösterilmez.
         </p>
         {list === null ? (
-          <p className={stil.metin2}>Kaynak listesi şu an alınamadı; birazdan yeniden dene.</p>
+          <p className={stil.metin2}>Kaynak listesi şu an alınamadı; lütfen birazdan yeniden deneyin.</p>
         ) : (
           <div className={stil.kutu3}>
             {list.map((s, i) => (

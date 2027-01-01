@@ -60,7 +60,7 @@ describe('talepler (Karar 04, 05, 09, 10, 12, 21)', () => {
   it('taslak yarım kaydedilir; yayında şema doğrulanır; ilk talep ücretsiz, ikincisi hak ister', async () => {
     const t = await login('+905327771001', ['Ayşe', 'Yılmaz']);
     expect((await call(app, 'POST', '/demands', { kategori: 'ticari' }, t)).body.message).toBe(
-      'Alt kategori seç',
+      'Lütfen bir alt kategori seçin',
     );
 
     const d = await call(app, 'POST', '/demands', { kategori: 'otomobil' }, t);
@@ -142,7 +142,7 @@ describe('talepler (Karar 04, 05, 09, 10, 12, 21)', () => {
     expect(second.publish.body).toMatchObject({
       code: 'hak_yetersiz',
       kind: 'talep',
-      message: 'Kullanılabilir talep hakkın yok',
+      message: 'Kullanılabilir talep hakkınız yok',
     });
 
     // Herkese açık sayfa: telefon yalnızca girişli kullanıcıya; ad "Ayşe Y."

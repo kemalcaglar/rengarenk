@@ -14,8 +14,8 @@ export const eksikAracSchema = z
       .min(1)
       .max(60)
       .regex(/^[a-z0-9-]+$/, 'Bilinmeyen kategori'),
-    marka: z.string().trim().min(1, 'Markayı yaz').max(80, 'Marka en çok 80 harf olabilir'),
-    model: z.string().trim().min(1, 'Modeli yaz').max(80, 'Model en çok 80 harf olabilir'),
+    marka: z.string().trim().min(1, 'Markayı yazın').max(80, 'Marka en çok 80 harf olabilir'),
+    model: z.string().trim().min(1, 'Modeli yazın').max(80, 'Model en çok 80 harf olabilir'),
     yil: z
       .number()
       .int()

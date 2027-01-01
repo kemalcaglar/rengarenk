@@ -90,8 +90,8 @@ export function YasalOnay() {
                 lineHeight: 17.5,
               }}
             >
-              Devam etmeden önce güncel sürümleri okuyup onaylaman gerekiyor. Hangi sürümü ne zaman
-              onayladığın kaydedilir.
+              Devam etmeden önce güncel sürümleri okuyup onaylamanız gerekiyor. Hangi sürümü ne zaman
+              onayladığınız kaydedilir.
             </T>
             {liste.map((x) => (
               <View

@@ -96,8 +96,9 @@ export function PuanVer({
             </div>
             <p className={stil.metin3}>{RATING_LABELS[yildiz]}</p>
             <div className={stil.kutu5}>
-              Yalnızca yıldız verilir, yorum yazılmaz. Puanın satıcıya isimsiz gider; profilinde tek tek puan
-              değil, <strong>Güvenilir satıcı</strong> ve <strong>Hızlı yanıt</strong> gibi rozetler görünür.
+              Yalnızca yıldız verilir, yorum yazılmaz. Puanınız satıcıya isimsiz gider; satıcının profilinde
+              tek tek puan değil, <strong>Güvenilir satıcı</strong> ve <strong>Hızlı yanıt</strong> gibi
+              rozetler görünür.
             </div>
             {hata ? (
               <p role="alert" className={stil.metin4}>
@@ -118,7 +119,7 @@ export function PuanVer({
               </button>
             </div>
             <span title="Şikâyet moderasyonla birlikte açılacak" className={stil.metin5}>
-              Bir sorun mu yaşadın? Şikayet et
+              Bir sorun mu yaşadınız? Şikâyet edin
             </span>
           </>
         ) : (
@@ -138,9 +139,10 @@ export function PuanVer({
                 <path d="M5 12l5 5 9-10" />
               </svg>
             </span>
-            <h2 className={stil.baslik2}>Teşekkürler</h2>
+            <h2 className={stil.baslik2}>Teşekkür ederiz</h2>
             <p className={stil.metin7}>
-              Puanın kaydedildi. Aracı bulduysan talebini kapatabilirsin; satıcılar sana yazmayı bırakır.
+              Puanınız kaydedildi. Aracı bulduysanız talebinizi kapatabilirsiniz; satıcılar size yazmayı
+              bırakır.
             </p>
             <div className={stil.kutu8}>
               <button type="button" onClick={kapat} className={stil.dugme8}>

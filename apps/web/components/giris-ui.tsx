@@ -133,9 +133,9 @@ export function GoogleDugmesi({
 }
 
 const AVANTAJLAR = [
-  { text: 'İlk talebin ücretsiz', bg: tints.blue, dot: colors.blue },
-  { text: 'Her gün 5 farklı talebe ücretsiz yaz', bg: tints.pink, dot: colors.pink },
-  { text: 'Numaran yalnızca izin verirsen görünür', bg: tints.yellow, dot: colors.yellow },
+  { text: 'İlk talebiniz ücretsiz', bg: tints.blue, dot: colors.blue },
+  { text: 'Her gün 5 farklı talebe ücretsiz yazabilirsiniz', bg: tints.pink, dot: colors.pink },
+  { text: 'Numaranız yalnızca izin verirseniz görünür', bg: tints.yellow, dot: colors.yellow },
   { text: 'Google ile tek dokunuşla giriş', bg: tints.green, dot: colors.green },
 ];
 
@@ -156,9 +156,9 @@ export function GirisDuzeni({ children, baslikId }: { children: ReactNode; basli
           ))}
         </div>
         <div className={stil.kutu6}>
-          <p className={stil.metin7}>Galeri, kiralama firması veya tekne galerisi misin?</p>
+          <p className={stil.metin7}>Galeri, kiralama firması veya tekne galerisi misiniz?</p>
           <Link href="/kurumsal-basvuru" className={stil.bag2}>
-            Kurumsal hesap başvurusu yap
+            Kurumsal hesap başvurusu
           </Link>
         </div>
       </section>

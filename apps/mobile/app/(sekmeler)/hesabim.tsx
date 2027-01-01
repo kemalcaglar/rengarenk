@@ -23,7 +23,7 @@ const MENU: {
         ikon: '📝',
         tint: '#EEF3FF',
         ad: 'Taleplerim',
-        alt: 'Yayındaki, pasif ve taslak taleplerin',
+        alt: 'Yayındaki, pasif ve taslak talepleriniz',
         git: () => router.push('/(sekmeler)/taleplerim'),
       },
       {
@@ -49,7 +49,7 @@ const MENU: {
         ikon: '🏢',
         tint: '#E7FAF0',
         ad: 'Kurumsal hesap başvurusu',
-        alt: 'Galeriysen 30 gün ücretsiz dene',
+        alt: 'Galeriler için 30 gün ücretsiz deneme',
         git: () => router.push('/galeri-paneli'),
       },
     ],
@@ -94,7 +94,7 @@ const GARAJ = {
   ikon: '🔑',
   tint: '#E7FAF0',
   ad: 'Garajım',
-  alt: 'Kendi aracın · alıcı çıkarsa haber al',
+  alt: 'Kendi aracınız · alıcı çıkarsa haber verelim',
   git: () => router.push('/garaj'),
 };
 
@@ -143,7 +143,7 @@ export default function Hesabim() {
               Hesabım
             </T>
             <T style={{ marginTop: 6, fontSize: 13, color: colors.muted }}>
-              Taleplerini, mesajlarını ve haklarını görmek için giriş yap.
+              Taleplerinizi, mesajlarınızı ve haklarınızı görmek için giriş yapın.
             </T>
             <Pressable
               accessibilityRole="button"
@@ -193,7 +193,7 @@ export default function Hesabim() {
         </View>
         <View style={{ flex: 1 }}>
           <T accessibilityRole="header" style={{ fontSize: 16.5, fontWeight: '700' }}>
-            {me?.displayName ?? 'Adın'}
+            {me?.displayName ?? 'Adınız'}
           </T>
           <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
             {maskele(me?.phone)} · {bireysel ? 'Bireysel' : 'Kurumsal'}

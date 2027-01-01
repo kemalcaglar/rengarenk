@@ -321,7 +321,7 @@ describe('EİDS: e-Devlet ile kimlik doğrulaması (Faz 1, Karar 60)', () => {
       temsilci.accessToken,
     );
     expect(yok.body.durum).toBe('yetkisiz');
-    expect(yok.body.mesaj).toContain('galerine');
+    expect(yok.body.mesaj).toContain('galerinize');
   });
 
   it('garaj: kimliksiz sorgu olmaz; ilan süresi dolunca yeniden sorgu; hesap kapanınca kayıt iptal edilir', async () => {

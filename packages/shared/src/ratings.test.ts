@@ -42,7 +42,7 @@ describe('satıcı puanı ve rozetler (Karar 55)', () => {
     expect(p.find((x) => x.rozet === 'guven')?.eksik).toEqual(['6 yıldız daha']);
     expect(p.find((x) => x.rozet === 'hizli')?.eksik).toEqual([
       'son 30 günde 7 sohbet daha',
-      'ortanca ilk yanıtın 1 saatin altına inmeli',
+      'ortanca ilk yanıt süreniz 1 saatin altına inmeli',
     ]);
     expect(median([5, 1, 3])).toBe(3);
     expect(median([4, 1, 3, 2])).toBe(2.5);
@@ -70,7 +70,7 @@ describe('satıcı puanı ve rozetler (Karar 55)', () => {
       badgesOf(galeri({ ortancaDakika: 20, yanitSohbet: 6, yildizSayisi: 20, yildizOrtalama: 4.9 }), r),
     ).toEqual(['onay', 'hizli', 'guven']);
     expect(badgeProgress(galeri({ ortancaDakika: 40 }), r).find((x) => x.rozet === 'hizli')?.eksik).toEqual([
-      'ortanca ilk yanıtın 30 dakikanın altına inmeli',
+      'ortanca ilk yanıt süreniz 30 dakikanın altına inmeli',
     ]);
     expect(badgeDescriptions(r).hizli).toBe('Son 30 günde ortanca ilk yanıt 30 dakikanın altında');
     // Eski listede rozet yok: başlangıç değerleri

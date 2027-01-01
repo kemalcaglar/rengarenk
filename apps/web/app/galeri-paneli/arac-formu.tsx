@@ -155,7 +155,7 @@ export function AracFormu({
   async function kaydet(): Promise<AracDetay | null> {
     const r = portfolioVehicleSchema.safeParse(v);
     if (!r.success) {
-      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol et');
+      setHata(r.error.issues[0]?.message ?? 'Lütfen bilgileri kontrol edin');
       return null;
     }
     const x = id
@@ -198,7 +198,7 @@ export function AracFormu({
           ? `${d.durumAd}${d.not ? ` · ${d.not}` : ''} · Portföy no ${d.no}`
           : d?.eidsGerekli === false || katalogsuz || kok === 'kiralik'
             ? 'Araç, kaydedilip gönderilince alıcılara görünür.'
-            : "Araç kaydedilip yayınlanırken EİDS'e sorulur: araç sahibi galerine e-Devlet'te ilan yetkisi verdiyse hemen alıcılara görünür ve eşleşmeye girer."}
+            : "Araç kaydedilip yayınlanırken EİDS'e sorulur: araç sahibi galerinize e-Devlet'te ilan yetkisi verdiyse hemen alıcılara görünür ve eşleşmeye girer."}
       </p>
       {d?.eidsBilgi ? (
         <p className={stil.metin1}>
@@ -290,7 +290,7 @@ export function AracFormu({
                     onChange={(e) => set('yakit', e.target.value || undefined)}
                     className={stil.girdi1}
                   >
-                    <option value="">Seç</option>
+                    <option value="">Seçin</option>
                     {FUELS.map((f) => (
                       <option key={f.key} value={f.key}>
                         {f.ad}
@@ -338,8 +338,8 @@ export function AracFormu({
           ) : null}
           {secicili ? (
             <p className={stil.metin3}>
-              Aracını katalogdan seç: marka, model ve yıl zorunlu; yakıt, kasa, motor ve versiyonu bilmiyorsan
-              "Fark etmez" diyebilirsin. Araç seçilince vitesi kendiliğinden yazılır.
+              Aracı katalogdan seçebilirsiniz: marka, model ve yıl zorunlu; yakıt, kasa, motor ve versiyonu
+              bilmiyorsanız "Fark etmez" diyebilirsiniz. Araç seçilince vitesi kendiliğinden yazılır.
             </p>
           ) : null}
         </section>
@@ -365,7 +365,7 @@ export function AracFormu({
                 onChange={(e) => set('renk', e.target.value || undefined)}
                 className={stil.girdi1}
               >
-                <option value="">Seç</option>
+                <option value="">Seçin</option>
                 {COLORS.map((c) => (
                   <option key={c.key} value={c.key}>
                     {c.ad}
@@ -389,7 +389,7 @@ export function AracFormu({
                 onChange={(e) => set('vites', e.target.value || undefined)}
                 className={stil.girdi1}
               >
-                <option value="">Seç</option>
+                <option value="">Seçin</option>
                 {GEARBOXES.map((g) => (
                   <option key={g.key} value={g.key}>
                     {g.ad}
@@ -698,7 +698,7 @@ export function AracFormu({
                   } catch (e) {
                     if (e instanceof ApiHatasi && e.body.code === 'eids_kimlik')
                       throw new Error(
-                        'Önce galerini e-Devlet ile doğrula: Portföy sayfasının üstündeki “e-Devlet ile doğrula” düğmesi. Araç taslak olarak kaydedildi.',
+                        'Önce galerinizi e-Devlet ile doğrulamanız gerekiyor: Portföy sayfasının üstündeki “e-Devlet ile doğrula” düğmesini kullanabilirsiniz. Araç taslak olarak kaydedildi.',
                       );
                     throw e;
                   }

@@ -398,7 +398,7 @@ export default function TalepDetay() {
                 <Pressable
                   key={x.url}
                   accessibilityRole="imagebutton"
-                  accessibilityLabel={`Temsilî fotoğraf ${i + 1} / ${fotolar.length}, büyütmek için dokun`}
+                  accessibilityLabel={`Temsilî fotoğraf ${i + 1} / ${fotolar.length}, büyütmek için dokunun`}
                   onPress={() => {
                     setGorsel(i);
                     setBuyuk(true);
@@ -857,7 +857,7 @@ export default function TalepDetay() {
               justifyContent: 'center',
             }}
           >
-            <T style={{ fontSize: 14, fontWeight: '600' }}>Bu senin talebin · Taleplerim</T>
+            <T style={{ fontSize: 14, fontWeight: '600' }}>Bu sizin talebiniz · Taleplerim</T>
           </Pressable>
         ) : (
           <>
@@ -865,7 +865,7 @@ export default function TalepDetay() {
               {yayinda && (t.owner.phone || t.owner.phoneHidden) ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={t.owner.phone ? 'Ara' : 'Aramak için giriş yap'}
+                  accessibilityLabel={t.owner.phone ? 'Ara' : 'Aramak için giriş yapın'}
                   onPress={() =>
                     t.owner.phone ? Linking.openURL(`tel:${t.owner.phone}`) : router.push('/giris')
                   }
@@ -937,7 +937,7 @@ export default function TalepDetay() {
                 ? 'Bu talebe yalnızca bir ilk mesaj atabilirsiniz.'
                 : 'Talep yayında değil; satıcılar yazamaz.'}
               {yayinda && mesaj?.gunluk && !mesaj.yazildi
-                ? ` Bugün kalan hakkın: ${mesaj.gunluk.kalan} / ${mesaj.gunluk.toplam}`
+                ? ` Bugün kalan hakkınız: ${mesaj.gunluk.kalan} / ${mesaj.gunluk.toplam}`
                 : ''}
             </T>
             {yayinda && t.owner.aramaSaati?.simdiGizli ? (
@@ -1018,7 +1018,7 @@ function SahipSeridi({ owner }: { owner: Talep['owner'] }) {
         <T numberOfLines={1} style={{ flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.link }}>
           {owner.name}
         </T>
-        {owner.isYou ? <Etiket bg="#EEF3FF" renk={colors.link} yazi="Senin talebin" /> : null}
+        {owner.isYou ? <Etiket bg="#EEF3FF" renk={colors.link} yazi="Sizin talebiniz" /> : null}
         {galeri && !owner.isYou ? (
           <T style={{ fontSize: 12.5, fontWeight: '500', color: colors.link }}>Profil ›</T>
         ) : null}

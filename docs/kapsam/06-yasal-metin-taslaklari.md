@@ -23,25 +23,25 @@ Bu koşullar, rengarenksite.com sitesi ve Rengarenksite mobil uygulamasını ("P
 
 ### 1.2 Hizmetin konusu
 
-Rengarenksite tersine ilan platformudur: aradığı aracı tarif eden kullanıcı bir talep yayınlar, talebe uygun aracı olan satıcılar ona ilk mesajı gönderir. Rengarenksite araç alım satımına taraf değildir; aracın malı, satıcısı veya ödeme aracısı olmaz. Taraflar arasındaki pazarlık, ödeme, devir ve noter işlemleri tarafların kendi sorumluluğundadır.
+Rengarenksite bir tersine ilan platformudur: Kullanıcı aradığı aracı tarif eden bir talep yayınlar, talebe uygun aracı bulunan satıcılar talep sahibine ilk mesajı gönderir. Rengarenksite araç alım satımına taraf değildir; aracın malı, satıcısı veya ödeme aracısı olmaz. Taraflar arasındaki pazarlık, ödeme, devir ve noter işlemleri tarafların kendi sorumluluğundadır.
 
 Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "aracı hizmet sağlayıcı" ve ikinci el araç mevzuatı kapsamında "ilan platformu" sayılıp sayılmadığı bu bölümün ifadesini belirler.
 
 ### 1.3 Üyelik
 
 - Üye olmak için 18 yaşını doldurmuş olmak ve cep telefonu numarasını WhatsApp'a gönderilen kodla doğrulamak gerekir. Bir telefon numarasıyla yalnızca bir bireysel hesap açılabilir.
-- Kullanıcı, verdiği bilgilerin doğru olduğunu ve hesabının güvenliğinden kendisinin sorumlu olduğunu kabul eder. Doğrulama kodunu kimseyle paylaşmaz; Rengarenksite çalışanları kodu hiçbir zaman sormaz.
+- Kullanıcı, verdiği bilgilerin doğru olduğunu ve hesabının güvenliğinden kendisinin sorumlu olduğunu kabul eder. Kullanıcı, doğrulama kodunu üçüncü kişilerle paylaşmaz; Rengarenksite çalışanları doğrulama kodunu hiçbir zaman talep etmez.
 - Kurumsal hesap, başvuru ve belge kontrolünden sonra açılır.
 
 ### 1.4 Talepler
 
 - Talep, gerçek bir satın alma niyetini yansıtmalıdır. Satış ilanı, reklam, iletişim bilgisi ya da başka bir siteye yönlendirme içeren talepler yayınlanmaz veya kaldırılır.
-- Talepler 30 gün yayında kalır; her talep için bir ücretsiz uzatma hakkı vardır. Kategoriye göre süre farklı olabilir; geçerli süre talep oluşturulurken gösterilir.
+- Talepler 30 gün yayında kalır; her talep için bir ücretsiz uzatma hakkı tanınır. Kategoriye göre süre farklı olabilir; geçerli süre talep oluşturulurken gösterilir.
 - Talep sahibinin adı kısaltılmış olarak (ör. Ayşe Y.) ve ili görünür; telefon numarası sahibi izin vermedikçe görünmez.
 
 ### 1.5 İlk mesaj ve mesajlaşma
 
-- Satıcılar taleplere ilk mesaj gönderir. Bireysel kullanıcıların her gün 5 ücretsiz ilk mesaj hakkı vardır; kurumsal hesapların hakkı paketlerine göre belirlenir. Ek haklar satın alınabilir.
+- Satıcılar taleplere ilk mesaj gönderir. Bireysel Kullanıcılara her gün 5 ücretsiz ilk mesaj hakkı tanınır; kurumsal hesapların hakkı paketlerine göre belirlenir. Ek haklar satın alınabilir.
 - **Yasak davranışlar:** aracı görmeden kapora veya ön ödeme istemek; Platform dışı ödeme bağlantısı göndermek; başkası adına hareket etmek; hakaret, tehdit ve taciz; aynı mesajı çok sayıda kullanıcıya göndermek; gerçeğe aykırı araç bilgisi vermek.
 - Rengarenksite, dolandırıcılığı önlemek için mesajları otomatik sistemlerle tarar; IBAN, telefon numarası ve şüpheli bağlantıları işaretleyebilir, yüksek riskli mesajları gizleyebilir. Bu tarama kişisel veriler maskelenerek yapılır (KVKK aydınlatma metni, bölüm 2).
 
@@ -59,7 +59,7 @@ Avukat notu: Platformun 6563 sayılı Kanun ve ilgili yönetmelik kapsamında "a
 
 ### 1.8 Moderasyon ve yaptırımlar
 
-- Koşullara aykırı durumlarda Rengarenksite; uyarı, içeriği gizleme, 24 saatlik askı ve kalıcı engelleme yaptırımlarından birini uygulayabilir. Kararlar ve gerekçeleri kullanıcıya bildirilir.
+- Koşullara aykırı durumlarda Rengarenksite; uyarı, içeriği gizleme, 24 saatlik askı ve kalıcı engelleme yaptırımlarından birini uygulayabilir. Kararlar ve gerekçeleri Kullanıcı'ya bildirilir.
 - Bazı kararlar otomatik sistemlerle verilir. Kullanıcı karardan itibaren 7 gün içinde itiraz edebilir; otomatik kararlara itiraz her zaman bir çalışan tarafından incelenir.
 - Hukuka aykırı içerik bildirimleri yardım merkezindeki form ve \[destek e-posta adresi\] üzerinden yapılabilir.
 
@@ -69,17 +69,17 @@ Platform'un yazılımı, tasarımı ve markası Rengarenksite'ye aittir; katalog
 
 ### 1.10 Sorumluluğun sınırları
 
-Rengarenksite; aracın durumu, geçmişi, fiyatı ve satıcının beyanlarının doğruluğu için garanti vermez. Kullanıcıya aracı görmeden ödeme yapmaması, ekspertiz yaptırması ve ruhsat bilgilerini kontrol etmesi önerilir. Rengarenksite'nin sorumluluğu, kanunen sınırlanamayan haller saklı kalmak üzere, kullanıcının son 12 ayda Rengarenksite'ye ödediği tutarla sınırlıdır.
+Rengarenksite; aracın durumu, geçmişi, fiyatı ve satıcının beyanlarının doğruluğu için garanti vermez. Kullanıcı'ya aracı görmeden ödeme yapmaması, ekspertiz yaptırması ve ruhsat bilgilerini kontrol etmesi önerilir. Rengarenksite'nin sorumluluğu, kanunen sınırlanamayan haller saklı kalmak üzere, Kullanıcı'nın son 12 ayda Rengarenksite'ye ödediği tutarla sınırlıdır.
 
 Avukat notu: tüketiciye karşı sorumluluk sınırı hükmünün geçerliliği değerlendirilmeli.
 
 ### 1.11 Kişisel veriler
 
-Kişisel veriler KVKK aydınlatma metnine uygun işlenir. Reklam ölçümü ve ticari ileti için ayrı onay istenir; bu onaylar üyeliğin şartı değildir.
+Kullanıcı'nın kişisel verileri KVKK aydınlatma metnine uygun olarak işlenir. Reklam ölçümü ve ticari ileti için ayrı onay istenir; bu onaylar üyeliğin şartı değildir.
 
 ### 1.12 Değişiklikler
 
-Rengarenksite bu koşulları değiştirebilir. Esaslı değişiklikler yürürlükten en az 15 gün önce bildirilir ve bir sonraki girişte yeni sürüm onaylatılır. Kullanıcı kabul etmezse hesabını kapatabilir; bu durumda kullanılmamış hakların iadesi 1.13'e göre yapılır.
+Rengarenksite bu koşulları değiştirebilir. Esaslı değişiklikler yürürlükten en az 15 gün önce bildirilir ve bir sonraki girişte yeni sürüm onaylatılır. Kullanıcı, değişiklikleri kabul etmemesi halinde hesabını kapatabilir; bu durumda kullanılmamış hakların iadesi 1.13'e göre yapılır.
 
 ### 1.13 Hesabın kapatılması
 
@@ -93,7 +93,7 @@ Türk hukuku uygulanır. Tüketici uyuşmazlıklarında, Ticaret Bakanlığınca
 
 ### 1.15 İletişim
 
-Yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-posta adresi\]. Telefon desteği verilmemektedir.
+Kullanıcı, Rengarenksite'ye yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-posta adresi\] üzerinden ulaşabilir. Telefon desteği verilmemektedir.
 
 ## 2. KVKK aydınlatma metni
 
@@ -115,14 +115,14 @@ Yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-po
 | Destek yazışmaları ve memnuniyet puanı | Destek ve hizmet kalitesi | Sözleşmenin ifası (m.5/2-c); meşru menfaat (m.5/2-f) |
 | Reklam ölçümü verileri: çerez kimlikleri, dönüşüm olayları | Reklamların etkisinin ölçülmesi | Açık rıza (m.5/1); yalnızca onay verenler için |
 | Ticari ileti tercihleri | Kampanya ve duyurular | 6563 sayılı Kanun kapsamında onay; İYS kaydı |
-| EİDS kimliği (galeri ilanı ya da Garajım için e-Devlet'e girersen): ad, soyad ve e-Devlet'in verdiği kullanıcı kodu; T.C. kimlik numaran bize gelmez | İlandaki ya da garajdaki aracın sana (eşine, yakınına ya da yetki verdiğin galeriye) ait olduğunun Ticaret Bakanlığı'nın Elektronik İlan Doğrulama Sistemi (EİDS) üzerinden doğrulanması | Hukuki yükümlülük (m.5/2-ç); sözleşmenin ifası (m.5/2-c) |
-| Garaj bilgileri (Garajım'ı kullanırsan): araç bilgileri, plaka, fotoğraflar, ekspertiz raporu, beklenen fiyat | Aracın EİDS ile doğrulanması, uygun taleplere iletilmesi ve takasa konması, muayene ve sigorta hatırlatmaları | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
+| EİDS kimliği (galeri ilanı ya da Garajım için e-Devlet'e giriş yapmanız halinde): ad, soyad ve e-Devlet'in verdiği kullanıcı kodu; T.C. kimlik numaranız tarafımıza iletilmez | İlandaki ya da garajdaki aracın size (eşinize, yakınınıza ya da yetki verdiğiniz galeriye) ait olduğunun Ticaret Bakanlığı'nın Elektronik İlan Doğrulama Sistemi (EİDS) üzerinden doğrulanması | Hukuki yükümlülük (m.5/2-ç); sözleşmenin ifası (m.5/2-c) |
+| Garaj bilgileri (Garajım'ı kullanmanız halinde): araç bilgileri, plaka, fotoğraflar, ekspertiz raporu, beklenen fiyat | Aracın EİDS ile doğrulanması, uygun taleplere iletilmesi ve takasa konması, muayene ve sigorta hatırlatmaları | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
 
-Telefon numaran, sen Ayarlar'dan açmadıkça karşı tarafa gösterilmez. Sohbet ettiğin satıcı adının kısaltılmış halini, ilini ve talebini görür.
+Telefon numaranız, Ayarlar'dan siz açmadıkça karşı tarafa gösterilmez. Sohbet ettiğiniz satıcı, adınızın kısaltılmış halini, ilinizi ve talebinizi görür.
 
 ### 2.3 Yapay zekâ ve otomatik kararlar
 
-Dolandırıcılığı önlemek, destek taleplerine hızlı yanıt vermek ve talep oluşturmayı kolaylaştırmak için yapay zekâ kullanıyoruz. Yapay zekâ hizmetine gönderilmeden önce adın, telefonun, e-postan, IBAN, T.C. kimlik numarası ve plaka gibi bilgiler maskelenir. Otomatik sistemlerin hesabınla ilgili verdiği kararlara itiraz edebilirsin; itirazın bir çalışan tarafından incelenir (KVKK m.11/1-g).
+Dolandırıcılığı önlemek, destek taleplerine hızlı yanıt vermek ve talep oluşturmayı kolaylaştırmak için yapay zekâ kullanıyoruz. Yapay zekâ hizmetine gönderilmeden önce adınız, telefon numaranız, e-posta adresiniz, IBAN, T.C. kimlik numarası ve plaka gibi bilgiler maskelenir. Otomatik sistemlerin hesabınızla ilgili verdiği kararlara itiraz edebilirsiniz; itirazınız bir çalışan tarafından incelenir (KVKK m.11/1-g).
 
 ### 2.4 Kimlere aktarıyoruz
 
@@ -135,7 +135,7 @@ Dolandırıcılığı önlemek, destek taleplerine hızlı yanıt vermek ve tale
 | İleti Yönetim Sistemi (İYS) | Ticari ileti onaylarının kaydı | Türkiye |
 | Google (Firebase Cloud Messaging) | Android bildirimlerinin iletimi | Yurt dışı, standart sözleşmeyle |
 | Apple (Push Notification service) | iPhone bildirimlerinin iletimi | Yurt dışı, standart sözleşmeyle |
-| Google ve Apple ile giriş | Bu yolu seçersen kimliğinin doğrulanması | Yurt dışı |
+| Google ve Apple ile giriş | Bu yolu seçmeniz halinde kimliğinizin doğrulanması | Yurt dışı |
 | Apple ve Google mağazaları, RevenueCat | Mobil satın almaların doğrulanması | Yurt dışı, standart sözleşmeyle |
 | Meta ve Google (reklam) | Reklam ölçümü, yalnızca açık rıza verenler için | Yurt dışı |
 | T.C. Ticaret Bakanlığı (Elektronik İlan Doğrulama Sistemi, EİDS) | Galeri ilanlarının ve garaj araçlarının sahiplik doğrulaması | Türkiye |
@@ -147,7 +147,7 @@ Avukat notu: (0) Barındırma 12 Kasım 2026'da Amazon Web Services Frankfurt'a 
 
 ### 2.5 Verileri nasıl topluyoruz
 
-Sitedeki ve uygulamadaki formlardan, mesajlaşmadan, ödeme ve destek süreçlerinden, çerezlerden ve kurumsal başvurularda yüklenen belgelerden, elektronik ortamda ve otomatik yollarla.
+Kişisel verileriniz; sitedeki ve uygulamadaki formlardan, mesajlaşmadan, ödeme ve destek süreçlerinden, çerezlerden ve kurumsal başvurularda yüklenen belgelerden, elektronik ortamda ve otomatik yollarla toplanmaktadır.
 
 ### 2.6 Ne kadar süre saklıyoruz
 
@@ -172,12 +172,12 @@ döndürür; araç plakayla sorgulanır. 2.2, 2.4 ve 2.6'daki Garajım satırlar
 netleşince metin esaslı değişiklik olarak yayınlanır (Konsol › Yasal metinler, Sahip onayı). Canlıda `garaj` anahtarı
 bu metin yayınlanmadan açılmaz.
 
-### 2.7 Hakların (KVKK m.11)
+### 2.7 Haklarınız (KVKK m.11)
 
-Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, işleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış verilerin düzeltilmesini ve silinmesini isteme, bu işlemlerin aktarılan kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsin.
+Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, işleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış verilerin düzeltilmesini ve silinmesini isteme, bu işlemlerin aktarılan kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsiniz.
 
-- **Verilerimi indir:** verilerinin bir kopyasını Ayarlar'dan, başvuru yapmadan indirebilirsin.
-- **Başvuru:** Ayarlar'daki KVKK başvuru formundan, kayıtlı e-postandan \[kvkk e-posta adresi\] adresine ya da yazılı olarak \[adres\] adresine. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.
+- **Verilerimi indir:** verilerinizin bir kopyasını Ayarlar'dan, başvuru yapmadan indirebilirsiniz.
+- **Başvuru:** başvurunuzu Ayarlar'daki KVKK başvuru formundan, kayıtlı e-posta adresinizden \[kvkk e-posta adresi\] adresine ya da yazılı olarak \[adres\] adresine iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.
 
 ## 3. Reklam ölçümü açık rıza metni
 
@@ -187,11 +187,11 @@ Kutu metni (işaretsiz, isteğe bağlı):
 
 Açıklama (kutunun altında, "Ayrıntılar" bağlantısıyla açılır):
 
-- **Ne paylaşılır:** işlem türü (üyelik, talep oluşturma, satın alma), tarihi, tutarı ve e-posta ile telefonunun geri döndürülemez şekilde şifrelenmiş (karma) hali. Mesajların, talep içeriğin ve adın paylaşılmaz.
-- **Neden:** hangi reklamın işe yaradığını ölçmek ve reklam bütçesini doğru kullanmak.
+- **Ne paylaşılır:** işlem türü (üyelik, talep oluşturma, satın alma), tarihi, tutarı ve e-posta adresiniz ile telefon numaranızın geri döndürülemez şekilde şifrelenmiş (karma) hali. Mesajlarınız, talep içeriğiniz ve adınız paylaşılmaz.
+- **Neden:** hangi reklamın etkili olduğunu ölçmek ve reklam bütçesini doğru kullanmak.
 - **Kime ve nereye:** Meta Platforms ve Google; veriler yurt dışında işlenir.
-- **Rıza vermezsen:** Rengarenksite'yi aynı şekilde kullanmaya devam edersin; yalnızca senin işlemlerin ölçüme girmez.
-- **Geri alma:** Ayarlar > Gizlilik veya çerez panelinden istediğin zaman; geri alma ileriye dönük geçerlidir.
+- **Rıza vermemeniz halinde:** Rengarenksite'yi aynı şekilde kullanmaya devam edersiniz; yalnızca sizin işlemleriniz ölçüme dahil edilmez.
+- **Geri alma:** rızanızı Ayarlar > Gizlilik veya çerez panelinden istediğiniz zaman geri alabilirsiniz; geri alma ileriye dönük geçerlidir.
 
 ## 4. Ticari elektronik ileti onay metni
 
@@ -199,12 +199,12 @@ Açıklama (kutunun altında, "Ayrıntılar" bağlantısıyla açılır):
 
 > Rengarenksite'nin kampanya, indirim ve yeniliklerinden haberdar olmak için \[ \] e-posta \[ \] bildirim yoluyla ticari elektronik ileti almayı kabul ediyorum.
 
-Kampanya SMS ya da WhatsApp'tan gönderilmez.
+Kampanya iletileri SMS veya WhatsApp üzerinden gönderilmez.
 
 - Onay, ret ve geri alma İleti Yönetim Sistemi'ne (İYS) iletilir; İYS üzerinden verilen ret de Rengarenksite'ye yansır.
 - Her ticari iletide tek tıkla ayrılma bağlantısı bulunur.
 - Ticari ileti haftada en fazla 2 kez ve 21.00–09.00 saatleri dışında gönderilir.
-- Hesabınla ilgili işlemsel bildirimler (doğrulama kodu, ödeme, "ilk mesajın geldi", talep süresinin dolması) bu onaydan bağımsızdır ve reklam içermez.
+- Hesabınızla ilgili işlemsel bildirimler (doğrulama kodu, ödeme, "ilk mesajınız geldi", talep süresinin dolması) bu onaydan bağımsızdır ve reklam içermez.
 
 Avukat notu: ürün kapsamında not edilen Anayasa Mahkemesi'nin 2026/42 sayılı kararının 6563 sayılı Kanun m.9/1 üzerindeki etkisi bu metni değiştirebilir.
 
@@ -212,7 +212,7 @@ Avukat notu: ürün kapsamında not edilen Anayasa Mahkemesi'nin 2026/42 sayıl�
 
 ### 5.1 Çerez paneli
 
-Siteye ilk girişte panel açılır. "Tümünü kabul et" ve "Yalnızca zorunlu" düğmeleri eşit boyut ve görünürlüktedir; "Ayarlar" ile kategori seçilebilir. Zorunlu olmayan çerezler onay verilmeden çalışmaz; Google için onay modu temel kipte kullanılır, yani onay yoksa Google etiketi hiç yüklenmez.
+Siteye ilk girişinizde çerez paneli açılır. "Tümünü kabul et" ve "Yalnızca zorunlu" düğmeleri eşit boyut ve görünürlüktedir; "Ayarlar" düğmesiyle kategori seçebilirsiniz. Zorunlu olmayan çerezler onay verilmeden çalışmaz; Google için onay modu temel kipte kullanılır, yani onay yoksa Google etiketi hiç yüklenmez.
 
 ### 5.2 Kategoriler
 
@@ -229,7 +229,7 @@ Panelde, her çerezin adı, sahibi (Rengarenksite veya üçüncü taraf), amacı
 
 ### 5.4 Tercihi değiştirme
 
-Site altındaki "Çerez tercihleri" bağlantısından istediğin zaman. Tercih 12 ay sonra yeniden sorulur.
+Çerez tercihinizi site altındaki "Çerez tercihleri" bağlantısından istediğiniz zaman değiştirebilirsiniz. Tercihiniz 12 ay sonra yeniden sorulur.
 
 ## 6. Ön bilgilendirme formu
 
@@ -239,14 +239,14 @@ Her web ödemesinde sepetin içeriğiyle doldurulur, en az 12 punto gösterilir,
 2. **Hizmetin temel nitelikleri:** bu formun başındaki sipariş bölümünde adı, adedi ve süresiyle yazan hizmetler.
 3. **Toplam fiyat:** sipariş bölümünde yazan toplam, tüm vergiler dahil. Ek ücret yoktur.
 4. **Ödeme:** kredi veya banka kartıyla, iyzico ödeme altyapısı üzerinden. Kart bilgileri Rengarenksite'de saklanmaz.
-5. **İfa:** haklar ödeme onaylanır onaylanmaz hesabına tanımlanır. Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, aşağıdaki ikinci onayı verdiysen hemen başlar.
-6. **Cayma hakkı:** sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilirsin.
+5. **İfa:** haklar ödeme onaylanır onaylanmaz hesabınıza tanımlanır. Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, aşağıdaki ikinci onayı vermeniz halinde hemen başlar.
+6. **Cayma hakkı:** sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden sözleşmeden cayabilirsiniz.
     - Ek talep ve ilk mesaj hakları kullanılmadıysa tam, kısmen kullanıldıysa kullanılmayan kısım oranında iade edilir.
-    - Senin onayınla cayma süresi içinde ifasına başlanan hizmetlerde (öne çıkarma, acil etiketi, vitrin, uzatma) hizmet başladıktan sonra cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-h).
-7. **Cayma bildirimi:** Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[destek e-posta adresi\] adresine.
-8. **İade:** cayma bildiriminin bize ulaştığı tarihten itibaren en geç 14 gün içinde, ödeme yaptığın kartına.
+    - Onayınızla cayma süresi içinde ifasına başlanan hizmetlerde (öne çıkarma, acil etiketi, vitrin, uzatma) hizmet başladıktan sonra cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-h).
+7. **Cayma bildirimi:** cayma bildiriminizi Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[destek e-posta adresi\] adresine iletebilirsiniz.
+8. **İade:** cayma bildiriminizin tarafımıza ulaştığı tarihten itibaren en geç 14 gün içinde, ödeme yaptığınız karta yapılır.
 9. **Şikâyet ve başvuru:** destek sohbeti ve \[destek e-posta adresi\]; parasal sınırlar dahilinde tüketici hakem heyetleri, aşan durumlarda tüketici mahkemeleri.
-10. **Sözleşmenin saklanması:** form ve sözleşme sana e-postayla gönderilir; Haklarım ekranından da erişilebilir.
+10. **Sözleşmenin saklanması:** form ve sözleşme size e-postayla gönderilir; bunlara Haklarım ekranından da erişebilirsiniz.
 
 Onay kutuları:
 
@@ -258,14 +258,14 @@ Onay kutuları:
 
 ## 7. Mesafeli hizmet sözleşmesi
 
-1. **Taraflar:** hizmet sağlayıcı \[Şirket unvanı\] (bilgileri Ön bilgilendirme formunda) ve siparişi veren, fatura bilgileri siparişte yer alan tüketici.
+1. **Taraflar:** bilgileri Ön bilgilendirme formunda yer alan \[Şirket unvanı\] ("Hizmet Sağlayıcı") ile siparişi veren ve fatura bilgileri siparişte yer alan tüketici ("Tüketici").
 2. **Konu:** sipariş özetinde yer alan dijital hizmetlerin (haklar ve öne çıkarma hizmetleri) Platform üzerinden sunulması. Hizmetlerin nitelikleri, fiyatı, ödeme, ifa, cayma ve iade koşulları Ön bilgilendirme formunda belirtildiği gibidir ve bu sözleşmenin ayrılmaz parçasıdır.
 3. **Bedel:** sipariş özetinde yazan toplam, tüm vergiler dahil; ödeme anında tahsil edilir.
-4. **İfa:** haklar ödeme onayıyla hesaba tanımlanır. Hakların kullanım süresi sınırsızdır; öne çıkarma hizmetleri satın alınan süre boyunca geçerlidir. Hizmet sağlayıcıdan kaynaklanan bir kesinti nedeniyle hizmet süresinden kaybedilen günler aynı süre kadar uzatılır.
+4. **İfa:** haklar ödeme onayıyla Tüketici'nin hesabına tanımlanır. Hakların kullanım süresi sınırsızdır; öne çıkarma hizmetleri satın alınan süre boyunca geçerlidir. Hizmet Sağlayıcı'dan kaynaklanan bir kesinti nedeniyle hizmet süresinden kaybedilen günler aynı süre kadar uzatılır.
 5. **Cayma ve iade:** Ön bilgilendirme formunun 6–8. maddelerine göre.
-6. **Tüketicinin yükümlülükleri:** hizmeti Kullanım koşullarına uygun kullanmak. Koşullara aykırılık nedeniyle gizlenen talepteki öne çıkarma hizmetinin kalan süresi, ihlalin ağırlığına göre başka bir talebe aktarılabilir.
+6. **Tüketici'nin yükümlülükleri:** Tüketici, hizmeti Kullanım koşullarına uygun kullanmakla yükümlüdür. Koşullara aykırılık nedeniyle gizlenen talepteki öne çıkarma hizmetinin kalan süresi, ihlalin ağırlığına göre başka bir talebe aktarılabilir.
 7. **Uyuşmazlık:** tüketici hakem heyetleri ve tüketici mahkemeleri.
-8. **Yürürlük:** tüketicinin ödeme ekranındaki onayıyla kurulur; onay kaydı zaman damgasıyla saklanır.
+8. **Yürürlük:** sözleşme, Tüketici'nin ödeme ekranındaki onayıyla kurulur; onay kaydı zaman damgasıyla saklanır.
 
 ## 8. Galeri hizmet sözleşmesi
 
@@ -277,7 +277,7 @@ Kurumsal hesaplar (galeri, kiralama firması, tekne galerisi) içindir. Tüketic
 4. **Deneme:** yeni Galeri'ye kart bilgisi istenmeden 30 günlük deneme tanınır (Profesyonel özellikleri, 15 portföy aracı, günde 10 ilk mesaj). Deneme kendiliğinden sona erer; Galeri paket seçmezse ücret alınmaz.
 5. **Yenileme:** abonelik dönem sonunda kendiliğinden yenilenir. Yenileme hatırlatması aylık planda 7 gün, yıllık planda 30 gün önce gönderilir. Tahsilat başarısız olursa 3 gün içinde yeniden denenir; başarısız kalırsa ilk mesaj gönderimi durur, hesap ve portföy korunur.
 6. **Fiyat değişikliği:** fiyat artışı en az 30 gün önce bildirilir ve bir sonraki yenilemede uygulanır. Galeri kabul etmezse yenilemeden önce iptal edebilir.
-7. **İptal ve iade:** Galeri aboneliği istediği zaman iptal eder; abonelik dönem sonuna kadar kullanılır ve kısmi iade yapılmaz. Yıllık plan hiç kullanılmadıysa ilk 14 gün içinde tam iade edilir.
+7. **İptal ve iade:** Galeri, aboneliğini istediği zaman iptal edebilir; abonelik dönem sonuna kadar kullanılır ve kısmi iade yapılmaz. Yıllık plan hiç kullanılmadıysa ilk 14 gün içinde tam iade edilir.
 8. **Galeri'nin yükümlülükleri:**
     - Geçerli yetki belgesine sahip olmak, süresi dolmadan yenilemek ve değişiklikleri bildirmek.
     - Portföydeki araçların gerçek, satışta ve doğru tanımlanmış olmasını sağlamak; ilgili mevzuatın gerektirdiği doğrulamaları (ör. EIDS) tamamlamak.
@@ -319,25 +319,25 @@ Rengarenksite'de satılanlar fiziksel ürün değil, Platform üzerinde sunulan 
 
 ### 10.1 Teslimat (hizmetin ifası)
 
-- Haklar ödeme onaylanır onaylanmaz hesabına tanımlanır ve Haklarım ekranında görünür. Hakların kullanım süresi sınırsızdır.
-- Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, ödeme ekranında hemen başlatılmasını onayladıysan ödeme onayıyla başlar ve satın alınan süre boyunca geçerlidir.
+- Haklar ödeme onaylanır onaylanmaz hesabınıza tanımlanır ve Haklarım ekranında görünür. Hakların kullanım süresi sınırsızdır.
+- Öne çıkarma, acil etiketi, vitrin ve uzatma hizmetleri, ödeme ekranında hemen başlatılmalarını onaylamanız halinde ödeme onayıyla başlar ve satın alınan süre boyunca geçerlidir.
 - Galeri paketi ödeme onayıyla etkinleşir ve dönem sonunda kendiliğinden yenilenir (Galeri hizmet sözleşmesi).
 - Rengarenksite'den kaynaklanan bir kesinti nedeniyle hizmet süresinden kaybedilen günler aynı süre kadar uzatılır.
-- Ödemeden sonra Ön bilgilendirme formu, Mesafeli hizmet sözleşmesi ve fatura e-posta adresine gönderilir; Haklarım ekranından da erişilebilir.
+- Ödemeden sonra Ön bilgilendirme formu, Mesafeli hizmet sözleşmesi ve fatura e-posta adresinize gönderilir; bunlara Haklarım ekranından da erişebilirsiniz.
 
 ### 10.2 Cayma hakkı ve iade
 
-- Sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilirsin.
+- Sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden sözleşmeden cayabilirsiniz.
 - Ek talep ve ilk mesaj hakları kullanılmadıysa tam, kısmen kullanıldıysa kullanılmayan kısım oranında iade edilir.
-- Senin onayınla cayma süresi içinde ifasına başlanan hizmetlerde (öne çıkarma, acil etiketi, vitrin, uzatma) hizmet başladıktan sonra cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-h).
-- Cayma bildirimi: Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[destek e-posta adresi\] adresine.
-- İade, cayma bildiriminin bize ulaştığı tarihten itibaren en geç 14 gün içinde ödeme yaptığın karta yapılır. Tutarın kart hesabına yansıma süresi bankana bağlıdır.
-- Hesabını kapatırsan web'den alınıp hiç kullanılmamış hakların ödenen tutar üzerinden karta iade edilir; başlamış öne çıkarma hizmetleri iade edilmez.
+- Onayınızla cayma süresi içinde ifasına başlanan hizmetlerde (öne çıkarma, acil etiketi, vitrin, uzatma) hizmet başladıktan sonra cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-h).
+- Cayma bildiriminizi Ayarlar > Haklarım > Ödeme geçmişi ekranındaki "Cayma ve iade" düğmesinden ya da \[destek e-posta adresi\] adresine iletebilirsiniz.
+- İade, cayma bildiriminizin tarafımıza ulaştığı tarihten itibaren en geç 14 gün içinde ödeme yaptığınız karta yapılır. Tutarın kart hesabınıza yansıma süresi bankanıza bağlıdır.
+- Hesabınızı kapatmanız halinde web'den alınıp hiç kullanılmamış haklarınız ödenen tutar üzerinden karta iade edilir; başlamış öne çıkarma hizmetleri iade edilmez.
 - Mobil uygulamadan (Apple App Store veya Google Play) yapılan satın almaların iadesi o mağaza üzerinden, mağazanın kurallarına göre yapılır.
 
 ### 10.3 Galeri paketleri
 
-- Galeri aboneliğini istediği zaman iptal edebilir; abonelik dönem sonuna kadar kullanılır ve kısmi iade yapılmaz.
+- Galeri, aboneliğini istediği zaman iptal edebilir; abonelik dönem sonuna kadar kullanılır ve kısmi iade yapılmaz.
 - Yıllık plan hiç kullanılmadıysa ilk 14 gün içinde tam iade edilir.
 
 ### 10.4 Araç satışı
@@ -346,7 +346,7 @@ Rengarenksite araç satmaz ve araç satışının tarafı değildir. Aracın tes
 
 ### 10.5 Ödeme ve iletişim
 
-Web ödemeleri kredi veya banka kartıyla, iyzico ödeme altyapısı üzerinden alınır; kart bilgileri Rengarenksite'de saklanmaz. Teslimat ve iade ile ilgili soruların için destek sohbeti ya da \[destek e-posta adresi\].
+Web ödemeleri kredi veya banka kartıyla, iyzico ödeme altyapısı üzerinden alınır; kart bilgileri Rengarenksite'de saklanmaz. Teslimat ve iade ile ilgili sorularınız için destek sohbeti ya da \[destek e-posta adresi\] üzerinden bize ulaşabilirsiniz.
 
 ## 11. Avukata götürülecek sorular
 

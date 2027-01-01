@@ -114,8 +114,8 @@ export function AciklamaEditoru({
       />
       <div className={stil.kutu2}>
         <span>
-          Yazıyı seçip düğmeye bas. Telefon numarası, IBAN veya bağlantı yazmayın; iletişim bilgileri
-          aşağıdaki ayarlarla paylaşılır.
+          Yazıyı seçip düğmeye basabilirsiniz. Telefon numarası, IBAN veya bağlantı yazmayın; iletişim
+          bilgileri aşağıdaki ayarlarla paylaşılır.
         </span>
         <span className={cx(stil.metin3, uzunluk > ACIKLAMA_SINIR ? stil.metin4 : stil.metin5)}>
           {uzunluk} / {ACIKLAMA_SINIR}

@@ -68,7 +68,7 @@ export class AuthService {
       (ip && (await karaListede(this.db, this.env.JWT_SECRET, 'ip', [ip.toLowerCase()]))) ||
       (kurulum && (await karaListede(this.db, this.env.JWT_SECRET, 'cihaz', [kurulum])))
     ) {
-      throw new ForbiddenException('Bu numarayla şu an işlem yapılamıyor. Destek ekibimize yazabilirsin.');
+      throw new ForbiddenException('Bu numarayla şu an işlem yapılamıyor. Destek ekibimize yazabilirsiniz.');
     }
     const hourAgo = new Date(Date.now() - 3600_000);
     const recent = await this.db.otpChallenge.findMany({
@@ -78,11 +78,11 @@ export class AuthService {
     });
     const last = recent[0];
     if (last && Date.now() - last.createdAt.getTime() < OTP_COOLDOWN_SECONDS * 1000) {
-      throw new HttpException('Yeni kod için biraz bekle', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException('Yeni kod için lütfen biraz bekleyin', HttpStatus.TOO_MANY_REQUESTS);
     }
     if (recent.length >= OTP_MAX_PER_HOUR) {
       throw new HttpException(
-        'Çok fazla kod istendi, bir saat sonra tekrar dene',
+        'Çok fazla kod istendi. Lütfen bir saat sonra tekrar deneyin',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -105,9 +105,13 @@ export class AuthService {
       this.metrics.smsSent.inc({ provider: r.provider, result: 'ok' });
     } catch (err) {
       this.metrics.smsSent.inc({ provider: this.codes.kanallar.join('+'), result: 'error' });
-      throw new HttpException('Kod gönderilemedi, biraz sonra tekrar dene', HttpStatus.SERVICE_UNAVAILABLE, {
-        cause: err,
-      });
+      throw new HttpException(
+        'Kod gönderilemedi. Lütfen biraz sonra tekrar deneyin',
+        HttpStatus.SERVICE_UNAVAILABLE,
+        {
+          cause: err,
+        },
+      );
     }
     // Kod gerçekten gönderilmediyse yanıtta döner ve ekranda gösterilir: yerel geliştirme (canlıda `console`
     // sağlayıcısı yasak, env.ts) ya da kapalı testte `ekran` kanalı (yalnızca KAPALI_TEST=1 ile açılır).
@@ -153,7 +157,7 @@ export class AuthService {
       (p.ip && (await karaListede(this.db, this.env.JWT_SECRET, 'ip', [p.ip.toLowerCase()]))) ||
       (p.kurulum && (await karaListede(this.db, this.env.JWT_SECRET, 'cihaz', [p.kurulum])))
     ) {
-      throw new ForbiddenException('Bu hesapla şu an giriş yapılamıyor. Destek ekibimize yazabilirsin.');
+      throw new ForbiddenException('Bu hesapla şu an giriş yapılamıyor. Destek ekibimize yazabilirsiniz.');
     }
   }
 
@@ -225,7 +229,7 @@ export class AuthService {
    */
   async requestPhoneChange(userId: string, phone: string, ip?: string) {
     const u = await this.db.user.findUniqueOrThrow({ where: { id: userId }, select: { phone: true } });
-    if (u.phone === phone) throw new ConflictException('Bu numara zaten hesabında kayıtlı');
+    if (u.phone === phone) throw new ConflictException('Bu numara zaten hesabınızda kayıtlı');
     if (await this.db.user.findUnique({ where: { phone }, select: { id: true } })) {
       throw new ConflictException('Bu numara başka bir hesapta kayıtlı');
     }
@@ -303,7 +307,7 @@ export class AuthService {
   async verifyLoginLink(kod: string, ip?: string) {
     if (ip) await this.limiter.hit(`verify:ip:${ip}`, 60, 3600);
     const invalid = new UnauthorizedException(
-      'Bağlantının süresi dolmuş ya da kullanılmış. Destek ekibimizden yenisini iste.',
+      'Bağlantının süresi dolmuş ya da kullanılmış. Destek ekibimizden yenisini isteyebilirsiniz.',
     );
     const l = await this.db.loginLink.findUnique({ where: { tokenHash: sha256(kod) } });
     if (!l || l.usedAt || l.revokedAt || l.expiresAt < new Date()) throw invalid;
@@ -313,7 +317,7 @@ export class AuthService {
       (await karaListede(this.db, this.env.JWT_SECRET, 'telefon', [u.phone])) ||
       (ip && (await karaListede(this.db, this.env.JWT_SECRET, 'ip', [ip.toLowerCase()])))
     ) {
-      throw new ForbiddenException('Bu hesapla şu an giriş yapılamıyor. Destek ekibimize yazabilirsin.');
+      throw new ForbiddenException('Bu hesapla şu an giriş yapılamıyor. Destek ekibimize yazabilirsiniz.');
     }
     return this.db.$transaction(async (tx) => {
       const k = await tx.loginLink.updateMany({

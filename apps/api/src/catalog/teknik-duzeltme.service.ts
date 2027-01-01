@@ -66,7 +66,7 @@ export class TeknikDuzeltmeService {
     });
     if (gun >= GUNLUK_BILDIRIM)
       throw new HttpException(
-        'Bugün için bildirim sınırına ulaştın; yarın yeniden deneyebilirsin',
+        'Bugün için bildirim sınırına ulaştınız; yarın yeniden deneyebilirsiniz',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     try {
@@ -100,7 +100,7 @@ export class TeknikDuzeltmeService {
       });
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')
-        throw new ConflictException('Bu sürüm için bildirimin zaten inceleniyor');
+        throw new ConflictException('Bu sürüm için bildiriminiz zaten inceleniyor');
       throw err;
     }
   }

@@ -42,7 +42,7 @@ export class FavoritesService {
 
   async add(userId: string, no: number) {
     const d = await this.demandByNo(no);
-    if (d.userId === userId) throw new BadRequestException('Kendi talebini favoriye ekleyemezsin');
+    if (d.userId === userId) throw new BadRequestException('Kendi talebinizi favorilere ekleyemezsiniz');
     await this.db.favorite.createMany({ data: [{ userId, demandId: d.id }], skipDuplicates: true });
   }
 
@@ -161,7 +161,7 @@ export class FavoritesService {
     const { sayfa: _s, sira: _o, boyut: _b, ...q } = demandSearchQuerySchema.parse(sorgu);
     if ((await this.db.savedSearch.count({ where: { userId } })) >= MAX_SAVED_SEARCHES) {
       throw new ConflictException(
-        `En fazla ${MAX_SAVED_SEARCHES} kayıtlı arama tutabilirsin; birini silip yeniden dene`,
+        `En fazla ${MAX_SAVED_SEARCHES} kayıtlı arama tutabilirsiniz; birini silip yeniden deneyebilirsiniz`,
       );
     }
     return this.db.savedSearch.create({

@@ -75,20 +75,20 @@ export function SonTalepler({ liste, baslik, tumu }: { liste: SonKart[]; baslik:
 const ADIMLAR = [
   {
     no: 1,
-    baslik: 'Talebini yaz',
-    metin: 'Marka, model, bütçe ve konumunu seç. 3 dakika sürer.',
+    baslik: 'Talebinizi yazın',
+    metin: 'Marka, model, bütçe ve konumu seçmeniz yeterli. 3 dakika sürer.',
     tint: tints.blue,
   },
   {
     no: 2,
-    baslik: 'Satıcılar sana yazsın',
+    baslik: 'Satıcılar size yazsın',
     metin: 'Uygun aracı olan galeriler ve satıcılar ilk mesajı gönderir.',
     tint: tints.pink,
   },
   {
     no: 3,
-    baslik: 'Sen seç',
-    metin: 'Numaran sen izin verene kadar gizli kalır. Aracı görmeden ödeme yapma.',
+    baslik: 'Seçim sizde',
+    metin: 'Numaranız siz izin verene kadar gizli kalır. Aracı görmeden ödeme yapmamanızı öneririz.',
     tint: tints.green,
   },
 ];
@@ -114,9 +114,9 @@ export function NasilCalisir() {
 
 const ROZETLER = [
   'Galeriler yetki belgesiyle doğrulanır',
-  'Numaran sen izin verene kadar gizli',
+  'Numaranız siz izin verene kadar gizli',
   'Mesajlar güvenlik kurallarıyla denetlenir',
-  'Kişisel verin Türkiye’de saklanır',
+  'Kişisel verileriniz KVKK’ya uygun korunur',
 ];
 
 export function GuvenRozetleri() {
@@ -161,9 +161,9 @@ export function GaleriCagri() {
   return (
     <section aria-label="Galeriler için" className={stil.kutu6}>
       <span className={stil.metin12}>
-        <span className={stil.metin13}>Galeri misin? Alıcılar seni bekliyor</span>
+        <span className={stil.metin13}>Galeri misiniz? Alıcılar sizi bekliyor</span>
         <span className={stil.metin14}>
-          İlan vermeden, aradığı aracı yazan alıcılara ulaş. İlk 30 gün ücretsiz.
+          İlan vermeden, aradığı aracı yazan alıcılara ulaşabilirsiniz. İlk 30 gün ücretsiz.
         </span>
       </span>
       <Link href="/kurumsal-basvuru" className={stil.bag5}>

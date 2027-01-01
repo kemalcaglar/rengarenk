@@ -68,10 +68,10 @@ export function CerezBandi() {
   return (
     <section aria-label="Çerez tercihleri" className={`rr-cerez ${stil.kutu1}`}>
       <div className={stil.kutu2}>
-        <div className={stil.kutu3}>Çerez tercihlerin</div>
+        <div className={stil.kutu3}>Çerez tercihleriniz</div>
         <p className={stil.metin1}>
           Zorunlu çerezler sitenin çalışması için her zaman açıktır. Reklamlarımızın ölçülmesi için Meta ve
-          Google çerezlerini yalnızca izin verirsen kullanırız.{' '}
+          Google çerezlerini yalnızca izin verirseniz kullanırız.{' '}
           <Link href="/cerez-aydinlatma">Çerez aydınlatma metni</Link>
         </p>
         {detay ? (

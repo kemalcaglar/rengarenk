@@ -428,7 +428,7 @@ export function iyelik(n: number): string {
 export function matchCountText(criteria: readonly MatchCriterion[]): string {
   const secilen = criteria.filter((c) => c.secim);
   const tutan = secilen.filter((c) => c.fit >= 1);
-  if (!secilen.length) return 'Talebindeki temel koşulları karşılıyor.';
+  if (!secilen.length) return 'Talebinizdeki temel koşulları karşılıyor.';
   const liste = tutan.length ? `: ${listeYaz(tutan.map((c) => c.ad))}` : '';
   return `${secilen.length} kriterin ${iyelik(tutan.length)} tutuyor${liste}.`;
 }

@@ -104,7 +104,7 @@ export default function Yardim() {
 
   async function gonder(yineDe = false) {
     if (form.metin.trim().length < 10) {
-      setHata('Açıklamayı en az 10 karakterle yaz.');
+      setHata('Lütfen açıklamayı en az 10 karakterle yazın.');
       return;
     }
     setMesgul(true);
@@ -235,7 +235,7 @@ export default function Yardim() {
               {sonuc ? `“${aranan}” için sonuçlar` : `${k.ad} · sık sorulanlar`}
             </h2>
             {sorular.length === 0 ? (
-              <p className={stil.metin9}>Sonuç bulunamadı. Destek talebi oluşturarak bize yazabilirsin.</p>
+              <p className={stil.metin9}>Sonuç bulunamadı. Destek talebi oluşturarak bize yazabilirsiniz.</p>
             ) : null}
             {sorular.map((m, i) => {
               const on = acik === i;
@@ -260,10 +260,10 @@ export default function Yardim() {
                       {m.id ? (
                         <div className={stil.kutu13}>
                           {m.id in oy ? (
-                            <span role="status">Teşekkürler, yanıtın kaydedildi.</span>
+                            <span role="status">Teşekkür ederiz, yanıtınız kaydedildi.</span>
                           ) : (
                             <>
-                              Bu yanıt işine yaradı mı?
+                              Bu yanıt işinize yaradı mı?
                               {(
                                 [
                                   [true, 'Evet'],
@@ -296,10 +296,12 @@ export default function Yardim() {
                 Güvenli alışveriş için
               </h2>
               <ul className={stil.liste1}>
-                <li>Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” gönderme.</li>
-                <li>Mesajla gelen ödeme linklerine tıklama; Rengarenksite senden mesajla ödeme istemez.</li>
-                <li>Satışı noterde yap, ödemeyi satış anında güvenli ödeme sistemiyle tamamla.</li>
-                <li>Ekspertiz raporunu kendin seçtiğin bir yerde yaptır.</li>
+                <li>Aracı görmeden kapora, ön ödeme veya “rezervasyon ücreti” göndermeyin.</li>
+                <li>
+                  Mesajla gelen ödeme linklerine tıklamayın; Rengarenksite sizden mesajla ödeme istemez.
+                </li>
+                <li>Satışı noterde yapın, ödemeyi satış anında güvenli ödeme sistemiyle tamamlayın.</li>
+                <li>Ekspertiz raporunu kendi seçtiğiniz bir yerde yaptırın.</li>
               </ul>
             </section>
             <section aria-labelledby="ds" className={stil.kutu16}>
@@ -308,13 +310,13 @@ export default function Yardim() {
               </h2>
               {cozuldu ? (
                 <div role="status" className={stil.kutu17}>
-                  <strong>Sevindik.</strong> Başka bir sorunda yine buradan yazabilirsin.
+                  <strong>Sevindik.</strong> Başka bir sorununuzda yine buradan yazabilirsiniz.
                 </div>
               ) : gonderildi ? (
                 <div role="status" className={stil.kutu17}>
-                  <strong>Destek talebin alındı · No {gonderildi}</strong>
+                  <strong>Destek talebiniz alındı · No {gonderildi}</strong>
                   <br />
-                  Yanıtımız hem e-postana hem de Mesajlarım’daki “Rengarenksite Destek” sohbetine gelecek.{' '}
+                  Yanıtımız hem e-postanıza hem de Mesajlarım’daki “Rengarenksite Destek” sohbetine gelecek.{' '}
                   <Link href="/destek" className={stil.bag4}>
                     Destek taleplerim
                   </Link>
@@ -323,7 +325,7 @@ export default function Yardim() {
                 <p className={stil.metin12}>
                   Destek talebi için{' '}
                   <Link href="/giris?sonra=/yardim" className={stil.bag4}>
-                    giriş yap
+                    giriş yapın
                   </Link>
                   .
                 </p>
@@ -408,7 +410,8 @@ export default function Yardim() {
               )}
             </section>
             <p className={stil.metin17}>
-              Acil bir dolandırıcılık durumunda önce bankanı ara, sonra mesajı “Şikayet et” ile bize bildir.
+              Acil bir dolandırıcılık durumunda önce bankanızı arayın, sonra mesajı “Şikayet et” ile bize
+              bildirin.
             </p>
           </aside>
         </div>

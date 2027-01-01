@@ -77,7 +77,7 @@ export function VitrinBolumu({ vitrin }: { vitrin: TalepYaniti }) {
           </Link>
         ))}
         <Link href="/taleplerim" className={stil.bag3}>
-          <span className={stil.metin5}>Talebin burada görünsün</span>
+          <span className={stil.metin5}>Talebiniz burada görünsün</span>
           <span className={stil.metin6}>7 gün ana sayfa vitrini, web ve uygulamada</span>
           <span className={stil.metin7}>{VITRIN_FIYAT} TL ›</span>
         </Link>

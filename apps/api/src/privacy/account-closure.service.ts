@@ -54,7 +54,7 @@ export class AccountClosureService {
       where: { userId, role: 'OWNER', account: { kind: 'BUSINESS', status: { not: 'CLOSED' } } },
     });
     if (galeri) {
-      return 'Galeri hesabının sahibi olduğun için hesabını buradan kapatamazsın. Galerinin kapatılması ya da devri için destek talebi aç.';
+      return 'Galeri hesabının sahibi olduğunuz için hesabınızı buradan kapatamazsınız. Galerinin kapatılması ya da devri için destek talebi açabilirsiniz.';
     }
     // Süren askı (moderasyondaki kuralla aynı): süresi bitmemiş ya da kalıcı engel onayı süren
     const now = new Date();
@@ -69,7 +69,7 @@ export class AccountClosureService {
         (await this.db.approval.count({
           where: { id: { in: onaylar }, status: { in: ['PENDING', 'APPROVED'] } },
         })) > 0);
-    if (suren) return 'Hesabın askıdayken kapatılamaz. Askı bittikten sonra yeniden dene.';
+    if (suren) return 'Hesabınız askıdayken kapatılamaz. Askı bittikten sonra yeniden deneyebilirsiniz.';
     return null;
   }
 

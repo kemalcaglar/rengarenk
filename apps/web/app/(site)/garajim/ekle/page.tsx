@@ -31,11 +31,11 @@ import stil from './page.module.css';
 
 const ADIMLAR = ['Araç', 'Durum', 'Fotoğraf ve ekspertiz', 'Fiyat ve bildirim', 'e-Devlet doğrulaması'];
 const BASLIK: [string, string][] = [
-  ['Aracını seç', 'Katalogdan seç; teknik bilgiler kendiliğinden gelir.'],
-  ['Aracının durumu', 'Talep sahipleri iletilen kartta bunları görür.'],
-  ['Fotoğraf ve ekspertiz', 'İlettiğin kişi aracını bu fotoğraflarla görür.'],
-  ['Fiyat ve bildirim', 'Beklediğin fiyatı ve ne zaman haber vereceğimizi seç.'],
-  ['e-Devlet ile doğrula', 'Aracın ilanı için yetkin olduğunu Ticaret Bakanlığı üzerinden doğrularız.'],
+  ['Aracınızı seçin', 'Katalogdan seçtiğinizde teknik bilgiler kendiliğinden gelir.'],
+  ['Aracınızın durumu', 'Talep sahipleri iletilen kartta bunları görür.'],
+  ['Fotoğraf ve ekspertiz', 'İlettiğiniz kişi aracınızı bu fotoğraflarla görür.'],
+  ['Fiyat ve bildirim', 'Beklediğiniz fiyatı ve ne zaman haber vereceğimizi seçebilirsiniz.'],
+  ['e-Devlet ile doğrulama', 'Aracın ilanı için yetkiniz olduğunu Ticaret Bakanlığı üzerinden doğrularız.'],
 ];
 const KATEGORI: Record<(typeof GARAGE_CATEGORIES)[number], [string, string]> = {
   otomobil: ['Otomobil', '#5B8CFF'],
@@ -215,7 +215,7 @@ export default function AracEkle() {
   async function kaydet(): Promise<GarajArac | null> {
     const r = garageVehicleSchema.safeParse(v);
     if (!r.success) {
-      setHata(r.error.issues[0]?.message ?? 'Bilgileri kontrol et');
+      setHata(r.error.issues[0]?.message ?? 'Lütfen bilgileri kontrol edin');
       return null;
     }
     try {
@@ -247,10 +247,10 @@ export default function AracEkle() {
 
   function gecerli(n: number): string | null {
     if (n === 1) {
-      if (!v.marka && !v.markaAd?.trim()) return 'Marka seç';
+      if (!v.marka && !v.markaAd?.trim()) return 'Lütfen marka seçin';
       if (!v.yil || v.yil < 1900 || v.yil > YIL + 1) return 'Model yılı geçerli değil';
     }
-    if (n === 2 && !v.il) return 'Aracın bulunduğu ili seç';
+    if (n === 2 && !v.il) return 'Lütfen aracın bulunduğu ili seçin';
     return null;
   }
 
@@ -319,7 +319,7 @@ export default function AracEkle() {
     ['Tramer', adim > 1 || id ? (v.hasar.tramer ? `${binlik(v.hasar.tramer)} TL` : 'Yok') : '—'],
     ['Boya', adim > 1 || id ? (parcaSay ? `${parcaSay} parça` : 'Orijinal') : '—'],
     ['Fotoğraf', fotolar.length ? `${fotolar.length}${d?.ekspertiz ? ' · ekspertiz var' : ''}` : '—'],
-    ['Beklediğin fiyat', v.beklenenFiyat ? tl(Number(v.beklenenFiyat)) : '—'],
+    ['Beklediğiniz fiyat', v.beklenenFiyat ? tl(Number(v.beklenenFiyat)) : '—'],
     [
       'e-Devlet',
       e === 'DOGRULANDI'
@@ -507,7 +507,7 @@ export default function AracEkle() {
               {v.marka && v.model ? (
                 <div className={stil.eslesti}>
                   <strong>Katalogda eşleşti:</strong> {ad}. Teknik özellikler kartında kendiliğinden görünür,
-                  ayrıca yazman gerekmez.
+                  ayrıca yazmanız gerekmez.
                 </div>
               ) : null}
             </>
@@ -532,7 +532,7 @@ export default function AracEkle() {
                     onChange={(x) => set('renk', (x.target.value || undefined) as Veri['renk'])}
                     className={stil.girdi}
                   >
-                    <option value="">Seç</option>
+                    <option value="">Seçin</option>
                     {COLORS.map((c) => (
                       <option key={c.key} value={c.key}>
                         {c.ad}
@@ -549,7 +549,7 @@ export default function AracEkle() {
                     onChange={(x) => set('hasar', { ...v.hasar, tramer: sayiOku(x.target.value) ?? 0 })}
                     className={stil.girdi}
                   />
-                  <span className={stil.ipucu}>Yoksa 0 yaz.</span>
+                  <span className={stil.ipucu}>Yoksa 0 yazabilirsiniz.</span>
                 </Alan>
                 <Alan id="g-il" ad="Aracın bulunduğu il">
                   <select
@@ -558,7 +558,7 @@ export default function AracEkle() {
                     onChange={(x) => setV((y) => ({ ...y, il: x.target.value, ilce: null }))}
                     className={stil.girdi}
                   >
-                    <option value="">İl seç</option>
+                    <option value="">İl seçin</option>
                     {ILLER.map((i) => (
                       <option key={i.plaka} value={i.ad}>
                         {i.ad}
@@ -574,7 +574,7 @@ export default function AracEkle() {
                     onChange={(x) => set('ilce', x.target.value || null)}
                     className={stil.girdi}
                   >
-                    <option value="">İlçe seç</option>
+                    <option value="">İlçe seçin</option>
                     {(il?.ilceler ?? []).map((i) => (
                       <option key={i} value={i}>
                         {i}
@@ -702,7 +702,7 @@ export default function AracEkle() {
               </div>
               <div className={stil.bilgi}>
                 <span>
-                  <strong>Fotoğraflarda plakan görünmesin.</strong> En az {fotoSinir.min}, en fazla{' '}
+                  <strong>Fotoğraflarda plakanız görünmemeli.</strong> En az {fotoSinir.min}, en fazla{' '}
                   {fotoSinir.max} fotoğraf; başka ilandan alınmış fotoğraf kabul edilmez. Şu an{' '}
                   {fotolar.length}.
                 </span>
@@ -749,8 +749,8 @@ export default function AracEkle() {
                 ) : null}
               </div>
               <p className={stil.not}>
-                Rapor iletilen kartta açılır. Raporda plaka ya da kimlik bilgin görünüyorsa yüklemeden önce
-                kapat.
+                Rapor iletilen kartta açılır. Raporda plaka ya da kimlik bilginiz görünüyorsa yüklemeden önce
+                kapatmanızı öneririz.
               </p>
             </>
           ) : null}
@@ -760,7 +760,7 @@ export default function AracEkle() {
               <div className={stil.ikiSutun}>
                 <div>
                   <label htmlFor="g-fiyat" className={stil.etiket}>
-                    Beklediğin fiyat <span className={stil.etiketAlt}>(isteğe bağlı)</span>
+                    Beklediğiniz fiyat <span className={stil.etiketAlt}>(isteğe bağlı)</span>
                   </label>
                   <div className={stil.tlKutu}>
                     <input
@@ -773,7 +773,7 @@ export default function AracEkle() {
                     <span className={stil.tlEk}>TL</span>
                   </div>
                   <p className={stil.not}>
-                    Yalnızca sana görünür. Aracı ilettiğinde kartta göstermeyi seçebilirsin.
+                    Yalnızca size görünür. Aracı ilettiğinizde kartta göstermeyi seçebilirsiniz.
                   </p>
                 </div>
                 <div className={stil.talipKutu}>
@@ -796,14 +796,14 @@ export default function AracEkle() {
                   acik={v.haberVer !== false}
                   degis={() => set('haberVer', v.haberVer === false)}
                   baslik="Alıcı çıkarsa haber ver"
-                  alt="Aracına uyan yeni talep açılınca haber veririz. Haftada en fazla 3 bildirim."
+                  alt="Aracınıza uyan yeni talep açılınca haber veririz. Haftada en fazla 3 bildirim."
                 />
                 <p className={stil.not}>
                   Bildirimin hangi kanaldan geleceği{' '}
                   <Link href="/ayarlar" className={stil.bag}>
                     Ayarlar › Bildirimler
                   </Link>
-                  'deki tercihlerine göre.
+                  'deki tercihlerinize göre belirlenir.
                 </p>
               </div>
               <span className={stil.etiket}>
@@ -851,8 +851,8 @@ export default function AracEkle() {
                       className={stil.girdi}
                     />
                     <span className={stil.ipucu}>
-                      Senin, eşinin ya da 1.–2. derece yakınının aracı olabilir; araç senin adına değilse
-                      sahibi e-Devlet'te sana ilan yetkisi vermeli.
+                      Sizin, eşinizin ya da 1.–2. derece yakınınızın aracı olabilir; araç sizin adınıza
+                      değilse sahibinin e-Devlet'te size ilan yetkisi vermesi gerekir.
                     </span>
                   </Alan>
                 </div>
@@ -860,14 +860,17 @@ export default function AracEkle() {
               <ol className={stil.yol}>
                 {[
                   [
-                    "e-Devlet'e bir kez girersin",
-                    'Kimliğini Ticaret Bakanlığı doğrular; bir yıl geçerlidir.',
+                    "e-Devlet'e bir kez girersiniz",
+                    'Kimliğinizi Ticaret Bakanlığı doğrular; bir yıl geçerlidir.',
                   ],
                   [
-                    'Plakayı yazarsın',
-                    'Bakanlığın ilan doğrulama sistemi (EİDS) ilan yetkini anında söyler.',
+                    'Plakayı yazarsınız',
+                    'Bakanlığın ilan doğrulama sistemi (EİDS) ilan yetkinizi anında söyler.',
                   ],
-                  ['Garajında doğrulanır', 'Aracın "doğrulandı" olur; iletebilir ve takasa koyabilirsin.'],
+                  [
+                    'Garajınızda doğrulanır',
+                    'Aracınız "doğrulandı" olur; iletebilir ve takasa koyabilirsiniz.',
+                  ],
                 ].map(([b, a], i) => (
                   <li key={b} className={stil.yolAdim}>
                     <span className={stil.yolNo}>{i + 1}</span>
@@ -878,8 +881,8 @@ export default function AracEkle() {
               </ol>
               <div className={stil.bilgi}>
                 <span>
-                  Plakan şifreli saklanır, hiçbir ekranda ve kartta gösterilmez; yalnızca e-Devlet sorgusu
-                  için kullanılır ve araç garajından çıkınca silinir. T.C. kimlik numaran bize gelmez.{' '}
+                  Plakanız şifreli saklanır, hiçbir ekranda ve kartta gösterilmez; yalnızca e-Devlet sorgusu
+                  için kullanılır ve araç garajınızdan çıkınca silinir. T.C. kimlik numaranız bize gelmez.{' '}
                   <Link href="/kvkk" className={stil.bag}>
                     Aydınlatma metni
                   </Link>
@@ -899,8 +902,8 @@ export default function AracEkle() {
                 </button>
               </div>
               <p className={stil.not}>
-                Sonra doğrularsan araç garajına taslak olarak girer: talip olanları görürsün ve hatırlatmalar
-                çalışır, ama iletemez ve takasa koyamazsın.
+                Sonra doğrularsanız araç garajınıza taslak olarak girer: talip olanları görürsünüz ve
+                hatırlatmalar çalışır, ama aracı iletemez ve takasa koyamazsınız.
               </p>
             </>
           ) : null}
@@ -916,7 +919,7 @@ export default function AracEkle() {
               </span>
               {e === 'DOGRULANDI' ? (
                 <>
-                  <h2 className={stil.sonucBaslik}>Aracın garajında, e-Devlet ile doğrulandı</h2>
+                  <h2 className={stil.sonucBaslik}>Aracınız garajınızda, e-Devlet ile doğrulandı</h2>
                   {d?.eids ? (
                     <p className={stil.sonucMetin}>
                       EİDS kaydı: {[d.eids.marka, d.eids.model, d.eids.yil].filter(Boolean).join(' · ')}
@@ -924,16 +927,16 @@ export default function AracEkle() {
                   ) : null}
                   <p className={stil.sonucMetin}>
                     {talip?.sayi
-                      ? `Aracına uyan ${talip.sayi} talep var. Uygun olanlara aracını garajından iletebilirsin.`
-                      : 'Aracına uyan bir talep açıldığında haber veririz.'}
+                      ? `Aracınıza uyan ${talip.sayi} talep var. Uygun olanlara aracınızı garajınızdan iletebilirsiniz.`
+                      : 'Aracınıza uyan bir talep açıldığında haber veririz.'}
                   </p>
                 </>
               ) : (
                 <>
-                  <h2 className={stil.sonucBaslik}>Aracın garajında, taslak olarak</h2>
+                  <h2 className={stil.sonucBaslik}>Aracınız garajınızda, taslak olarak</h2>
                   <p className={stil.sonucMetin}>
-                    Talip olanları görebilirsin. İletmek ve takasa koymak için garajındaki "e-Devlet ile
-                    doğrula" düğmesini kullan.
+                    Talip olanları görebilirsiniz. İletmek ve takasa koymak için garajınızdaki "e-Devlet ile
+                    doğrula" düğmesini kullanabilirsiniz.
                   </p>
                 </>
               )}
@@ -974,7 +977,7 @@ export default function AracEkle() {
         ) : null}
         <aside className={stil.yan}>
           <div className={stil.yanKart}>
-            <span className={stil.yanEtiket}>{id ? 'Garajındaki araç' : 'Garajına eklenecek'}</span>
+            <span className={stil.yanEtiket}>{id ? 'Garajınızdaki araç' : 'Garajınıza eklenecek'}</span>
             <div className={stil.yanGorsel}>
               {fotolar[0] ? (
                 <FotoCerceve
@@ -999,10 +1002,10 @@ export default function AracEkle() {
           </div>
           {o ? (
             <div className={stil.yerKart}>
-              <strong>Garaj yerin</strong>{' '}
+              <strong>Garaj yeriniz</strong>{' '}
               {ucretsizYer ? (
                 <>
-                  Bu araç garajındaki <strong>ücretsiz yeri</strong> kullanır. Bir araç daha eklemek için ek
+                  Bu araç garajınızdaki <strong>ücretsiz yeri</strong> kullanır. Bir araç daha eklemek için ek
                   garaj yeri gerekir (12 ay).
                 </>
               ) : (

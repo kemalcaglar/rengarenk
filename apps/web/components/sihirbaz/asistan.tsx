@@ -43,11 +43,13 @@ export function Asistan({ taslakId, doldu }: { taslakId: string; doldu: () => Pr
   return (
     <section aria-labelledby="asistan-baslik" className={stil.kutu1}>
       <h2 id="asistan-baslik" className={stil.baslik1}>
-        ✦ Aradığın aracı kendi cümlelerinle yaz
+        ✦ Aradığınız aracı kendi cümlelerinizle yazın
       </h2>
-      <p className={stil.metin1}>Asistan formu doldurur; adımları kontrol edip talebini sen yayınlarsın.</p>
+      <p className={stil.metin1}>
+        Asistan formu doldurur; adımları kontrol edip talebinizi siz yayınlarsınız.
+      </p>
       <label htmlFor="asistan-metin" className="sr-only">
-        Aradığın araç
+        Aradığınız araç
       </label>
       <textarea
         id="asistan-metin"
@@ -85,10 +87,10 @@ export function Asistan({ taslakId, doldu }: { taslakId: string; doldu: () => Pr
               {sonuc.doldurulan.map((d) => `${d.alan}: ${d.deger}`).join(' · ')}
             </>
           ) : (
-            'Metinden bir alan çıkaramadım; marka, model, yıl ya da bütçe yazmayı dene.'
+            'Metinden bir alan çıkarılamadı; marka, model, yıl ya da bütçe yazmayı deneyebilirsiniz.'
           )}
           {sonuc.eksik.length ? (
-            <span className={stil.metin4}>Senin doldurman gerekenler: {sonuc.eksik.join(', ')}</span>
+            <span className={stil.metin4}>Sizin doldurmanız gerekenler: {sonuc.eksik.join(', ')}</span>
           ) : null}
         </div>
       ) : null}

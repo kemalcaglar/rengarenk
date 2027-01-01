@@ -114,13 +114,13 @@ const birlestir = (l: string[]) =>
 
 function sure(t: Talep) {
   if (t.status === 'PUBLISHED') return `Yayında · ${gunKaldi(t.expiresAt)} gün kaldı`;
-  if (moderasyon(t)) return 'Moderasyon kararıyla yayından kaldırıldı · bildirimlerden itiraz edebilirsin';
+  if (moderasyon(t)) return 'Moderasyon kararıyla yayından kaldırıldı · bildirimlerden itiraz edebilirsiniz';
   if (yonetimde(t))
     return `Rengarenksite ekibi yayından kaldırdı${t.yonetimNotu ? `: ${t.yonetimNotu}` : ''}`;
   if (t.status === 'PASSIVE')
     return sureDoldu(t)
       ? `Süresi ${tarih(t.expiresAt)}’da doldu`
-      : 'Pasife alındı · istediğin zaman yeniden yayınlayabilirsin';
+      : 'Pasife alındı · istediğiniz zaman yeniden yayınlayabilirsiniz';
   if (t.status === 'DRAFT') return `Son düzenleme ${tarih(t.updatedAt)}`;
   return `${t.status === 'COMPLETED' ? 'Tamamlandı' : 'Kapatıldı'} · ${tarih(t.closedAt, true)}`;
 }
@@ -153,7 +153,7 @@ export default function Taleplerim() {
     if (!giris) return;
     const q = new URLSearchParams(window.location.search).get('yayinlandi');
     if (q) {
-      setToast(`Talebin yayında · Talep No ${q}. Satıcılar artık seni bulabilir.`);
+      setToast(`Talebiniz yayında · Talep No ${q}. Satıcılar artık sizi bulabilir.`);
       window.history.replaceState(null, '', '/taleplerim');
     }
     yukle().catch((e: Error) => setHata(e.message));
@@ -198,7 +198,7 @@ export default function Taleplerim() {
             <div>
               <h1 className={stil.baslik1}>Taleplerim</h1>
               <p className={stil.metin1}>
-                Kalan talep hakkın: <strong className={stil.metin2}>{hak}</strong>
+                Kalan talep hakkınız: <strong className={stil.metin2}>{hak}</strong>
                 {haklar && haklar.talep === 0
                   ? ` · ek talep ${fiyat('ek_talep', BIREYSEL_FIYATLAR.ekTalep.tl)} TL (ödeme altyapısı açılınca)`
                   : ''}
@@ -215,7 +215,7 @@ export default function Taleplerim() {
           {doldu ? (
             <div role="status" className={stil.kutu5}>
               <span className={stil.metin4}>
-                <strong>{doldu.baslik} talebinin süresi doldu.</strong> Ücretsiz uzatma hakkın duruyor;{' '}
+                <strong>{doldu.baslik} talebinin süresi doldu.</strong> Ücretsiz uzatma hakkınız duruyor;{' '}
                 {doldu.category.slug === 'hava' ? 90 : 30} gün daha yayında kalabilir.
               </span>
               <button
@@ -255,7 +255,7 @@ export default function Taleplerim() {
               {liste.length === 0 ? (
                 <>
                   {' '}
-                  <Link href="/talep-olustur">İlk talebini oluştur</Link>
+                  <Link href="/talep-olustur">İlk talebi oluştur</Link>
                 </>
               ) : null}
             </div>
@@ -338,7 +338,7 @@ export default function Taleplerim() {
                     {t.duzeltme ? (
                       <p role="status" className={stil.metin13}>
                         {t.duzeltme.alanlar.length
-                          ? `Düzeltme gerekiyor: talebinde ${birlestir(t.duzeltme.alanlar)} var. Talebin yayında, bu bilgiler başkalarına gizli gösteriliyor. `
+                          ? `Düzeltme gerekiyor: talebinizde ${birlestir(t.duzeltme.alanlar)} var. Talebiniz yayında, bu bilgiler başkalarına gizli gösteriliyor. `
                           : ''}
                         {t.duzeltme.not ? `Destek ekibinin notu: ${t.duzeltme.not} ` : ''}
                         <Link href={`/talep-olustur?id=${t.id}`} className={stil.bag1}>
@@ -373,7 +373,7 @@ export default function Taleplerim() {
                               }
                               className={stil.dugme10}
                             >
-                              {PROMOTION_NAMES[k]} · hakkını kullan ({t.oneCikarmaHakki[k]})
+                              {PROMOTION_NAMES[k]} · hakkı kullan ({t.oneCikarmaHakki[k]})
                             </button>
                           ))}
                         {gunKaldi(t.expiresAt) <= 7 ? (
@@ -469,7 +469,7 @@ export default function Taleplerim() {
                     {t.status === 'DRAFT' ? (
                       <>
                         <Link href={`/talep-olustur?id=${t.id}`} className={stil.bag3}>
-                          Kaldığın yerden devam et
+                          Kaldığı yerden devam et
                         </Link>
                         {haklar && haklar.talep < 1 ? (
                           <span className={stil.metin14}>Yayınlamak için talep hakkı gerekiyor</span>
@@ -503,13 +503,13 @@ export default function Taleplerim() {
         <div className={stil.kutu15}>
           <div role="dialog" aria-modal="true" aria-labelledby="dlgb" className={stil.kutu16}>
             <h2 id="dlgb" className={stil.baslik3}>
-              Tebrikler! Aracı nereden buldun?
+              Tebrikler! Aracı nereden buldunuz?
             </h2>
             <p className={stil.metin15}>
-              {dlg.baslik} talebi kapanacak ve satıcılar artık mesaj gönderemeyecek. Mevcut sohbetlerin açık
+              {dlg.baslik} talebi kapanacak ve satıcılar artık mesaj gönderemeyecek. Mevcut sohbetleriniz açık
               kalır.
             </p>
-            <div role="radiogroup" aria-label="Aracı nereden buldun" className={stil.kutu17}>
+            <div role="radiogroup" aria-label="Aracı nereden buldunuz" className={stil.kutu17}>
               {FOUND_VIA.map((o) => {
                 const on = secim === o.key;
                 return (

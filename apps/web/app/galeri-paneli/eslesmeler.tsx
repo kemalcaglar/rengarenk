@@ -66,7 +66,7 @@ export function Eslesmeler({
     <>
       <h1 className={stil.baslik1}>Eşleşmeler</h1>
       <p className={stil.metin1}>
-        Portföyündeki araçlara uyan alıcı talepleri. Bugün kalan ilk mesaj hakkın:{' '}
+        Portföyünüzdeki araçlara uyan alıcı talepleri. Bugün kalan ilk mesaj hakkınız:{' '}
         <strong className={stil.metin2}>
           {veri?.kalanMesaj ?? 0} / {veri?.gunlukMesaj ?? 0}
         </strong>
@@ -76,8 +76,8 @@ export function Eslesmeler({
         <div className={stil.kutu1}>
           <p className={stil.metin4}>Otomatik eşleşme paketinde yok</p>
           <p className={stil.metin5}>
-            Portföyüne uyan talepler Profesyonel ve Kurumsal paketlerde listelenir. Talepleri arayarak bulup
-            yazmaya devam edebilirsin.
+            Portföyünüze uyan talepler Profesyonel ve Kurumsal paketlerde listelenir. Talepleri arayarak bulup
+            yazmaya devam edebilirsiniz.
           </p>
           <Link href="/talepler" className={stil.bag1}>
             Talepleri ara
@@ -86,7 +86,7 @@ export function Eslesmeler({
       ) : null}
       {veri?.eslesme && !veri.eslesmeler.length ? (
         <div className={stil.kutu2}>
-          Henüz eşleşme yok. Yayındaki araçlarına uyan yeni talepler burada görünür.
+          Henüz eşleşme yok. Yayındaki araçlarınıza uyan yeni talepler burada görünür.
         </div>
       ) : null}
       <div className={stil.kutu3}>
@@ -94,7 +94,7 @@ export function Eslesmeler({
           ? veri.eslesmeler.map((e) => (
               <div key={e.id} className={stil.kutu4}>
                 <div className={stil.kutu5}>
-                  <span className={stil.metin6}>Portföyündeki araç</span>
+                  <span className={stil.metin6}>Portföyünüzdeki araç</span>
                   <Link href={`/arac/${e.arac.no}`} className={stil.bag2}>
                     {e.arac.ad}
                   </Link>

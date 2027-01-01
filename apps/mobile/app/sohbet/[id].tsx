@@ -300,7 +300,7 @@ export default function SohbetEkrani() {
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <T style={{ fontSize: 11.5, color: colors.muted }}>
-                {s.talep ? (s.taraf === 'alici' ? 'Talebin' : 'Talep') : 'Portföy aracı'}
+                {s.talep ? (s.taraf === 'alici' ? 'Talebiniz' : 'Talep') : 'Portföy aracı'}
               </T>
               <T numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '500' }}>
                 {s.talep?.baslik ?? s.arac?.ad}
@@ -362,9 +362,9 @@ export default function SohbetEkrani() {
           >
             <T style={{ fontSize: 12.5, lineHeight: 18.5, color: '#4A3500' }}>
               <T style={{ fontSize: 12.5, fontWeight: '500', color: '#4A3500' }}>
-                Bu satıcı sana ilk mesajını gönderdi.
+                Bu satıcı size ilk mesajını gönderdi.
               </T>{' '}
-              Yanıtlarsan sohbet açılır. Yanıtlamazsan bu satıcı aynı talebine tekrar yazamaz.
+              Yanıtlarsanız sohbet açılır. Yanıtlamazsanız bu satıcı aynı talebinize tekrar yazamaz.
             </T>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <Pressable
@@ -413,7 +413,7 @@ export default function SohbetEkrani() {
               : s.durum === 'DECLINED'
                 ? 'Bu sohbet kapandı; alıcı ilgilenmediğini belirtti.'
                 : s.durum === 'WAITING'
-                  ? 'İlk mesajın gönderildi. Alıcı yanıt verene kadar ikinci mesaj atamazsın.'
+                  ? 'İlk mesajınız gönderildi. Alıcı yanıt verene kadar ikinci mesaj gönderilemez.'
                   : 'Alıcı bu hesaptan mesaj almak istemiyor.'}
           </T>
         ) : null}
@@ -443,7 +443,7 @@ export default function SohbetEkrani() {
                 maxLength={MESSAGE_MAX}
                 value={metin}
                 onChangeText={setMetin}
-                placeholder="Mesajını yaz…"
+                placeholder="Mesajınızı yazın…"
                 placeholderTextColor={colors.muted}
                 style={{
                   flex: 1,
@@ -496,7 +496,7 @@ export default function SohbetEkrani() {
           sohbet={s.id}
           ad={s.karsi.ad}
           bas={s.karsi.bas}
-          alt={s.talep ? `${s.talep.baslik} talebin` : (s.arac?.ad ?? '')}
+          alt={s.talep ? `${s.talep.baslik} talebiniz` : (s.arac?.ad ?? '')}
           kapat={() => setPuanAcik(false)}
           verildi={(n) => setS((x) => (x ? { ...x, puan: { uygun: false, verilen: n } } : x))}
         />

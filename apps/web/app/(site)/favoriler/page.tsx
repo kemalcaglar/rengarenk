@@ -58,7 +58,7 @@ const DURUM: Record<Durum, [string, string, string]> = {
   kapandi: ['Kapandı', '#F3F5FA', '#3A4052'],
 };
 const KAPALI_NOT: Partial<Record<Durum, string>> = {
-  pasif: 'Talep şu an pasif; sahibi yeniden yayına alınca yazabilirsin.',
+  pasif: 'Talep şu an pasif; sahibi yeniden yayına alınca yazabilirsiniz.',
   bulundu: 'Talep sahibi aracını buldu; yeni mesaj gönderilemez.',
   kapandi: 'Talep kapandı; yeni mesaj gönderilemez.',
 };
@@ -166,7 +166,7 @@ export default function Favoriler() {
       <main className={stil.kutu2}>
         <h1 className={stil.baslik1}>Favoriler ve kayıtlı aramalar</h1>
         <p className={stil.metin1}>
-          Satmak istediğin araca uyan talepleri takip et; yeni talep gelince haber verelim.
+          Satmak istediğiniz araca uyan talepleri takip edebilirsiniz; yeni talep gelince haber veririz.
         </p>
 
         <div role="tablist" aria-label="Görünüm" className={stil.kutu3}>
@@ -248,7 +248,7 @@ export default function Favoriler() {
             </div>
             {favoriler && favoriler.length === 0 ? (
               <div className={stil.kutu9}>
-                Favori talebin kalmadı. Talep sayfalarındaki kalp simgesiyle ekleyebilirsin.
+                Favori talebiniz kalmadı. Talep sayfalarındaki kalp simgesiyle ekleyebilirsiniz.
               </div>
             ) : null}
           </>
@@ -258,8 +258,8 @@ export default function Favoriler() {
           <div className={stil.kutu10}>
             {aramalar && aramalar.length === 0 ? (
               <div className={stil.kutu9}>
-                Kayıtlı araman yok. <Link href="/talepler">Talep listesinde</Link> filtreleri seçip “Aramayı
-                kaydet”e bas.
+                Kayıtlı aramanız yok. <Link href="/talepler">Talep listesinde</Link> filtreleri seçip “Aramayı
+                kaydet” ile ekleyebilirsiniz.
               </div>
             ) : null}
             {(aramalar ?? []).map((a) => (
@@ -357,8 +357,8 @@ export default function Favoriler() {
               </article>
             ))}
             <p className={stil.metin12}>
-              En fazla {MAX_SAVED_SEARCHES} kayıtlı arama tutabilirsin. Anlık bildirim telefonuna, günlük özet
-              e-postana gelir.
+              En fazla {MAX_SAVED_SEARCHES} kayıtlı arama tutabilirsiniz. Anlık bildirim telefonunuza, günlük
+              özet e-postanıza gelir.
             </p>
           </div>
         )}

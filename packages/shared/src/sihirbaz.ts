@@ -139,34 +139,34 @@ export function kasaTipiOf(body: string | null | undefined): string | null {
 /** Sihirbaz adımlarının tanıtımı: her üyeye her adım için bir kez gösterilir (`POST /me/tanitim`) */
 export const SIHIRBAZ_TANITIM = {
   kategori: {
-    baslik: 'Ne aradığını seç',
+    baslik: 'Ne aradığınızı seçin',
     metin:
-      "Rengarenksite'de ilanı alıcı verir: aradığın aracı yazarsın, uygun aracı olan galeriler ve satıcılar sana ulaşır. Önce kategoriyi seç; sonraki adımlar kategoriye göre değişir.",
+      "Rengarenksite'de ilanı alıcı verir: aradığınız aracı yazarsınız, uygun aracı olan galeriler ve satıcılar size ulaşır. Önce kategoriyi seçmeniz gerekiyor; sonraki adımlar kategoriye göre değişir.",
   },
   ana_arac: {
-    baslik: 'Aradığın aracı belirle',
+    baslik: 'Aradığınız aracı belirleyin',
     metin:
-      'Soldan sağa sütun sütun seç: marka, model ve yıl zorunlu; yakıt, kasa, motor, versiyon ve araçta "Fark etmez" diyebilirsin. Marka ve model talep boyunca sabit kalır.',
+      'Seçimleri soldan sağa, sütun sütun yapabilirsiniz: marka, model ve yıl zorunludur; yakıt, kasa, motor, versiyon ve araçta "Fark etmez" diyebilirsiniz. Marka ve model talep boyunca sabit kalır.',
   },
   kriterler: {
-    baslik: 'Kriterlerini adım adım gir',
+    baslik: 'Kriterlerinizi adım adım girin',
     metin:
-      'Sorular sırayla açılır. Araç seçtiysen vites, kasa seçtiysen kasa tipi sorulmaz. Başka bir yıl, kasa ya da motor da istiyorsan "Alternatif ekle" ile ikinci bir seçenek oluştur.',
+      'Sorular sırayla açılır. Araç seçtiyseniz vites, kasa seçtiyseniz kasa tipi sorulmaz. Başka bir yıl, kasa ya da motor da istiyorsanız "Alternatif ekle" ile ikinci bir seçenek oluşturabilirsiniz.',
   },
   boya_hasar: {
     baslik: 'Boya, değişen ve hasar',
     metin:
-      'Şemada her parça için kabul ettiğin en fazla işlemi seç ve en çok tramer tutarını yaz. Kabul etmediğin işlemlerden biri olan araçların sahipleri sana yazamaz.',
+      'Şemada her parça için kabul ettiğiniz en fazla işlemi seçebilir, en çok tramer tutarını yazabilirsiniz. Kabul etmediğiniz işlemlerden biri olan araçların sahipleri size yazamaz.',
   },
   konum_iletisim: {
     baslik: 'Konum, açıklama ve iletişim',
     metin:
-      'Konumunu seç, talebine bir başlık ve açıklama yaz. Açıklamada kalın, renkli ve büyük yazı kullanabilirsin. Satıcıların sana nasıl ulaşacağını (mesaj, telefon, WhatsApp) sen belirlersin.',
+      'Bu adımda konumunuzu seçip talebinize bir başlık ve açıklama yazabilirsiniz. Açıklamada kalın, renkli ve büyük yazı kullanabilirsiniz. Satıcıların size nasıl ulaşacağını (mesaj, telefon, WhatsApp) siz belirlersiniz.',
   },
   onizleme: {
-    baslik: 'Kontrol et ve yayınla',
+    baslik: 'Kontrol edin ve yayınlayın',
     metin:
-      'Talebin satıcılara böyle görünecek. Bilgileri kontrol et; istersen öne çıkarma seç ve yayınla. Yayından sonra da düzenleyebilirsin.',
+      'Talebiniz satıcılara böyle görünecek. Bilgileri kontrol ettikten sonra isterseniz öne çıkarma seçip talebinizi yayınlayabilirsiniz. Yayından sonra da düzenleyebilirsiniz.',
   },
 } as const;
 export type SihirbazAdimi = keyof typeof SIHIRBAZ_TANITIM;

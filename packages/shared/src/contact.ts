@@ -41,7 +41,7 @@ export const contactPrefsSchema = z
   })
   .strict()
   .refine((v) => !v.whatsappVisible || v.phoneVisible, {
-    message: 'WhatsApp için telefon numaranın görünmesine izin ver',
+    message: 'WhatsApp için telefon numaranızın görünmesine izin vermeniz gerekiyor',
     path: ['whatsappVisible'],
   })
   .refine((v) => v.callFrom < v.callTo, {
@@ -65,5 +65,5 @@ export function ilIlceKontrol(v: { il?: string | null; ilce?: string | null }, c
 /** Numarayı değiştir (Yardim.dc.html: yeni numarana WhatsApp’tan gelen kodu gir) */
 export const phoneChangeRequestSchema = z.object({ phone: phoneSchema }).strict();
 export const phoneChangeVerifySchema = z
-  .object({ challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/, '6 haneli kodu gir') })
+  .object({ challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/, '6 haneli kodu girin') })
   .strict();

@@ -222,7 +222,7 @@ export default function GaleriPaneli() {
         {
           ad: deneme ? 'Deneme talep hakkı' : 'Bu ay açılan talep',
           max: String(deneme ? GALLERY_TRIAL.talep : (plan?.aylikTalep ?? 0)),
-          not: 'Kendi araç arayışların için',
+          not: 'Kendi araç arayışlarınız için',
         },
         {
           ad: 'Öne çıkarma',
@@ -264,7 +264,7 @@ export default function GaleriPaneli() {
         <View style={{ flex: 1, minWidth: 0 }}>
           <T accessibilityRole="header" style={{ fontSize: 14, fontWeight: '600' }}>
             {davetler
-              ? 'Galeri davetlerin'
+              ? 'Galeri davetleriniz'
               : gorunum === 'portfoy'
                 ? 'Portföy'
                 : gorunum === 'eslesme'
@@ -328,13 +328,14 @@ export default function GaleriPaneli() {
                 lineHeight: 18.5,
               }}
             >
-              Kabul edince galerinin paneline erişirsin; mesajlarda galeri adıyla birlikte kendi adın görünür.
+              Kabul ettiğinizde galerinin paneline erişirsiniz; mesajlarda galeri adıyla birlikte kendi adınız
+              görünür.
             </T>
             {davetler.map((d) => (
               <View key={d.id} style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginBottom: 8 }}>
                 <T style={{ fontSize: 14, fontWeight: '600' }}>{d.galeri}</T>
                 <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
-                  {d.rolAd} olarak davet edildin
+                  {d.rolAd} olarak davet edildiniz
                 </T>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
                   <Pressable
@@ -381,7 +382,7 @@ export default function GaleriPaneli() {
               fontWeight: '600',
             }}
           >
-            Galeri hesabın askıya alındı. Ayrıntı için destek ekibimize yaz.
+            Galeri hesabınız askıya alındı. Ayrıntı için destek ekibimize yazabilirsiniz.
           </T>
         ) : null}
         {p?.paket.saltOkunur ? (
@@ -395,8 +396,8 @@ export default function GaleriPaneli() {
               fontWeight: '600',
             }}
           >
-            {deneme ? 'Deneme süren bitti.' : 'Paketin sona erdi.'} Paket seçilene kadar yalnızca portföyünü
-            görüntüleyebilirsin.
+            {deneme ? 'Deneme süreniz bitti.' : 'Paketiniz sona erdi.'} Paket seçilene kadar yalnızca
+            portföyünüzü görüntüleyebilirsiniz.
           </T>
         ) : null}
 
@@ -455,14 +456,14 @@ export default function GaleriPaneli() {
               <View style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginTop: 8 }}>
                 <T style={{ fontSize: 12.5, color: colors.muted, lineHeight: 17.5 }}>
                   Otomatik eşleşme Profesyonel ve Kurumsal paketlerdedir. Talepleri arayarak bulup
-                  yazabilirsin.
+                  yazabilirsiniz.
                 </T>
               </View>
             ) : null}
             {eslesme?.eslesme && !eslesmeListe.length ? (
               <View style={{ ...kart, borderRadius: kartOran(16), padding: 14, marginTop: 8 }}>
                 <T style={{ fontSize: 12.5, color: colors.muted, lineHeight: 17.5 }}>
-                  Henüz eşleşme yok. Yayındaki araçlarına uyan yeni talepler burada görünür.
+                  Henüz eşleşme yok. Yayındaki araçlarınıza uyan yeni talepler burada görünür.
                 </T>
               </View>
             ) : null}
@@ -798,7 +799,7 @@ export default function GaleriPaneli() {
                 <T style={{ fontSize: 12.5, color: colors.muted, lineHeight: 18.5 }}>
                   {eslesme && !eslesme.eslesme
                     ? 'Otomatik eşleşme Profesyonel ve Kurumsal paketlerdedir.'
-                    : 'Yayındaki araçlarına uyan talepler burada görünür.'}
+                    : 'Yayındaki araçlarınıza uyan talepler burada görünür.'}
                 </T>
               </View>
             )}
@@ -807,7 +808,7 @@ export default function GaleriPaneli() {
               accessibilityRole="header"
               style={{ marginTop: 20, marginHorizontal: 4, marginBottom: 8, fontSize: 14, fontWeight: '600' }}
             >
-              Rozetlerin
+              Rozetleriniz
             </T>
             <View style={{ ...kart, borderRadius: kartOran(16), padding: 14 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -852,8 +853,8 @@ export default function GaleriPaneli() {
                 </T>
               ) : null}
               <T style={{ marginTop: 10, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
-                Rozetler alıcı yıldızları, yanıt süren ve şikayet oranınla her gece güncellenir. Alıcılar tek
-                tek puan görmez.
+                Rozetler alıcı yıldızları, yanıt süreniz ve şikayet oranınızla her gece güncellenir. Alıcılar
+                tek tek puan görmez.
               </T>
               <BirYildiz hesap={p.accountId} />
             </View>
@@ -863,7 +864,7 @@ export default function GaleriPaneli() {
                 Ekip · {p.ekip.length} / {p.paket.calisan} kullanıcı
               </T>
               <T style={{ marginTop: 4, fontSize: 12, color: colors.muted, lineHeight: 17.5 }}>
-                Rolün: {MEMBER_ROLE_NAMES[p.rol]}. Çalışan davetleri ve paket web paneldedir.
+                Rolünüz: {MEMBER_ROLE_NAMES[p.rol]}. Çalışan davetleri ve paket web paneldedir.
               </T>
             </View>
           </>

@@ -372,7 +372,7 @@ export class LegalService implements OnModuleInit {
       const b = bekleyen.find((x) => x.key === o.key);
       if (!b) throw new BadRequestException(`${LEGAL_TEXTS[o.key].ad} için bekleyen onay yok`);
       if (b.version !== o.version)
-        throw new ConflictException('Metnin daha yeni bir sürümü yayınlandı; sayfayı yenile');
+        throw new ConflictException('Metnin daha yeni bir sürümü yayınlandı; lütfen sayfayı yenileyin');
       if (b.zorunlu && !o.granted) throw new BadRequestException(`${b.ad} kabul edilmeden devam edilemez`);
     }
     const eksik = bekleyen.filter((b) => b.zorunlu && !onaylar.some((o) => o.key === b.key));

@@ -96,7 +96,7 @@ describe('şikâyet ve moderasyon (Karar 41, 53)', () => {
     );
     const yaz = await call(app, 'POST', `/conversations/${cid}/messages`, { metin: 'Buyurun' }, satici.token);
     expect(yaz.status).toBe(403);
-    expect(yaz.body.message).toContain('mesaj gönderemezsin');
+    expect(yaz.body.message).toContain('mesaj gönderemezsiniz');
 
     // Alıcı da şikâyet eder; aynı hedefe ikinci şikâyet yenisini açmaz; kendi mesajını şikâyet edemez
     const sk = await call(
@@ -171,11 +171,11 @@ describe('şikâyet ve moderasyon (Karar 41, 53)', () => {
     const sb = await call(app, 'GET', '/notifications', undefined, satici.token);
     expect(
       sb.body.bildirimler.filter(
-        (b: { baslik: string }) => b.baslik === 'Hesabınla ilgili moderasyon kararı',
+        (b: { baslik: string }) => b.baslik === 'Hesabınızla ilgili moderasyon kararı',
       ),
     ).toHaveLength(1);
     const ab = await call(app, 'GET', '/notifications', undefined, alici.token);
-    expect(ab.body.bildirimler.map((b: { baslik: string }) => b.baslik)).toContain('Şikâyetin sonuçlandı');
+    expect(ab.body.bildirimler.map((b: { baslik: string }) => b.baslik)).toContain('Şikâyetiniz sonuçlandı');
 
     // İtiraz: şikâyet eden göremez; şikâyet edilen 7 gün içinde bir kez; ilk kararı veren inceleyemez
     expect(

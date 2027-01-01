@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     platform: 'web',
     hedef: '/eids/sonuc',
     sonuc: 'hata',
-    mesaj: "Doğrulama oturumu bulunamadı; e-Devlet doğrulamasını Rengarenksite'den yeniden başlat",
+    mesaj: "Doğrulama oturumu bulunamadı; lütfen e-Devlet doğrulamasını Rengarenksite'den yeniden başlatın",
   };
   if (t) {
     const r = await api(req, '/eids/donus', {
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     });
     s = r.ok
       ? ((await r.json()) as EidsDonus)
-      : { ...s, mesaj: 'e-Devlet doğrulamasına şu an ulaşılamıyor; biraz sonra yeniden dene' };
+      : { ...s, mesaj: 'e-Devlet doğrulamasına şu an ulaşılamıyor; lütfen biraz sonra yeniden deneyin' };
   }
   let hedef: string | URL;
   if (s.platform === 'mobil') {

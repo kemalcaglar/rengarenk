@@ -150,7 +150,7 @@ export default function DestekYazisma() {
                 marginTop: 6,
               }}
             >
-              <T style={{ fontSize: 13, fontWeight: '500' }}>Sorunun nasıl çözüldü?</T>
+              <T style={{ fontSize: 13, fontWeight: '500' }}>Sorununuz nasıl çözüldü?</T>
               <View
                 accessibilityLabel="Puan, 5 üzerinden"
                 style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}
@@ -178,7 +178,7 @@ export default function DestekYazisma() {
             </View>
           ) : y?.puan ? (
             <T style={{ fontSize: 12.5, color: '#11683F', fontWeight: '500', marginTop: 6 }}>
-              Puanın için teşekkürler: {y.puan} / 5
+              Puanınız için teşekkürler: {y.puan} / 5
             </T>
           ) : null}
         </ScrollView>
@@ -197,8 +197,8 @@ export default function DestekYazisma() {
             onChangeText={setMetin}
             multiline
             maxLength={2000}
-            accessibilityLabel="Mesajın"
-            placeholder={y?.durum === 'cozuldu' ? 'Yazarsan talebin yeniden açılır' : 'Mesaj yaz'}
+            accessibilityLabel="Mesajınız"
+            placeholder={y?.durum === 'cozuldu' ? 'Yazarsanız talebiniz yeniden açılır' : 'Mesaj yaz'}
             style={{
               flex: 1,
               borderWidth: 1,

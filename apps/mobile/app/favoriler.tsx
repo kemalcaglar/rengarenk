@@ -198,7 +198,7 @@ export default function Favoriler() {
       >
         {durum !== 'uye' ? (
           <View style={{ ...kart, borderRadius: kartOran(16), padding: 16 }}>
-            <T style={{ fontSize: 13, color: colors.muted }}>Favorilerini görmek için giriş yap.</T>
+            <T style={{ fontSize: 13, color: colors.muted }}>Favorilerinizi görmek için giriş yapın.</T>
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/giris')}
@@ -308,7 +308,7 @@ export default function Favoriler() {
                 })}
                 {favoriler && favoriler.length === 0 ? (
                   <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 12.5, color: colors.muted }}>
-                    Favori talebin yok. Talep sayfalarındaki kalp simgesiyle ekleyebilirsin.
+                    Favori talebiniz yok. Talep sayfalarındaki kalp simgesiyle ekleyebilirsiniz.
                   </T>
                 ) : null}
               </>
@@ -370,7 +370,7 @@ export default function Favoriler() {
                 ))}
                 {araclar && araclar.length === 0 ? (
                   <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 12.5, color: colors.muted }}>
-                    Favori aracın yok. Galeri araç sayfalarındaki kalp simgesiyle ekleyebilirsin.
+                    Favori aracınız yok. Galeri araç sayfalarındaki kalp simgesiyle ekleyebilirsiniz.
                   </T>
                 ) : null}
               </>
@@ -479,7 +479,7 @@ export default function Favoriler() {
                 ))}
                 {aramalar && aramalar.length === 0 ? (
                   <T style={{ marginTop: 16, marginHorizontal: 6, fontSize: 12.5, color: colors.muted }}>
-                    Kayıtlı araman yok. Talep listesinde “Aramayı kaydet”e bas.
+                    Kayıtlı aramanız yok. Talep listesinde “Aramayı kaydet”e basarak arama kaydedebilirsiniz.
                   </T>
                 ) : null}
                 <T
@@ -491,8 +491,8 @@ export default function Favoriler() {
                     lineHeight: 18,
                   }}
                 >
-                  Satmak istediğin araca uyan talepleri takip et. En fazla {MAX_SAVED_SEARCHES} kayıtlı arama;
-                  anlık bildirim telefonuna gelir.
+                  Satmak istediğiniz araca uyan talepleri takip edebilirsiniz. En fazla {MAX_SAVED_SEARCHES}{' '}
+                  kayıtlı arama; anlık bildirim telefonunuza gelir.
                 </T>
               </>
             )}

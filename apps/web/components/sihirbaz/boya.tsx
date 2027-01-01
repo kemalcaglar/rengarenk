@@ -53,11 +53,11 @@ export function BoyaSemasi({
             etiket={
               beyan
                 ? 'Üstten araç şeması: parçaya dokununca durumu değişir'
-                : 'Seçimlerine göre renklenen üstten araç şeması: parçaya dokununca kabul ettiğin durum değişir'
+                : 'Seçimlerinize göre renklenen üstten araç şeması: parçaya dokununca kabul ettiğiniz durum değişir'
             }
             onParca={(k) => onChange({ parts: { ...v.parts, [k]: sonrakiBoya(v.parts[k]) } })}
           />
-          <span className={stil.ipucu}>Parçaya tıklayarak da değiştirebilirsin.</span>
+          <span className={stil.ipucu}>Parçaya tıklayarak da değiştirebilirsiniz.</span>
         </div>
         <div className={stil.kutu5}>
           <div className={stil.kutu6}>

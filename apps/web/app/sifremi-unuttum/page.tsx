@@ -31,12 +31,12 @@ export default function SifremiUnuttum() {
         Şifremi unuttum
       </h1>
       <p className={stil.metin1}>
-        Üye olduğun e-posta adresini yaz; şifreni sıfırlaman için bir bağlantı gönderelim.
+        Üye olduğunuz e-posta adresini yazın; şifrenizi sıfırlamanız için bir bağlantı göndereceğiz.
       </p>
       {gonderildi ? (
         <Bilgi>
-          Bu adres kayıtlıysa şifre sıfırlama bağlantısını gönderdik. Gelen kutunu (ve istenmeyen klasörünü)
-          kontrol et; bağlantı 1 saat geçerli.
+          Bu adres kayıtlıysa şifre sıfırlama bağlantısını gönderdik. Gelen kutunuzu (ve istenmeyen
+          klasörünüzü) kontrol edebilirsiniz; bağlantı 1 saat geçerli.
         </Bilgi>
       ) : (
         <form onSubmit={gonder}>

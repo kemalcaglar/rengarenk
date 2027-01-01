@@ -80,7 +80,7 @@ describe('bildirim katmanı (Karar 30, 48, 49, 50)', () => {
     expect(e.body).toMatchObject({ adres: 'ay***@ornek.com', dogrulandi: false });
     await teslim.dispatchDue();
     const dogrulama = eposta.sent.at(-1);
-    expect(dogrulama?.subject).toBe('E-posta adresini doğrula');
+    expect(dogrulama?.subject).toBe('E-posta adresinizi doğrulayın');
     expect(dogrulama?.to).toBe('ayse@ornek.com');
     const kod = dogrulama?.text.match(/kod=([\w-]+)/)?.[1] as string;
     expect((await call(app, 'POST', '/eposta/dogrula', { kod })).body).toMatchObject({ dogrulandi: true });
@@ -99,9 +99,9 @@ describe('bildirim katmanı (Karar 30, 48, 49, 50)', () => {
     // 3 gün kala: uygulama, push ve e-posta; WhatsApp yalnızca son gün
     await olaylar.handle('talep.suresi_doluyor', { demandId: d.id, userId: u.userId, gun: 3 });
     await teslim.dispatchDue();
-    expect(push.sent.at(-1)).toMatchObject({ baslik: 'Talebin 3 gün sonra doluyor' });
+    expect(push.sent.at(-1)).toMatchObject({ baslik: 'Talebinizin süresi 3 gün sonra doluyor' });
     expect(eposta.sent.at(-1)).toMatchObject({
-      subject: 'Talebin 3 gün sonra doluyor',
+      subject: 'Talebinizin süresi 3 gün sonra doluyor',
       to: 'ayse@ornek.com',
     });
     expect(eposta.sent.at(-1)?.html).toContain('Taleplerime git');
@@ -109,8 +109,8 @@ describe('bildirim katmanı (Karar 30, 48, 49, 50)', () => {
 
     await olaylar.handle('talep.suresi_doluyor', { demandId: d.id, userId: u.userId, gun: 1 });
     await teslim.dispatchDue();
-    expect(push.sent.at(-1)?.baslik).toBe('Talebin 1 gün sonra doluyor');
-    expect(eposta.sent.at(-1)?.subject).toBe('Talebin 1 gün sonra doluyor');
+    expect(push.sent.at(-1)?.baslik).toBe('Talebinizin süresi 1 gün sonra doluyor');
+    expect(eposta.sent.at(-1)?.subject).toBe('Talebinizin süresi 1 gün sonra doluyor');
     // WhatsApp: Meta'daki onaylı şablon, gövde değerleri sırasıyla talep ve bağlantı
     const son = wa.sent.at(-1);
     expect(son?.to).toBe(phone);
@@ -134,7 +134,7 @@ describe('bildirim katmanı (Karar 30, 48, 49, 50)', () => {
     expect(l.body.bildirimler[0]).toMatchObject({
       grup: 'talep',
       ikon: '⏳',
-      baslik: 'Talebin 1 gün sonra doluyor',
+      baslik: 'Talebinizin süresi 1 gün sonra doluyor',
     });
     expect(
       (await call(app, 'GET', '/notifications?grup=mesaj', undefined, u.token)).body.bildirimler,
@@ -309,7 +309,7 @@ describe('bildirim katmanı (Karar 30, 48, 49, 50)', () => {
     await olaylar.handle('talep.yayinlandi', { demandId: d.id });
     const l = await call(app, 'GET', '/notifications', undefined, arayan.token);
     expect(l.body.bildirimler[0]).toMatchObject({
-      baslik: '“İstanbul BMW” aramana uyan yeni talep',
+      baslik: '“İstanbul BMW” aramanıza uyan yeni talep',
       url: `/talep/${d.no}`,
     });
 
@@ -475,10 +475,10 @@ describe('galeri daveti bildirimi (Karar 20, 48)', () => {
     const b = await db.notification.findFirstOrThrow({
       where: { userId: calisan.userId, sablon: 'galeri.davet_edildi' },
     });
-    expect(b).toMatchObject({ baslik: 'Deniz Oto seni ekibine davet etti', url: '/galeri-paneli' });
+    expect(b).toMatchObject({ baslik: 'Deniz Oto sizi ekibine davet etti', url: '/galeri-paneli' });
     expect(b.metin).toContain('Satış temsilcisi');
     await teslim.dispatchDue();
-    expect(eposta.sent.some((e) => e.subject === 'Deniz Oto seni ekibine davet etti')).toBe(true);
+    expect(eposta.sent.some((e) => e.subject === 'Deniz Oto sizi ekibine davet etti')).toBe(true);
 
     // Hesabı olmayan numaraya ve iptal edilmiş davete bildirim yazılmaz
     expect(

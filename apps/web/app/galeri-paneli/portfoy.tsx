@@ -81,7 +81,7 @@ export function Portfoy({
         <div>
           <h1 className={stil.baslik1}>Portföy</h1>
           <p className={stil.metin1}>
-            {l ? `${l.aktif} / ${l.sinir ?? 'sınırsız'} araç` : '…'} · Kara taşıtı, araç sahibi galerine
+            {l ? `${l.aktif} / ${l.sinir ?? 'sınırsız'} araç` : '…'} · Kara taşıtı, araç sahibi galerinize
             e-Devlet'te ilan yetkisi verdiyse yayına girer (EİDS)
           </p>
         </div>
@@ -112,7 +112,7 @@ export function Portfoy({
           <span className={stil.metin7} />
         </div>
         {l && l.araclar.length === 0 ? (
-          <p className={stil.metin8}>Portföyünde henüz araç yok. “+ Araç ekle” ile başla.</p>
+          <p className={stil.metin8}>Portföyünüzde henüz araç yok. “+ Araç ekle” ile başlayabilirsiniz.</p>
         ) : null}
         {(l?.araclar ?? []).map((p, i) => {
           const e = p.eids ? EIDS[p.eids] : null;
@@ -300,7 +300,7 @@ export function TopluYukleme({
   return (
     <>
       <h1 className={stil.baslik2}>Toplu yükleme</h1>
-      <p className={stil.metin24}>Excel veya CSV dosyanla stokunu tek seferde aktar.</p>
+      <p className={stil.metin24}>Excel veya CSV dosyanızla stokunuzu tek seferde aktarabilirsiniz.</p>
       <input
         ref={ref}
         type="file"
@@ -361,7 +361,7 @@ export function TopluYukleme({
             ]
               .filter(Boolean)
               .join(', ')}
-            . Aktarmadan önce kontrol et.
+            . Aktarmadan önce kontrol etmenizi öneririz.
           </summary>
           <ul className={stil.liste2}>
             {on.bilgiler.map((b) => (
@@ -408,7 +408,7 @@ export function TopluYukleme({
               {on.kapasite !== null && on.yeni > on.kapasite
                 ? `Paket sınırı nedeniyle en çok ${Math.max(0, on.kapasite)} yeni araç eklenir. `
                 : ''}
-              Aktarılan araçlar taslak olur; fotoğrafları ekleyip EİDS'e gönder.
+              Aktarılan araçlar taslak olur; fotoğrafları ekleyip EİDS'e gönderebilirsiniz.
             </span>
             <button
               type="button"
@@ -472,7 +472,7 @@ function ApiAnahtarlari({ accountId, acik }: { accountId: string; acik: boolean 
       ) : (
         <>
           <p className={stil.metin33}>
-            Stok sistemin <code>PUT {API}/entegrasyon/v1/araclar/&lt;stok no&gt;</code> ile araç ekler ve
+            Stok sisteminiz <code>PUT {API}/entegrasyon/v1/araclar/&lt;stok no&gt;</code> ile araç ekler ve
             günceller;
             <code> POST …/satildi</code> satılan aracı kaldırır. Anahtar yalnızca oluşturulurken bir kez
             gösterilir.

@@ -86,7 +86,7 @@ export const LANDING_BLOCKS: Record<LandingBlockType, { ad: string; renk: string
 export const LANDING_BLOCK_DEFAULTS: Record<LandingBlockType, LandingBlock> = {
   baslik: {
     tur: 'baslik',
-    baslik: 'Aradığın aracı yaz, satıcılar sana gelsin',
+    baslik: 'Aradığınız aracı yazın, satıcılar size gelsin',
     alt: '',
     dugme: 'Talep oluştur',
     hedef: 'talep',
@@ -94,19 +94,19 @@ export const LANDING_BLOCK_DEFAULTS: Record<LandingBlockType, LandingBlock> = {
   rakamlar: { tur: 'rakamlar', maddeler: [{ deger: '12 dk', etiket: 'ortalama ilk mesaj süresi' }] },
   avantajlar: {
     tur: 'avantajlar',
-    maddeler: [{ baslik: 'İlan vermeden', metin: 'Aradığını yaz, uygun aracı olanlar yazsın.' }],
+    maddeler: [{ baslik: 'İlan vermeden', metin: 'Aradığınızı yazın, uygun aracı olanlar size yazsın.' }],
   },
-  form: { tur: 'form', baslik: 'Hemen başla', metin: '', dugme: 'Talep oluştur', hedef: 'talep' },
+  form: { tur: 'form', baslik: 'Hemen başlayın', metin: '', dugme: 'Talep oluştur', hedef: 'talep' },
   nasil: {
     tur: 'nasil',
     adimlar: [
-      { baslik: 'Aradığını yaz', metin: '' },
-      { baslik: 'Satıcılar sana yazsın', metin: '' },
-      { baslik: 'Sohbet et, karar ver', metin: '' },
+      { baslik: 'Aradığınızı yazın', metin: '' },
+      { baslik: 'Satıcılar size yazsın', metin: '' },
+      { baslik: 'Sohbet edin, karar verin', metin: '' },
     ],
   },
-  sss: { tur: 'sss', sorular: [{ soru: 'Ücretli mi?', cevap: 'İlk talebin ücretsiz.' }] },
-  guven: { tur: 'guven', maddeler: ['Doğrulanmış galeriler', 'Numaran gizli kalır'] },
+  sss: { tur: 'sss', sorular: [{ soru: 'Ücretli mi?', cevap: 'İlk talebiniz ücretsiz.' }] },
+  guven: { tur: 'guven', maddeler: ['Doğrulanmış galeriler', 'Numaranız gizli kalır'] },
 };
 
 /** Sitenin kendi kök adresleri: açılış sayfası bunlarla çakışamaz */

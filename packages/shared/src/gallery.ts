@@ -51,7 +51,7 @@ export const BUSINESS_KIND_DEFS: Record<BusinessKindKey, BusinessKindDef> = {
     tint: '#EEF3FF',
     yetkiVar: true,
     yetkiAd: 'İkinci el motorlu kara taşıtı ticareti yetki belgesi no',
-    belgeNotu: 'Yetki belgen, üyelikten önce Ticaret Bakanlığı sisteminden kontrol edilir.',
+    belgeNotu: 'Yetki belgeniz, üyelikten önce Ticaret Bakanlığı sisteminden kontrol edilir.',
     belgeler: [VERGI_LEVHASI, SICIL, ODA],
   },
   RENTAL: {
@@ -81,7 +81,7 @@ export const BUSINESS_KIND_DEFS: Record<BusinessKindKey, BusinessKindDef> = {
     yetkiVar: false,
     yetkiAd: '',
     belgeNotu:
-      'Deniz araçları için ayrı bir yetki belgesi yoktur; ticari belgelerin incelenir. Kiralık tekne sunacaksan turizm işletmesi belgesi de gerekir.',
+      'Deniz araçları için ayrı bir yetki belgesi yoktur; ticari belgeleriniz incelenir. Kiralık tekne sunacaksanız turizm işletmesi belgesi de gerekir.',
     belgeler: [
       VERGI_LEVHASI,
       SICIL,
@@ -102,7 +102,7 @@ export const BUSINESS_KIND_DEFS: Record<BusinessKindKey, BusinessKindDef> = {
     tint: '#FFF6DF',
     yetkiVar: false,
     yetkiAd: '',
-    belgeNotu: 'Hava araçları için ayrı bir yetki belgesi yoktur; ticari belgelerin incelenir.',
+    belgeNotu: 'Hava araçları için ayrı bir yetki belgesi yoktur; ticari belgeleriniz incelenir.',
     belgeler: [VERGI_LEVHASI, SICIL, ODA],
   },
 };
@@ -174,7 +174,7 @@ export const galleryOwnerSchema = z.object({
   soyad: metin(2, 40, 'Soyad'),
   /** Mobil tasarımda yok; isteğe bağlı */
   gorev: metin(2, 60, 'Görev').optional(),
-  eposta: z.string().trim().toLowerCase().email('Geçerli bir e-posta adresi gir').max(120),
+  eposta: z.string().trim().toLowerCase().email('Geçerli bir e-posta adresi girin').max(120),
 });
 
 /** Başvuru taslağı: her alan isteğe bağlı, sihirbaz her adımda kaydeder */
@@ -196,7 +196,7 @@ export type GalleryApplicationDraft = z.output<typeof galleryApplicationDraftSch
 /** Gönderim: bütün alanlar dolu ve biçimleri doğru */
 export const galleryApplicationSchema = z
   .object({
-    tur: z.enum(BUSINESS_KINDS, { message: 'İşletme türünü seç' }),
+    tur: z.enum(BUSINESS_KINDS, { message: 'İşletme türünü seçin' }),
     unvan: metin(3, 200, 'Ticari unvan'),
     gorunenAd: metin(2, 60, 'Platformda görünecek ad'),
     vergiNo: z
@@ -219,11 +219,11 @@ export const galleryApplicationSchema = z
   })
   .superRefine((v, ctx) => {
     const il = ILLER.find((x) => x.ad === v.il);
-    if (!il) ctx.addIssue({ code: 'custom', path: ['il'], message: 'İl seç' });
+    if (!il) ctx.addIssue({ code: 'custom', path: ['il'], message: 'İl seçin' });
     else if (!il.ilceler.includes(v.ilce))
-      ctx.addIssue({ code: 'custom', path: ['ilce'], message: 'İlçe seç' });
+      ctx.addIssue({ code: 'custom', path: ['ilce'], message: 'İlçe seçin' });
     if (BUSINESS_KIND_DEFS[v.tur].yetkiVar && !/^[A-Za-z0-9./-]{3,40}$/.test(v.yetkiNo ?? '')) {
-      ctx.addIssue({ code: 'custom', path: ['yetkiNo'], message: 'Yetki belgesi numarasını gir' });
+      ctx.addIssue({ code: 'custom', path: ['yetkiNo'], message: 'Yetki belgesi numarasını girin' });
     }
   });
 export type GalleryApplicationData = z.output<typeof galleryApplicationSchema>;
@@ -233,7 +233,9 @@ export type GalleryApplicationData = z.output<typeof galleryApplicationSchema>;
  * Karar 39, 49; yasal metin taslağı bölüm 4)
  */
 export const applicationSubmitSchema = z.object({
-  sozlesme: z.literal(true, { message: 'Galeri hizmet sözleşmesini ve aydınlatma metnini onayla' }),
+  sozlesme: z.literal(true, {
+    message: 'Galeri hizmet sözleşmesini ve aydınlatma metnini onaylamanız gerekiyor',
+  }),
   /** Eski istemciler; `ticariKanallar` varsa onay ondan hesaplanır */
   ticariIleti: z.boolean().optional(),
   ticariKanallar: ticariKanallarSchema.optional(),
@@ -380,7 +382,7 @@ export const canInvite = (by: MemberRoleKey, role: MemberRoleKey) =>
 
 export const galleryInviteSchema = z.object({
   telefon: phoneSchema,
-  rol: z.enum(['MANAGER', 'SALES'], { message: 'Rol seç' }),
+  rol: z.enum(['MANAGER', 'SALES'], { message: 'Rol seçin' }),
 });
 export const INVITE_DAYS = 7;
 

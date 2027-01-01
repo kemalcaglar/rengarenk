@@ -49,7 +49,7 @@ export default function Itiraz() {
 
   async function gonder() {
     if (metin.trim().length < 10) {
-      setHata('İtirazını en az 10 karakterle yaz.');
+      setHata('İtirazınızı en az 10 karakterle yazın.');
       return;
     }
     setMesgul(true);
@@ -135,8 +135,8 @@ export default function Itiraz() {
               {k.aski && !k.geriAlindi ? (
                 <T style={{ fontSize: 13, color: '#A3271F', fontWeight: '500', marginTop: 10 }}>
                   {k.aski.until
-                    ? `${tarih(k.aski.until)} saatine kadar mesaj gönderemezsin.`
-                    : 'Karar sonuçlanana kadar mesaj gönderemezsin.'}
+                    ? `${tarih(k.aski.until)} saatine kadar mesaj gönderemezsiniz.`
+                    : 'Karar sonuçlanana kadar mesaj gönderemezsiniz.'}
                 </T>
               ) : null}
             </View>
@@ -161,16 +161,16 @@ export default function Itiraz() {
                     }}
                   >
                     {k.itiraz.durum === 'acik'
-                      ? 'İtirazın inceleniyor. Sonuçlanınca bildirim göndereceğiz.'
+                      ? 'İtirazınız inceleniyor. Sonuçlanınca bildirim göndereceğiz.'
                       : k.itiraz.durum === 'kabul'
-                        ? 'İtirazını haklı bulduk; karar geri alındı.'
-                        : `İtirazını inceledik; karar geçerli.${k.itiraz.sonuc ? ` ${k.itiraz.sonuc}` : ''}`}
+                        ? 'İtirazınızı haklı bulduk; karar geri alındı.'
+                        : `İtirazınızı inceledik; karar geçerli.${k.itiraz.sonuc ? ` ${k.itiraz.sonuc}` : ''}`}
                   </T>
                 </>
               ) : k.itirazEdebilir ? (
                 <>
                   <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 6, lineHeight: 18.5 }}>
-                    {tarih(k.itirazSonu)} saatine kadar bir kez itiraz edebilirsin. Kararı veren dışında bir
+                    {tarih(k.itirazSonu)} saatine kadar bir kez itiraz edebilirsiniz. Kararı veren dışında bir
                     moderatör inceler.
                   </T>
                   <TInput
@@ -178,7 +178,7 @@ export default function Itiraz() {
                     onChangeText={setMetin}
                     multiline
                     maxLength={1000}
-                    placeholder="Neden katılmıyorsun?"
+                    placeholder="Neden katılmıyorsunuz?"
                     accessibilityLabel="İtiraz metni"
                     style={{
                       marginTop: 10,

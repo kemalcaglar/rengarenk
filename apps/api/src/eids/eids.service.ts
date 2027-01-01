@@ -24,11 +24,11 @@ export const EIDS_KIMLIK_GUN = 365;
 /** e-Devlet'e gidip dönme süresi */
 const OTURUM_DK = 15;
 
-const ULASILAMADI = 'e-Devlet doğrulamasına şu an ulaşılamıyor; biraz sonra yeniden dene';
+const ULASILAMADI = 'e-Devlet doğrulamasına şu an ulaşılamıyor; lütfen biraz sonra yeniden deneyin';
 
 /** Bakanlığın Faz 1 hata kodlarının kullanıcıya söylenişi */
 const KIMLIK_HATASI: Record<string, string> = {
-  'TB-0002': 'e-Devlet doğrulamasının süresi doldu; yeniden başlat',
+  'TB-0002': 'e-Devlet doğrulamasının süresi doldu; lütfen yeniden başlatın',
   'TB-0003': "e-Devlet'e giren kişinin bu galeriyi (vergi numarasını) temsil yetkisi yok",
   'TB-0005':
     'Vergi numarası ile e-Devlet’e giren kişinin T.C. kimlik numarası eşleşmiyor; galeriyi temsile yetkili kişi doğrulamalı',
@@ -130,7 +130,9 @@ export class EidsService {
       select: { phoneVerifiedAt: true },
     });
     if (!u.phoneVerifiedAt)
-      throw new ConflictException('Önce telefon numaranı doğrula (Ayarlar › İletişim ve Profil)');
+      throw new ConflictException(
+        'Önce telefon numaranızı doğrulamanız gerekiyor (Ayarlar › İletişim ve Profil)',
+      );
     const token = randomBytes(24).toString('base64url');
     await this.db.eidsSession.create({
       data: {
@@ -169,7 +171,7 @@ export class EidsService {
         platform: 'web',
         hedef: '/eids/sonuc',
         sonuc: 'hata',
-        mesaj: 'Doğrulama oturumu bulunamadı ya da süresi doldu; yeniden başlat',
+        mesaj: 'Doğrulama oturumu bulunamadı ya da süresi doldu; lütfen yeniden başlatın',
       };
     }
     const platform = s.platform === 'mobil' ? 'mobil' : 'web';
@@ -261,7 +263,8 @@ export class EidsService {
   ): Promise<AracSonucu> {
     if (!this.acik) throw new ServiceUnavailableException('e-Devlet doğrulaması henüz açılmadı');
     const k = await this.kimlik(accountId);
-    if (!k?.userCode) return { durum: 'kimlik', kod: null, mesaj: 'Önce e-Devlet ile kimliğini doğrula' };
+    if (!k?.userCode)
+      return { durum: 'kimlik', kod: null, mesaj: 'Önce e-Devlet ile kimliğinizi doğrulamanız gerekiyor' };
     let r: AracSonucu;
     try {
       r = await this.saglayici.aracSorgu({
@@ -283,7 +286,7 @@ export class EidsService {
         where: { id: k.id },
         data: { revokedAt: new Date(), revokeReason: r.kod ?? 'eids_reddetti' },
       });
-      return { ...r, mesaj: 'e-Devlet doğrulamanın yenilenmesi gerekiyor; yeniden doğrula' };
+      return { ...r, mesaj: 'e-Devlet doğrulamanızın yenilenmesi gerekiyor; lütfen yeniden doğrulayın' };
     }
     return r;
   }
@@ -300,7 +303,7 @@ export class EidsService {
 /** EİDS'te yetki yoksa (ERR-300) gösterilen yol */
 export const yetkiYokMetni = (galeri: boolean) =>
   galeri
-    ? "Bu araç için e-Devlet'te galerine verilmiş ilan yetkisi bulunamadı. Araç sahibi e-Devlet'te Ticaret Bakanlığı › " +
-      'Elektronik İlan Doğrulama Sistemi ekranından galerine yetki vermeli; sonra yeniden dene.'
-    : "Bu araç için e-Devlet'te ilan yetkin bulunamadı. Araç senin adına kayıtlı değilse (eşinin ya da yakınının " +
-      "aracı) araç sahibi e-Devlet'te Elektronik İlan Doğrulama Sistemi ekranından sana yetki vermeli; sonra yeniden dene.";
+    ? "Bu araç için e-Devlet'te galerinize verilmiş ilan yetkisi bulunamadı. Araç sahibinin e-Devlet'te Ticaret Bakanlığı › " +
+      'Elektronik İlan Doğrulama Sistemi ekranından galerinize yetki vermesi gerekiyor; ardından yeniden deneyebilirsiniz.'
+    : "Bu araç için e-Devlet'te ilan yetkiniz bulunamadı. Araç sizin adınıza kayıtlı değilse (eşinizin ya da yakınınızın " +
+      "aracıysa), araç sahibinin e-Devlet'te Elektronik İlan Doğrulama Sistemi ekranından size yetki vermesi gerekiyor; ardından yeniden deneyebilirsiniz.";

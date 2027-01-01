@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   const r = t ? await api(req, '/eids/oturum/yonlendir', { token: t }) : null;
   if (!r?.ok) {
     const u = siteAdresi(req, '/eids/sonuc');
-    u.searchParams.set('mesaj', 'Doğrulama oturumu bulunamadı ya da süresi doldu; yeniden başlat');
+    u.searchParams.set('mesaj', 'Doğrulama oturumu bulunamadı ya da süresi doldu; lütfen yeniden başlatın');
     return NextResponse.redirect(u);
   }
   const { adres } = (await r.json()) as { adres: string };

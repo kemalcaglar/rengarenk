@@ -27,13 +27,13 @@ function GaleriKarsilama({ g }: { g: Galeri }) {
           {g.gunluk ? (
             <>
               {' '}
-              · Bugün kalan ilk mesaj hakkın{' '}
+              · Bugün kalan ilk mesaj hakkınız{' '}
               <strong className={stil.metin2}>
                 {g.gunluk.kalan} / {g.gunluk.toplam}
               </strong>
             </>
           ) : (
-            ' · Mesaj göndermek için paket seç'
+            ' · Mesaj göndermek için paket seçmeniz gerekiyor'
           )}
         </p>
       </div>
@@ -58,8 +58,8 @@ function HakKarti({ g }: { g: Galeri }) {
       <span className={stil.metin4}>
         <span className={stil.metin5}>
           {g.gunluk
-            ? `Bugün ${g.gunluk.kalan} ilk mesaj hakkın kaldı`
-            : 'Paketin yok; ilk mesaj gönderemezsin'}
+            ? `Bugün ${g.gunluk.kalan} ilk mesaj hakkınız kaldı`
+            : 'Paketiniz yok; ilk mesaj gönderemezsiniz'}
         </span>
         <span className={stil.metin6}>
           {g.paket} paket{g.gunluk ? ` · günde ${g.gunluk.toplam}` : ''} · ek hak {g.ek}
@@ -98,7 +98,7 @@ function ArananModeller({ a }: { a: NonNullable<HomeResponse['aranan']> }) {
             <span className={stil.metin10}>{m.ad}</span>
             <span className={stil.metin11}>{m.talep} talep</span>
             <span className={cx(stil.metin12, m.arac ? stil.metin13 : stil.metin14)}>
-              {m.arac ? `Portföyünde ${m.arac}` : 'Portföyünde yok'}
+              {m.arac ? `Portföyünüzde ${m.arac}` : 'Portföyünüzde yok'}
             </span>
           </div>
         ))}
@@ -121,7 +121,7 @@ function TaleplerimOzeti({ liste }: { liste: NonNullable<HomeResponse['talepleri
           </Link>
         }
       >
-        Aktif taleplerin
+        Aktif talepleriniz
       </Baslik>
       {liste.length ? (
         <div className="rr-uc-sutun">
@@ -136,7 +136,7 @@ function TaleplerimOzeti({ liste }: { liste: NonNullable<HomeResponse['talepleri
         </div>
       ) : (
         <p className={stil.metin18}>
-          Yayında talebin yok.{' '}
+          Yayında talebiniz yok.{' '}
           <Link href="/talep-olustur" className={stil.bag4}>
             Talep oluştur
           </Link>

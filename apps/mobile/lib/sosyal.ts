@@ -20,7 +20,7 @@ export async function googleIle(): Promise<SocialLoginResult | null> {
   const q = new URL(r.url).searchParams;
   if (q.get('state') !== state || !q.get('code')) {
     throw new Error(
-      q.get('error') ? 'Google girişi iptal edildi' : 'Google girişi doğrulanamadı, yeniden dene',
+      q.get('error') ? 'Google girişi iptal edildi' : 'Google girişi doğrulanamadı, lütfen yeniden deneyin',
     );
   }
   return post<SocialLoginResult>('/auth/google/callback', {

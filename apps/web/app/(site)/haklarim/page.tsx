@@ -217,18 +217,18 @@ export default function Haklarim() {
     {
       ad: 'Talep hakkı',
       deger: String(haklar?.talep ?? 0),
-      not: haklar?.ucretsizTalep ? '1 ücretsiz talep hakkın dahil' : 'Ek talep ya da paketle artar',
+      not: haklar?.ucretsizTalep ? '1 ücretsiz talep hakkınız dahil' : 'Ek talep ya da paketle artar',
     },
     {
       ad: 'Bugünkü ücretsiz ilk mesaj',
       deger: `${o?.gunlukMesaj.kalan ?? 0} / ${o?.gunlukMesaj.toplam ?? 5}`,
       not: 'Gece 00.00’da yenilenir',
     },
-    { ad: 'Ek ilk mesaj', deger: String(o?.ekMesaj ?? 0), not: 'Satın aldığın mesajlar, süresi dolmaz' },
+    { ad: 'Ek ilk mesaj', deger: String(o?.ekMesaj ?? 0), not: 'Satın aldığınız mesajlar, süresi dolmaz' },
     {
       ad: 'Ücretsiz uzatma',
       deger: String(o?.ucretsizUzatma ?? 0),
-      not: `Süresi dolan bir talebi 30 gün uzatır${o?.uzatmaHakki ? ` · ek uzatma hakkın ${o.uzatmaHakki}` : ''}`,
+      not: `Süresi dolan bir talebi 30 gün uzatır${o?.uzatmaHakki ? ` · ek uzatma hakkınız ${o.uzatmaHakki}` : ''}`,
     },
   ];
 
@@ -277,7 +277,7 @@ export default function Haklarim() {
             ) : null}
             {o && !o.odeme.acik ? (
               <p className={stil.metin6}>
-                {o.odeme.not ?? 'Ödemeler şu an kapalı.'} Hakların kullanılmaya devam eder.
+                {o.odeme.not ?? 'Ödemeler şu an kapalı.'} Haklarınız kullanılmaya devam eder.
               </p>
             ) : null}
 
@@ -312,7 +312,7 @@ export default function Haklarim() {
                                   ))}
                                 </select>
                               ) : (
-                                <span>{hedefBaslik ?? 'yayında talebin yok'}</span>
+                                <span>{hedefBaslik ?? 'yayında talebiniz yok'}</span>
                               )}
                               {hedefBaslik ? <span className={stil.metin8}>talebi için</span> : null}
                             </span>
@@ -359,7 +359,9 @@ export default function Haklarim() {
                   Sepet
                 </h2>
                 {!secili.length ? (
-                  <p className={stil.metin13}>Sepetin boş. Listeden bir hak veya öne çıkarma seç.</p>
+                  <p className={stil.metin13}>
+                    Sepetiniz boş. Listeden bir hak veya öne çıkarma seçebilirsiniz.
+                  </p>
                 ) : (
                   <>
                     {secili.map((u) => (
@@ -372,7 +374,7 @@ export default function Haklarim() {
                       <span>Toplam</span>
                       <span>{tlYaz(toplam)}</span>
                     </div>
-                    <p className={stil.metin15}>KDV dahil · e-arşiv fatura e-postana gönderilir</p>
+                    <p className={stil.metin15}>KDV dahil · e-arşiv fatura e-postanıza gönderilir</p>
                     <button
                       type="button"
                       onClick={() => {
@@ -392,7 +394,7 @@ export default function Haklarim() {
               <h2 id="fg" className={stil.baslik5}>
                 Ödeme geçmişi
               </h2>
-              {o && !o.gecmis.length ? <p className={stil.metin16}>Henüz ödemen yok.</p> : null}
+              {o && !o.gecmis.length ? <p className={stil.metin16}>Henüz ödemeniz yok.</p> : null}
               {(o?.gecmis ?? []).map((g) => (
                 <div key={g.id} className={stil.kutu16}>
                   <span className={stil.metin17}>{tarih(g.tarih)}</span>
@@ -459,7 +461,7 @@ export default function Haklarim() {
                           onChange={(e) => setFatura({ ...fatura, il: e.target.value, ilce: '' })}
                           className={stil.girdi2}
                         >
-                          <option value="">Seç</option>
+                          <option value="">Seçin</option>
                           {ILLER.map((i) => (
                             <option key={i.ad} value={i.ad}>
                               {i.ad}
@@ -474,7 +476,7 @@ export default function Haklarim() {
                           onChange={(e) => setFatura({ ...fatura, ilce: e.target.value })}
                           className={stil.girdi2}
                         >
-                          <option value="">Seç</option>
+                          <option value="">Seçin</option>
                           {(ILLER.find((i) => i.ad === fatura.il)?.ilceler ?? []).map((x) => (
                             <option key={x} value={x}>
                               {x}
@@ -569,7 +571,7 @@ export default function Haklarim() {
                     </div>
                   )}
                   <p className={stil.metin25}>
-                    Kart bilgilerin Rengarenksite sunucularına gelmez ve saklanmaz. Tek çekim; bu tutarlarda
+                    Kart bilgileriniz Rengarenksite sunucularına gelmez ve saklanmaz. Tek çekim; bu tutarlarda
                     taksit yok.
                   </p>
                 </section>
@@ -684,7 +686,8 @@ export default function Haklarim() {
                 </p>
                 {siparis ? (
                   <p className={stil.metin32}>
-                    Kart bilgilerini ödeme çerçevesine gir. Ödeme onaylanınca bu sayfa kendiliğinden ilerler.
+                    Kart bilgilerinizi ödeme çerçevesine girebilirsiniz. Ödeme onaylanınca bu sayfa
+                    kendiliğinden ilerler.
                   </p>
                 ) : odeHazir ? (
                   <button type="button" disabled={mesgul} onClick={ode} className={stil.dugme13}>
@@ -697,10 +700,10 @@ export default function Haklarim() {
                     </button>
                     <p className={stil.metin33}>
                       {!faturaTamam
-                        ? 'Fatura bilgilerini doldur.'
+                        ? 'Devam etmek için fatura bilgilerini doldurmanız gerekiyor.'
                         : hemen
-                          ? 'Devam etmek için iki onayı da işaretle.'
-                          : 'Devam etmek için sözleşme onayını işaretle.'}
+                          ? 'Devam etmek için iki onayı da işaretlemeniz gerekiyor.'
+                          : 'Devam etmek için sözleşme onayını işaretlemeniz gerekiyor.'}
                     </p>
                   </>
                 )}
@@ -730,8 +733,8 @@ export default function Haklarim() {
               Ödeme alındı
             </h1>
             <p className={stil.metin35}>
-              {tlYaz(siparis?.toplamKurus ?? toplam)} tutarındaki ödemen tamamlandı. Haklar hesabına
-              tanımlandı, faturan hazırlanınca ödeme geçmişinden indirebilirsin.
+              {tlYaz(siparis?.toplamKurus ?? toplam)} tutarındaki ödemeniz tamamlandı. Haklar hesabınıza
+              tanımlandı, faturanız hazırlanınca ödeme geçmişinden indirebilirsiniz.
             </p>
             <div className={stil.kutu34}>
               <Link href="/taleplerim" className={stil.bag1}>

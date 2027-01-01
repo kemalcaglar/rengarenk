@@ -40,8 +40,8 @@ const kdvDahil = (n: number) => fiyatYaz(Math.round(n * (100 + VAT_RATE)) / 100)
 const GRUPLAR: ProductGroup[] = ['talep', 'one_cikarma', 'mesaj', 'garaj'];
 const GRUP_NOTU: Partial<Record<ProductGroup, string>> = {
   talep: 'İlk talep ücretsizdir.',
-  mesaj: 'Bir talebe ilk mesajı atarken, günlük ücretsiz hakların bittiğinde kullanılır; süresi dolmaz.',
-  garaj: 'Garajında aynı anda bir araç ücretsizdir.',
+  mesaj: 'Bir talebe ilk mesajı atarken, günlük ücretsiz haklarınız bittiğinde kullanılır; süresi dolmaz.',
+  garaj: 'Garajınızda aynı anda bir araç ücretsizdir.',
 };
 
 /**
@@ -70,7 +70,7 @@ export default async function Page() {
           <p className={stil.not}>
             Yetki belgeli galeriler için. İlk 30 gün ücretsiz deneme; kart bilgisi istenmez ve deneme
             kendiliğinden ücretliye geçmez. Aylık ya da yıllık ödenir, dönem sonunda kayıtlı karttan
-            yenilenir; dilediğin zaman iptal edebilirsin.
+            yenilenir; dilediğiniz zaman iptal edebilirsiniz.
           </p>
           <div className={stil.paketler}>
             {PAID_PLAN_KEYS.map((k) => {
@@ -139,7 +139,7 @@ export default async function Page() {
             ))}
           </div>
           <p className={stil.not}>
-            Hizmetler ödeme onaylanınca hesabına tanımlanır. Mobil uygulamada satın alırken App Store ve
+            Hizmetler ödeme onaylanınca hesabınıza tanımlanır. Mobil uygulamada satın alırken App Store ve
             Google Play fiyatları geçerlidir. Cayma ve iade koşulları:{' '}
             <Link href="/teslimat-ve-iade">Teslimat ve iade şartları</Link> ve{' '}
             <Link href="/mesafeli-sozlesme">Mesafeli hizmet sözleşmesi</Link>.

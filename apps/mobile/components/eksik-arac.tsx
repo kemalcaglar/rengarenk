@@ -138,7 +138,7 @@ function Pencere({
           {durum === 'tamam' ? (
             <View>
               <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
-                Bildirimin alındı
+                Bildiriminiz alındı
               </T>
               <T style={{ fontSize: 13, color: colors.muted, marginTop: 8, lineHeight: 19.5 }}>
                 Teşekkürler, ekibimiz aracı kataloğa eklemek için inceleyecek.
@@ -160,7 +160,7 @@ function Pencere({
           ) : (
             <ScrollView keyboardShouldPersistTaps="handled">
               <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
-                Aradığın araç katalogda yok mu?
+                Aradığınız araç katalogda yok mu?
               </T>
               <T
                 style={{
@@ -171,7 +171,7 @@ function Pencere({
                   lineHeight: 17.5,
                 }}
               >
-                Aracın bilgilerini yaz; ekibimiz inceleyip kataloğa ekler.
+                Aracın bilgilerini yazmanız yeterli; ekibimiz inceleyip kataloğa ekler.
               </T>
               <T style={{ fontSize: 12.5, fontWeight: '500', marginTop: 10 }}>Marka</T>
               <TInput

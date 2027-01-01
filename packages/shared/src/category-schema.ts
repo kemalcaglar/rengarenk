@@ -251,7 +251,7 @@ export const BASE_FIELDS: readonly CategoryField[] = [
     source: 'taban',
     step: 'konum_iletisim',
     scope: 'talep',
-    help: 'Telefon numarası, IBAN veya bağlantı yazma; iletişim bilgilerin yalnızca izin ayarlarınla paylaşılır.',
+    help: 'Telefon numarası, IBAN veya bağlantı paylaşılamaz; iletişim bilgileriniz yalnızca izin ayarlarınıza göre paylaşılır.',
   },
   // Çok sütunlu katalog seçicisinin alternatif başına seçimleri (sahip kararı, 14 Aralık 2026; katalog.ts): motor
   // (katalog anahtarı) ve araç (dosyadaki adı). Sihirbazda seçicide sorulur, ayrı soru olarak gösterilmez.
@@ -613,7 +613,7 @@ export function fieldValueSchema(f: CategoryField): z.ZodType {
         .object({ min: bounded(f).optional(), max: bounded(f).optional() })
         .strict()
         .refine((v) => v.min !== undefined || v.max !== undefined, {
-          message: 'En az ya da en çok değeri gir',
+          message: 'En az ya da en çok değeri girin',
         })
         .refine((v) => v.min === undefined || v.max === undefined || v.min <= v.max, {
           message: 'En az değer en çoktan büyük olamaz',

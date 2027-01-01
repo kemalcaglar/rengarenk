@@ -52,7 +52,7 @@ export function CerceveFoto({
       {onPress ? (
         <Pressable
           accessibilityRole="imagebutton"
-          accessibilityLabel={`${etiket ?? 'Fotoğraf'}, büyütmek için dokun`}
+          accessibilityLabel={`${etiket ?? 'Fotoğraf'}, büyütmek için dokunun`}
           onPress={onPress}
           style={DOLU}
         >
@@ -95,7 +95,7 @@ export function KucukFoto({
       {onPress ? (
         <Pressable
           accessibilityRole="imagebutton"
-          accessibilityLabel={`${etiket ?? 'Fotoğraf'}, büyütmek için dokun`}
+          accessibilityLabel={`${etiket ?? 'Fotoğraf'}, büyütmek için dokunun`}
           onPress={onPress}
           style={{ flex: 1 }}
         >

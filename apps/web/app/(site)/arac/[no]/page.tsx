@@ -166,7 +166,7 @@ export default async function AracSayfasi({ params }: { params: Promise<{ no: st
                 ) : null}
                 <p className={stil.metin12}>
                   Boya, değişen ve hasar bilgileri galerinin beyanıdır; ekspertiz raporu ile karşılaştırarak
-                  kontrol et.
+                  kontrol etmenizi öneririz.
                 </p>
               </div>
             </div>
@@ -236,7 +236,7 @@ export default async function AracSayfasi({ params }: { params: Promise<{ no: st
           ) : null}
           <section className={stil.kutu20}>
             <strong className={stil.metin19}>Güvenli alışveriş</strong>
-            Aracı görmeden kapora veya ön ödeme gönderme. Ödemeyi noterde satış sırasında yap.
+            Aracı görmeden kapora veya ön ödeme göndermeyin. Ödemeyi noterde satış sırasında yapın.
           </section>
           <IlanSikayet no={a.no} />
         </aside>

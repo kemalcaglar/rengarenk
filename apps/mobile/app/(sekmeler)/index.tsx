@@ -110,20 +110,20 @@ const ADIMLAR = [
   {
     no: '1',
     renk: tints.blue,
-    baslik: 'Talebini yaz',
-    metin: 'Marka, model, paket, bütçe ve konumunu seç. 3 dakika sürer.',
+    baslik: 'Talebinizi yazın',
+    metin: 'Marka, model, paket, bütçe ve konumu seçmeniz yeterli. 3 dakika sürer.',
   },
   {
     no: '2',
     renk: tints.pink,
-    baslik: 'Satıcılar sana yazsın',
+    baslik: 'Satıcılar size yazsın',
     metin: 'Uygun aracı olan galeriler ve satıcılar ilk mesajı gönderir.',
   },
   {
     no: '3',
     renk: tints.green,
-    baslik: 'Sen seç',
-    metin: 'Numaran sen izin verene kadar gizli kalır. Aracı görmeden ödeme yapma.',
+    baslik: 'Seçim sizde',
+    metin: 'Numaranız siz izin verene kadar gizli kalır. Aracı görmeden ödeme yapmayın.',
   },
 ];
 
@@ -229,7 +229,7 @@ export default function Home() {
               accessibilityRole="header"
               style={{ flex: 1, fontSize: 13.5, fontWeight: '500', lineHeight: 17.5, color: '#FFFFFF' }}
             >
-              Aradığın aracı yaz, satıcılar sana gelsin.
+              Aradığınız aracı yazın, satıcılar size gelsin.
             </T>
             <Pressable
               accessibilityRole="button"
@@ -362,7 +362,7 @@ export default function Home() {
                   gap: 4,
                 }}
               >
-                <T style={{ fontSize: 12, fontWeight: '500', lineHeight: 16 }}>Talebin burada görünsün</T>
+                <T style={{ fontSize: 12, fontWeight: '500', lineHeight: 16 }}>Talebiniz burada görünsün</T>
                 <T style={{ fontSize: 10.5, color: '#5A3D00', lineHeight: 14 }}>7 gün ana sayfa vitrini</T>
                 <T style={{ fontSize: 12, fontWeight: '500', color: '#7A5300', marginTop: 2 }}>
                   {fiyatYaz(VITRIN_FIYAT)} TL ›

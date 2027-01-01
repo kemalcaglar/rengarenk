@@ -113,7 +113,7 @@ export default function KisiselVerilerim() {
       setChallengeId(r.challengeId);
       setKod(r.devCode ?? '');
       setAdim(ne);
-      setBilgi('Telefonuna doğrulama kodu gönderdik.');
+      setBilgi('Telefonunuza doğrulama kodu gönderdik.');
     } catch (e) {
       setHata((e as Error).message);
     }
@@ -135,14 +135,16 @@ export default function KisiselVerilerim() {
           body: { challengeId, code: kod },
         });
         setKopya(k[0] ?? null);
-        setBilgi('Verilerinin kopyası hazırlanıyor; hazır olunca bildirim ve e-posta göndereceğiz.');
+        setBilgi('Verilerinizin kopyası hazırlanıyor; hazır olunca bildirim ve e-posta göndereceğiz.');
       } else {
         const r = await istek<{ numara: string; sonTarih: string }>('/me/kvkk', {
           method: 'POST',
           body: { challengeId, code: kod, tur, metin },
         });
         setMetin('');
-        setBilgi(`Başvurun alındı · ${r.numara}. En geç ${tarih(r.sonTarih)} tarihine kadar yanıtlayacağız.`);
+        setBilgi(
+          `Başvurunuz alındı · ${r.numara}. En geç ${tarih(r.sonTarih)} tarihine kadar yanıtlayacağız.`,
+        );
         yukle();
       }
       setAdim(null);
@@ -237,8 +239,8 @@ export default function KisiselVerilerim() {
             <View style={{ flex: 1 }}>
               <T style={{ fontSize: 14, fontWeight: '600' }}>Reklam ölçümü</T>
               <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18.5 }}>
-                Talep ve ödeme gibi adımların, reklamlarımızı ölçmek için Meta ve Google'a özet bilgiyle
-                bildirilmesi. Mesajların ve talep açıklaman hiçbir zaman gönderilmez.
+                Talep ve ödeme gibi adımlarınızın, reklamlarımızı ölçmek için Meta ve Google'a özet bilgiyle
+                bildirilmesi. Mesajlarınız ve talep açıklamanız hiçbir zaman gönderilmez.
               </T>
             </View>
             <Anahtar
@@ -249,7 +251,9 @@ export default function KisiselVerilerim() {
                   .then((r) => {
                     setReklam(r.acik);
                     setHata(null);
-                    setBilgi(r.acik ? 'Reklam ölçümüne izin verdin.' : 'Reklam ölçümü iznini geri aldın.');
+                    setBilgi(
+                      r.acik ? 'Reklam ölçümüne izin verdiniz.' : 'Reklam ölçümü iznini geri aldınız.',
+                    );
                   })
                   .catch((e: Error) => setHata(e.message))
               }
@@ -259,7 +263,7 @@ export default function KisiselVerilerim() {
         <View style={kart}>
           <T style={{ fontSize: 14, fontWeight: '600' }}>Verilerimi indir</T>
           <T style={{ fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18.5 }}>
-            Profil, talepler, mesajlar, ödemeler ve rızaların. Doğrulama kodundan sonra 24 saat içinde
+            Profil, talepler, mesajlar, ödemeler ve rızalarınız. Doğrulama kodundan sonra 24 saat içinde
             hazırlanır; bağlantı 7 gün geçerli.
           </T>
           {kopya ? (
@@ -272,12 +276,12 @@ export default function KisiselVerilerim() {
               }}
             >
               {kopya.durum === 'hazir'
-                ? `Hazır · ${kopya.gecerlilik ? tarih(kopya.gecerlilik) : ''} tarihine kadar rengarenksite.com › Ayarlar › Gizlilik ve güvenlik bölümünden indirebilirsin`
+                ? `Hazır · ${kopya.gecerlilik ? tarih(kopya.gecerlilik) : ''} tarihine kadar rengarenksite.com › Ayarlar › Gizlilik ve güvenlik bölümünden indirebilirsiniz`
                 : kopya.durum === 'hazirlaniyor'
                   ? `${tarih(kopya.istendi)} tarihinde istendi · hazırlanıyor`
                   : kopya.durum === 'suresi_doldu'
                     ? 'Son kopyanın süresi doldu'
-                    : 'Hazırlanamadı; yeniden dene'}
+                    : 'Hazırlanamadı; lütfen yeniden deneyin'}
             </T>
           ) : null}
           {adim === 'indir' ? (
@@ -333,8 +337,8 @@ export default function KisiselVerilerim() {
             onChangeText={setMetin}
             multiline
             maxLength={3000}
-            accessibilityLabel="Talebin"
-            placeholder="Talebini yaz"
+            accessibilityLabel="Talebiniz"
+            placeholder="Talebinizi yazın"
             style={{
               marginTop: 10,
               borderWidth: 1,
@@ -414,13 +418,13 @@ export default function KisiselVerilerim() {
               Hesabı kapat
             </T>
             {[
-              'Yayındaki taleplerin kapanır, satıcılar artık sana yazamaz.',
-              'Sohbetlerin karşı tarafta “Kapatılmış hesap” olarak görünür.',
+              'Yayındaki talepleriniz kapanır, satıcılar artık size yazamaz.',
+              'Sohbetleriniz karşı tarafta “Kapatılmış hesap” olarak görünür.',
               kapanis.iade.toplamKurus > 0
-                ? `Web’den aldığın ve kullanmadığın haklar kartına iade edilir: ${kapanis.iade.satirlar.map((x) => `${x.ad} · ${tlYaz(x.tutarKurus)}`).join(', ')}. Başlamış öne çıkarmalar iade edilmez.`
-                : 'Web’den aldığın ve kullanmadığın haklar kartına iade edilir; şu an kullanılmamış hakkın yok.',
-              'App Store veya Google Play’den aldığın hakların iadesi mağaza üzerinden yapılır.',
-              'Fatura ve ödeme kayıtları yasal saklama süresi boyunca tutulur; diğer verilerin silinir.',
+                ? `Web’den aldığınız ve kullanmadığınız haklar kartınıza iade edilir: ${kapanis.iade.satirlar.map((x) => `${x.ad} · ${tlYaz(x.tutarKurus)}`).join(', ')}. Başlamış öne çıkarmalar iade edilmez.`
+                : 'Web’den aldığınız ve kullanmadığınız haklar kartınıza iade edilir; şu an kullanılmamış hakkınız yok.',
+              'App Store veya Google Play’den aldığınız hakların iadesi mağaza üzerinden yapılır.',
+              'Fatura ve ödeme kayıtları yasal saklama süresi boyunca tutulur; diğer verileriniz silinir.',
             ].map((m) => (
               <T key={m} style={{ fontSize: 12.5, color: '#3A4052', marginTop: 8, lineHeight: 17.5 }}>
                 • {m}
@@ -437,7 +441,7 @@ export default function KisiselVerilerim() {
               <View
                 style={{ backgroundColor: '#FDECEC', borderRadius: radii.buton, padding: 12, marginTop: 12 }}
               >
-                <T style={{ fontSize: 12.5, fontWeight: '500' }}>Neden ayrılıyorsun? (isteğe bağlı)</T>
+                <T style={{ fontSize: 12.5, fontWeight: '500' }}>Neden ayrılıyorsunuz? (isteğe bağlı)</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                   {CLOSE_REASON_KEYS.map((k) => {
                     const on = neden === k;
@@ -466,7 +470,7 @@ export default function KisiselVerilerim() {
                 ) : (
                   <>
                     <T style={{ fontSize: 12, color: '#A3271F', marginTop: 10 }}>
-                      Onaylamak için WhatsApp’ına bir kod göndereceğiz.
+                      Onaylamak için WhatsApp’ınıza bir kod göndereceğiz.
                     </T>
                     <Pressable
                       accessibilityRole="button"

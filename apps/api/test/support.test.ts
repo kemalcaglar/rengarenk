@@ -192,7 +192,7 @@ describe('destek (Karar 54)', () => {
     expect(await ol.handle('destek.yanitlandi', olay?.payload as Record<string, unknown>)).toBe(1);
     expect(eposta.sent.slice(once)[0]).toMatchObject({
       to: 'yabanci@ornek.com',
-      subject: `Destek talebin yanıtlandı · D-${no}`,
+      subject: `Destek talebiniz yanıtlandı · D-${no}`,
     });
   });
 });

@@ -140,7 +140,7 @@ export class ModerationService {
     });
     if (bugun >= REPORTS_PER_DAY) {
       throw new HttpException(
-        `Günde en çok ${REPORTS_PER_DAY} şikâyet gönderebilirsin`,
+        `Günde en çok ${REPORTS_PER_DAY} şikâyet gönderebilirsiniz`,
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -216,7 +216,7 @@ export class ModerationService {
         select: { id: true, userId: true, accountId: true, status: true },
       });
       if (!d || d.status === 'DRAFT') throw new NotFoundException('Talep bulunamadı');
-      if (d.userId === userId) throw new BadRequestException('Kendi talebini şikâyet edemezsin');
+      if (d.userId === userId) throw new BadRequestException('Kendi talebinizi şikâyet edemezsiniz');
       return { targetType: 'talep', targetId: d.id, targetUserId: d.userId, targetAccountId: d.accountId };
     }
     const v = await this.db.portfolioVehicle.findUnique({
@@ -227,7 +227,7 @@ export class ModerationService {
     const uye = await this.db.accountMember.findUnique({
       where: { accountId_userId: { accountId: v.accountId, userId } },
     });
-    if (uye) throw new BadRequestException('Kendi galerinin aracını şikâyet edemezsin');
+    if (uye) throw new BadRequestException('Kendi galerinizin aracını şikâyet edemezsiniz');
     return {
       targetType: 'arac',
       targetId: v.id,

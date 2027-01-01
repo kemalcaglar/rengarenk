@@ -34,26 +34,26 @@ const DAY = 86_400_000;
 const KARAR_METNI: Record<string, Record<string, string>> = {
   mesaj: {
     uyari: 'Uyarı',
-    gizle: 'Mesajın gizlendi',
-    aski: '24 saat askı: mesaj gönderemezsin',
-    engel: 'Hesabın incelemede: kalıcı engelleme önerildi',
+    gizle: 'Mesajınız gizlendi',
+    aski: '24 saat askı: mesaj gönderemezsiniz',
+    engel: 'Hesabınız incelemede: kalıcı engelleme önerildi',
   },
   talep: {
     uyari: 'Uyarı',
-    gizle: 'Talebin yayından kaldırıldı',
-    aski: '24 saat askı: mesaj gönderemezsin',
-    engel: 'Hesabın incelemede: kalıcı engelleme önerildi',
+    gizle: 'Talebiniz yayından kaldırıldı',
+    aski: '24 saat askı: mesaj gönderemezsiniz',
+    engel: 'Hesabınız incelemede: kalıcı engelleme önerildi',
   },
   arac: {
     uyari: 'Uyarı',
-    gizle: 'Aracın yayından kaldırıldı',
-    aski: '24 saat askı: mesaj gönderemezsin',
-    engel: 'Hesabın incelemede: kalıcı engelleme önerildi',
+    gizle: 'Aracınız yayından kaldırıldı',
+    aski: '24 saat askı: mesaj gönderemezsiniz',
+    engel: 'Hesabınız incelemede: kalıcı engelleme önerildi',
   },
   kullanici: {
     uyari: 'Uyarı',
-    aski: '24 saat askı: mesaj gönderemezsin',
-    engel: 'Hesabın incelemede: kalıcı engelleme önerildi',
+    aski: '24 saat askı: mesaj gönderemezsiniz',
+    engel: 'Hesabınız incelemede: kalıcı engelleme önerildi',
   },
 };
 const kisa = (s: string, n = 30) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -157,7 +157,7 @@ export class NotificationEvents {
       where: { accountId },
       select: { displayName: true, slug: true },
     });
-    return g ?? { displayName: 'Galerin', slug: '' };
+    return g ?? { displayName: 'Galeriniz', slug: '' };
   }
 
   /** Konsoldaki ilan işlemlerinin alıcısı: talep sahibi, galeri ekibi ya da garaj sahibi */
@@ -203,7 +203,7 @@ export class NotificationEvents {
         publishedAt: true,
       },
     });
-    return d ? { ...d, ad: d.headline || d.title || 'Talebin' } : null;
+    return d ? { ...d, ad: d.headline || d.title || 'Talebiniz' } : null;
   }
 
   async handle(type: NotifyEvent, p: Record<string, unknown>) {
@@ -354,7 +354,7 @@ export class NotificationEvents {
           veri: {
             conversationId: c.id,
             satici: c.sellerAccount.gallery?.displayName ?? seller,
-            talep: c.demand?.headline || c.demand?.title || 'Talebin',
+            talep: c.demand?.headline || c.demand?.title || 'Talebiniz',
           },
         });
       }
@@ -480,7 +480,7 @@ export class NotificationEvents {
         return this.notifications.notify({
           userIds: [a.userId],
           sablon: type,
-          veri: { galeri: g?.displayName ?? veri.gorunenAd ?? veri.unvan ?? 'Galerin' },
+          veri: { galeri: g?.displayName ?? veri.gorunenAd ?? veri.unvan ?? 'Galeriniz' },
         });
       }
       case 'galeri.davet_edildi': {
@@ -631,13 +631,13 @@ export class NotificationEvents {
           sablon: 'moderasyon.aski',
           veri: spam
             ? {
-                neden: 'Hesabından gelen mesajlar spam kuralına takıldı',
+                neden: 'Hesabınızdan gelen mesajlar spam kuralına takıldı',
                 nedenUzun:
-                  'Hesabından kısa sürede çok sayıda talebe aynı mesaj gönderildiği ya da birçok kişi şikâyet ettiği için hesabın kısıtlandı.',
+                  'Hesabınızdan kısa sürede çok sayıda talebe aynı mesaj gönderildiği ya da birçok kişi şikâyet ettiği için hesabınız kısıtlandı.',
               }
             : {
-                neden: 'Bir mesajın güvenlik kurallarına takıldı',
-                nedenUzun: 'Gönderdiğin bir mesaj kapora ya da ödeme isteği içerdiği için gizlendi.',
+                neden: 'Bir mesajınız güvenlik kurallarına takıldı',
+                nedenUzun: 'Gönderdiğiniz bir mesaj kapora ya da ödeme isteği içerdiği için gizlendi.',
               },
         });
       }
@@ -651,8 +651,8 @@ export class NotificationEvents {
             rapor: a.reportId,
             sonuc:
               a.status === 'kabul'
-                ? 'İtirazını haklı bulduk; karar geri alındı.'
-                : `İtirazını inceledik; karar geçerli.${a.decisionNote ? ` ${a.decisionNote}` : ''}`,
+                ? 'İtirazınızı haklı bulduk; karar geri alındı.'
+                : `İtirazınızı inceledik; karar geçerli.${a.decisionNote ? ` ${a.decisionNote}` : ''}`,
           },
         });
       }
@@ -710,8 +710,8 @@ export class NotificationEvents {
             galeri: g.displayName,
             sonuc:
               a.status === 'kabul'
-                ? 'İtirazını haklı bulduk; bu yıldız ortalamana katılmayacak.'
-                : `İtirazını inceledik; yıldız geçerli.${a.decisionNote ? ` ${a.decisionNote}` : ''}`,
+                ? 'İtirazınızı haklı bulduk; bu yıldız ortalamanıza katılmayacak.'
+                : `İtirazınızı inceledik; yıldız geçerli.${a.decisionNote ? ` ${a.decisionNote}` : ''}`,
           },
         });
       }
@@ -748,7 +748,7 @@ export class NotificationEvents {
         const veri: Record<string, unknown> = { arac };
         if (type === 'garaj.reddedildi') veri.not = s('not') || "e-Devlet'te ilan yetkisi bulunamadı";
         if (type === 'garaj.beklemede')
-          veri.takas = p.takas ? ' Takasa koyduğun talep takassız sürüyor.' : '';
+          veri.takas = p.takas ? ' Takasa koyduğunuz talep takassız sürüyor.' : '';
         if (type === 'garaj.hatirlatma') {
           const tur = s('tur');
           veri.tur = tur === 'muayene' ? 'muayenesi' : tur === 'trafik' ? 'trafik sigortası' : 'kaskosu';

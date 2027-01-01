@@ -33,7 +33,7 @@ const R = {
   ilk: { ad: 'İlk mesaj', bg: '#EEF3FF', renk: '#2450C8' },
   bireysel: { ad: 'Bireysel', bg: '#F3F5FA', renk: '#3A4052' },
   galeri: { ad: 'Galeri', bg: '#FFF6DF', renk: '#7A5200' },
-  numara: { ad: 'Numaran paylaşıldı', bg: '#E7FAF0', renk: '#11683F' },
+  numara: { ad: 'Numaranız paylaşıldı', bg: '#E7FAF0', renk: '#11683F' },
   uyari: { ad: 'Güvenlik uyarısı', bg: '#FFEEEE', renk: '#A11B1B' },
   bekliyor: { ad: 'Yanıt bekleniyor', bg: '#FFF6DF', renk: '#7A5300' },
   kapandi: { ad: 'Kapandı', bg: '#F3F5FA', renk: '#5A6073' },
@@ -127,7 +127,11 @@ export default function Mesajlar() {
       k,
       ad: ilk.talep?.baslik ?? ilk.arac?.ad ?? '',
       ozet:
-        ilk.taraf === 'alici' ? (ilk.talep ? `${tumu} satıcı yazdı` : 'Galeriye yazdın') : 'Senin yazdığın',
+        ilk.taraf === 'alici'
+          ? ilk.talep
+            ? `${tumu} satıcı yazdı`
+            : 'Galeriye yazdınız'
+          : 'Sizin yazdığınız',
       satirlar,
     };
   });
@@ -227,8 +231,8 @@ export default function Mesajlar() {
         ) : null}
         {liste && !gruplar.length && !destek ? (
           <BosDurum
-            baslik={liste.length ? 'Bu süzgeçte sohbet yok' : 'Henüz mesajın yok'}
-            metin="Talebine satıcılar yazdığında sohbetler burada görünür."
+            baslik={liste.length ? 'Bu süzgeçte sohbet yok' : 'Henüz mesajınız yok'}
+            metin="Talebinize satıcılar yazdığında sohbetler burada görünür."
           />
         ) : null}
         {gruplar.map((g) => (
@@ -406,8 +410,8 @@ export default function Mesajlar() {
           </View>
         ) : null}
         <T style={{ marginTop: 14, marginHorizontal: 6, fontSize: 12, color: colors.muted, lineHeight: 18 }}>
-          Satıcı numaranı yalnızca sen “numaramı paylaş” dersen görür. Kapora isteyen, ödeme bağlantısı
-          gönderen satıcıyı şikayet et; mesaj hemen gizlenir.
+          Satıcı numaranızı yalnızca siz “numaramı paylaş” derseniz görür. Kapora isteyen, ödeme bağlantısı
+          gönderen satıcıyı şikayet edebilirsiniz; mesaj hemen gizlenir.
         </T>
       </ScrollView>
       {bekleyen ? (
@@ -420,7 +424,7 @@ export default function Mesajlar() {
             .slice(0, 2)
             .map((x) => x.charAt(0).toLocaleUpperCase('tr-TR'))
             .join('')}
-          alt={[bekleyen.talep ? `${bekleyen.talep} talebin` : null, bekleyen.temsilci]
+          alt={[bekleyen.talep ? `${bekleyen.talep} talebiniz` : null, bekleyen.temsilci]
             .filter(Boolean)
             .join(' · ')}
           kapat={() => {

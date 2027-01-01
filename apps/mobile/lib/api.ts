@@ -14,7 +14,7 @@ export async function post<T>(path: string, body: object): Promise<T> {
     throw new Error(
       m.issues?.[0]?.message ??
         (Array.isArray(m.message) ? m.message[0] : m.message) ??
-        'Bir şeyler ters gitti',
+        'Bir hata oluştu. Lütfen tekrar deneyin.',
     );
   }
   return data as T;

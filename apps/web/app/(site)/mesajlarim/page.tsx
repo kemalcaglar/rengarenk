@@ -253,7 +253,7 @@ export default function Mesajlarim() {
             <p className={stil.metin1}>
               {liste.length
                 ? 'Bu süzgeçte sohbet yok.'
-                : 'Henüz mesajın yok. Satıcılar talebine yazınca ya da sen bir talebe yazınca burada görünür.'}
+                : 'Henüz mesajınız yok. Satıcılar talebinize yazınca ya da siz bir talebe yazınca burada görünür.'}
             </p>
           ) : null}
           <ul className={stil.liste1}>
@@ -367,7 +367,7 @@ export default function Mesajlarim() {
                       ★ Puan ver
                     </button>
                   ) : s.puan.verilen ? (
-                    <span className={stil.metin21}>{'★'.repeat(s.puan.verilen)} verdin</span>
+                    <span className={stil.metin21}>{'★'.repeat(s.puan.verilen)} verdiniz</span>
                   ) : null}
                   {s.karsi.galeri && s.taraf === 'alici' ? (
                     <Link href={`/galeri/${s.karsi.galeri.slug}`} className={stil.bag2}>
@@ -379,7 +379,9 @@ export default function Mesajlarim() {
                       type="button"
                       disabled={mesgul}
                       onClick={() => {
-                        if (window.confirm('Numaran bu satıcıya gösterilecek. Paylaşmak istiyor musun?')) {
+                        if (
+                          window.confirm('Numaranız bu satıcıya gösterilecek. Paylaşmak istiyor musunuz?')
+                        ) {
                           islem(() =>
                             istek<Sohbet>(`/conversations/${s.id}/share-phone`, { method: 'POST' }),
                           );
@@ -433,7 +435,7 @@ export default function Mesajlarim() {
                   </span>
                   <span className={stil.kutu9}>
                     <span className={stil.metin24}>
-                      {s.talep ? (s.taraf === 'alici' ? 'Talebin' : 'Talep') : 'Portföy aracı'}
+                      {s.talep ? (s.taraf === 'alici' ? 'Talebiniz' : 'Talep') : 'Portföy aracı'}
                     </span>
                     <span className={stil.metin25}>{s.talep?.baslik ?? s.arac?.ad}</span>
                   </span>
@@ -459,8 +461,8 @@ export default function Mesajlarim() {
               {s.ilkMesajBekliyor && !yanitla ? (
                 <div className={stil.kutu13}>
                   <p className={stil.metin27}>
-                    <strong>Bu satıcı sana ilk mesajını gönderdi.</strong> Yanıtlarsan sohbet açılır.
-                    Yanıtlamazsan bu satıcı aynı talebine tekrar yazamaz.
+                    <strong>Bu satıcı size ilk mesajını gönderdi.</strong> Yanıtlarsanız sohbet açılır.
+                    Yanıtlamazsanız bu satıcı aynı talebinize tekrar yazamaz.
                   </p>
                   <div className={stil.kutu14}>
                     <button type="button" onClick={() => setYanitla(true)} className={stil.dugme12}>
@@ -487,7 +489,7 @@ export default function Mesajlarim() {
                     : s.durum === 'DECLINED'
                       ? 'Bu sohbet kapandı; alıcı ilgilenmediğini belirtti.'
                       : s.durum === 'WAITING'
-                        ? 'İlk mesajın gönderildi. Alıcı yanıt verene kadar ikinci mesaj atamazsın.'
+                        ? 'İlk mesajınız gönderildi. Alıcı yanıt verene kadar ikinci mesaj gönderilemez.'
                         : 'Alıcı bu hesaptan mesaj almak istemiyor.'}
                 </p>
               ) : null}
@@ -503,7 +505,7 @@ export default function Mesajlarim() {
                   ad={s.karsi.ad}
                   bas={s.karsi.bas}
                   alt={[
-                    s.talep ? `${s.talep.baslik} talebin` : s.arac?.ad,
+                    s.talep ? `${s.talep.baslik} talebiniz` : s.arac?.ad,
                     s.karsi.galeri ? s.karsi.alt.split(' · ')[1]?.split(',')[0] : null,
                   ]
                     .filter(Boolean)
@@ -519,7 +521,7 @@ export default function Mesajlarim() {
                     <label className={stil.etiket1}>
                       Araç kartı
                       <select value={kart} onChange={(e) => setKart(e.target.value)} className={stil.girdi1}>
-                        <option value="">Ekleme</option>
+                        <option value="">Eklenmesin</option>
                         {araclar.map((a) => (
                           <option key={a.id} value={a.id}>
                             {a.ad}
@@ -536,7 +538,7 @@ export default function Mesajlarim() {
                       id="yaz"
                       rows={2}
                       maxLength={MESSAGE_MAX}
-                      placeholder="Mesajını yaz…"
+                      placeholder="Mesajınızı yazın…"
                       value={metin}
                       onChange={(e) => setMetin(e.target.value)}
                       onKeyDown={(e) => {

@@ -107,14 +107,14 @@ export class TemplatesService {
         ${dugme ? `<mj-button href="${dugme.url}" background-color="${colors.blue}" color="${colors.onBlue}" font-weight="800" border-radius="${t.butonKose}px" align="left">${dugme.yazi}</mj-button>` : ''}
       </mj-column>
     </mj-section>
-    <mj-section padding="12px 0"><mj-column><mj-text font-size="12px" color="${colors.muted}">Bu e-posta Rengarenksite hesabınla ilgili olduğu için gönderildi. Bildirim tercihlerini Ayarlar › Bildirimler'den değiştirebilirsin.${ayrilma ? ` Kampanya e-postalarından <a href="${ayrilma}">tek tıkla ayrıl</a>.` : ''}</mj-text></mj-column></mj-section>
+    <mj-section padding="12px 0"><mj-column><mj-text font-size="12px" color="${colors.muted}">Bu e-posta Rengarenksite hesabınızla ilgili olduğu için gönderildi. Bildirim tercihlerinizi Ayarlar › Bildirimler bölümünden değiştirebilirsiniz.${ayrilma ? ` Kampanya e-postalarından <a href="${ayrilma}">tek tıkla ayrılabilirsiniz</a>.` : ''}</mj-text></mj-column></mj-section>
   </mj-body>
 </mjml>`;
     const { html: govde } = await mjml2html(mjml, { validationLevel: 'soft', minify: false });
     const duz = [
       ...e.paragraflar.map((p) => metin(p, veri)),
       dugme ? `${metin(e.dugme?.yazi ?? '', veri)}: ${dugme.url}` : '',
-      ayrilma ? `Kampanya e-postalarından ayrıl: ${ayrilma}` : '',
+      ayrilma ? `Kampanya e-postalarından ayrılmak için: ${ayrilma}` : '',
     ]
       .filter(Boolean)
       .join('\n\n');

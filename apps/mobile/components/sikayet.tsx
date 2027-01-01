@@ -107,7 +107,7 @@ export function Sikayet({
                 lineHeight: 18.5,
               }}
             >
-              Şikayetini moderatörlerimiz inceler. Şikayet ettiğin kişi kimin şikayet ettiğini görmez.
+              Şikayetinizi moderatörlerimiz inceler. Şikayet ettiğiniz kişi kimin şikayet ettiğini görmez.
             </T>
             <View accessibilityRole="radiogroup" accessibilityLabel="Neden" style={{ gap: 6 }}>
               {reasonsFor(hedef).map((k) => {
@@ -150,7 +150,7 @@ export function Sikayet({
               onChangeText={setAciklama}
               maxLength={500}
               multiline
-              placeholder="Ne oldu? Kısaca yaz."
+              placeholder="Ne oldu? Kısaca yazabilirsiniz."
               accessibilityLabel="Açıklama"
               style={{
                 marginTop: 6,
@@ -205,10 +205,10 @@ export function Sikayet({
         ) : (
           <View>
             <T accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700' }}>
-              Şikayetin alındı
+              Şikayetiniz alındı
             </T>
             <T style={{ fontSize: 13, color: '#3A4052', marginTop: 8, lineHeight: 19.5 }}>
-              S-{no} numarasıyla inceleniyor. Sonuçlanınca sana bildirim göndereceğiz.
+              S-{no} numarasıyla inceleniyor. Sonuçlanınca size bildirim göndereceğiz.
             </T>
             <Pressable
               accessibilityRole="button"

@@ -21,7 +21,7 @@ export type GarajUyum = 'tam' | 'yakin';
  */
 export function uyumYazisi(uyum: GarajUyum | undefined, fark: number | undefined) {
   if (uyum !== 'yakin' || !fark) return null;
-  return `${binlik(Math.abs(fark))} TL ${fark > 0 ? 'üstünde' : 'altında'} · pazarlıkla konuşabilirsin`;
+  return `${binlik(Math.abs(fark))} TL ${fark > 0 ? 'üstünde' : 'altında'} · pazarlıkla konuşabilirsiniz`;
 }
 
 /** "Tam uyuyor" ya da "Bütçesine yakın" etiketi ve fark yazısı */
@@ -121,12 +121,12 @@ export function YerPenceresi({ fiyat, dolu, kapat }: { fiyat: number; dolu: bool
   return (
     <Pencere id="yer-baslik" kapat={kapat}>
       <h2 id="yer-baslik" className={stil.pencereBaslik}>
-        {dolu ? 'Garajın dolu' : 'Ek garaj yeri'}
+        {dolu ? 'Garajınız dolu' : 'Ek garaj yeri'}
       </h2>
       <p className={stil.pencereAlt}>
         {dolu
-          ? 'Garajında aynı anda 1 araç ücretsiz durur. Yeni araç için ek garaj yeri al ya da bir aracını garajdan çıkar.'
-          : 'Garajında aynı anda bir araç daha tutmak için ek garaj yeri al.'}
+          ? 'Garajınızda aynı anda 1 araç ücretsiz durur. Yeni araç için ek garaj yeri alabilir ya da bir aracınızı garajdan çıkarabilirsiniz.'
+          : 'Garajınızda aynı anda bir araç daha tutmak için ek garaj yeri alabilirsiniz.'}
       </p>
       <div className={stil.urun}>
         <div>
@@ -137,8 +137,8 @@ export function YerPenceresi({ fiyat, dolu, kapat }: { fiyat: number; dolu: bool
       </div>
       <ul className={stil.liste}>
         <li>Otomatik yenilenmez; süre dolmadan 30 ve 7 gün önce haber veririz.</li>
-        <li>Süre dolunca araç silinmez, beklemeye düşer. Hangi aracın etkin kalacağını sen seçersin.</li>
-        <li>Ödeme kartla, faturan e-postana gelir.</li>
+        <li>Süre dolunca araç silinmez, beklemeye düşer. Hangi aracın etkin kalacağını siz seçersiniz.</li>
+        <li>Ödeme kartla, faturanız e-postanıza gelir.</li>
       </ul>
       <div className={stil.dugmeler}>
         <button type="button" onClick={kapat} className={stil.ikincil}>
@@ -236,8 +236,8 @@ export function IletPenceresi({
         Garajımdan ilet
       </h2>
       <p className={stil.pencereAlt}>
-        <strong className={stil.koyu}>{talep.baslik}</strong> talebinin sahibine aracın kart olarak gider.
-        Plakan ve kimlik bilgin görünmez.
+        <strong className={stil.koyu}>{talep.baslik}</strong> talebinin sahibine aracınız kart olarak gider.
+        Plakanız ve kimlik bilginiz görünmez.
       </p>
       <div className={stil.ozetKart}>
         <div className={stil.ozetGorsel}>
@@ -277,11 +277,11 @@ export function IletPenceresi({
       ) : null}
       <p className={stil.not}>
         İlk mesaj hakkından 1 düşer · kalan <strong className={stil.koyu}>{d ? hak : '…'}</strong>. Kapora
-        isteme ve verme.
+        istemeyin ve vermeyin.
       </p>
       {d?.yazildi ? (
         <p className={stil.uyari}>
-          Bu talebe zaten yazdın.{' '}
+          Bu talebe zaten yazdınız.{' '}
           <Link href={`/mesajlarim?sohbet=${d.yazildi}`} className={stil.bag}>
             Sohbete git
           </Link>
@@ -289,7 +289,7 @@ export function IletPenceresi({
       ) : null}
       {d && !d.yazildi && hak < 1 ? (
         <p className={stil.uyari}>
-          İlk mesaj hakkın bitti.{' '}
+          İlk mesaj hakkınız bitti.{' '}
           <Link href="/haklarim?sepet=mesaj_10" className={stil.bag}>
             Ek mesaj hakkı al
           </Link>
@@ -389,7 +389,7 @@ export function TakasKarti({ k, sahibi }: { k: TakasKartVeri; sahibi?: boolean }
           ) : null}
           {sahibi && k.beklenenFiyat ? (
             <span className={stil.not}>
-              Bu araç için beklediğin: {tl(k.beklenenFiyat)} · yalnızca sana görünür
+              Bu araç için beklediğiniz: {tl(k.beklenenFiyat)} · yalnızca size görünür
             </span>
           ) : null}
           <Link
@@ -462,9 +462,10 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
   if (!r.garajVar)
     return (
       <section className={stil.kutuKesik}>
-        <strong className={stil.kutuBaslik}>Aracın bu talebe uyuyor mu?</strong>
+        <strong className={stil.kutuBaslik}>Aracınız bu talebe uyuyor mu?</strong>
         <p className={stil.kutuMetin}>
-          Aracını garajına ekle; uyan taleplere tek dokunuşla iletebilirsin. Garaj yalnızca sana görünür.
+          Aracınızı garajınıza eklerseniz uyan taleplere tek dokunuşla iletebilirsiniz. Garaj yalnızca size
+          görünür.
         </p>
         <Link href="/garajim/ekle" className={cx(stil.tamGenis, stil.yesilBag)}>
           Garajıma araç ekle
@@ -478,10 +479,10 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
     const a = r.uyan[0] as TalepGarajAraci;
     return (
       <section className={stil.kutuDuz}>
-        <span className={cx(stil.rozet, stil.rozetSari)}>Garajındaki aracın doğrulanmamış</span>
+        <span className={cx(stil.rozet, stil.rozetSari)}>Garajınızdaki araç doğrulanmamış</span>
         <p className={stil.kutuMetin}>
           <strong className={stil.koyu}>{a.ad}</strong> bu talebe uyuyor. İletmek için önce e-Devlet ile
-          doğrula.
+          doğrulamanız gerekiyor.
         </p>
         <Link href={`/garajim/ekle?id=${a.id}&adim=5`} className={cx(stil.tamGenis, stil.cerceveBag)}>
           e-Devlet ile doğrula
@@ -511,11 +512,11 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
   const gitti = arac.iletildi || Boolean(sohbet);
   const yazildi = !gitti && d?.yazildi;
   return (
-    <section className={stil.kutuDuz} aria-label={`${talepBaslik} için garajından ilet`}>
+    <section className={stil.kutuDuz} aria-label={`${talepBaslik} için garajdan ilet`}>
       <span className={cx(stil.rozet, arac.uyum === 'yakin' ? stil.rozetSari : stil.rozetYesil)}>
         {arac.uyum === 'yakin'
-          ? 'Garajındaki aracın bu talebin bütçesine yakın'
-          : 'Garajındaki aracın bu talebe uyuyor'}
+          ? 'Garajınızdaki aracınız bu talebin bütçesine yakın'
+          : 'Garajınızdaki aracınız bu talebe uyuyor'}
       </span>
       {dogru.length > 1 ? (
         <select
@@ -536,7 +537,7 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
       <div className={stil.aracSatir}>
         <Link
           href={`/garaj-araci/${arac.id}`}
-          aria-label={`${arac.ad} · aracın sayfası`}
+          aria-label={`${arac.ad} · araç sayfası`}
           className={stil.aracGorsel}
         >
           {arac.foto ? <KucukFoto src={arac.foto} alt="" /> : <AracCizimi genislik={62} />}
@@ -553,14 +554,14 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
       </div>
       {gitti ? (
         <div className={stil.basari}>
-          <strong>Aracını ilettin.</strong> Yanıt gelince Mesajlarım'da görürsün.{' '}
+          <strong>Aracınızı ilettiniz.</strong> Yanıt gelince Mesajlarım'da görebilirsiniz.{' '}
           <Link href={sohbet ? `/mesajlarim?sohbet=${sohbet}` : '/mesajlarim'} className={stil.bag}>
             Sohbete git
           </Link>
         </div>
       ) : yazildi ? (
         <p className={stil.uyari}>
-          Bu talebe zaten yazdın; aracını sohbette paylaşabilirsin.{' '}
+          Bu talebe zaten yazdınız; aracınızı sohbette paylaşabilirsiniz.{' '}
           <Link href={`/mesajlarim?sohbet=${yazildi}`} className={stil.bag}>
             Sohbete git
           </Link>
@@ -568,7 +569,7 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
       ) : (
         <>
           <label htmlFor="garaj-ilk" className={stil.etiketUst}>
-            İlk mesajın
+            İlk mesajınız
           </label>
           <textarea
             id="garaj-ilk"
@@ -605,7 +606,7 @@ export function GarajIletKutusu({ talepNo, talepBaslik }: { talepNo: number; tal
           <p className={stil.ortaNot}>
             {d && hak < 1 ? (
               <>
-                İlk mesaj hakkın bitti ·{' '}
+                İlk mesaj hakkınız bitti ·{' '}
                 <Link href="/haklarim?sepet=mesaj_10" className={stil.bag}>
                   ek hak al
                 </Link>

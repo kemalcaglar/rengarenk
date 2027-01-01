@@ -254,10 +254,10 @@ export class GalleryService {
   async invite(userId: string, accountId: string, phone: string, role: 'MANAGER' | 'SALES', ip?: string) {
     const { role: by, account, gallery: g } = await this.membership(userId, accountId);
     if (account.status !== 'ACTIVE') throw new ConflictException('Galeri hesabı askıda');
-    if (!canInvite(by, role)) throw new ForbiddenException('Bu rolde çalışan ekleme yetkin yok');
+    if (!canInvite(by, role)) throw new ForbiddenException('Bu rolde çalışan ekleme yetkiniz yok');
     const limit = memberLimit(g.plan as GalleryPlanKey, await this.pricing.plans());
     if ((await this.seats(accountId)) >= limit) {
-      throw new ConflictException(`Paketinde en çok ${limit} kullanıcı olabilir`);
+      throw new ConflictException(`Paketinizde en çok ${limit} kullanıcı olabilir`);
     }
     const existing = await this.db.accountMember.findFirst({ where: { accountId, user: { phone } } });
     if (existing) throw new ConflictException('Bu numara zaten ekipte');
@@ -302,7 +302,7 @@ export class GalleryService {
       where: { id: inviteId, accountId, acceptedAt: null, revokedAt: null },
     });
     if (!inv) throw new NotFoundException('Davet bulunamadı');
-    if (!canInvite(role, inv.role)) throw new ForbiddenException('Bu daveti iptal etme yetkin yok');
+    if (!canInvite(role, inv.role)) throw new ForbiddenException('Bu daveti iptal etme yetkiniz yok');
     await this.db.$transaction(async (tx) => {
       await tx.accountInvite.update({ where: { id: inv.id }, data: { revokedAt: new Date() } });
       await this.audit.record(
@@ -396,7 +396,7 @@ export class GalleryService {
     if (!m) throw new NotFoundException('Çalışan bulunamadı');
     if (m.role === 'OWNER') throw new ConflictException('Hesap sahibi çıkarılamaz');
     if (!canInvite(by, m.role) && memberId !== userId)
-      throw new ForbiddenException('Bu çalışanı çıkarma yetkin yok');
+      throw new ForbiddenException('Bu çalışanı çıkarma yetkiniz yok');
     await this.db.$transaction(async (tx) => {
       await tx.accountMember.delete({ where: { accountId_userId: { accountId, userId: memberId } } });
       await this.audit.record(
@@ -457,7 +457,7 @@ export class GalleryService {
       const already = await this.db.accountMember.findUnique({
         where: { accountId_userId: { accountId: inv.accountId, userId } },
       });
-      if (already) throw new ConflictException('Zaten bu galerinin ekibindesin');
+      if (already) throw new ConflictException('Zaten bu galerinin ekibindesiniz');
       // Davet koltuğu zaten sayılıydı; kabul edince üyeye dönüşür
     }
     await this.db.$transaction(async (tx) => {

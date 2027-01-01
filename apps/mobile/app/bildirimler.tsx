@@ -167,8 +167,8 @@ export default function Bildirimler() {
           <ActivityIndicator color={colors.blue} style={{ marginTop: 24 }} />
         ) : !liste.length ? (
           <BosDurum
-            baslik="Henüz bildirimin yok"
-            metin="Talebine mesaj geldiğinde ve talebinin süresi dolarken burada görürsün."
+            baslik="Henüz bildiriminiz yok"
+            metin="Talebinize mesaj geldiğinde ve talebinizin süresi dolarken burada görürsünüz."
           />
         ) : (
           gruplar.map(([ad, kosul]) => {
@@ -249,7 +249,7 @@ export default function Bildirimler() {
                             }}
                           >
                             <T style={{ fontSize: 11, fontWeight: '500', color: colors.muted }}>
-                              Kampanya · onay verdiğin için
+                              Kampanya · onay verdiğiniz için
                             </T>
                           </View>
                         ) : null}

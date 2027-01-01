@@ -153,7 +153,7 @@ export default function GarajAraciEkrani() {
           <View style={{ ...kart, marginTop: 16, alignItems: 'center', padding: 20 }}>
             <T style={{ fontSize: 15, fontWeight: '600' }}>Araç bulunamadı</T>
             <T style={{ marginTop: 6, fontSize: 12.5, color: colors.muted, textAlign: 'center' }}>
-              Bu araç garajdan çıkarılmış ya da sana gösterilemiyor.
+              Bu araç garajdan çıkarılmış ya da size gösterilemiyor.
             </T>
             <T
               accessibilityRole="link"
@@ -245,9 +245,9 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
       >
         <T style={{ fontSize: 12, color: colors.muted }}>
           {a.rol === 'sahip'
-            ? 'Garajındaki araç · yalnızca sen ve ilettiğin kişiler görür'
+            ? 'Garajınızdaki araç · yalnızca siz ve ilettiğiniz kişiler görür'
             : a.rol === 'alici'
-              ? 'Bireysel satıcının garajından sana iletilen araç'
+              ? 'Bireysel satıcının garajından size iletilen araç'
               : 'Talep sahibinin takasa verdiği araç'}
         </T>
         <T style={{ marginTop: 4, fontSize: 16.5, fontWeight: '700', lineHeight: 21.5 }}>{a.ad}</T>
@@ -286,7 +286,9 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
           <View style={{ marginTop: 12 }}>
             <T style={{ fontSize: 18, fontWeight: '700', color: colors.link }}>{binlik(a.fiyat)} TL</T>
             <T style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>
-              {a.rol === 'sahip' ? 'Beklenen fiyatın · yalnızca sen görürsün' : 'Satıcının beklediği fiyat'}
+              {a.rol === 'sahip'
+                ? 'Beklediğiniz fiyat · yalnızca siz görürsünüz'
+                : 'Satıcının beklediği fiyat'}
             </T>
           </View>
         ) : null}
@@ -380,13 +382,14 @@ function Icerik({ a, ekspertizAc }: { a: Sayfa; ekspertizAc: (url: string) => vo
           ))}
         </View>
         <T style={{ marginTop: 10, fontSize: 11.5, color: colors.muted, lineHeight: 16 }}>
-          Boya, değişen ve hasar bilgileri araç sahibinin beyanıdır; ekspertiz raporuyla karşılaştır.
+          Boya, değişen ve hasar bilgileri araç sahibinin beyanıdır; ekspertiz raporuyla karşılaştırmanızı
+          öneririz.
         </T>
       </View>
 
       {a.aciklama ? (
         <View style={kart}>
-          <Baslik yazi={a.rol === 'sahip' ? 'Araç hakkında notun' : 'Satıcının notu'} />
+          <Baslik yazi={a.rol === 'sahip' ? 'Araç hakkında notunuz' : 'Satıcının notu'} />
           <T style={{ fontSize: 13, lineHeight: 19.5, color: '#3A4052' }}>{a.aciklama}</T>
         </View>
       ) : null}

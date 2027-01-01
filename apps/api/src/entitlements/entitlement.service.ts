@@ -69,7 +69,7 @@ export class EntitlementService {
       throw new ConflictException({
         code: 'hak_yetersiz',
         kind,
-        message: `Kullanılabilir ${ad[kind]} hakkın yok`,
+        message: `Kullanılabilir ${ad[kind]} hakkınız yok`,
       });
     }
     await tx.entitlementLedger.create({ data: { accountId, kind, delta: -1, reason: 'kullanim', ...src } });

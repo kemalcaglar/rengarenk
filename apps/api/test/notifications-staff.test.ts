@@ -113,7 +113,7 @@ describe('konsol: şablonlar, bildirim merkezi, teslim raporu, otomatik akışla
     await teslim.dispatchDue();
     expect(eposta.sent.at(-1)).toMatchObject({
       to: sahipEposta,
-      subject: '[Test] Talebin 3 gün sonra doluyor',
+      subject: '[Test] Talebinizin süresi 3 gün sonra doluyor',
     });
   });
 
@@ -232,7 +232,7 @@ describe('konsol: şablonlar, bildirim merkezi, teslim raporu, otomatik akışla
     await olaylar.handle('kullanici.kaydoldu', { userId: u.userId });
     const l = await call(app, 'GET', '/notifications', undefined, u.token);
     expect(l.body.bildirimler.map((b: { baslik: string }) => b.baslik)).toContain(
-      'Rengarenksite’ye hoş geldin',
+      'Rengarenksite’ye hoş geldiniz',
     );
 
     // İlk talebini oluştur: üyeliğin 3. günü, talep yok, ticari onay var

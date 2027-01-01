@@ -37,7 +37,7 @@ export const MAINTENANCE_AREAS = [
 
 /** Yeni üyelik kapalıyken üye ol ekranlarında ve API yanıtında gösterilen metin */
 export const UYELIK_KAPALI_METNI =
-  'Rengarenksite yakında herkese açılacak; yeni üyelik şu an kapalı. Hesabın varsa giriş yapabilirsin.';
+  'Rengarenksite yakında herkese açılacak; yeni üyelik şu an kapalı. Hesabınız varsa giriş yapabilirsiniz.';
 
 export type MaintenanceArea = (typeof MAINTENANCE_AREAS)[number]['key'];
 export const MAINTENANCE_KEYS = MAINTENANCE_AREAS.map((a) => a.key) as MaintenanceArea[];

@@ -243,7 +243,7 @@ describe('yıldız, rozetler, galeri takibi, çalışan sınırı (Karar 20, 28,
       g.token,
     );
     expect(ikinci.status).toBe(403);
-    expect(ikinci.body.message).toContain('kişisel ilk mesaj sınırın (1)');
+    expect(ikinci.body.message).toContain('kişisel ilk mesaj sınırınız (1)');
     expect(
       (await call(app, 'GET', `/talepler/${t2}/mesaj?hesap=${g.accountId}`, undefined, g.token)).body.engel,
     ).toContain('kişisel');
@@ -339,7 +339,7 @@ describe('yıldız, rozetler, galeri takibi, çalışan sınırı (Karar 20, 28,
     const b = await db.notification.findFirstOrThrow({
       where: { userId: g.userId, sablon: 'yildiz.itiraz_sonuc' },
     });
-    expect(b.metin).toContain('ortalamana katılmayacak');
+    expect(b.metin).toContain('ortalamanıza katılmayacak');
     expect(
       await db.notification.count({ where: { userId: satis.userId, sablon: 'yildiz.itiraz_sonuc' } }),
     ).toBe(0);

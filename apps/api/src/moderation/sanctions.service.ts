@@ -48,8 +48,8 @@ export class SanctionService {
     if (!a) return;
     throw new ForbiddenException(
       a.until
-        ? `Moderasyon kararıyla ${saatYaz(a.until)} saatine kadar mesaj gönderemezsin. Bildirimlerden kararı görüp itiraz edebilirsin.`
-        : 'Hesabın moderasyon incelemesinde; şimdilik mesaj gönderemezsin. Karar sana bildirilecek.',
+        ? `Moderasyon kararıyla ${saatYaz(a.until)} saatine kadar mesaj gönderemezsiniz. Bildirimlerden kararı görüp itiraz edebilirsiniz.`
+        : 'Hesabınız moderasyon incelemesinde; şimdilik mesaj gönderemezsiniz. Karar size bildirilecek.',
     );
   }
 }

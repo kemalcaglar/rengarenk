@@ -143,7 +143,7 @@ describe('Kuponlar (Karar 40, 51, 56)', () => {
     expect(await db.couponRedemption.count({ where: { couponId: k.id } })).toBe(1);
     // Aynı hesap ikinci kez kullanamaz
     const iki = await call(app, 'POST', '/orders/kupon', { kod: 'UST20', urunler: ['ust_sira_7'] }, u);
-    expect(iki.body.message).toBe('Bu kuponu daha önce kullandın');
+    expect(iki.body.message).toBe('Bu kuponu daha önce kullandınız');
 
     const l = await staffCall(app, 'GET', '/staff/coupons', undefined, pazarlama.token);
     const satir = l.body.find((x: { kod: string }) => x.kod === 'UST20');

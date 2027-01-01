@@ -145,7 +145,7 @@ export class GarageService {
 
   private async own(userId: string, id: string) {
     const v = await this.db.garageVehicle.findFirst({ where: { id, userId } });
-    if (!v || v.status === 'CIKARILDI') throw new NotFoundException('Araç garajında yok');
+    if (!v || v.status === 'CIKARILDI') throw new NotFoundException('Araç garajınızda yok');
     return v;
   }
 
@@ -251,7 +251,8 @@ export class GarageService {
       if ((await this.etkinSayisi(userId, tx)) >= toplam) {
         throw new ConflictException({
           code: 'garaj_dolu',
-          message: 'Garajın dolu. Yeni araç için ek garaj yeri al ya da bir aracını garajdan çıkar.',
+          message:
+            'Garajınız dolu. Yeni araç için ek garaj yeri alabilir ya da bir aracınızı garajdan çıkarabilirsiniz.',
         });
       }
       await tx.garageVehicle.create({
@@ -418,7 +419,7 @@ export class GarageService {
 
   async detail(userId: string, id: string) {
     const [v] = await this.goster(await this.satirlar({ id, userId, status: { not: 'CIKARILDI' } }));
-    if (!v) throw new NotFoundException('Araç garajında yok');
+    if (!v) throw new NotFoundException('Araç garajınızda yok');
     return v;
   }
 
@@ -484,7 +485,7 @@ export class GarageService {
           })
         : null;
     if (!sahibi && !iletim && !takas) throw new NotFoundException('Araç bulunamadı');
-    if (sahibi && v.status === 'CIKARILDI') throw new NotFoundException('Araç garajında yok');
+    if (sahibi && v.status === 'CIKARILDI') throw new NotFoundException('Araç garajınızda yok');
     const [a] = await this.goster([v]);
     if (!a) throw new NotFoundException('Araç bulunamadı');
     const n = (await vehicleNames(this.db, [v]))(v);
@@ -562,10 +563,10 @@ export class GarageService {
       throw new BadRequestException('Fotoğraf en çok 8 MB olabilir');
     const mime = sniff(body);
     if (!mime || mime === 'application/pdf')
-      throw new BadRequestException('Yalnızca JPG, PNG ya da WEBP fotoğraf yükleyebilirsin');
+      throw new BadRequestException('Yalnızca JPG, PNG ya da WEBP fotoğraf yükleyebilirsiniz');
     const n = await this.db.garagePhoto.count({ where: { vehicleId: id } });
     if (n >= GARAGE_PHOTO_MAX)
-      throw new ConflictException(`En fazla ${GARAGE_PHOTO_MAX} fotoğraf yükleyebilirsin`);
+      throw new ConflictException(`En fazla ${GARAGE_PHOTO_MAX} fotoğraf yükleyebilirsiniz`);
     const pid = uuidv7();
     const storageKey = `garaj/${id}/${pid}`;
     await this.storage.put(storageKey, body, mime);
@@ -675,7 +676,7 @@ export class GarageService {
     const ayni = await this.db.garageVehicle.count({
       where: { userId, plateHash: ozet, status: { not: 'CIKARILDI' }, id: { not: id } },
     });
-    if (ayni) throw new ConflictException('Bu plakalı araç garajında zaten var');
+    if (ayni) throw new ConflictException('Bu plakalı araç garajınızda zaten var');
     const accountId = await this.kisisel(userId);
     const isim = (await vehicleNames(this.db, [v]))(v);
     const r = await this.eids.aracSorgula(accountId, plaka, null, {
@@ -742,7 +743,7 @@ export class GarageService {
     const ayni = await this.db.garageVehicle.count({
       where: { userId, plateHash: this.box.digest(`plaka:${plaka}`), status: { not: 'CIKARILDI' } },
     });
-    if (ayni) throw new ConflictException('Bu plakalı araç garajında zaten var');
+    if (ayni) throw new ConflictException('Bu plakalı araç garajınızda zaten var');
     const accountId = await this.kisisel(userId);
     const r = await this.eids.aracSorgula(accountId, plaka, null);
     if (r.durum === 'kimlik') throw new ConflictException({ code: 'eids_kimlik', message: r.mesaj });
@@ -804,8 +805,8 @@ export class GarageService {
         }
         const not =
           r.durum === 'kimlik'
-            ? 'e-Devlet doğrulamanın süresi doldu; Garajım’dan yeniden doğrula'
-            : 'e-Devlet’teki ilan yetkisinin süresi doldu; yetki uzatılınca Garajım’dan yeniden doğrula';
+            ? 'e-Devlet doğrulamanızın süresi doldu; Garajım’dan yeniden doğrulayabilirsiniz'
+            : 'e-Devlet’teki ilan yetkisinin süresi doldu; yetki uzatılınca Garajım’dan yeniden doğrulayabilirsiniz';
         await this.db.$transaction(async (tx) => {
           await tx.garageVehicle.update({
             where: { id: v.id },
@@ -901,7 +902,7 @@ export class GarageService {
     if (v.status === 'AKTIF') return this.overview(userId);
     if (v.staffRemovedAt)
       throw new ConflictException(
-        'Bu araç Rengarenksite ekibi tarafından beklemeye alındı; ayrıntı için Yardım › Destek’ten bize yaz',
+        'Bu araç Rengarenksite ekibi tarafından beklemeye alındı; ayrıntı için Yardım › Destek’ten bize yazabilirsiniz',
       );
     await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`garaj:${userId}`}))`;
@@ -913,7 +914,7 @@ export class GarageService {
       });
       if (etkin.length >= toplam) {
         const cik = yerine ? etkin.find((e) => e.id === yerine) : etkin.length === 1 ? etkin[0] : undefined;
-        if (!cik) throw new ConflictException('Garaj yerin dolu: beklemeye alınacak aracı seç');
+        if (!cik) throw new ConflictException('Garaj yeriniz dolu: lütfen beklemeye alınacak aracı seçin');
         await tx.garageVehicle.update({ where: { id: cik.id }, data: { status: 'BEKLEMEDE' } });
         await this.takasiKaldir(tx, cik.id, true);
       }
@@ -1002,15 +1003,15 @@ export class GarageService {
     let fiyat: number | null = null;
     if (b.aracId) {
       const v = await this.db.garageVehicle.findFirst({ where: { id: b.aracId, userId } });
-      if (v?.status !== 'AKTIF') throw new NotFoundException('Araç garajında etkin değil');
+      if (v?.status !== 'AKTIF') throw new NotFoundException('Araç garajınızda etkin değil');
       if (v.verify !== 'DOGRULANDI')
         throw new UnprocessableEntityException('Takasa yalnızca e-Devlet ile doğrulanmış araç konabilir');
       fiyat = v.expectedPriceTl !== null ? Number(v.expectedPriceTl) : (b.fiyat ?? null);
       // Bütçe ayrıca sorulmaz (sahip kuralı, 7 Aralık 2026): iç bütçe aracın beklenen fiyatı + nakit
       if (!fiyat)
         throw new BadRequestException({
-          message: 'Takas aracın için beklediğin fiyatı yaz',
-          issues: [{ path: 'takas.fiyat', message: 'Takas aracın için beklediğin fiyatı yaz' }],
+          message: 'Lütfen takas aracınız için beklediğiniz fiyatı yazın',
+          issues: [{ path: 'takas.fiyat', message: 'Lütfen takas aracınız için beklediğiniz fiyatı yazın' }],
         });
     }
     await this.db.$transaction(async (tx) => {
@@ -1250,7 +1251,7 @@ export class GarageService {
         where: { vehicleId_demandId: { vehicleId: id, demandId: d.id } },
       })
     )
-      throw new ConflictException('Bu aracı bu talebe zaten ilettin');
+      throw new ConflictException('Bu aracı bu talebe zaten ilettiniz');
   }
 
   /**
