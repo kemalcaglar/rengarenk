@@ -157,7 +157,7 @@ pnpm format        # Biome ile biçimlendir
   `verification.ts`, canlıda `none` (her başvuru insana). İşçiye yeni hizmet eklerken işçi modülüne de sağlayıcı ekle
   (`GalleriesWorkerModule` testi bunu yakalar). API'de 99 test, ortak pakette 46.
 - **Sprint 10 (8 Kasım 2026, Aşama 4 bitti):** portföy (`apps/api/src/portfolio/`, `packages/shared/src/portfolio.ts`):
-  elle ekleme, fotoğraf, ekspertiz, kurallar (6 ay / 6.000 km `RULE_6M_6000KM_UNTIL`, üretici fiyatı, m.16), EİDS
+  elle ekleme, fotoğraf, ekspertiz, kurallar (ilk tescil süresi `TESCIL_KURALI`: 25 Aralık 2026 Resmî Gazete ile 4 ay, km yok, 1 Temmuz 2027'ye kadar; üretici fiyatı, m.16), EİDS
   sağlayıcısı (`eids.ts`, canlıda `none`), toplu yükleme (Excel/CSV), Kurumsal API anahtarı, araç sayfası (web, mobil).
   API testleri bellek içi depo kullanır (`test/helpers.ts`), CI'da SeaweedFS yok. API'de 104 test, ortak pakette 52.
   Yerelde OTP IP hız sınırı dolarsa Redis'te `rl:otp:ip:*` anahtarı silinebilir (yalnızca yerel).

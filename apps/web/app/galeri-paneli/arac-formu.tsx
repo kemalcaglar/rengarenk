@@ -65,7 +65,7 @@ function Alan({ id, ad, children }: { id: string; ad: string; children: React.Re
 /**
  * Araç ekle ve düzenle (GaleriPanel.dc.html › Araç ekle; Karar 07, 17). Katalog bilgileri, araç ve yasal bilgiler,
  * boya-değişen-hasar (talep şemasının aynısı), fotoğraflar ve ekspertiz. Tasarıma ek: ilk tescil tarihi ve vites
- * (6 ay / 6.000 km kontrolü ve eşleştirme), üretici fiyatı beyanı.
+ * (ilk tescil süresi kontrolü ve eşleştirme), üretici fiyatı beyanı.
  */
 export function AracFormu({
   accountId,

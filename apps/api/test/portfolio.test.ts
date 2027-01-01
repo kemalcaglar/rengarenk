@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { readFirstSheet } from '@rengarenk/catalog';
 import { uuidv7 } from '@rengarenk/db';
-import { BULK_COLUMNS, gallerySlug, RULE_6M_6000KM_UNTIL } from '@rengarenk/shared';
+import { BULK_COLUMNS, gallerySlug, tescilKurali } from '@rengarenk/shared';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../src/database/prisma.js';
@@ -137,8 +137,8 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
     expect(c.status).toBe(201);
     expect(c.body.durum).toBe('DRAFT');
     const id = c.body.id as string;
-    // 6 ay / 6.000 km (geçici m.2) yalnızca RULE_6M_6000KM_UNTIL'e kadar; sonrası ortak paketin birim testinde
-    const altiAyGecerli = new Date() < new Date(`${RULE_6M_6000KM_UNTIL}T00:00:00+03:00`);
+    // İlk tescil süresi (geçici m.2) yalnızca TESCIL_KURALI'nın süresince; dönemler ortak paketin birim testinde
+    const altiAyGecerli = tescilKurali(new Date()) !== null;
     const altiAy = c.body.kurallar.find((k: { key: string }) => k.key === 'alti_ay');
     if (altiAyGecerli) expect(altiAy).toMatchObject({ ok: false, engel: true });
     else expect(altiAy).toBeUndefined();
@@ -148,7 +148,7 @@ describe('portföy: ekle, fotoğraf, kurallar, EİDS, yayın (Karar 07, 17)', ()
     await fotolar(g.token, g.accountId, id, 3);
     expect((await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token)).status).toBe(422);
     await fotolar(g.token, g.accountId, id, 3);
-    // İlk tescil olmadan 6 ay / 6.000 km kontrolü engel
+    // İlk tescil olmadan tescil süresi kontrolü engel
     if (altiAyGecerli) {
       const engel = await call(app, 'POST', `${base}/${id}/submit`, undefined, g.token);
       expect(engel.status).toBe(422);

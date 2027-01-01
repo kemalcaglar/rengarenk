@@ -23,12 +23,21 @@ describe('portföy kuralları (Karar 17)', () => {
   const now = new Date('2026-11-08T12:00:00+03:00');
   const arac = { yil: 2025, km: 4000, fiyat: 1_500_000, fiyatBeyani: true, ilkTescil: '2026-08-01' };
 
-  it('6 ay / 6.000 km: ikisi de dolmalı; 2027 başından sonra uygulanmaz', () => {
+  it("ilk tescil süresi: önce 6 ay ve 6.000 km, sonra 4 ay; 1 Temmuz 2027'den sonra uygulanmaz", () => {
     const r = portfolioRules(arac, { rootSlug: 'otomobil', now });
     expect(r.find((x) => x.key === 'alti_ay')).toMatchObject({ ok: false, engel: true });
     const ok = portfolioRules({ ...arac, km: 8000, ilkTescil: '2026-01-10' }, { rootSlug: 'otomobil', now });
     expect(ok.find((x) => x.key === 'alti_ay')?.ok).toBe(true);
-    const sonra = portfolioRules(arac, { rootSlug: 'otomobil', now: new Date('2027-02-01T12:00:00+03:00') });
+    // 25 Aralık 2026'dan sonra 4 ay, kilometre şartı yok; 1 Temmuz 2027'de biter
+    const ocak = new Date('2027-01-02T12:00:00+03:00');
+    const dort = portfolioRules(
+      { ...arac, km: 100, ilkTescil: '2026-08-20' },
+      { rootSlug: 'otomobil', now: ocak },
+    );
+    expect(dort.find((x) => x.key === 'alti_ay')).toMatchObject({ ok: true, metin: '4 ay kontrolü geçti' });
+    const erken = portfolioRules({ ...arac, ilkTescil: '2026-10-01' }, { rootSlug: 'otomobil', now: ocak });
+    expect(erken.find((x) => x.key === 'alti_ay')).toMatchObject({ ok: false, engel: true });
+    const sonra = portfolioRules(arac, { rootSlug: 'otomobil', now: new Date('2027-07-02T12:00:00+03:00') });
     expect(sonra.find((x) => x.key === 'alti_ay')).toBeUndefined();
     // Tekne ve kiralık kurala tabi değil
     expect(portfolioRules(arac, { rootSlug: 'deniz', now }).find((x) => x.key === 'alti_ay')).toBeUndefined();

@@ -70,7 +70,7 @@ function Etiketli({ ad, children, tam }: { ad: string; children: React.ReactNode
 
 /**
  * Araç ekle ve düzenle (tasarım: GaleriMobil.dc.html › Araç ekle; Karar 07, 17): 1 · Araç, 2 · Plaka, km ve fiyat,
- * 3 · Fotoğraf ve ekspertiz. Tasarıma ek: ilk tescil tarihi ve fiyat beyanı (6 ay / 6.000 km ve üretici fiyatı
+ * 3 · Fotoğraf ve ekspertiz. Tasarıma ek: ilk tescil tarihi ve fiyat beyanı (ilk tescil süresi ve üretici fiyatı
  * kuralları), boya ve hasar beyanı (eşleştirme için).
  */
 export default function GaleriArac() {

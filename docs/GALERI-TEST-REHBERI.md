@@ -52,7 +52,7 @@ Herkese açılırken `KAPALI_TEST` kaldırılır. O zaman sahte değerlerle API 
   - İnternetten alınmış başka galerinin fotoğrafını kullanma; kopya fotoğraf kuralı şikâyet açar.
 - [ ] **İsteğe bağlı ekspertiz raporu:** yalnızca PDF, en çok 10 MB.
 - [ ] **Araç bilgileri:** kara taşıtında plaka ve ilk tescil tarihi (şasinin son 6 hanesi isteğe bağlı).
-  - Tescilin üzerinden 6 ay geçmiş ve 6.000 km dolmuş bir araç seç; yoksa kural ilanı durdurur.
+  - İlk tescilinin üzerinden 4 ay geçmiş bir araç seç (25 Aralık 2026'dan beri kilometre şartı yok); yoksa kural ilanı durdurur.
   - Plakanın son rakamı sahte EİDS'in sonucunu belirler: 0 yetki yok, 9 Bakanlığa ulaşılamadı, diğerleri yayına girer.
 - [ ] **Bilgisayar:** masaüstü tarayıcı.
   - Mobil uygulama mağazada olmadığı için galeri testini web'de yap.
@@ -281,7 +281,7 @@ Kaynaklar:
 
 | Kural | Ne zaman | Sonuç |
 | --- | --- | --- |
-| 6 ay / 6.000 km (yönetmelik geçici m.2) | EİDS'li kategorilerde, 1 Ocak 2027'ye kadar (sonra kendiliğinden kapanır) | İlk tescil tarihi yoksa durdurur. Tescilden beri 6 ay geçmemişse ya da km 6.000'in altındaysa durdurur: "Tescilden sonra 6 ay ve 6.000 km dolmadan galeri satışı yapılamaz" |
+| İlk tescil süresi (yönetmelik geçici m.2) | EİDS'li kategorilerde, 1 Temmuz 2027'ye kadar (sonra kendiliğinden kapanır). 25 Aralık 2026'ya kadar 6 ay / 6.000 km, o günden beri 4 ay, kilometre şartı yok (Resmî Gazete 33471) | İlk tescil tarihi yoksa durdurur. Tescilden beri 4 ay geçmemişse durdurur: "İlk tescilden sonra 4 ay dolmadan galeri satışı yapılamaz" |
 | Üretici fiyatı (geçici m.2) | Bütün kategoriler | "Üretici tavsiye fiyatı" yazılı ve satış fiyatı bunu aşıyorsa durdurur. Yazılmamışsa "Satış fiyatı, aracın sıfır üretici tavsiye fiyatını aşmıyor" kutusu zorunlu. |
 | Ekspertiz (m.16) | 8 model yaşı ve 160.000 km altı | Son 10 günde alınmış rapor beklenir. Uyarıdır, durdurmaz. |
 | Fotoğraf | Hepsi | En az 6, en çok 30. Yayındaki araç 6'nın altına düşemez. İlk fotoğraf kapaktır. |

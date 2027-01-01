@@ -115,7 +115,8 @@ Yardım merkezindeki destek formu, uygulama içi destek sohbeti ve \[destek e-po
 | Destek yazışmaları ve memnuniyet puanı | Destek ve hizmet kalitesi | Sözleşmenin ifası (m.5/2-c); meşru menfaat (m.5/2-f) |
 | Reklam ölçümü verileri: çerez kimlikleri, dönüşüm olayları | Reklamların etkisinin ölçülmesi | Açık rıza (m.5/1); yalnızca onay verenler için |
 | Ticari ileti tercihleri | Kampanya ve duyurular | 6563 sayılı Kanun kapsamında onay; İYS kaydı |
-| Garaj bilgileri (Garajım'ı kullanırsan): araç bilgileri, plaka, ruhsat sahibinin T.C. kimlik numarası, fotoğraflar, ekspertiz raporu, beklenen fiyat | Aracın sana ait olduğunun e-Devlet (EİDS) üzerinden doğrulanması, aracın uygun taleplere iletilmesi ve takasa konması, muayene ve sigorta hatırlatmaları | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
+| EİDS kimliği (galeri ilanı ya da Garajım için e-Devlet'e girersen): ad, soyad ve e-Devlet'in verdiği kullanıcı kodu; T.C. kimlik numaran bize gelmez | İlandaki ya da garajdaki aracın sana (eşine, yakınına ya da yetki verdiğin galeriye) ait olduğunun Ticaret Bakanlığı'nın Elektronik İlan Doğrulama Sistemi (EİDS) üzerinden doğrulanması | Hukuki yükümlülük (m.5/2-ç); sözleşmenin ifası (m.5/2-c) |
+| Garaj bilgileri (Garajım'ı kullanırsan): araç bilgileri, plaka, fotoğraflar, ekspertiz raporu, beklenen fiyat | Aracın EİDS ile doğrulanması, uygun taleplere iletilmesi ve takasa konması, muayene ve sigorta hatırlatmaları | Sözleşmenin ifası (m.5/2-c); hukuki yükümlülük (m.5/2-ç) |
 
 Telefon numaran, sen Ayarlar'dan açmadıkça karşı tarafa gösterilmez. Sohbet ettiğin satıcı adının kısaltılmış halini, ilini ve talebini görür.
 
@@ -159,13 +160,15 @@ Sitedeki ve uygulamadaki formlardan, mesajlaşmadan, ödeme ve destek süreçler
 | Kimlik ve telefon doğrulama kayıtları | 5 yıl |
 | Rıza ve İYS kayıtları | Rıza geri alındıktan sonra 3 yıl |
 | KVKK başvuruları | 3 yıl |
-| Garaj aracının plakası ve T.C. kimlik numarası | Şifreli saklanır; e-Devlet doğrulaması sonuçlanınca T.C. kimlik numarası silinir, plakadan yalnızca geri çevrilemeyen bir özet kalır |
+| EİDS kimliği (ad, soyad, kullanıcı kodu) | Bir yıl geçerli; süresi dolduktan 5 yıl sonra silinir; hesap kapatılınca geçersiz olur |
+| Garaj aracının plakası | Şifreli saklanır; EİDS doğrulaması sonuçlanınca plakadan yalnızca geri çevrilemeyen bir özet kalır |
 | Garaj fotoğrafları ve ekspertiz raporu | Araç garajdan çıkarılınca ya da hesap kapatılınca silinir |
 
 Süresi dolan veriler 6 ayda bir yapılan periyodik imhayla silinir veya anonimleştirilir.
 
-Avukat notu: Garajım (Karar 60–64, 7 Aralık 2026) yeni bir işleme amacıdır: plaka ve T.C. kimlik numarası EİDS
-doğrulaması için alınır. 2.2, 2.4 ve 2.6'daki Garajım satırları taslaktır; hukuki sebep ve saklama süresi avukatla
+Avukat notu: Garajım (Karar 60–64, 7 Aralık 2026) yeni bir işleme amacıdır. Gerçek EİDS akışında (25 Aralık 2026)
+T.C. kimlik numarası alınmaz: kişi bir kez e-Devlet'e girer, Bakanlık ad, soyad ve değişmeyen bir kullanıcı kodu
+döndürür; araç plakayla sorgulanır. 2.2, 2.4 ve 2.6'daki Garajım satırları taslaktır; hukuki sebep ve saklama süresi avukatla
 netleşince metin esaslı değişiklik olarak yayınlanır (Konsol › Yasal metinler, Sahip onayı). Canlıda `garaj` anahtarı
 bu metin yayınlanmadan açılmaz.
 
@@ -354,6 +357,6 @@ Web ödemeleri kredi veya banka kartıyla, iyzico ödeme altyapısı üzerinden 
 - <span class="ck">○</span> <span class="todo">Maskeli verinin yapay zekâ sağlayıcısına aktarımının kişisel veri aktarımı sayılıp sayılmadığı</span>
 - <span class="ck">○</span> <span class="todo">Anayasa Mahkemesi'nin 2026/42 sayılı kararının ticari ileti metnine etkisi</span>
 - <span class="ck">○</span> <span class="todo">Tüketiciye karşı sorumluluk sınırı hükmünün geçerliliği</span>
-- <span class="ck">○</span> <span class="todo">Garajım: plaka ve ruhsat sahibinin T.C. kimlik numarasının EİDS doğrulaması için işlenmesinin hukuki sebebi (sözleşmenin ifası mı, açık rıza mı), aydınlatmanın esaslı değişiklik olarak duyurulması ve saklama süreleri (Karar 60)</span>
+- <span class="ck">○</span> <span class="todo">Garajım ve galeri ilanı: EİDS kimliğinin (ad, soyad, Bakanlığın kullanıcı kodu; T.C. kimlik no alınmaz) ve plakanın doğrulama için işlenmesinin hukuki sebebi (sözleşmenin ifası mı, açık rıza mı), aydınlatmanın esaslı değişiklik olarak duyurulması ve saklama süreleri (Karar 60)</span>
 - <span class="ck">○</span> <span class="todo">VUK 538 sıra no.lu Genel Tebliğ kapsamında bildirim gerekip gerekmediği</span>
 - <span class="ck">○</span> <span class="todo">Galeri sözleşmesindeki veri sorumluluğu, ağır ihlal ve yetki maddeleri</span>

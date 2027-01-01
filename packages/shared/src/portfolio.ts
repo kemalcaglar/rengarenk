@@ -24,7 +24,7 @@ export const PORTFOLIO_STATUS_NAMES: Record<PortfolioStatus, string> = {
 /** EİDS gerekmeyen kategoriler: deniz ve hava araçları (EİDS motorlu kara taşıtı ilanları içindir), kiralık filo */
 // Yedek parça taşıt değildir; deniz, hava ve kiralık kapalı kategoriler (eski ilanlar için)
 const EIDS_YOK = new Set(['deniz', 'hava', 'kiralik', 'yedek-parca']);
-/** Kategori (kök) EİDS ve 6 ay / 6.000 km kuralına tabi mi (yönetmelik m.22/ç, geçici m.2) */
+/** Kategori (kök) EİDS ve ilk tescil süresi kuralına tabi mi (yönetmelik m.22/ç, geçici m.2) */
 export const eidsRequired = (rootSlug: string) => !EIDS_YOK.has(rootSlug);
 
 export const PHOTO_MIN = 6;
@@ -125,7 +125,7 @@ export const portfolioVehicleSchema = z
       .toUpperCase()
       .regex(/^[A-HJ-NPR-Z0-9]{6}$/, 'Şasi numarasının son 6 hanesini yaz')
       .optional(),
-    /** İlk tescil tarihi (6 ay / 6.000 km kuralı) */
+    /** İlk tescil tarihi (ilk tescil süresi kuralı, `TESCIL_KURALI`) */
     ilkTescil: z.iso.date().optional(),
     rehin: z.boolean().default(false),
     garanti: z.string().trim().max(80).optional(),
@@ -160,10 +160,23 @@ export type PortfolioVehicleData = z.output<typeof portfolioVehicleSchema>;
 // ── Yasal kurallar (yönetmelik; avukat teyidi Karar 17) ─────────
 
 /**
- * Geçici m.2: galeri, tescilden sonra 6 ay ve 6.000 km dolmadan aracı satamaz. 1 Ocak 2027'ye uzatıldı; süre yeniden
- * uzatılırsa bu tarih güncellenir.
+ * Geçici m.2: galeri, ilk tescilden sonra belirli süre (ve bir dönem kilometre) dolmadan aracı satamaz. Dönemler
+ * sırayla; `bitis` o dönemin bittiği gün (Türkiye saati). 25 Aralık 2026 tarihli, 33471 sayılı Resmî Gazete: 6 ay /
+ * 6.000 km yerine 4 ay, kilometre şartı yok, 1 Temmuz 2027'ye kadar. Süre yeniden uzatılır ya da değişirse dönem ekle.
  */
-export const RULE_6M_6000KM_UNTIL = '2027-01-01';
+export const TESCIL_KURALI: readonly { bitis: string; ay: number; km: number }[] = [
+  { bitis: '2026-12-25', ay: 6, km: 6000 },
+  { bitis: '2027-07-01', ay: 4, km: 0 },
+];
+
+/** O an geçerli ilk tescil kuralı; kural sona erdiyse null */
+export function tescilKurali(now: Date): { ay: number; km: number; bitis: string } | null {
+  return TESCIL_KURALI.find((d) => now < new Date(`${d.bitis}T00:00:00+03:00`)) ?? null;
+}
+
+function tescilKuraliAdi(k: { ay: number; km: number }): string {
+  return k.km > 0 ? `${k.ay} ay / ${k.km.toLocaleString('tr-TR')} km` : `${k.ay} ay`;
+}
 const DAY = 86_400_000;
 
 export interface RuleResult {
@@ -174,7 +187,7 @@ export interface RuleResult {
   metin: string;
 }
 
-/** Portföy girişindeki kontroller (Karar 17): 6 ay / 6.000 km, üretici fiyatı, ekspertiz (m.16) */
+/** Portföy girişindeki kontroller (Karar 17): ilk tescil süresi (`TESCIL_KURALI`), üretici fiyatı, ekspertiz (m.16) */
 export function portfolioRules(
   v: Pick<PortfolioVehicleData, 'km' | 'ilkTescil' | 'fiyat' | 'fiyatBeyani' | 'ureticiFiyati' | 'yil'>,
   o: { rootSlug: string; ekspertizTarihi?: Date | null; now?: Date },
@@ -182,25 +195,29 @@ export function portfolioRules(
   const now = o.now ?? new Date();
   const out: RuleResult[] = [];
   if (eidsRequired(o.rootSlug)) {
-    if (now < new Date(`${RULE_6M_6000KM_UNTIL}T00:00:00+03:00`)) {
+    const kural = tescilKurali(now);
+    if (kural) {
+      const ad = tescilKuraliAdi(kural);
       if (!v.ilkTescil) {
         out.push({
           key: 'alti_ay',
           ok: false,
           engel: true,
-          metin: 'İlk tescil tarihini yaz (6 ay / 6.000 km kontrolü)',
+          metin: `İlk tescil tarihini yaz (${ad} kontrolü)`,
         });
       } else {
-        const ay6 = new Date(`${v.ilkTescil}T00:00:00+03:00`);
-        ay6.setMonth(ay6.getMonth() + 6);
-        const ok = now >= ay6 && v.km >= 6000;
+        const sinir = new Date(`${v.ilkTescil}T00:00:00+03:00`);
+        sinir.setMonth(sinir.getMonth() + kural.ay);
+        const ok = now >= sinir && v.km >= kural.km;
         out.push({
           key: 'alti_ay',
           ok,
           engel: !ok,
           metin: ok
-            ? '6 ay / 6.000 km kontrolü geçti'
-            : 'Tescilden sonra 6 ay ve 6.000 km dolmadan galeri satışı yapılamaz',
+            ? `${ad} kontrolü geçti`
+            : kural.km > 0
+              ? `Tescilden sonra ${kural.ay} ay ve ${kural.km.toLocaleString('tr-TR')} km dolmadan galeri satışı yapılamaz`
+              : `İlk tescilden sonra ${kural.ay} ay dolmadan galeri satışı yapılamaz`,
         });
       }
     }

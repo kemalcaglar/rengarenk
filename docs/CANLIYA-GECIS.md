@@ -36,7 +36,7 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
 1. **Sen:** AWS ile KVKK standart sözleşmesi ve 5 iş günü içinde Kurum'a bildirim (bölüm 1). Bu olmadan üyelik açılmaz.
 2. **Sen:** iyzico'lu yasal metinleri ve "Teslimat ve iade şartları"nı konsoldan onayla (bölüm 1).
 3. **Sen:** iyzico sandbox hesabı ve anahtarları (bölüm 3), İYS başvurusu, Meta işletme doğrulaması, Google Play hesabı.
-4. **Claude:** yedek ve SOPS kuruldu, izleme büyük ölçüde açık (1 Ocak 2027, bölüm 5); sırada mağaza sayfası metinleri (bölüm 6).
+4. **Claude:** yedek ve SOPS kuruldu, izleme büyük ölçüde açık (1 Ocak 2027, bölüm 5); mağaza sayfası metinleri hazır (`docs/MAGAZA-SAYFALARI.md`).
 
 ---
 
@@ -93,7 +93,11 @@ koy ve Claude'a yalnızca dosyanın adını söyle. Claude değerleri ekrana bas
     bildirim metni gider), Firebase/Apple push, Meta ve Google reklam ölçümü, hata raporlama.
 - [ ] **Yasal metinleri güncelle ve yayınla.** 9 metnin hepsi yayında (6 Aralık 2026, sahip onayıyla). **Açık (1 Ocak
   2027):** kullanım koşulları, KVKK aydınlatma ve ön bilgilendirmenin iyzico'lu 4. sürümleri taslakta; "Teslimat ve iade
-  şartları" (`teslimat_iade`) hiç yayınlanmadı. iyzico ile gerçek satıştan önce onayla.
+  şartları" (`teslimat_iade`) hiç yayınlanmadı. iyzico ile gerçek satıştan önce onayla. **KVKK aydınlatmada EİDS:**
+  yayındaki ve taslaktaki bütün sürümler garajın "T.C. kimlik numarası" aldığını yazıyor; 25 Aralık 2026'dan beri
+  T.C. no alınmıyor, EİDS'ten ad, soyad ve kullanıcı kodu geliyor (bir yıl geçerli, bittikten 5 yıl sonra imha).
+  Taslak dosyası düzeltildi (1 Ocak 2027); konsoldaki 4. sürüme bu iki satır da işlenip onaylanmalı, avukata da
+  sorulmalı (esaslı değişiklik). Taslağın kendi notuna göre bu metin yayına girmeden canlıda `garaj` açılmaz.
   - Nasıl (sonraki değişiklikler): Konsol › Görünüm › Yardım ve yasal metinler › ilgili metin › düzenle › Onaya gönder,
     sonra Onay kuyruğu. Bu metinleri yalnızca sen onaylayabilirsin. Esaslı değişiklikte kullanıcılardan yeniden onay
     istenir.
@@ -314,8 +318,9 @@ Bu bölümü Claude yapar; senden yalnızca onay ve birkaç bilgi ister.
 - [ ] **TestFlight ve Google Play iç test.** (15 Aralık 2026: ilk iPhone derlemesi TestFlight'a yüklendi, profil
   `testflight`; Google Play iç testi bekliyor.) Apple ve Google hesapları açılınca Claude derleme ve yükleme adımlarını
   yürütür.
-- [ ] **Mağaza sayfaları.** Uygulama açıklaması, ekran görüntüleri, gizlilik bilgileri (Apple "App Privacy", Google
-  "Veri güvenliği") ve destek adresi. Metinleri ve ekran görüntülerini Claude hazırlar, sen gözden geçirirsin.
+- [ ] **Mağaza sayfaları.** Metinler, gizlilik formlarının yanıtları (Apple "App Privacy", Google "Veri güvenliği"),
+  yaş derecelendirmesi ve inceleme notu hazır (1 Ocak 2027): `docs/MAGAZA-SAYFALARI.md`; sen gözden geçirirsin. Kalan:
+  ekran görüntüleri (demo veriyle, telefondan ya da öykünücüden) ve inceleme için canlıda deneme hesabı.
 - [ ] **İnceleme.** Apple incelemesi genelde 1–3 gün sürer, ret gelirse düzeltilip yeniden gönderilir. Galeri
   aboneliği uygulamada satılmadığı için Apple soru sorabilir; yanıt Karar 38'de hazır.
 
