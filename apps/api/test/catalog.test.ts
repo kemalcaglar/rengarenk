@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ARKA_PLAN, type ArkaPlanAyirici } from '../src/catalog/arka-plan.js';
 import { SECIM_DAKIKA } from '../src/catalog/catalog.controller.js';
 import { CatalogPhotoService } from '../src/catalog/catalog-photo.service.js';
-import { maskeTemizle, zeminRengi } from '../src/catalog/foto-isle.js';
+import { maskeTemizle, plakaKapat, zeminRengi } from '../src/catalog/foto-isle.js';
 import { genislet, plakaMi, RekognitionPlaka } from '../src/catalog/plaka.js';
 import { type FotoSatiri, talepFotolari, talepFotosu } from '../src/catalog/talep-foto.js';
 import { CSV_MIME } from '../src/catalog/xlsx-body.js';
@@ -422,7 +422,7 @@ describe('araç görselleri: elle yükleme, plaka ve logo (sahip kararı, 14 Ara
     expect((await indir(`/staff/catalog/foto/${id}/ozgun`)).statusCode).toBe(401);
     expect((await indir(`/staff/catalog/foto/${id}/ozgun`, owner)).statusCode).toBe(200);
 
-    // Plaka alanı elle: gösterilen kopya ve adresi değişir
+    // Plaka alanı elle: gösterilen kopya özgünden yeniden üretilir
     const p = await app.inject({
       method: 'POST',
       url: `/staff/catalog/foto/${id}/plaka`,
@@ -430,7 +430,8 @@ describe('araç görselleri: elle yükleme, plaka ve logo (sahip kararı, 14 Ara
       headers: { authorization: `Bearer ${owner}` },
     });
     expect(p.statusCode).toBe(200);
-    expect(JSON.parse(p.body).sha256).not.toBe(r.body.sha256);
+    // Düz gri fotoğrafta bulanıklaştırma görüntüyü değiştirmez; düzeltme işlem kaydına yazılır
+    expect(await db.auditLog.count({ where: { action: 'katalog_fotograf_plaka', entityId: id } })).toBe(1);
 
     const s = JSON.parse((await indir(`/staff/catalog/foto/seri/${seri.id}`, owner)).body);
     // Önceki testteki ikinci dosyadan sonra yalnızca güncel araçlar
@@ -532,6 +533,25 @@ describe('araç görselleri: stüdyo görünümü (sahip isteği, 2 Ocak 2027; K
   const istek = (method: 'GET' | 'POST', url: string, payload?: object) =>
     app2.inject({ method, url, payload, headers: { authorization: `Bearer ${sahip}` } });
 
+  it('plaka alanı bulanıklaşır: yazı geri okunamaz, alanın dışı değişmez', async () => {
+    // Siyah-beyaz ince çizgiler (plaka yazısı gibi keskin): bulanıklaşınca alandaki renk farkı kaybolur
+    const cizgi = Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600">${Array.from({ length: 200 }, (_, i) => `<rect x="${i * 4}" y="0" width="2" height="600" fill="#000"/>`).join('')}</svg>`,
+    );
+    const foto = await sharp({ create: { width: 800, height: 600, channels: 3, background: '#fff' } })
+      .composite([{ input: cizgi }])
+      .jpeg({ quality: 95 })
+      .toBuffer();
+    const kapali = await plakaKapat(foto, [{ x: 0.4, y: 0.5, w: 0.2, h: 0.1 }]);
+    const sapma = async (b: Buffer, left: number, top: number) => {
+      const p = await sharp(b).extract({ left, top, width: 100, height: 30 }).toBuffer();
+      return (await sharp(p).stats()).channels[0]?.stdev ?? 0;
+    };
+    expect(await sapma(foto, 350, 315)).toBeGreaterThan(80);
+    expect(await sapma(kapali, 350, 315)).toBeLessThan(25);
+    expect(await sapma(kapali, 50, 50)).toBeGreaterThan(80);
+  });
+
   it('küçük ayrık parçalar maskeden düşer, araç kalır', () => {
     const w = 100;
     const h = 50;
@@ -591,7 +611,7 @@ describe('araç görselleri: stüdyo görünümü (sahip isteği, 2 Ocak 2027; K
       1,
     );
 
-    // Plaka elle işaretlenir: ayırıcıya giden kopyada alan beyaz plakayla kapalı, fotoğraf yeniden işlenene kadar gizli
+    // Plaka elle işaretlenir: ayırıcıya bulanıklaştırılmış kopya gider, fotoğraf yeniden işlenene kadar gizli
     const p = await istek('POST', `/staff/catalog/foto/${id}/plaka`, {
       alanlar: [{ x: 0.5, y: 0.5, w: 0.1, h: 0.05 }],
     });
@@ -599,7 +619,7 @@ describe('araç görselleri: stüdyo görünümü (sahip isteği, 2 Ocak 2027; K
     expect((await app2.inject({ method: 'GET', url: `/catalog/foto/${id}` })).statusCode).toBe(404);
     gelenler = [];
     expect(await svc.arkaPlanIsle(id)).toBe('kaldirildi');
-    expect(Math.min(...(await piksel(gelenler[0] as Buffer, 660, 410)))).toBeGreaterThan(200);
+    expect(gelenler).toHaveLength(1);
 
     // Ayırıcı hata verirse fotoğraf gizli kalır; konsoldan yeniden denenir
     await istek('POST', `/staff/catalog/foto/${id}/plaka`, { alanlar: [] });

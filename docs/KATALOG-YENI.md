@@ -98,12 +98,13 @@ kategoriler kapandı (silinmedi; eski talepler durur).
   `PLAKA_PROVIDER`: `rekognition` (AWS Rekognition DetectText, Frankfurt; yalnızca `rekognition:DetectText` yetkili
   ayrı IAM anahtarı `PLAKA_ACCESS_KEY_ID/SECRET`) ya da `none` (plaka konsolda elle işaretlenir). Talep, kasası ve
   yılları en iyi uyan fotoğrafı gösterir (`talepFotosu`); yoksa marka ve model kapağı.
-- **Stüdyo görünümü (2 Ocak 2027, sahip isteği):** plaka bulanıklaştırılmaz, beyaz boş plakayla kapatılır
-  (`plakaKapat`). `ARKA_PLAN_PROVIDER=yerel` iken fotoğraf `status = isleniyor`, `arka_plan = bekliyor` kaydedilir
+- **Stüdyo görünümü (2 Ocak 2027, sahip isteği):** plaka alanı her yönde biraz genişletilip
+  pikselleştirilerek bulanıklaştırılır, kenarı yumuşak geçişli (`plakaKapat`; beyaz kutu plakayı bazen tam
+  kapatmıyordu). `ARKA_PLAN_PROVIDER=yerel` iken fotoğraf `status = isleniyor`, `arka_plan = bekliyor` kaydedilir
   (herkese gösterilmez) ve işçi `katalog.foto_isle` olayında (`CatalogPhotoService.arkaPlanIsle`) arka planı kaldırır:
   ayırıcıya plakası kapatılmış kopya gider, maske temizlenir (`maskeTemizle`: küçük ayrık parçalar düşer), araç
   1600×1200 tuvale ortalanır, kenar rengi düzeltilir (eski arka planın renkli halesi gider), gölgesiyle düz renkli
-  zemine konur, zeminin üstünde soluk logo (`vitrinUret`; koyu zeminde beyaz yazılı `arka-plan-logo-koyu.png`). Zemin
+  zemine konur, zeminin üstünde logonun yazısız renkli işareti, tam canlılıkta (`vitrinUret`, `arka-plan-isaret.png`; sahip isteği). Zemin
   rengi fotoğrafın kimliğinden `ZEMIN_RENKLERI`'nden seçilir (açık gri, kum, taş, kiremit, petrol, füme, antrasit;
   sahip kuralı: logodaki mavi, pembe, sarı, yeşil kullanılmaz). Hafif modelin yerine tam boy BiRefNet denendi (970 MB,
   7 kat yavaş, tepe 1,2 GB): bu fotoğraflarda daha temiz değildi. Başarılıysa `aktif` + `arka_plan = kaldirildi`; araç bulunamazsa ya da model hata verirse

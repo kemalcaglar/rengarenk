@@ -7,7 +7,7 @@ import type { Alan } from './plaka.js';
 /**
  * Katalog fotoğrafının işlenmesi (Karar 34; sahip kararı, 14 Aralık 2026; stüdyo görünümü sahip isteği, 2 Ocak 2027):
  * özgün kopya (yönü düzeltilmiş, konum gibi meta veriler atılmış) saklanır ve yalnızca konsolda görünür. Gösterilen
- * kopyada plaka beyaz boş plakayla kapatılır; arka plan kaldırılabildiyse araç ortalanıp Rengarenksite logolu düz
+ * kopyada plaka güçlü bulanıklaştırılır; arka plan kaldırılabildiyse araç ortalanıp Rengarenksite logolu düz
  * renkli zeminin üzerine gölgesiyle konur (`vitrinUret`; renk fotoğraftan fotoğrafa değişir, logodaki renkler
  * kullanılmaz), kaldırılamadıysa fotoğraf arka planıyla, sağ altta logoyla gösterilir (`gosterimUret`). Alanlar değişince gösterilen kopya özgünden yeniden üretilir.
  */
@@ -19,12 +19,9 @@ const OZGUN_EN_COK = 2400;
 const GOSTERIM_EN_COK = 1600;
 
 const LOGO = readFileSync(fileURLToPath(new URL('../../assets/logo/filigran.png', import.meta.url)));
-/** Stüdyo görünümünün zemin logoları: açık zeminde koyu yazılı, koyu zeminde beyaz yazılı */
-const ZEMIN_LOGO = readFileSync(
-  fileURLToPath(new URL('../../assets/logo/arka-plan-logo.png', import.meta.url)),
-);
-const ZEMIN_LOGO_KOYU = readFileSync(
-  fileURLToPath(new URL('../../assets/logo/arka-plan-logo-koyu.png', import.meta.url)),
+/** Stüdyo görünümünün zemin logosu: yalnızca renkli işaret (yazısız), tam canlılıkta (sahip isteği, 2 Ocak 2027) */
+const ZEMIN_ISARET = readFileSync(
+  fileURLToPath(new URL('../../assets/logo/arka-plan-isaret.png', import.meta.url)),
 );
 
 /** Yüklenen dosyayı denetler ve özgün kopyayı (JPEG) üretir */
@@ -60,23 +57,57 @@ function piksel(a: Alan, W: number, H: number) {
   return { left, top, width, height };
 }
 
-/** Plaka alanlarını beyaz boş plakayla kapatır: plaka fotoğraftan tümüyle kalkar */
-function plakaKatmanlari(W: number, H: number, alanlar: Alan[]): sharp.OverlayOptions[] {
-  return alanlar.map((a) => {
-    const { left, top, width, height } = piksel(a, W, H);
-    const r = Math.round(Math.min(width, height) * 0.18);
-    const k = Math.max(1, Math.round(Math.min(width, height) * 0.05));
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect x="${k / 2}" y="${k / 2}" width="${width - k}" height="${height - k}" rx="${r}" fill="#f4f5f7" stroke="#c4c9d2" stroke-width="${k}"/></svg>`;
-    return { input: Buffer.from(svg), left, top };
-  });
+/**
+ * Plaka alanlarını bulanıklaştırır (sahip isteği, 2 Ocak 2027: kutu bazen plakayı tam kapatmıyordu). Alan her yönde
+ * biraz genişletilir, pikselleştirilip bulanıklaştırılır (plaka geri okunamaz) ve kenarı yumuşak geçişle fotoğrafa
+ * karışır.
+ */
+async function plakaKatmanlari(taban: Buffer, W: number, H: number, alanlar: Alan[]) {
+  const katmanlar: sharp.OverlayOptions[] = [];
+  for (const a of alanlar) {
+    const pay = 0.12;
+    const { left, top, width, height } = piksel(
+      { x: a.x - a.w * pay, y: a.y - a.h * pay * 1.5, w: a.w * (1 + 2 * pay), h: a.h * (1 + 3 * pay) },
+      W,
+      H,
+    );
+    const kisa = Math.min(width, height);
+    const kucuk = await sharp(taban)
+      .extract({ left, top, width, height })
+      .resize(Math.max(2, Math.round(width / 14)), Math.max(2, Math.round(height / 14)), { fit: 'fill' })
+      .toBuffer();
+    const bulanik = await sharp(kucuk)
+      .resize(width, height, { kernel: 'nearest', fit: 'fill' })
+      .blur(Math.max(2, kisa / 5))
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+    // Yumuşak kenar: içi tam, kenarlara doğru saydamlaşan yuvarlak dikdörtgen
+    const kenar = Math.max(2, Math.round(kisa * 0.12));
+    const maske = await sharp(
+      Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#000"/><rect x="${kenar}" y="${kenar}" width="${Math.max(1, width - 2 * kenar)}" height="${Math.max(1, height - 2 * kenar)}" rx="${kenar}" fill="#fff"/></svg>`,
+      ),
+    )
+      .blur(Math.max(0.5, kenar / 2))
+      .extractChannel(0)
+      .raw()
+      .toBuffer();
+    const parca = await sharp(bulanik, { raw: { width, height, channels: 3 } })
+      .joinChannel(maske, { raw: { width, height, channels: 1 } })
+      .png()
+      .toBuffer();
+    katmanlar.push({ input: parca, left, top });
+  }
+  return katmanlar;
 }
 
-/** Özgün kopyada plakaları kapatır (arka plan ayırıcıya bu kopya gider: plaka hiçbir yere gitmez) */
+/** Özgün kopyada plakaları bulanıklaştırır (arka plan ayırıcıya bu kopya gider: plaka hiçbir yere gitmez) */
 export async function plakaKapat(ozgun: Buffer, alanlar: Alan[]): Promise<Buffer> {
   if (!alanlar.length) return ozgun;
   const { width: W = 0, height: H = 0 } = await sharp(ozgun).metadata();
   return sharp(ozgun)
-    .composite(plakaKatmanlari(W, H, alanlar))
+    .composite(await plakaKatmanlari(ozgun, W, H, alanlar))
     .jpeg({ quality: 92, mozjpeg: true })
     .toBuffer();
 }
@@ -99,7 +130,7 @@ async function logoKatmani(W: number, H: number): Promise<sharp.OverlayOptions> 
   return { input: kat, left: Math.max(0, W - zW - kenar), top: Math.max(0, H - zH - kenar) };
 }
 
-/** Arka planı kaldırılamayan fotoğrafın gösterilen kopyası: özgünden, plaka kapalı, sağ altta logo */
+/** Arka planı kaldırılamayan fotoğrafın gösterilen kopyası: özgünden, plaka bulanık, sağ altta logo */
 export async function gosterimUret(
   ozgun: Buffer,
   alanlar: Alan[],
@@ -108,7 +139,7 @@ export async function gosterimUret(
     .resize({ width: GOSTERIM_EN_COK, withoutEnlargement: true })
     .toBuffer({ resolveWithObject: true });
   const { width: W, height: H } = taban.info;
-  const katmanlar = [...plakaKatmanlari(W, H, alanlar), await logoKatmani(W, H)];
+  const katmanlar = [...(await plakaKatmanlari(taban.data, W, H, alanlar)), await logoKatmani(W, H)];
   const govde = await sharp(taban.data).composite(katmanlar).jpeg({ quality: 85, mozjpeg: true }).toBuffer();
   return { govde, width: W, height: H };
 }
@@ -218,7 +249,7 @@ const tonla = (hex: string, oran: number) =>
   `rgb(${rgbOku(hex)
     .map((v) => Math.round(oran > 0 ? v + (255 - v) * oran : v * (1 + oran)))
     .join(',')})`;
-/** Algılanan parlaklık (0–1): koyu zeminde beyaz yazılı logo */
+/** Algılanan parlaklık (0–1): koyu zeminde gölge daha koyu */
 const parlaklik = (hex: string) => {
   const [r = 0, g = 0, b = 0] = rgbOku(hex);
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
@@ -260,7 +291,7 @@ async function kenarRengi(rgb: Buffer, alfa: Buffer, w: number, h: number): Prom
 
 /**
  * Stüdyo görünümü: araç maskesiyle kesilir, kenar rengi düzeltilir, ortalanır ve gölgesiyle düz renkli zemine konur;
- * zeminin üst kısmında soluk Rengarenksite logosu. Zemin rengi `tohum`dan (fotoğrafın kimliği). `kapali` plakası
+ * zeminin üst kısmında Rengarenksite'nin renkli işareti. Zemin rengi `tohum`dan (fotoğrafın kimliği). `kapali` plakası
  * kapatılmış kopyadır; araç bulunamazsa (maske boş) null döner.
  */
 export async function vitrinUret(
@@ -308,29 +339,17 @@ export async function vitrinUret(
     .resize(aw, ah)
     .png()
     .toBuffer();
-  // Araç logonun altında kalan alanın ortasında (logo üstte, tuvalin yüzde 9–21'i)
+  // Araç logonun altında kalan alanın ortasında (logo üstte, tuvalin yüzde 7–19'u)
   const ust = Math.round(H * 0.6 - ah / 2);
   const alt = ust + ah;
   const zemin = zeminRengi(tohum);
   const koyu = parlaklik(zemin.hex) < 0.45;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tonla(zemin.hex, 0.07)}"/><stop offset="0.6" stop-color="${zemin.hex}"/><stop offset="1" stop-color="${tonla(zemin.hex, -0.12)}"/></linearGradient><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="${koyu ? 0.55 : 0.36}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#z)"/><ellipse cx="${W / 2}" cy="${alt - ah * 0.02}" rx="${aw * 0.55}" ry="${Math.max(18, Math.round(ah * 0.07))}" fill="url(#g)"/></svg>`;
-  const logoW = Math.round(W * 0.58);
-  const logo = await sharp(koyu ? ZEMIN_LOGO_KOYU : ZEMIN_LOGO)
-    .resize({ width: logoW })
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const opaklik = koyu ? 0.2 : 0.16;
-  for (let i = 3; i < logo.data.length; i += 4) logo.data[i] = Math.round((logo.data[i] ?? 0) * opaklik);
-  // Ham veri önceden çarpılmamış RGBA'dır; sharp'ın `premultiplied` bilgisi geçirilirse renkler beyazlaşır
-  const soluk = await sharp(logo.data, {
-    raw: { width: logo.info.width, height: logo.info.height, channels: 4 },
-  })
-    .png()
-    .toBuffer();
+  const logoW = Math.round(W * 0.2);
+  const isaret = await sharp(ZEMIN_ISARET).resize({ width: logoW }).png().toBuffer();
   const govde = await sharp(Buffer.from(svg))
     .composite([
-      { input: soluk, left: Math.round((W - logoW) / 2), top: Math.round(H * 0.09) },
+      { input: isaret, left: Math.round((W - logoW) / 2), top: Math.round(H * 0.07) },
       { input: arac, left: Math.round((W - aw) / 2), top: ust },
     ])
     .jpeg({ quality: 88, mozjpeg: true })

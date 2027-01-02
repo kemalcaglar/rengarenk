@@ -43,7 +43,7 @@ interface Seri {
 }
 
 const PLAKA_ADI: Record<string, string> = {
-  bulundu: 'Plaka otomatik kapatıldı',
+  bulundu: 'Plaka otomatik bulanıklaştırıldı',
   bulunamadi: 'Plaka bulunamadı',
   kapali: 'Otomatik plaka bulma kapalı',
 };
@@ -107,9 +107,9 @@ export default function AracGorselleri() {
     <div>
       <h1 className={stil.baslik}>Araç görselleri</h1>
       <p className={stil.aciklama}>
-        Fotoğrafı modele yükle; istersen yıl aralığı ve kasa seç. Plaka otomatik kapatılır, arka plan
-        kaldırılır ve araç Rengarenksite logolu zemine ortalanır (fotoğraf başına yaklaşık yarım dakika;
-        bitene kadar sitede görünmez). Plaka bulunamazsa ya da yanlış yer kapanırsa “Plakayı düzenle” ile
+        Fotoğrafı modele yükle; istersen yıl aralığı ve kasa seç. Plaka otomatik bulanıklaşır, arka plan
+        kaldırılır ve araç renkli, logolu zemine ortalanır (fotoğraf başına yaklaşık yarım dakika; bitene
+        kadar sitede görünmez). Plaka bulunamazsa ya da yanlış yer bulanıklaşırsa “Plakayı düzenle” ile
         işaretle. Talep, kasası ve yılları en iyi uyan fotoğrafı gösterir; uyan yoksa marka ve model kapağı
         görünür.
       </p>
@@ -406,7 +406,7 @@ function FotoKarti({
           {f.kasa ?? 'Bütün kasalar'} · {yilMetni(f.yillar)}
         </strong>
         <span className={f.plaka === 'bulundu' || f.alanlar.length ? stil.iyi : stil.uyari}>
-          {f.alanlar.length ? `${f.alanlar.length} alan kapatıldı` : (PLAKA_ADI[f.plaka] ?? f.plaka)}
+          {f.alanlar.length ? `${f.alanlar.length} alan bulanık` : (PLAKA_ADI[f.plaka] ?? f.plaka)}
         </span>
         {ARKA_PLAN_ADI[f.arkaPlan] ? (
           <span className={f.arkaPlan === 'kaldirildi' ? stil.iyi : stil.uyari}>
