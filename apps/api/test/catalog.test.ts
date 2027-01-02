@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ARKA_PLAN, type ArkaPlanAyirici } from '../src/catalog/arka-plan.js';
 import { SECIM_DAKIKA } from '../src/catalog/catalog.controller.js';
 import { CatalogPhotoService } from '../src/catalog/catalog-photo.service.js';
-import { maskeTemizle } from '../src/catalog/foto-isle.js';
+import { maskeTemizle, zeminRengi } from '../src/catalog/foto-isle.js';
 import { genislet, plakaMi, RekognitionPlaka } from '../src/catalog/plaka.js';
 import { type FotoSatiri, talepFotolari, talepFotosu } from '../src/catalog/talep-foto.js';
 import { CSV_MIME } from '../src/catalog/xlsx-body.js';
@@ -573,17 +573,18 @@ describe('araç görselleri: stüdyo görünümü (sahip isteği, 2 Ocak 2027; K
     expect(acik.statusCode).toBe(200);
     const meta = await sharp(acik.rawPayload).metadata();
     expect([meta.width, meta.height]).toEqual([1600, 1200]);
-    // Araç ortada (kırmızı), köşe açık zemin, sol üstteki ayrık leke yok
-    const [r, g] = await piksel(acik.rawPayload, 800, 800);
+    // Araç ortada (kırmızı); köşeler fotoğrafın kimliğinden seçilen zemin renginde, sol üstteki ayrık leke yok
+    const [r, g] = await piksel(acik.rawPayload, 800, 720);
     expect(r).toBeGreaterThan(150);
     expect(g).toBeLessThan(90);
+    const zemin = [1, 3, 5].map((k) => Number.parseInt(zeminRengi(id).hex.slice(k, k + 2), 16));
     for (const [x, yy] of [
-      [5, 5],
-      [1590, 1190],
-      [60, 60],
+      [5, 700],
+      [1594, 700],
+      [60, 330],
     ] as const) {
       const p = await piksel(acik.rawPayload, x, yy);
-      expect(Math.min(...p)).toBeGreaterThan(200);
+      for (let k = 0; k < 3; k++) expect(Math.abs((p[k] ?? 0) - (zemin[k] ?? 0))).toBeLessThan(40);
     }
     expect(await db.outboxEvent.count({ where: { type: 'katalog.fotograf_degisti' } })).toBe(olaylar + 1);
     expect(await db.auditLog.count({ where: { action: 'katalog_fotograf_arka_plan', entityId: id } })).toBe(

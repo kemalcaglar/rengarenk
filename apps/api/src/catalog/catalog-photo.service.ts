@@ -257,7 +257,7 @@ export class CatalogPhotoService {
     let neden = 'araç bulunamadı';
     try {
       const maske = await this.arkaPlan.maske(kapali, width, height);
-      if (maske) vitrin = await vitrinUret(kapali, maske);
+      if (maske) vitrin = await vitrinUret(kapali, maske, id);
       else neden = 'ayırıcı kapalı';
     } catch (e) {
       neden = e instanceof Error ? e.message : String(e);

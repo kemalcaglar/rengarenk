@@ -337,7 +337,8 @@ engarenksite-tanitim.zip`)
 ### Araç görselinde stüdyo görünümü (2 Ocak 2027, sahip isteği; Karar 34)
 
 - Konsoldan yüklenen araç fotoğrafında plaka beyaz boş plakayla kapanır, arka plan kaldırılır ve araç Rengarenksite
-  logolu açık zemine ortalanır (gölgesiyle). Arka plan sunucunun kendisinde açık bir modelle (BiRefNet lite, MIT)
+  logolu düz renkli zemine ortalanır (gölgesiyle). Zemin rengi fotoğraftan fotoğrafa değişir (açık gri, kum, taş,
+  kiremit, petrol, füme, antrasit); logodaki mavi, pembe, sarı ve yeşil kullanılmaz. Arka plan sunucunun kendisinde açık bir modelle (BiRefNet lite, MIT)
   kaldırılır; fotoğraf dışarı gönderilmez. İşlem fotoğraf başına yaklaşık yarım dakika; bitene kadar fotoğraf sitede
   görünmez, konsolda "Arka plan kaldırılıyor…" yazar. Kaldırılamazsa "Yeniden dene".
 - Arka planı kaldırmak telif sorununu çözmez: başkasının çektiği fotoğraf kesilse de onun eseridir. Kendi çektiğiniz,

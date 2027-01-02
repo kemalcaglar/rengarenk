@@ -7,9 +7,9 @@ import type { Alan } from './plaka.js';
 /**
  * Katalog fotoğrafının işlenmesi (Karar 34; sahip kararı, 14 Aralık 2026; stüdyo görünümü sahip isteği, 2 Ocak 2027):
  * özgün kopya (yönü düzeltilmiş, konum gibi meta veriler atılmış) saklanır ve yalnızca konsolda görünür. Gösterilen
- * kopyada plaka beyaz boş plakayla kapatılır; arka plan kaldırılabildiyse araç ortalanıp Rengarenksite logolu açık
- * zeminin üzerine gölgesiyle konur (`vitrinUret`), kaldırılamadıysa fotoğraf arka planıyla, sağ altta logoyla
- * gösterilir (`gosterimUret`). Alanlar değişince gösterilen kopya özgünden yeniden üretilir.
+ * kopyada plaka beyaz boş plakayla kapatılır; arka plan kaldırılabildiyse araç ortalanıp Rengarenksite logolu düz
+ * renkli zeminin üzerine gölgesiyle konur (`vitrinUret`; renk fotoğraftan fotoğrafa değişir, logodaki renkler
+ * kullanılmaz), kaldırılamadıysa fotoğraf arka planıyla, sağ altta logoyla gösterilir (`gosterimUret`). Alanlar değişince gösterilen kopya özgünden yeniden üretilir.
  */
 
 export const FOTO_EN_AZ_GENISLIK = 640;
@@ -19,9 +19,12 @@ const OZGUN_EN_COK = 2400;
 const GOSTERIM_EN_COK = 1600;
 
 const LOGO = readFileSync(fileURLToPath(new URL('../../assets/logo/filigran.png', import.meta.url)));
-/** Açık zemin için koyu yazılı logo (stüdyo görünümünün arka planı) */
+/** Stüdyo görünümünün zemin logoları: açık zeminde koyu yazılı, koyu zeminde beyaz yazılı */
 const ZEMIN_LOGO = readFileSync(
   fileURLToPath(new URL('../../assets/logo/arka-plan-logo.png', import.meta.url)),
+);
+const ZEMIN_LOGO_KOYU = readFileSync(
+  fileURLToPath(new URL('../../assets/logo/arka-plan-logo-koyu.png', import.meta.url)),
 );
 
 /** Yüklenen dosyayı denetler ve özgün kopyayı (JPEG) üretir */
@@ -115,14 +118,14 @@ const VITRIN_W = 1600;
 const VITRIN_H = 1200;
 
 /**
- * Maskeyi temizler: kenar yumuşaklığı korunarak yarı saydam sis atılır ve yalnızca büyük parçalar (araç) kalır;
+ * Maskeyi temizler: kenar biraz sıkılaştırılır (arka plandan kalan ince hale düşer) ve yalnızca büyük parçalar (araç) kalır;
  * fotoğrafın kenarındaki komşu aracın tekerleği gibi küçük ayrık parçalar düşer. Bileşenler küçültülmüş ızgarada
  * bulunur (hızlı); en büyüğünün beşte birinden küçük parça atılır.
  */
 export function maskeTemizle(maske: Buffer, w: number, h: number): Buffer {
   const out = Buffer.alloc(w * h);
   for (let i = 0; i < w * h; i++)
-    out[i] = Math.round(Math.max(0, Math.min(1, ((maske[i] ?? 0) / 255 - 0.15) / 0.7)) * 255);
+    out[i] = Math.round(Math.max(0, Math.min(1, ((maske[i] ?? 0) / 255 - 0.3) / 0.5)) * 255);
   const gw = Math.min(256, w);
   const gh = Math.max(1, Math.round((h * gw) / w));
   const izgara = new Uint8Array(gw * gh);
@@ -190,17 +193,86 @@ export function maskeTemizle(maske: Buffer, w: number, h: number): Buffer {
 }
 
 /**
- * Stüdyo görünümü: araç maskesiyle kesilir, ortalanır ve gölgesiyle açık zemine konur; zeminin üst kısmında soluk
- * Rengarenksite logosu. `kapali` plakası kapatılmış kopyadır; araç bulunamazsa (maske boş) null döner.
+ * Zemin renkleri (sahip isteği, 2 Ocak 2027: "her ilanda rastgele renk, logodaki renklerden olmasın"). Logonun mavi,
+ * pembe, sarı ve yeşili kullanılmaz ki logo zeminde kaybolmasın; tonlar sade tutulur. Renk fotoğrafın kimliğinden
+ * seçilir (aynı fotoğraf hep aynı renkte, yeniden işlenince de).
+ */
+export const ZEMIN_RENKLERI = [
+  { ad: 'Açık gri', hex: '#eceef2' },
+  { ad: 'Kum', hex: '#e7dccb' },
+  { ad: 'Taş', hex: '#d3d0ca' },
+  { ad: 'Kiremit', hex: '#b5684f' },
+  { ad: 'Petrol', hex: '#1f4a55' },
+  { ad: 'Füme', hex: '#3b404a' },
+  { ad: 'Antrasit', hex: '#24272e' },
+] as const;
+
+export function zeminRengi(tohum: string) {
+  let h = 2166136261;
+  for (let i = 0; i < tohum.length; i++) h = Math.imul(h ^ tohum.charCodeAt(i), 16777619);
+  return ZEMIN_RENKLERI[(h >>> 0) % ZEMIN_RENKLERI.length] ?? ZEMIN_RENKLERI[0];
+}
+
+const rgbOku = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const tonla = (hex: string, oran: number) =>
+  `rgb(${rgbOku(hex)
+    .map((v) => Math.round(oran > 0 ? v + (255 - v) * oran : v * (1 + oran)))
+    .join(',')})`;
+/** Algılanan parlaklık (0–1): koyu zeminde beyaz yazılı logo */
+const parlaklik = (hex: string) => {
+  const [r = 0, g = 0, b = 0] = rgbOku(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+};
+
+/**
+ * Kenar rengini düzeltir: yarı saydam kenar piksellerinde eski arka planın rengi kalır (yeni zeminde renkli hale
+ * gibi görünür). Kenar rengi, yakındaki tam örtücü araç piksellerinin ortalamasına doğru çekilir.
+ */
+async function kenarRengi(rgb: Buffer, alfa: Buffer, w: number, h: number): Promise<Buffer> {
+  const agirlik = Buffer.alloc(w * h);
+  const carpim = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < w * h; i++) {
+    if ((alfa[i] ?? 0) < 248) continue;
+    agirlik[i] = 255;
+    carpim[i * 3] = rgb[i * 3] ?? 0;
+    carpim[i * 3 + 1] = rgb[i * 3 + 1] ?? 0;
+    carpim[i * 3 + 2] = rgb[i * 3 + 2] ?? 0;
+  }
+  const bulanik = (b: Buffer, channels: 1 | 3) =>
+    sharp(b, { raw: { width: w, height: h, channels } })
+      .blur(6)
+      .raw()
+      .toBuffer();
+  const [bA, bC] = await Promise.all([bulanik(agirlik, 1), bulanik(carpim, 3)]);
+  const out = Buffer.from(rgb);
+  for (let i = 0; i < w * h; i++) {
+    const a = (alfa[i] ?? 0) / 255;
+    const ag = bA[i] ?? 0;
+    if (a >= 0.97 || a === 0 || ag < 3) continue;
+    const t = Math.max(0, Math.min(1, (a - 0.5) / 0.47));
+    for (let c = 0; c < 3; c++) {
+      const tahmin = Math.min(255, ((bC[i * 3 + c] ?? 0) * 255) / ag);
+      out[i * 3 + c] = Math.round((rgb[i * 3 + c] ?? 0) * t + tahmin * (1 - t));
+    }
+  }
+  return out;
+}
+
+/**
+ * Stüdyo görünümü: araç maskesiyle kesilir, kenar rengi düzeltilir, ortalanır ve gölgesiyle düz renkli zemine konur;
+ * zeminin üst kısmında soluk Rengarenksite logosu. Zemin rengi `tohum`dan (fotoğrafın kimliği). `kapali` plakası
+ * kapatılmış kopyadır; araç bulunamazsa (maske boş) null döner.
  */
 export async function vitrinUret(
   kapali: Buffer,
   maske: Buffer,
+  tohum: string,
 ): Promise<{ govde: Buffer; width: number; height: number } | null> {
   const rgb = await sharp(kapali).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = rgb.info;
   if (maske.length !== w * h) throw new Error('Maske fotoğrafla aynı boyda değil');
   const alfa = maskeTemizle(maske, w, h);
+  const renk = await kenarRengi(rgb.data, alfa, w, h);
   const rgba = Buffer.alloc(w * h * 4);
   let x0 = w;
   let y0 = h;
@@ -208,9 +280,9 @@ export async function vitrinUret(
   let y1 = -1;
   for (let i = 0; i < w * h; i++) {
     const a = alfa[i] ?? 0;
-    rgba[i * 4] = rgb.data[i * 3] ?? 0;
-    rgba[i * 4 + 1] = rgb.data[i * 3 + 1] ?? 0;
-    rgba[i * 4 + 2] = rgb.data[i * 3 + 2] ?? 0;
+    rgba[i * 4] = renk[i * 3] ?? 0;
+    rgba[i * 4 + 1] = renk[i * 3 + 1] ?? 0;
+    rgba[i * 4 + 2] = renk[i * 3 + 2] ?? 0;
     rgba[i * 4 + 3] = a;
     if (a > 25) {
       const x = i % w;
@@ -227,7 +299,8 @@ export async function vitrinUret(
   const kh = y1 - y0 + 1;
   const W = VITRIN_W;
   const H = VITRIN_H;
-  const olcek = Math.min((W * 0.84) / kw, (H * 0.6) / kh, 2);
+  // Küçük fotoğraf en çok 2,5 kat büyütülür (daha fazlası bulanıklaşır)
+  const olcek = Math.min((W * 0.84) / kw, (H * 0.62) / kh, 2.5);
   const aw = Math.max(1, Math.round(kw * olcek));
   const ah = Math.max(1, Math.round(kh * olcek));
   const arac = await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
@@ -235,27 +308,30 @@ export async function vitrinUret(
     .resize(aw, ah)
     .png()
     .toBuffer();
-  const alt = Math.round(H * 0.88);
-  const zemin = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f8fb"/><stop offset="0.62" stop-color="#eef0f5"/><stop offset="1" stop-color="#dfe3eb"/></linearGradient><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.36"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#z)"/><ellipse cx="${W / 2}" cy="${alt - ah * 0.02}" rx="${aw * 0.55}" ry="${Math.max(18, Math.round(ah * 0.07))}" fill="url(#g)"/></svg>`,
-  );
+  // Araç logonun altında kalan alanın ortasında (logo üstte, tuvalin yüzde 9–21'i)
+  const ust = Math.round(H * 0.6 - ah / 2);
+  const alt = ust + ah;
+  const zemin = zeminRengi(tohum);
+  const koyu = parlaklik(zemin.hex) < 0.45;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tonla(zemin.hex, 0.07)}"/><stop offset="0.6" stop-color="${zemin.hex}"/><stop offset="1" stop-color="${tonla(zemin.hex, -0.12)}"/></linearGradient><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="${koyu ? 0.55 : 0.36}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#z)"/><ellipse cx="${W / 2}" cy="${alt - ah * 0.02}" rx="${aw * 0.55}" ry="${Math.max(18, Math.round(ah * 0.07))}" fill="url(#g)"/></svg>`;
   const logoW = Math.round(W * 0.58);
-  const logo = await sharp(ZEMIN_LOGO)
+  const logo = await sharp(koyu ? ZEMIN_LOGO_KOYU : ZEMIN_LOGO)
     .resize({ width: logoW })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  for (let i = 3; i < logo.data.length; i += 4) logo.data[i] = Math.round((logo.data[i] ?? 0) * 0.13);
+  const opaklik = koyu ? 0.2 : 0.16;
+  for (let i = 3; i < logo.data.length; i += 4) logo.data[i] = Math.round((logo.data[i] ?? 0) * opaklik);
   // Ham veri önceden çarpılmamış RGBA'dır; sharp'ın `premultiplied` bilgisi geçirilirse renkler beyazlaşır
   const soluk = await sharp(logo.data, {
     raw: { width: logo.info.width, height: logo.info.height, channels: 4 },
   })
     .png()
     .toBuffer();
-  const govde = await sharp(zemin)
+  const govde = await sharp(Buffer.from(svg))
     .composite([
       { input: soluk, left: Math.round((W - logoW) / 2), top: Math.round(H * 0.09) },
-      { input: arac, left: Math.round((W - aw) / 2), top: alt - ah },
+      { input: arac, left: Math.round((W - aw) / 2), top: ust },
     ])
     .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();

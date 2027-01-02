@@ -102,8 +102,11 @@ kategoriler kapandı (silinmedi; eski talepler durur).
   (`plakaKapat`). `ARKA_PLAN_PROVIDER=yerel` iken fotoğraf `status = isleniyor`, `arka_plan = bekliyor` kaydedilir
   (herkese gösterilmez) ve işçi `katalog.foto_isle` olayında (`CatalogPhotoService.arkaPlanIsle`) arka planı kaldırır:
   ayırıcıya plakası kapatılmış kopya gider, maske temizlenir (`maskeTemizle`: küçük ayrık parçalar düşer), araç
-  1600×1200 tuvale ortalanır, gölgesiyle açık zemine konur, zeminin üstünde soluk logo (`assets/logo/arka-plan-logo.png`;
-  `vitrinUret`). Başarılıysa `aktif` + `arka_plan = kaldirildi`; araç bulunamazsa ya da model hata verirse
+  1600×1200 tuvale ortalanır, kenar rengi düzeltilir (eski arka planın renkli halesi gider), gölgesiyle düz renkli
+  zemine konur, zeminin üstünde soluk logo (`vitrinUret`; koyu zeminde beyaz yazılı `arka-plan-logo-koyu.png`). Zemin
+  rengi fotoğrafın kimliğinden `ZEMIN_RENKLERI`'nden seçilir (açık gri, kum, taş, kiremit, petrol, füme, antrasit;
+  sahip kuralı: logodaki mavi, pembe, sarı, yeşil kullanılmaz). Hafif modelin yerine tam boy BiRefNet denendi (970 MB,
+  7 kat yavaş, tepe 1,2 GB): bu fotoğraflarda daha temiz değildi. Başarılıysa `aktif` + `arka_plan = kaldirildi`; araç bulunamazsa ya da model hata verirse
   `arka_plan = hata`, fotoğraf gizli kalır, konsolda "Yeniden dene" (`POST staff/catalog/foto/:id/yeniden-isle`; ayırıcı
   açılmadan önceki fotoğraflarda "Arka planı kaldır"). Plaka elle düzeltilince aynı yol baştan çalışır. Ayırıcı
   (`arka-plan.ts`): BiRefNet lite (MIT), ONNX, sunucunun kendisinde, yalnızca işçide; bellek havuzu kapalı (tepe

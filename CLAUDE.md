@@ -882,8 +882,9 @@ pnpm format        # Biome ile biçimlendir
   WhatsApp şablonu Meta'da eski dille onaylı: `onizleme` Meta'daki metinle aynı kalır, yeni metin onaylanınca değişir.
   Yeni metin yazarken bu kurala uy.
 - **Araç görselinde stüdyo görünümü (2 Ocak 2027, sahip isteği; Karar 34):** konsoldan yüklenen katalog fotoğrafında
-  plaka beyaz boş plakayla kapanır (`plakaKapat`), arka plan işçide kaldırılır ve araç 1600×1200 logolu açık zemine
-  ortalanır (`vitrinUret`, `maskeTemizle`). Ayırıcı `ARKA_PLAN_PROVIDER` (`yerel`: BiRefNet lite, MIT, ONNX,
+  plaka beyaz boş plakayla kapanır (`plakaKapat`), arka plan işçide kaldırılır, kenar rengi düzeltilir ve araç 1600×1200
+  logolu düz renkli zemine ortalanır (`vitrinUret`, `maskeTemizle`). Zemin rengi fotoğraf kimliğinden `ZEMIN_RENKLERI`
+  (sahip kuralı: logodaki mavi, pembe, sarı ve yeşil zemin olmaz; yeni renk eklerken buna uy). Ayırıcı `ARKA_PLAN_PROVIDER` (`yerel`: BiRefNet lite, MIT, ONNX,
   `apps/api/src/catalog/arka-plan.ts`; yalnızca işçide yüklenir, bellek havuzu kapalı tutulmalı: açıkken 7–9 GB). AB'de
   Bedrock görsel modeli yok, fotoğraf dışarı gönderilmez. İşlenirken `status = isleniyor` (herkese gösterilmez),
   sonuç `catalog_photos.arka_plan` (yok/bekliyor/kaldirildi/hata); olay `katalog.foto_isle`, konsolda "Yeniden dene".
