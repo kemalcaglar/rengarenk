@@ -343,6 +343,9 @@ engarenksite-tanitim.zip`)
   görünmez, konsolda "Arka plan kaldırılıyor…" yazar. Kaldırılamazsa "Yeniden dene".
 - Arka planı kaldırmak telif sorununu çözmez: başkasının çektiği fotoğraf kesilse de onun eseridir. Kendi çektiğiniz,
   izinli ya da lisanslı fotoğraf yükleyin.
+- Fotoğraf dosya yerine bağlantısıyla da yüklenebilir ("ya da görsel bağlantısı"): görselin kendi bağlantısı gerekir
+  (görsele sağ tık › "Resim adresini kopyala"), sayfanın bağlantısı değil. Bazı siteler indirmeye izin vermez; o zaman
+  görsel bilgisayara indirilip dosya olarak yüklenir. Bağlantı işlem kaydında durur (fotoğrafın nereden geldiği).
 - **Nasıl denenir:** konsol › Katalog › Araç görselleri › model seç › fotoğraf yükle; yarım dakika içinde kart
   "Stüdyo görünümü" olur ve talep sayfasında yeni görsel çıkar. Plakayı düzenleyince görsel yeniden hazırlanır.
 

@@ -5,6 +5,7 @@ import {
   Get,
   Headers,
   HttpCode,
+  Inject,
   Param,
   ParseUUIDPipe,
   Post,
@@ -15,6 +16,7 @@ import {
 } from '@nestjs/common';
 import { DOCUMENT_MIMES } from '@rengarenk/shared';
 import { z } from 'zod';
+import { UZAK_GORSEL, type UzakGorsel } from '../common/uzak-gorsel.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { RequirePermission } from '../staff/permissions.js';
 import { StaffGuard, type StaffRequest } from '../staff/staff.guard.js';
@@ -32,6 +34,8 @@ const yukleSchema = z
   })
   .strip();
 
+const baglantiSchema = yukleSchema.extend({ adres: z.url().max(2000) });
+
 const oran = z.number().min(0).max(1);
 const plakaSchema = z
   .object({
@@ -45,7 +49,10 @@ type Yanit = { header: (k: string, v: string) => unknown; send: (b: unknown) => 
 @Controller('staff/catalog/foto')
 @UseGuards(StaffGuard)
 export class StaffFotoController {
-  constructor(private readonly fotolar: CatalogPhotoService) {}
+  constructor(
+    private readonly fotolar: CatalogPhotoService,
+    @Inject(UZAK_GORSEL) private readonly uzak: UzakGorsel,
+  ) {}
 
   /** Görsel bekleyen yayındaki talepler, modele göre */
   @Get('bekleyenler')
@@ -82,6 +89,24 @@ export class StaffFotoController {
       new Uint8Array(req.body),
       req.staff.staff.id,
       req.ip,
+    );
+  }
+
+  /** Görseli bağlantısından indirip yükler (sahip isteği, 2 Ocak 2027); sonrası dosya yüklemeyle aynı */
+  @Post('baglanti')
+  @HttpCode(200)
+  @RequirePermission('kategori.ayarla')
+  async baglanti(
+    @Body(new ZodPipe(baglantiSchema)) b: z.output<typeof baglantiSchema>,
+    @Req() req: StaffRequest,
+  ) {
+    const dosya = await this.uzak.getir(b.adres);
+    return this.fotolar.yukle(
+      { seriesId: b.seri, yilMin: b.yilMin ?? null, yilMax: b.yilMax ?? null, kasa: b.kasa ?? null },
+      dosya,
+      req.staff.staff.id,
+      req.ip,
+      b.adres,
     );
   }
 

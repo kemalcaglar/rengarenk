@@ -199,6 +199,7 @@ export default function AracGorselleri() {
 
 function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
   const [dosya, setDosya] = useState<File | null>(null);
+  const [adres, setAdres] = useState('');
   const [yilMin, setYilMin] = useState('');
   const [yilMax, setYilMax] = useState('');
   const [kasa, setKasa] = useState('');
@@ -208,7 +209,15 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
   const [inputKey, setInputKey] = useState(0);
   const [kaldirilanlar, setKaldirilanlar] = useState(false);
 
+  const bitti = () => {
+    setDosya(null);
+    setAdres('');
+    setInputKey((k) => k + 1);
+    degisti();
+  };
+
   const yukle = async () => {
+    if (!dosya && adres.trim()) return baglantidanYukle();
     if (!dosya) return;
     setBusy(true);
     setHata(null);
@@ -228,9 +237,29 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
         const m = Array.isArray(data?.message) ? data?.message[0] : data?.message;
         throw new Error(m ?? 'Fotoğraf yüklenemedi');
       }
-      setDosya(null);
-      setInputKey((k) => k + 1);
-      degisti();
+      bitti();
+    } catch (e) {
+      setHata((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const baglantidanYukle = async () => {
+    setBusy(true);
+    setHata(null);
+    try {
+      await yonetim('catalog/foto/baglanti', {
+        method: 'POST',
+        body: {
+          seri: seri.id,
+          adres: adres.trim(),
+          ...(yilMin ? { yilMin: Number(yilMin) } : {}),
+          ...(yilMax ? { yilMax: Number(yilMax) } : {}),
+          ...(kasa ? { kasa } : {}),
+        },
+      });
+      bitti();
     } catch (e) {
       setHata((e as Error).message);
     } finally {
@@ -278,7 +307,26 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className={stil.girdi}
-              onChange={(e) => setDosya(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                setDosya(e.target.files?.[0] ?? null);
+                if (e.target.files?.[0]) setAdres('');
+              }}
+            />
+          </label>
+          <label className={stil.etiket}>
+            ya da görsel bağlantısı
+            <input
+              type="url"
+              className={stil.girdi}
+              placeholder="https://…/arac.jpg"
+              value={adres}
+              onChange={(e) => {
+                setAdres(e.target.value);
+                if (e.target.value && dosya) {
+                  setDosya(null);
+                  setInputKey((k) => k + 1);
+                }
+              }}
             />
           </label>
           <label className={stil.etiket}>
@@ -312,13 +360,21 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
               onChange={(e) => setYilMax(e.target.value.replace(/\D/g, '').slice(0, 4))}
             />
           </label>
-          <button type="button" className="k-btn-ok" disabled={!dosya || busy} onClick={yukle}>
+          <button
+            type="button"
+            className="k-btn-ok"
+            disabled={(!dosya && !adres.trim()) || busy}
+            onClick={yukle}
+          >
             {busy ? 'İşleniyor…' : 'Yükle'}
           </button>
         </div>
         <p className={stil.not}>
           Yıl boş kalırsa fotoğraf modelin bütün yıllarına, kasa boş kalırsa bütün kasalarına uyar. JPEG, PNG
-          ya da WEBP; en az 640 piksel genişlik, en çok 10 MB.
+          ya da WEBP; en az 640 piksel genişlik, en çok 10 MB. Bağlantı verilirse görsel oradan indirilir ve
+          aynı işlemden geçer; sayfanın değil, görselin kendi bağlantısı gerekir (görsele sağ tık › “Resim
+          adresini kopyala”). Bazı siteler indirmeye izin vermez; o zaman görseli bilgisayara indirip dosya
+          olarak yükle.
         </p>
         {hata ? <p className={stil.hata}>{hata}</p> : null}
       </div>

@@ -98,6 +98,12 @@ kategoriler kapandı (silinmedi; eski talepler durur).
   `PLAKA_PROVIDER`: `rekognition` (AWS Rekognition DetectText, Frankfurt; yalnızca `rekognition:DetectText` yetkili
   ayrı IAM anahtarı `PLAKA_ACCESS_KEY_ID/SECRET`) ya da `none` (plaka konsolda elle işaretlenir). Talep, kasası ve
   yılları en iyi uyan fotoğrafı gösterir (`talepFotosu`); yoksa marka ve model kapağı.
+- **Bağlantıdan yükleme (2 Ocak 2027, sahip isteği):** konsolda dosya yerine görselin bağlantısı verilebilir
+  (`POST staff/catalog/foto/baglanti`); görsel `UzakGorselIndirici` (`apps/api/src/common/uzak-gorsel.ts`) ile indirilir
+  ve dosya yüklemeyle aynı hattan geçer, kaynak adres işlem kaydının `after.kaynak` alanına yazılır. Sunucunun iç ağına
+  istek atılamaz: yalnızca http/https ve 80/443; özel, döngü, bağlantı-yerel (169.254.169.254) ve ayrılmış adresler ad
+  çözümlemesinin kendisinde (bağlanma anında) reddedilir, her yönlendirme (en çok 3) aynı denetimden geçer; en çok 10 MB,
+  20 saniye. Bazı siteler otomatik indirmeye izin vermez (HTTP 403); o zaman görsel dosya olarak yüklenir.
 - **Stüdyo görünümü (2 Ocak 2027, sahip isteği):** plaka alanı her yönde biraz genişletilip
   pikselleştirilerek bulanıklaştırılır, kenarı yumuşak geçişli (`plakaKapat`; beyaz kutu plakayı bazen tam
   kapatmıyordu). `ARKA_PLAN_PROVIDER=yerel` iken fotoğraf `status = isleniyor`, `arka_plan = bekliyor` kaydedilir

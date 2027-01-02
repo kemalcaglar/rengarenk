@@ -90,7 +90,8 @@ export class CatalogPhotoService {
     }
   }
 
-  async yukle(b: FotoBilgisi, dosya: Uint8Array, staffId: string, ip?: string) {
+  /** `kaynak`: görsel bir bağlantıdan indirildiyse o adres (işlem kaydına, fotoğrafın nereden geldiği bilinsin) */
+  async yukle(b: FotoBilgisi, dosya: Uint8Array, staffId: string, ip?: string, kaynak?: string) {
     await this.bilgiDenetle(b);
     const ozgun = await ozgunHazirla(dosya);
     const plaka = await this.plaka.bul(ozgun.govde);
@@ -138,6 +139,7 @@ export class CatalogPhotoService {
             yil: [b.yilMin ?? null, b.yilMax ?? null],
             kasa: b.kasa ?? null,
             plaka: plaka.durum,
+            ...(kaynak ? { kaynak } : {}),
           },
           ip,
         },

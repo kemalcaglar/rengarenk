@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { UZAK_GORSEL, UzakGorselIndirici } from '../common/uzak-gorsel.js';
 import { ENV, type Env } from '../config/env.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { StaffModule } from '../staff/staff.module.js';
@@ -38,6 +39,7 @@ import { TeknikMetinService } from './teknik-metin.service.js';
     CatalogPhotoService,
     { provide: PLAKA_BULUCU, inject: [ENV], useFactory: (env: Env) => plakaBulucuOlustur(env) },
     { provide: ARKA_PLAN, inject: [ENV], useFactory: (env: Env) => arkaPlanOlustur(env) },
+    { provide: UZAK_GORSEL, useValue: new UzakGorselIndirici() },
     TeknikDuzeltmeService,
     TeknikMetinService,
     EksikAracService,

@@ -1,6 +1,6 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import sharp from 'sharp';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ARKA_PLAN, type ArkaPlanAyirici } from '../src/catalog/arka-plan.js';
 import { SECIM_DAKIKA } from '../src/catalog/catalog.controller.js';
 import { CatalogPhotoService } from '../src/catalog/catalog-photo.service.js';
@@ -8,6 +8,7 @@ import { maskeTemizle, plakaKapat, zeminRengi } from '../src/catalog/foto-isle.j
 import { genislet, plakaMi, RekognitionPlaka } from '../src/catalog/plaka.js';
 import { type FotoSatiri, talepFotolari, talepFotosu } from '../src/catalog/talep-foto.js';
 import { CSV_MIME } from '../src/catalog/xlsx-body.js';
+import { UZAK_GORSEL, type UzakGorsel } from '../src/common/uzak-gorsel.js';
 import type { Db } from '../src/database/prisma.js';
 import { createTestApp, type KatalogSatiri, katalogCsv } from './helpers.js';
 import { createStaff, loginAs } from './staff-helpers.js';
@@ -458,6 +459,51 @@ describe('araç görselleri: elle yükleme, plaka ve logo (sahip kararı, 14 Ara
     expect(k.statusCode).toBe(200);
     expect((await indir(`/catalog/foto/${id}`)).statusCode).toBe(404);
     expect(await db.catalogPhoto.count({ where: { id, status: 'kaldirildi' } })).toBe(1);
+  });
+
+  it('bağlantıdan yükleme: iç ağ adresi reddedilir; indirilen görsel dosya yüklemeyle aynı hattan geçer, kaynak kayda yazılır', async () => {
+    const seri = await db.catalogSeries.findUniqueOrThrow({
+      where: { key: 'renault/clio' },
+      select: { id: true },
+    });
+    const gonder = (adres: string, ek: Record<string, unknown> = {}) =>
+      app.inject({
+        method: 'POST',
+        url: '/staff/catalog/foto/baglanti',
+        payload: { seri: seri.id, adres, ...ek },
+        headers: { authorization: `Bearer ${owner}` },
+      });
+    for (const adres of [
+      'http://127.0.0.1/a.jpg',
+      'http://169.254.169.254/latest/meta-data/',
+      'http://localhost/a.jpg',
+      'http://[::1]/a.jpg',
+      'http://10.0.0.5/a.jpg',
+      'https://ornek.com:8443/a.jpg',
+      'ftp://ornek.com/a.jpg',
+    ]) {
+      const r = await gonder(adres);
+      expect(r.statusCode, adres).toBe(400);
+    }
+
+    const uzak = app.get<UzakGorsel>(UZAK_GORSEL);
+    const casus = vi.spyOn(uzak, 'getir').mockResolvedValueOnce(new Uint8Array(await gri()));
+    const adres = 'https://gorsel.ornek.com/clio.jpg';
+    const r = await gonder(adres, { yilMin: 2019, kasa: 'Hatchback/5' });
+    expect(r.statusCode).toBe(200);
+    expect(casus).toHaveBeenCalledWith(adres);
+    const f = JSON.parse(r.body) as { id: string };
+    expect(JSON.parse(r.body)).toMatchObject({ yearFrom: 2019, kasa: 'Hatchback/5', plateAuto: 'kapali' });
+    const kayit = await db.auditLog.findFirstOrThrow({
+      where: { action: 'katalog_fotograf_yuklendi', entityId: f.id },
+      select: { after: true },
+    });
+    expect(kayit.after).toMatchObject({ kaynak: adres });
+
+    // Görsel olmayan içerik dosyadaki gibi reddedilir
+    vi.spyOn(uzak, 'getir').mockResolvedValueOnce(new Uint8Array(Buffer.from('<html></html>')));
+    expect((await gonder(adres)).statusCode).toBe(400);
+    casus.mockRestore();
   });
 
   it('arka plan kapalıyken "yeniden işle" reddedilir', async () => {

@@ -891,6 +891,10 @@ pnpm format        # Biome ile biçimlendir
   Model imaja Dockerfile'da sabit sürüm ve sağlama değeriyle girer. Arka planı kaldırmak telif sorununu çözmez:
   başkasının fotoğrafı kesilse de onun eseridir; kendi, izinli ya da lisanslı fotoğraf yüklenir (sahibe söylendi).
   Testte ayırıcı `createTestApp((b) => b.overrideProvider(ARKA_PLAN).useValue(...))` ile değiştirilir.
+  Görsel bağlantısından da yüklenir (`POST staff/catalog/foto/baglanti { seri, adres, … }`; kaynak adres işlem kaydına):
+  indirme `common/uzak-gorsel.ts` (`UZAK_GORSEL`): yalnızca http/https 80/443, iç ağ ve ayrılmış adresler (AWS üst veri
+  dahil) bağlanma anında reddedilir, her yönlendirme denetlenir, 10 MB ve 20 sn. Sunucu adına dışarıya istek atan yeni
+  bir yer yazarsan bunu kullan.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];
