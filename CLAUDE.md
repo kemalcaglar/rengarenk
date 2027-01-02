@@ -885,7 +885,7 @@ pnpm format        # Biome ile biçimlendir
   plaka genişletilmiş alanda bulanıklaşır (`plakaKapat`), arka plan işçide kaldırılır, kenar rengi düzeltilir ve araç 1600×1200
   düz renkli zemine ortalanır, üstte logonun yazısız renkli işareti tam canlılıkta (`vitrinUret`, `maskeTemizle`). Zemin rengi fotoğraf kimliğinden `ZEMIN_RENKLERI`
   (sahip kuralı: logodaki mavi, pembe, sarı ve yeşil zemin olmaz; yeni renk eklerken buna uy). Ayırıcı `ARKA_PLAN_PROVIDER` (`yerel`: BiRefNet lite, MIT, ONNX,
-  `apps/api/src/catalog/arka-plan.ts`; yalnızca işçide yüklenir, bellek havuzu kapalı tutulmalı: açıkken 7–9 GB). AB'de
+  `apps/api/src/catalog/arka-plan.ts`; yalnızca işçide yüklenir, bellek havuzu kapalı tutulmalı: açıkken 7–9 GB, sunucuda bellek yetmez ve süreç öldürülür; test sunucusunda fotoğraf başına ~90 sn, iki iş parçacığı hızlandırmıyor). AB'de
   Bedrock görsel modeli yok, fotoğraf dışarı gönderilmez. İşlenirken `status = isleniyor` (herkese gösterilmez),
   sonuç `catalog_photos.arka_plan` (yok/bekliyor/kaldirildi/hata); olay `katalog.foto_isle`, konsolda "Yeniden dene".
   Model imaja Dockerfile'da sabit sürüm ve sağlama değeriyle girer. Arka planı kaldırmak telif sorununu çözmez:

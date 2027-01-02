@@ -117,7 +117,7 @@ kategoriler kapandı (silinmedi; eski talepler durur).
   `arka_plan = hata`, fotoğraf gizli kalır, konsolda "Yeniden dene" (`POST staff/catalog/foto/:id/yeniden-isle`; ayırıcı
   açılmadan önceki fotoğraflarda "Arka planı kaldır"). Plaka elle düzeltilince aynı yol baştan çalışır. Ayırıcı
   (`arka-plan.ts`): BiRefNet lite (MIT), ONNX, sunucunun kendisinde, yalnızca işçide; bellek havuzu kapalı (tepe
-  ~500 MB, açıkken 7–9 GB), tek iş parçacığı, fotoğraf başına ~15 sn, 10 dk boşta kalınca model bırakılır. Model
+  ~500 MB, açıkken 7–9 GB), tek iş parçacığı, fotoğraf başına bilgisayarda ~15 sn, test sunucusunda ~90 sn (iki iş parçacığı ve glibc ayarları hızlandırmadı, havuz açıkken süreç bellekten öldürüldü; 2 Ocak 2027 ölçümü), 10 dk boşta kalınca model bırakılır. Model
   imaja Dockerfile'da sabit sürüm ve sağlama değeriyle girer (`/app/modeller/birefnet-lite.onnx`). AB bölgelerinde
   Bedrock'ta görsel modeli olmadığı için dış hizmet kullanılmadı (fotoğraf Frankfurt dışına çıkmaz). Komşu araç
   araca değiyorsa parçası kalabilir: fotoğraf seçerken aracın tek başına durduğu kareyi seçin.

@@ -339,14 +339,14 @@ engarenksite-tanitim.zip`)
 - Konsoldan yüklenen araç fotoğrafında plaka bulanıklaşır, arka plan kaldırılır ve araç düz renkli
   zemine ortalanır (gölgesiyle); üstte Rengarenksite logosunun renkli işareti. Zemin rengi fotoğraftan fotoğrafa değişir (açık gri, kum, taş,
   kiremit, petrol, füme, antrasit); logodaki mavi, pembe, sarı ve yeşil kullanılmaz. Arka plan sunucunun kendisinde açık bir modelle (BiRefNet lite, MIT)
-  kaldırılır; fotoğraf dışarı gönderilmez. İşlem fotoğraf başına yaklaşık yarım dakika; bitene kadar fotoğraf sitede
+  kaldırılır; fotoğraf dışarı gönderilmez. İşlem test sunucusunda fotoğraf başına yaklaşık 1,5 dakika; bitene kadar fotoğraf sitede
   görünmez, konsolda "Arka plan kaldırılıyor…" yazar. Kaldırılamazsa "Yeniden dene".
 - Arka planı kaldırmak telif sorununu çözmez: başkasının çektiği fotoğraf kesilse de onun eseridir. Kendi çektiğiniz,
   izinli ya da lisanslı fotoğraf yükleyin.
 - Fotoğraf dosya yerine bağlantısıyla da yüklenebilir ("ya da görsel bağlantısı"): görselin kendi bağlantısı gerekir
   (görsele sağ tık › "Resim adresini kopyala"), sayfanın bağlantısı değil. Bazı siteler indirmeye izin vermez; o zaman
   görsel bilgisayara indirilip dosya olarak yüklenir. Bağlantı işlem kaydında durur (fotoğrafın nereden geldiği).
-- **Nasıl denenir:** konsol › Katalog › Araç görselleri › model seç › fotoğraf yükle; yarım dakika içinde kart
+- **Nasıl denenir:** konsol › Katalog › Araç görselleri › model seç › fotoğraf yükle; 1–2 dakika içinde kart
   "Stüdyo görünümü" olur ve talep sayfasında yeni görsel çıkar. Plakayı düzenleyince görsel yeniden hazırlanır.
 
 ## 3. Alınan notlar ve sahip kararları
