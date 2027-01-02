@@ -97,6 +97,14 @@ export class StaffFotoController {
     return this.fotolar.plakaDuzenle(id, b.alanlar, req.staff.staff.id, req.ip);
   }
 
+  /** Stüdyo görünümüne yeniden çevir (arka planı yeniden kaldır) */
+  @Post(':id/yeniden-isle')
+  @HttpCode(200)
+  @RequirePermission('kategori.ayarla')
+  yenidenIsle(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: StaffRequest) {
+    return this.fotolar.yenidenIsle(id, req.staff.staff.id, req.ip);
+  }
+
   @Post(':id/kaldir')
   @HttpCode(200)
   @RequirePermission('kategori.ayarla')

@@ -4,6 +4,7 @@ import { AuthModule } from '../auth/auth.module.js';
 import { ENV, type Env } from '../config/env.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { StaffModule } from '../staff/staff.module.js';
+import { ARKA_PLAN, arkaPlanOlustur } from './arka-plan.js';
 import { CatalogController, StaffCatalogController } from './catalog.controller.js';
 import { CatalogImportService } from './catalog-import.service.js';
 import { CatalogPhotoService } from './catalog-photo.service.js';
@@ -18,7 +19,7 @@ import { TeknikMetinService } from './teknik-metin.service.js';
 
 /**
  * Araç kataloğu (sahip kararı, 14 Aralık 2026; docs/KATALOG-YENI.md): seçici uçları, konsoldan dosya yükleme ve
- * teknik özelliklerin elle girilmesi, araç görselleri (elle yükleme, otomatik plaka bulanıklaştırma ve logo), "Aradığım
+ * teknik özelliklerin elle girilmesi, araç görselleri (elle yükleme, otomatik plaka kapatma, arka plan ve logo), "Aradığım
  * araç burada yok" bildirimleri.
  */
 @Module({
@@ -36,6 +37,7 @@ import { TeknikMetinService } from './teknik-metin.service.js';
     KatalogSecimService,
     CatalogPhotoService,
     { provide: PLAKA_BULUCU, inject: [ENV], useFactory: (env: Env) => plakaBulucuOlustur(env) },
+    { provide: ARKA_PLAN, inject: [ENV], useFactory: (env: Env) => arkaPlanOlustur(env) },
     TeknikDuzeltmeService,
     TeknikMetinService,
     EksikAracService,
@@ -45,6 +47,22 @@ import { TeknikMetinService } from './teknik-metin.service.js';
   exports: [CatalogImportService, KatalogSecimService],
 })
 export class CatalogModule {}
+
+/**
+ * İşçi: araç görsellerinde arka planın kaldırılması (`katalog.foto_isle`). Model yalnızca burada, ilk işte yüklenir;
+ * API süreci açılırken modeli yüklemez.
+ */
+@Module({
+  providers: [
+    CatalogPhotoService,
+    { provide: PLAKA_BULUCU, inject: [ENV], useFactory: (env: Env) => plakaBulucuOlustur(env) },
+    { provide: ARKA_PLAN, inject: [ENV], useFactory: (env: Env) => arkaPlanOlustur(env) },
+    AuditService,
+    OutboxService,
+  ],
+  exports: [CatalogPhotoService],
+})
+export class CatalogPhotoWorkerModule {}
 
 /** Komut satırı (katalog:yukle): uçlar olmadan yalnızca içe aktarma */
 @Module({ providers: [CatalogImportService, AuditService, OutboxService], exports: [CatalogImportService] })

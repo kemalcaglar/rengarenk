@@ -273,6 +273,14 @@ const schema = z.object({
   PLAKA_REGION: z.string().default('eu-central-1'),
   PLAKA_ACCESS_KEY_ID: z.string().optional(),
   PLAKA_SECRET_ACCESS_KEY: z.string().optional(),
+  /**
+   * Katalog fotoğrafında arka planı kaldırma (Karar 34; sahip isteği, 2 Ocak 2027): `yerel` (BiRefNet lite, MIT
+   * lisanslı açık model; sunucunun kendisinde, işçide çalışır, fotoğraf dışarı gitmez) ya da `none` (fotoğraf arka
+   * planıyla, plaka kapatılıp logo basılarak gösterilir). AB bölgelerinde Bedrock görsel modeli olmadığı için yerel.
+   */
+  ARKA_PLAN_PROVIDER: z.enum(['none', 'yerel']).default('none'),
+  /** Model dosyası (imajda /app/modeller/birefnet-lite.onnx; yerelde indirilen dosyanın yolu) */
+  ARKA_PLAN_MODEL: z.string().default('/app/modeller/birefnet-lite.onnx'),
   STAFF_REQUIRE_WORKSPACE: z
     .enum(['true', 'false'])
     .default('true')

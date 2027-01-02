@@ -1,19 +1,26 @@
 import { createHash } from 'node:crypto';
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma, uuidv7 } from '@rengarenk/db';
 import { kasaDegerleri } from '@rengarenk/shared';
+import sharp from 'sharp';
 import { AuditService } from '../audit/audit.service.js';
 import { type Db, PRISMA, type Tx } from '../database/prisma.js';
 import { OutboxService } from '../outbox/outbox.service.js';
 import { STORAGE, type Storage } from '../storage/storage.service.js';
-import { akisOku, gosterimUret, ozgunHazirla } from './foto-isle.js';
+import { ARKA_PLAN, type ArkaPlanAyirici } from './arka-plan.js';
+import { akisOku, gosterimUret, ozgunHazirla, plakaKapat, vitrinUret } from './foto-isle.js';
 import { type Alan, PLAKA_BULUCU, type PlakaBulucu } from './plaka.js';
 import { FOTO_ALANLARI, fotoVerisi, talepFotolari, yilAraligi } from './talep-foto.js';
 
 /**
  * Araç görselleri (Karar 34; sahip kararı, 14 Aralık 2026): fotoğraflar konsoldan elle yüklenir, modele (isteğe bağlı
- * yıl aralığı ve kasa) bağlanır. Yüklemede plaka otomatik bulunup bulanıklaştırılır ve logo basılır; yanlışsa plaka
- * alanları konsolda elle düzeltilir. Özgün kopya saklanır ve yalnızca konsolda görünür. Kayıt silinmez (kaldırılır).
+ * yıl aralığı ve kasa) bağlanır. Yüklemede plaka otomatik bulunup kapatılır ve logo basılır; yanlışsa plaka alanları
+ * konsolda elle düzeltilir. Özgün kopya saklanır ve yalnızca konsolda görünür. Kayıt silinmez (kaldırılır).
+ *
+ * Stüdyo görünümü (sahip isteği, 2 Ocak 2027): arka plan ayırıcısı açıksa fotoğraf `isleniyor` durumunda kaydedilir
+ * (herkese gösterilmez) ve işçi `katalog.foto_isle` olayında arka planı kaldırır (`arkaPlanIsle`): araç ortalanıp
+ * logolu açık zemine konur, fotoğraf yayına girer. Kaldırılamazsa `arka_plan = hata` ile konsolda bekler ("Yeniden
+ * dene"). Plaka alanı değişince ya da "Yeniden işle" denince aynı yol baştan çalışır.
  */
 
 export interface FotoBilgisi {
@@ -24,13 +31,22 @@ export interface FotoBilgisi {
 }
 
 const alanlarOku = (v: unknown): Alan[] => (Array.isArray(v) ? (v as Alan[]) : []);
+const FOTO_YANITI = {
+  ...FOTO_ALANLARI,
+  plateAuto: true,
+  blurAreas: true,
+  status: true,
+  arkaPlan: true,
+} as const;
 
 @Injectable()
 export class CatalogPhotoService {
+  private readonly log = new Logger('KatalogFoto');
   constructor(
     @Inject(PRISMA) private readonly db: Db,
     @Inject(STORAGE) private readonly storage: Storage,
     @Inject(PLAKA_BULUCU) private readonly plaka: PlakaBulucu,
+    @Inject(ARKA_PLAN) private readonly arkaPlan: ArkaPlanAyirici,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
   ) {}
@@ -78,8 +94,10 @@ export class CatalogPhotoService {
     await this.bilgiDenetle(b);
     const ozgun = await ozgunHazirla(dosya);
     const plaka = await this.plaka.bul(ozgun.govde);
+    // Ayırıcı açıksa bu kopya yalnızca konsolda, işçi stüdyo görünümünü üretene kadar görünür
     const gosterim = await gosterimUret(ozgun.govde, plaka.alanlar);
     const sha256 = createHash('sha256').update(gosterim.govde).digest('hex');
+    const ayirici = this.ayiriciAcik;
     const id = uuidv7();
     const originalKey = `katalog/foto/${id}/ozgun.jpg`;
     const storageKey = `katalog/foto/${id}/${sha256}.jpg`;
@@ -102,9 +120,11 @@ export class CatalogPhotoService {
             ? (plaka.alanlar as unknown as Prisma.InputJsonValue)
             : Prisma.DbNull,
           plateAuto: plaka.durum,
+          status: ayirici ? 'isleniyor' : 'aktif',
+          arkaPlan: ayirici ? 'bekliyor' : 'yok',
           createdBy: staffId,
         },
-        select: { ...FOTO_ALANLARI, plateAuto: true, blurAreas: true },
+        select: FOTO_YANITI,
       });
       await this.audit.record(
         {
@@ -123,12 +143,21 @@ export class CatalogPhotoService {
         },
         tx,
       );
-      await this.degisti(tx, b.seriesId);
+      if (ayirici) await this.outbox.add(tx, 'katalog.foto_isle', { id });
+      else await this.degisti(tx, b.seriesId);
       return f;
     });
   }
 
-  /** Plaka alanlarını elle düzeltir: gösterilen kopya özgünden yeniden üretilir (boş liste: bulanık alan yok) */
+  private get ayiriciAcik() {
+    return this.arkaPlan.ad !== 'none';
+  }
+
+  /**
+   * Plaka alanlarını elle düzeltir: gösterilen kopya özgünden yeniden üretilir (boş liste: kapatılan alan yok). Ayırıcı
+   * açıksa stüdyo görünümü işçide yeniden üretilir; o sürede fotoğraf herkese gösterilmez (eski kopyada plaka kalmış
+   * olabilir).
+   */
   async plakaDuzenle(id: string, alanlar: Alan[], staffId: string, ip?: string) {
     const f = await this.db.catalogPhoto.findUnique({
       where: { id },
@@ -141,6 +170,7 @@ export class CatalogPhotoService {
     const sha256 = createHash('sha256').update(gosterim.govde).digest('hex');
     const storageKey = `katalog/foto/${id}/${sha256}.jpg`;
     await this.storage.put(storageKey, gosterim.govde, 'image/jpeg');
+    const ayirici = this.ayiriciAcik;
     return this.db.$transaction(async (tx) => {
       const g = await tx.catalogPhoto.update({
         where: { id },
@@ -150,8 +180,9 @@ export class CatalogPhotoService {
           width: gosterim.width,
           height: gosterim.height,
           blurAreas: alanlar.length ? (alanlar as unknown as Prisma.InputJsonValue) : Prisma.DbNull,
+          ...(ayirici ? { status: 'isleniyor', arkaPlan: 'bekliyor' } : { arkaPlan: 'yok' }),
         },
-        select: { ...FOTO_ALANLARI, plateAuto: true, blurAreas: true },
+        select: FOTO_YANITI,
       });
       await this.audit.record(
         {
@@ -166,8 +197,107 @@ export class CatalogPhotoService {
         },
         tx,
       );
+      if (ayirici) await this.outbox.add(tx, 'katalog.foto_isle', { id });
       await this.degisti(tx, f.seriesId);
       return g;
+    });
+  }
+
+  /**
+   * Konsol: fotoğrafı stüdyo görünümüne yeniden çevirir (ayırıcı açılmadan önce yüklenenler ya da kaldırılamayanlar
+   * için). İşçi bitirene kadar fotoğraf herkese gösterilmez.
+   */
+  async yenidenIsle(id: string, staffId: string, ip?: string) {
+    if (!this.ayiriciAcik) throw new BadRequestException('Arka plan kaldırma kapalı');
+    const f = await this.db.catalogPhoto.findUnique({
+      where: { id },
+      select: { seriesId: true, status: true, arkaPlan: true },
+    });
+    if (!f) throw new NotFoundException('Fotoğraf bulunamadı');
+    if (f.status === 'kaldirildi') throw new BadRequestException('Kaldırılmış fotoğraf işlenemez');
+    if (f.arkaPlan === 'bekliyor') throw new BadRequestException('Fotoğraf zaten işleniyor');
+    return this.db.$transaction(async (tx) => {
+      const g = await tx.catalogPhoto.update({
+        where: { id },
+        data: { status: 'isleniyor', arkaPlan: 'bekliyor' },
+        select: FOTO_YANITI,
+      });
+      await this.audit.record(
+        {
+          actorType: 'STAFF',
+          actorId: staffId,
+          action: 'katalog_fotograf_yeniden_isle',
+          entityType: 'catalog_photo',
+          entityId: id,
+          before: { arkaPlan: f.arkaPlan },
+          ip,
+        },
+        tx,
+      );
+      await this.outbox.add(tx, 'katalog.foto_isle', { id });
+      if (f.status === 'aktif') await this.degisti(tx, f.seriesId);
+      return g;
+    });
+  }
+
+  /**
+   * İşçi: arka planı kaldırır ve stüdyo görünümünü üretir. Ayırıcıya plakası kapatılmış kopya gider. Başarılıysa
+   * fotoğraf yayına girer; değilse `hata` ile konsolda bekler (yeniden deneme konsoldan, iş tekrarlanmaz).
+   */
+  async arkaPlanIsle(id: string): Promise<'kaldirildi' | 'hata' | 'atlandi'> {
+    const f = await this.db.catalogPhoto.findUnique({
+      where: { id },
+      select: { seriesId: true, originalKey: true, blurAreas: true, status: true, arkaPlan: true },
+    });
+    if (!f || f.status === 'kaldirildi' || f.arkaPlan !== 'bekliyor') return 'atlandi';
+    const ozgun = await akisOku((await this.storage.get(f.originalKey)).body);
+    const kapali = await plakaKapat(ozgun, alanlarOku(f.blurAreas));
+    const { width = 0, height = 0 } = await sharp(kapali).metadata();
+    let vitrin: Awaited<ReturnType<typeof vitrinUret>> = null;
+    let neden = 'araç bulunamadı';
+    try {
+      const maske = await this.arkaPlan.maske(kapali, width, height);
+      if (maske) vitrin = await vitrinUret(kapali, maske);
+      else neden = 'ayırıcı kapalı';
+    } catch (e) {
+      neden = e instanceof Error ? e.message : String(e);
+    }
+    if (!vitrin) {
+      this.log.warn(`fotoğraf ${id}: arka plan kaldırılamadı (${neden})`);
+      await this.db.catalogPhoto.updateMany({
+        where: { id, arkaPlan: 'bekliyor' },
+        data: { arkaPlan: 'hata' },
+      });
+      return 'hata';
+    }
+    const sha256 = createHash('sha256').update(vitrin.govde).digest('hex');
+    const storageKey = `katalog/foto/${id}/${sha256}.jpg`;
+    await this.storage.put(storageKey, vitrin.govde, 'image/jpeg');
+    return this.db.$transaction(async (tx) => {
+      const r = await tx.catalogPhoto.updateMany({
+        where: { id, arkaPlan: 'bekliyor', status: { not: 'kaldirildi' } },
+        data: {
+          storageKey,
+          sha256,
+          width: vitrin.width,
+          height: vitrin.height,
+          arkaPlan: 'kaldirildi',
+          status: 'aktif',
+        },
+      });
+      if (!r.count) return 'atlandi' as const;
+      await this.audit.record(
+        {
+          actorType: 'SYSTEM',
+          action: 'katalog_fotograf_arka_plan',
+          entityType: 'catalog_photo',
+          entityId: id,
+          after: { ayirici: this.arkaPlan.ad },
+        },
+        tx,
+      );
+      await this.degisti(tx, f.seriesId);
+      return 'kaldirildi' as const;
     });
   }
 
@@ -220,7 +350,7 @@ export class CatalogPhotoService {
       this.db.catalogPhoto.findMany({
         where: { seriesId },
         orderBy: { createdAt: 'desc' },
-        select: { ...FOTO_ALANLARI, plateAuto: true, blurAreas: true, status: true, createdAt: true },
+        select: { ...FOTO_YANITI, createdAt: true },
       }),
     ]);
     const kasalar = new Map<string, [number, number]>();
@@ -239,6 +369,7 @@ export class CatalogPhotoService {
       id: seri.id,
       ad: `${seri.make.name} ${seri.name}`,
       yillar: son ? ([ilk, son] as [number, number]) : null,
+      arkaPlanAcik: this.ayiriciAcik,
       kasalar: [...kasalar]
         .map(([ad, yillar]) => ({ ad, yillar }))
         .sort((a, b) => a.ad.localeCompare(b.ad, 'tr')),
@@ -252,6 +383,7 @@ export class CatalogPhotoService {
         plaka: f.plateAuto,
         alanlar: alanlarOku(f.blurAreas),
         durum: f.status,
+        arkaPlan: f.arkaPlan,
         zaman: f.createdAt,
       })),
     };

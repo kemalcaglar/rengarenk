@@ -7,8 +7,10 @@ import { type Alan, PlakaDuzenle } from './plaka';
 
 /**
  * Araç görselleri (Karar 34; sahip kararı, 14 Aralık 2026): fotoğraflar elle yüklenir ve modele (isteğe bağlı yıl
- * aralığı ve kasa) bağlanır. Yüklemede plaka otomatik bulanıklaşır ve logo basılır; plaka bulunamazsa ya da yanlış
- * bulunursa buradan işaretlenir. Talep, kasası ve yılları en iyi uyan fotoğrafı gösterir.
+ * aralığı ve kasa) bağlanır. Yüklemede plaka otomatik kapatılır; plaka bulunamazsa ya da yanlış bulunursa buradan
+ * işaretlenir. Stüdyo görünümü (sahip isteği, 2 Ocak 2027): arka plan kaldırılır, araç logolu zemine ortalanır; işçi
+ * bitirene kadar fotoğraf "işleniyor" görünür ve sayfa kendini yeniler. Talep, kasası ve yılları en iyi uyan
+ * fotoğrafı gösterir.
  */
 
 interface Bekleyen {
@@ -26,7 +28,8 @@ interface Foto {
   sha: string;
   plaka: 'bulundu' | 'bulunamadi' | 'kapali' | string;
   alanlar: Alan[];
-  durum: 'aktif' | 'kaldirildi' | string;
+  durum: 'aktif' | 'isleniyor' | 'kaldirildi' | string;
+  arkaPlan: 'yok' | 'bekliyor' | 'kaldirildi' | 'hata' | string;
   zaman: string;
 }
 
@@ -35,11 +38,12 @@ interface Seri {
   ad: string;
   yillar: [number, number] | null;
   kasalar: { ad: string; yillar: [number, number] }[];
+  arkaPlanAcik: boolean;
   fotolar: Foto[];
 }
 
 const PLAKA_ADI: Record<string, string> = {
-  bulundu: 'Plaka otomatik bulanıklaştırıldı',
+  bulundu: 'Plaka otomatik kapatıldı',
   bulunamadi: 'Plaka bulunamadı',
   kapali: 'Otomatik plaka bulma kapalı',
 };
@@ -86,6 +90,14 @@ export default function AracGorselleri() {
     if (seriId) seriYukle(seriId);
   }, [seriId, seriYukle]);
 
+  // Arka planı kaldırılan fotoğraf varken işçinin sonucu birkaç saniyede bir okunur
+  const isleniyor = !!seri?.fotolar.some((f) => f.arkaPlan === 'bekliyor');
+  useEffect(() => {
+    if (!isleniyor || !seriId) return;
+    const t = setInterval(() => seriYukle(seriId), 4000);
+    return () => clearInterval(t);
+  }, [isleniyor, seriId, seriYukle]);
+
   const degisti = () => {
     if (seriId) seriYukle(seriId);
     bekleyenleriYukle();
@@ -95,9 +107,11 @@ export default function AracGorselleri() {
     <div>
       <h1 className={stil.baslik}>Araç görselleri</h1>
       <p className={stil.aciklama}>
-        Fotoğrafı modele yükle; istersen yıl aralığı ve kasa seç. Plaka otomatik bulanıklaşır ve sağ alta logo
-        basılır. Plaka bulunamazsa ya da yanlış yer bulanıklaşırsa “Plakayı düzenle” ile işaretle. Talep,
-        kasası ve yılları en iyi uyan fotoğrafı gösterir; uyan yoksa marka ve model kapağı görünür.
+        Fotoğrafı modele yükle; istersen yıl aralığı ve kasa seç. Plaka otomatik kapatılır, arka plan
+        kaldırılır ve araç Rengarenksite logolu zemine ortalanır (fotoğraf başına yaklaşık yarım dakika;
+        bitene kadar sitede görünmez). Plaka bulunamazsa ya da yanlış yer kapanırsa “Plakayı düzenle” ile
+        işaretle. Talep, kasası ve yılları en iyi uyan fotoğrafı gösterir; uyan yoksa marka ve model kapağı
+        görünür.
       </p>
       {hata ? <p className={stil.hata}>{hata}</p> : null}
 
@@ -224,6 +238,15 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
     }
   };
 
+  const yenidenIsle = async (f: Foto) => {
+    try {
+      await yonetim(`catalog/foto/${f.id}/yeniden-isle`, { method: 'POST' });
+      degisti();
+    } catch (e) {
+      setHata((e as Error).message);
+    }
+  };
+
   const kaldir = async (f: Foto) => {
     if (!window.confirm('Bu fotoğraf kaldırılsın mı? Talepler başka bir fotoğrafa ya da kapağa döner.'))
       return;
@@ -236,8 +259,8 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
   };
 
   const kasaYillari = seri.kasalar.find((k) => k.ad === kasa)?.yillar ?? seri.yillar;
-  const aktif = seri.fotolar.filter((f) => f.durum === 'aktif');
-  const kaldirilmis = seri.fotolar.filter((f) => f.durum !== 'aktif');
+  const aktif = seri.fotolar.filter((f) => f.durum !== 'kaldirildi');
+  const kaldirilmis = seri.fotolar.filter((f) => f.durum === 'kaldirildi');
 
   return (
     <section className={stil.kutu}>
@@ -305,7 +328,17 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
       ) : (
         <div className={stil.izgara}>
           {aktif.map((f) => (
-            <FotoKarti key={f.id} f={f} plaka={() => setPlaka(f)} kaldir={() => kaldir(f)} />
+            <FotoKarti
+              key={f.id}
+              f={f}
+              plaka={f.arkaPlan === 'bekliyor' ? undefined : () => setPlaka(f)}
+              kaldir={() => kaldir(f)}
+              yenidenIsle={
+                seri.arkaPlanAcik && (f.arkaPlan === 'yok' || f.arkaPlan === 'hata')
+                  ? () => yenidenIsle(f)
+                  : undefined
+              }
+            />
           ))}
         </div>
       )}
@@ -347,7 +380,23 @@ function SeriPaneli({ seri, degisti }: { seri: Seri; degisti: () => void }) {
   );
 }
 
-function FotoKarti({ f, plaka, kaldir }: { f: Foto; plaka?: () => void; kaldir?: () => void }) {
+const ARKA_PLAN_ADI: Record<string, string> = {
+  bekliyor: 'Arka plan kaldırılıyor… (sitede henüz görünmez)',
+  kaldirildi: 'Stüdyo görünümü',
+  hata: 'Arka plan kaldırılamadı (sitede görünmez)',
+};
+
+function FotoKarti({
+  f,
+  plaka,
+  kaldir,
+  yenidenIsle,
+}: {
+  f: Foto;
+  plaka?: () => void;
+  kaldir?: () => void;
+  yenidenIsle?: () => void;
+}) {
   return (
     <figure className={stil.foto}>
       {/* biome-ignore lint/performance/noImgElement: konsol önizlemesi, depodaki kopya */}
@@ -357,11 +406,21 @@ function FotoKarti({ f, plaka, kaldir }: { f: Foto; plaka?: () => void; kaldir?:
           {f.kasa ?? 'Bütün kasalar'} · {yilMetni(f.yillar)}
         </strong>
         <span className={f.plaka === 'bulundu' || f.alanlar.length ? stil.iyi : stil.uyari}>
-          {f.alanlar.length ? `${f.alanlar.length} alan bulanık` : (PLAKA_ADI[f.plaka] ?? f.plaka)}
+          {f.alanlar.length ? `${f.alanlar.length} alan kapatıldı` : (PLAKA_ADI[f.plaka] ?? f.plaka)}
         </span>
+        {ARKA_PLAN_ADI[f.arkaPlan] ? (
+          <span className={f.arkaPlan === 'kaldirildi' ? stil.iyi : stil.uyari}>
+            {ARKA_PLAN_ADI[f.arkaPlan]}
+          </span>
+        ) : null}
         <span className={stil.soluk}>{tarih(f.zaman)}</span>
-        {plaka || kaldir ? (
+        {plaka || kaldir || yenidenIsle ? (
           <span className={stil.dugmeler}>
+            {yenidenIsle ? (
+              <button type="button" className="k-btn-line" onClick={yenidenIsle}>
+                {f.arkaPlan === 'hata' ? 'Yeniden dene' : 'Arka planı kaldır'}
+              </button>
+            ) : null}
             {plaka ? (
               <button type="button" className="k-btn-line" onClick={plaka}>
                 Plakayı düzenle

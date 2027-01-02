@@ -1,5 +1,5 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { uuidv7 } from '@rengarenk/db';
 import { normalizeTrMobile, type SignupConsents, type TokenPair } from '@rengarenk/shared';
 import { AppModule } from '../src/app.module.js';
@@ -31,11 +31,12 @@ export function memoryStorage(): Storage {
   };
 }
 
-export async function createTestApp() {
-  const mod = await Test.createTestingModule({ imports: [AppModule] })
+/** `degistir`: testin kendi sağlayıcıları (ör. arka plan ayırıcısı yerine sahtesi) */
+export async function createTestApp(degistir?: (b: TestingModuleBuilder) => TestingModuleBuilder) {
+  const taban = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(STORAGE)
-    .useValue(memoryStorage())
-    .compile();
+    .useValue(memoryStorage());
+  const mod = await (degistir ? degistir(taban) : taban).compile();
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), { logger: ['error'] });
   registerXlsxBody(app);
   registerUploadBodies(app);

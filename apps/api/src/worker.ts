@@ -9,6 +9,7 @@ import { ApprovalService } from './approvals/approval.service.js';
 import { ApprovalExecutor } from './approvals/approval-executor.js';
 import { createAppleTokens } from './auth/apple-tokens.js';
 import { CampaignService } from './campaigns/campaign.service.js';
+import { CatalogPhotoService } from './catalog/catalog-photo.service.js';
 import { gorselsizTalep } from './catalog/talep-foto.js';
 import { ENV, type Env } from './config/env.js';
 import { ScheduledReportService } from './dashboard/scheduled-report.service.js';
@@ -134,6 +135,13 @@ await queue.consume<{ seriesId: string }>(
     for (const d of ds) await search.sync(d.id);
   },
 );
+// Araç görseli stüdyo görünümü (Karar 34; sahip isteği, 2 Ocak 2027): arka plan kaldırılır, araç logolu zemine
+// ortalanır. Model işçide ilk işte yüklenir; başarısızsa fotoğraf konsolda "Yeniden dene" ile bekler.
+const katalogFoto = app.get(CatalogPhotoService);
+await queue.consume<{ id: string }>('katalog.foto_isle', 'katalog-foto-isle', async ({ id }) => {
+  const r = await katalogFoto.arkaPlanIsle(id);
+  log.log(`katalog fotoğrafı ${id}: ${r}`);
+});
 // Görselsiz yayına giren talep: konsolda uyarı; talep o sürede marka ve model kapağıyla görünür
 await queue.consume<{ demandId: string }>(
   'talep.yayinlandi',

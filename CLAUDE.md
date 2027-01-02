@@ -881,6 +881,15 @@ pnpm format        # Biome ile biçimlendir
   "siz"); dolu sürüm gizli klasörde `yasal-metinler-dolu.md`, sunucuya `yasal:yukle` ile taslak olarak girer. İki
   WhatsApp şablonu Meta'da eski dille onaylı: `onizleme` Meta'daki metinle aynı kalır, yeni metin onaylanınca değişir.
   Yeni metin yazarken bu kurala uy.
+- **Araç görselinde stüdyo görünümü (2 Ocak 2027, sahip isteği; Karar 34):** konsoldan yüklenen katalog fotoğrafında
+  plaka beyaz boş plakayla kapanır (`plakaKapat`), arka plan işçide kaldırılır ve araç 1600×1200 logolu açık zemine
+  ortalanır (`vitrinUret`, `maskeTemizle`). Ayırıcı `ARKA_PLAN_PROVIDER` (`yerel`: BiRefNet lite, MIT, ONNX,
+  `apps/api/src/catalog/arka-plan.ts`; yalnızca işçide yüklenir, bellek havuzu kapalı tutulmalı: açıkken 7–9 GB). AB'de
+  Bedrock görsel modeli yok, fotoğraf dışarı gönderilmez. İşlenirken `status = isleniyor` (herkese gösterilmez),
+  sonuç `catalog_photos.arka_plan` (yok/bekliyor/kaldirildi/hata); olay `katalog.foto_isle`, konsolda "Yeniden dene".
+  Model imaja Dockerfile'da sabit sürüm ve sağlama değeriyle girer. Arka planı kaldırmak telif sorununu çözmez:
+  başkasının fotoğrafı kesilse de onun eseridir; kendi, izinli ya da lisanslı fotoğraf yüklenir (sahibe söylendi).
+  Testte ayırıcı `createTestApp((b) => b.overrideProvider(ARKA_PLAN).useValue(...))` ile değiştirilir.
 - **Bütün kategoriler sahibin dosyasından (25 Aralık 2026, sahip kararı; Karar 19, 33):** ağaç dosyalardaki 14
   kategori (`categories.ts` `VEHICLE_CATEGORIES`, `SUB_CATEGORIES`; Kiralık, Deniz, Hava ve eski ticari altlar kapalı).
   Okuyucu `sahip.ts` düz ve seviyeli biçimi okur (`SAHIP_PARSER = '2026-12-25-1'`); araç `categories` = [alt, üst];

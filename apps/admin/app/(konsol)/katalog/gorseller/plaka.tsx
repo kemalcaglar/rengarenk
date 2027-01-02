@@ -16,7 +16,7 @@ const EN_COK = 10;
 /**
  * Plaka işaretleme (Karar 34): özgün fotoğrafın üzerinde sürükleyerek plakanın çevresine kutu çizilir. Otomatik bulunan
  * alanlar baştan gelir; yanlışsa silinir, eksikse eklenir. Kaydedince API özgün kopyadan bütün kutuları
- * bulanıklaştırır ve logoyu yeniden basar.
+ * kapatır ve gösterilen kopyayı yeniden üretir.
  */
 export function PlakaDuzenle({
   src,
@@ -67,17 +67,13 @@ export function PlakaDuzenle({
   );
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Plakayı bulanıklaştır · ${baslik}`}
-      className={stil.kutu1}
-    >
+    <div role="dialog" aria-modal="true" aria-label={`Plakayı kapat · ${baslik}`} className={stil.kutu1}>
       <div className={`k-panel ${stil.kutu2}`}>
-        <h2 className={stil.baslik1}>Plakayı bulanıklaştır</h2>
+        <h2 className={stil.baslik1}>Plakayı kapat</h2>
         <p className={`k-sub ${stil.metin2}`}>
           {baslik}. Plakanın çevresine sürükleyerek kutu çiz; okunan her plaka ve yüz için ayrı kutu. Yanlış
-          kutuyu × ile sil. Kaydedince kutular bulanıklaşır ve logo yeniden basılır; özgün kopya saklanır.
+          kutuyu × ile sil. Kaydedince kutular beyaz boş plakayla kapanır ve görsel yeniden hazırlanır; özgün
+          kopya saklanır.
         </p>
         <div
           ref={kutu}

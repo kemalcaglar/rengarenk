@@ -7,3 +7,7 @@ onlyBuiltDependencies:
   - esbuild
   - prisma
   - sharp
+# onnxruntime-node'un kurulum betiği Linux'ta CUDA kitaplıklarını indirir; işlemci kitaplıkları pakette geldiği için
+# betik çalıştırılmaz (katalog fotoğrafında arka plan kaldırma, apps/api/src/catalog/arka-plan.ts)
+ignoredBuiltDependencies:
+  - onnxruntime-node

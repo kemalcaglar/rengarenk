@@ -334,6 +334,17 @@ engarenksite-tanitim.zip`)
   model, yıl seç › Tercihler'de motosiklet tipi, vites, yakıt, motor hacmi, gücü… sorulur. Yedek Parça › Otomotiv
   Ekipmanları › Yedek Parça › Otomobil & Arazi Aracı › Fren ve Debriyaj › … (yıl sorulmaz).
 
+### Araç görselinde stüdyo görünümü (2 Ocak 2027, sahip isteği; Karar 34)
+
+- Konsoldan yüklenen araç fotoğrafında plaka beyaz boş plakayla kapanır, arka plan kaldırılır ve araç Rengarenksite
+  logolu açık zemine ortalanır (gölgesiyle). Arka plan sunucunun kendisinde açık bir modelle (BiRefNet lite, MIT)
+  kaldırılır; fotoğraf dışarı gönderilmez. İşlem fotoğraf başına yaklaşık yarım dakika; bitene kadar fotoğraf sitede
+  görünmez, konsolda "Arka plan kaldırılıyor…" yazar. Kaldırılamazsa "Yeniden dene".
+- Arka planı kaldırmak telif sorununu çözmez: başkasının çektiği fotoğraf kesilse de onun eseridir. Kendi çektiğiniz,
+  izinli ya da lisanslı fotoğraf yükleyin.
+- **Nasıl denenir:** konsol › Katalog › Araç görselleri › model seç › fotoğraf yükle; yarım dakika içinde kart
+  "Stüdyo görünümü" olur ve talep sayfasında yeni görsel çıkar. Plakayı düzenleyince görsel yeniden hazırlanır.
+
 ## 3. Alınan notlar ve sahip kararları
 
 ### Değişmez kurallar (CLAUDE.md)

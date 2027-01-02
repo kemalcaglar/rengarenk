@@ -1,7 +1,10 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ARKA_PLAN, type ArkaPlanAyirici } from '../src/catalog/arka-plan.js';
 import { SECIM_DAKIKA } from '../src/catalog/catalog.controller.js';
+import { CatalogPhotoService } from '../src/catalog/catalog-photo.service.js';
+import { maskeTemizle } from '../src/catalog/foto-isle.js';
 import { genislet, plakaMi, RekognitionPlaka } from '../src/catalog/plaka.js';
 import { type FotoSatiri, talepFotolari, talepFotosu } from '../src/catalog/talep-foto.js';
 import { CSV_MIME } from '../src/catalog/xlsx-body.js';
@@ -396,6 +399,9 @@ describe('araç görselleri: elle yükleme, plaka ve logo (sahip kararı, 14 Ara
       kasa: 'Hatchback/5',
       plateAuto: 'kapali',
       width: 1000,
+      // Ayırıcı testte kapalı: fotoğraf arka planıyla hemen yayına girer
+      status: 'aktif',
+      arkaPlan: 'yok',
     });
     const id = r.body.id as string;
     expect(await db.auditLog.count({ where: { action: 'katalog_fotograf_yuklendi', entityId: id } })).toBe(1);
@@ -453,6 +459,16 @@ describe('araç görselleri: elle yükleme, plaka ve logo (sahip kararı, 14 Ara
     expect(await db.catalogPhoto.count({ where: { id, status: 'kaldirildi' } })).toBe(1);
   });
 
+  it('arka plan kapalıyken "yeniden işle" reddedilir', async () => {
+    const f = await db.catalogPhoto.findFirstOrThrow({ select: { id: true } });
+    const r = await app.inject({
+      method: 'POST',
+      url: `/staff/catalog/foto/${f.id}/yeniden-isle`,
+      headers: { authorization: `Bearer ${owner}` },
+    });
+    expect(r.statusCode).toBe(400);
+  });
+
   it('katalog dosyası yarım gelirse uygulanmaz', async () => {
     const dosya = Buffer.from(katalogCsv(DOSYA));
     const r = await app.inject({
@@ -467,6 +483,159 @@ describe('araç görselleri: elle yükleme, plaka ve logo (sahip kararı, 14 Ara
     });
     expect(r.statusCode).toBe(400);
     expect(JSON.parse(r.body).message).toContain('eksik');
+  });
+});
+
+describe('araç görselleri: stüdyo görünümü (sahip isteği, 2 Ocak 2027; Karar 34)', () => {
+  // Sahte ayırıcı: kırmızı pikseller araçtır. Ayırıcıya giden kopyada plaka kapalı olmalı (beyaz plaka kırmızı değil).
+  let hataVer = false;
+  let gelenler: Buffer[] = [];
+  const sahte: ArkaPlanAyirici = {
+    ad: 'test',
+    async maske(jpeg, w, h) {
+      if (hataVer) throw new Error('model açılamadı');
+      gelenler.push(jpeg);
+      const { data } = await sharp(jpeg).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const m = Buffer.alloc(w * h);
+      for (let i = 0; i < w * h; i++)
+        m[i] = (data[i * 3] ?? 0) > 150 && (data[i * 3 + 1] ?? 0) < 90 ? 255 : 0;
+      return m;
+    },
+  };
+  let app2: NestFastifyApplication;
+  let sahip: string;
+  beforeAll(async () => {
+    ({ app: app2 } = await createTestApp((b) => b.overrideProvider(ARKA_PLAN).useValue(sahte)));
+    sahip = (await loginAs(app2, await createStaff(db, 'OWNER'))).token;
+  });
+  afterAll(() => app2.close());
+
+  /** Gri zeminde ortada kırmızı araç; sol üstte ayrık küçük kırmızı leke (komşu aracın parçası gibi) */
+  const aracFoto = () =>
+    sharp({ create: { width: 1200, height: 800, channels: 3, background: { r: 120, g: 140, b: 110 } } })
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect x="300" y="300" width="600" height="300" fill="#d01818"/><rect x="10" y="10" width="40" height="40" fill="#d01818"/></svg>',
+          ),
+          left: 0,
+          top: 0,
+        },
+      ])
+      .jpeg()
+      .toBuffer();
+  const piksel = async (govde: Buffer, x: number, y: number) => {
+    const { data, info } = await sharp(govde).raw().toBuffer({ resolveWithObject: true });
+    const i = (y * info.width + x) * info.channels;
+    return [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
+  };
+  const istek = (method: 'GET' | 'POST', url: string, payload?: object) =>
+    app2.inject({ method, url, payload, headers: { authorization: `Bearer ${sahip}` } });
+
+  it('küçük ayrık parçalar maskeden düşer, araç kalır', () => {
+    const w = 100;
+    const h = 50;
+    const m = Buffer.alloc(w * h);
+    for (let y = 10; y < 40; y++) for (let x = 30; x < 90; x++) m[y * w + x] = 255;
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) m[y * w + x] = 255;
+    const t = maskeTemizle(m, w, h);
+    expect(t[25 * w + 60]).toBe(255);
+    expect(t[1 * w + 1]).toBe(0);
+  });
+
+  it('yükleme işleniyor durumunda gizli; işçi arka planı kaldırınca araç ortalanmış, logolu zeminde yayında', async () => {
+    const seri = await db.catalogSeries.findUniqueOrThrow({
+      where: { key: 'renault/clio' },
+      select: { id: true },
+    });
+    const olaylar = await db.outboxEvent.count({ where: { type: 'katalog.fotograf_degisti' } });
+    const y = await app2.inject({
+      method: 'POST',
+      url: `/staff/catalog/foto?seri=${seri.id}`,
+      payload: await aracFoto(),
+      headers: { authorization: `Bearer ${sahip}`, 'content-type': 'image/jpeg' },
+    });
+    expect(y.statusCode).toBe(200);
+    const id = JSON.parse(y.body).id as string;
+    expect(JSON.parse(y.body)).toMatchObject({ status: 'isleniyor', arkaPlan: 'bekliyor' });
+    expect(
+      await db.outboxEvent.count({ where: { type: 'katalog.foto_isle', payload: { equals: { id } } } }),
+    ).toBe(1);
+    // İşçi bitirmeden: herkese gösterilmez, talep görseli sayılmaz, konsolda önizleme var
+    expect((await app2.inject({ method: 'GET', url: `/catalog/foto/${id}` })).statusCode).toBe(404);
+    expect((await istek('GET', `/staff/catalog/foto/${id}/onizleme`)).statusCode).toBe(200);
+    expect(await db.outboxEvent.count({ where: { type: 'katalog.fotograf_degisti' } })).toBe(olaylar);
+
+    const svc = app2.get(CatalogPhotoService);
+    expect(await svc.arkaPlanIsle(id)).toBe('kaldirildi');
+    expect(await svc.arkaPlanIsle(id)).toBe('atlandi');
+    const acik = await app2.inject({ method: 'GET', url: `/catalog/foto/${id}` });
+    expect(acik.statusCode).toBe(200);
+    const meta = await sharp(acik.rawPayload).metadata();
+    expect([meta.width, meta.height]).toEqual([1600, 1200]);
+    // Araç ortada (kırmızı), köşe açık zemin, sol üstteki ayrık leke yok
+    const [r, g] = await piksel(acik.rawPayload, 800, 800);
+    expect(r).toBeGreaterThan(150);
+    expect(g).toBeLessThan(90);
+    for (const [x, yy] of [
+      [5, 5],
+      [1590, 1190],
+      [60, 60],
+    ] as const) {
+      const p = await piksel(acik.rawPayload, x, yy);
+      expect(Math.min(...p)).toBeGreaterThan(200);
+    }
+    expect(await db.outboxEvent.count({ where: { type: 'katalog.fotograf_degisti' } })).toBe(olaylar + 1);
+    expect(await db.auditLog.count({ where: { action: 'katalog_fotograf_arka_plan', entityId: id } })).toBe(
+      1,
+    );
+
+    // Plaka elle işaretlenir: ayırıcıya giden kopyada alan beyaz plakayla kapalı, fotoğraf yeniden işlenene kadar gizli
+    const p = await istek('POST', `/staff/catalog/foto/${id}/plaka`, {
+      alanlar: [{ x: 0.5, y: 0.5, w: 0.1, h: 0.05 }],
+    });
+    expect(JSON.parse(p.body)).toMatchObject({ status: 'isleniyor', arkaPlan: 'bekliyor' });
+    expect((await app2.inject({ method: 'GET', url: `/catalog/foto/${id}` })).statusCode).toBe(404);
+    gelenler = [];
+    expect(await svc.arkaPlanIsle(id)).toBe('kaldirildi');
+    expect(Math.min(...(await piksel(gelenler[0] as Buffer, 660, 410)))).toBeGreaterThan(200);
+
+    // Ayırıcı hata verirse fotoğraf gizli kalır; konsoldan yeniden denenir
+    await istek('POST', `/staff/catalog/foto/${id}/plaka`, { alanlar: [] });
+    hataVer = true;
+    expect(await svc.arkaPlanIsle(id)).toBe('hata');
+    expect((await app2.inject({ method: 'GET', url: `/catalog/foto/${id}` })).statusCode).toBe(404);
+    const s = JSON.parse((await istek('GET', `/staff/catalog/foto/seri/${seri.id}`)).body);
+    expect(s.arkaPlanAcik).toBe(true);
+    expect(s.fotolar.find((f: { id: string }) => f.id === id)).toMatchObject({
+      durum: 'isleniyor',
+      arkaPlan: 'hata',
+    });
+    hataVer = false;
+    const yi = await istek('POST', `/staff/catalog/foto/${id}/yeniden-isle`);
+    expect(yi.statusCode).toBe(200);
+    expect((await istek('POST', `/staff/catalog/foto/${id}/yeniden-isle`)).statusCode).toBe(400);
+    expect(await svc.arkaPlanIsle(id)).toBe('kaldirildi');
+    expect((await app2.inject({ method: 'GET', url: `/catalog/foto/${id}` })).statusCode).toBe(200);
+  });
+
+  it('araç bulunamazsa (kırmızı yok) fotoğraf yayına girmez', async () => {
+    const seri = await db.catalogSeries.findUniqueOrThrow({
+      where: { key: 'renault/clio' },
+      select: { id: true },
+    });
+    const gri = await sharp({ create: { width: 1000, height: 700, channels: 3, background: '#888' } })
+      .jpeg()
+      .toBuffer();
+    const y = await app2.inject({
+      method: 'POST',
+      url: `/staff/catalog/foto?seri=${seri.id}`,
+      payload: gri,
+      headers: { authorization: `Bearer ${sahip}`, 'content-type': 'image/jpeg' },
+    });
+    const id = JSON.parse(y.body).id as string;
+    expect(await app2.get(CatalogPhotoService).arkaPlanIsle(id)).toBe('hata');
+    expect(await db.catalogPhoto.count({ where: { id, status: 'isleniyor', arkaPlan: 'hata' } })).toBe(1);
   });
 });
 

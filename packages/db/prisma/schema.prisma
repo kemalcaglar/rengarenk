@@ -896,8 +896,10 @@ model CatalogPhoto {
   blurAreas   Json?     @map("blur_areas")
   /// Otomatik plaka bulma: bulundu | bulunamadi | kapali (yazı tanıma kapalı ya da hata)
   plateAuto   String    @map("plate_auto")
-  /// aktif | kaldirildi
+  /// aktif | isleniyor (arka plan kaldırılıyor ya da kaldırılamadı; herkese gösterilmez) | kaldirildi
   status      String    @default("aktif")
+  /// Arka plan (sahip isteği, 2 Ocak 2027): yok (ayırıcı kapalıydı) | bekliyor | kaldirildi | hata
+  arkaPlan    String    @default("yok") @map("arka_plan")
   createdBy   String    @map("created_by") @db.Uuid
   removedBy   String?   @map("removed_by") @db.Uuid
   removedAt   DateTime? @map("removed_at") @db.Timestamptz(3)

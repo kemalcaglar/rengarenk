@@ -41,6 +41,7 @@
     "mjml": "4.15.3",
     "nestjs-pino": "5.3.1",
     "nodemailer": "6.10.1",
+    "onnxruntime-node": "1.31.1",
     "pdfkit": "0.17.2",
     "pg-boss": "12.38.1",
     "pino": "10.4.0",

@@ -69,6 +69,7 @@ export type EventType =
   // Katalog (sahip kararı, 14 Aralık 2026: sahibin dosyası; docs/KATALOG-YENI.md)
   | 'katalog.guncellendi'
   | 'katalog.fotograf_degisti'
+  | 'katalog.foto_isle'
   | 'katalog.teknik_bildirildi'
   /** "Aradığım araç burada yok" bildirimi (sahip isteği, 15 Aralık 2026) */
   | 'katalog.eksik_arac_bildirildi'

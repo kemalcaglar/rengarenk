@@ -94,10 +94,23 @@ kategoriler kapandı (silinmedi; eski talepler durur).
   `sihirbaz.gecilen` içinde. Ortak kurallar `packages/shared/src/katalog.ts` (`secimiAlternatifeYaz`).
 - **Fotoğraflar:** konsol › Katalog › Araç görselleri (`/katalog/gorseller`). Fotoğraf modele, isteğe bağlı yıl
   aralığına ve kasaya bağlanır (`catalog_photos`). Yüklemede özgün kopya saklanır (yalnızca konsolda görünür),
-  gösterilen kopyada plaka bulanık ve sağ altta logo (`apps/api/assets/logo/filigran.png`). Plaka bulma
+  gösterilen kopyada plaka kapalı ve sağ altta logo (`apps/api/assets/logo/filigran.png`; stüdyo görünümünde aşağıya bakın). Plaka bulma
   `PLAKA_PROVIDER`: `rekognition` (AWS Rekognition DetectText, Frankfurt; yalnızca `rekognition:DetectText` yetkili
   ayrı IAM anahtarı `PLAKA_ACCESS_KEY_ID/SECRET`) ya da `none` (plaka konsolda elle işaretlenir). Talep, kasası ve
   yılları en iyi uyan fotoğrafı gösterir (`talepFotosu`); yoksa marka ve model kapağı.
+- **Stüdyo görünümü (2 Ocak 2027, sahip isteği):** plaka bulanıklaştırılmaz, beyaz boş plakayla kapatılır
+  (`plakaKapat`). `ARKA_PLAN_PROVIDER=yerel` iken fotoğraf `status = isleniyor`, `arka_plan = bekliyor` kaydedilir
+  (herkese gösterilmez) ve işçi `katalog.foto_isle` olayında (`CatalogPhotoService.arkaPlanIsle`) arka planı kaldırır:
+  ayırıcıya plakası kapatılmış kopya gider, maske temizlenir (`maskeTemizle`: küçük ayrık parçalar düşer), araç
+  1600×1200 tuvale ortalanır, gölgesiyle açık zemine konur, zeminin üstünde soluk logo (`assets/logo/arka-plan-logo.png`;
+  `vitrinUret`). Başarılıysa `aktif` + `arka_plan = kaldirildi`; araç bulunamazsa ya da model hata verirse
+  `arka_plan = hata`, fotoğraf gizli kalır, konsolda "Yeniden dene" (`POST staff/catalog/foto/:id/yeniden-isle`; ayırıcı
+  açılmadan önceki fotoğraflarda "Arka planı kaldır"). Plaka elle düzeltilince aynı yol baştan çalışır. Ayırıcı
+  (`arka-plan.ts`): BiRefNet lite (MIT), ONNX, sunucunun kendisinde, yalnızca işçide; bellek havuzu kapalı (tepe
+  ~500 MB, açıkken 7–9 GB), tek iş parçacığı, fotoğraf başına ~15 sn, 10 dk boşta kalınca model bırakılır. Model
+  imaja Dockerfile'da sabit sürüm ve sağlama değeriyle girer (`/app/modeller/birefnet-lite.onnx`). AB bölgelerinde
+  Bedrock'ta görsel modeli olmadığı için dış hizmet kullanılmadı (fotoğraf Frankfurt dışına çıkmaz). Komşu araç
+  araca değiyorsa parçası kalabilir: fotoğraf seçerken aracın tek başına durduğu kareyi seçin.
 - **Atıf ve metinler (14 Aralık 2026):** eski kaynaklar gidince web alt bilgisindeki "Vehicle data by VehiclesDB" atfı
   kaldırıldı. Veri kaynakları sayfası (web `/veri-kaynaklari`, mobil `app/veri-kaynaklari.tsx`, uç
   `GET /catalog/attributions`) yalnızca komşu il verisinin (OpenStreetMap) atfını gösterir; katalogun kendisi

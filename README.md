@@ -140,8 +140,9 @@ pnpm zaten kuruluysa bu adımı atlayabilirsin.
 - Tablolar: Marka `catalog_makes`, Model `catalog_series`, Motor `catalog_models`, Versiyon `catalog_trims`, Araç
   `catalog_variants`. Seçici sütun sütun okur: `GET /catalog/secim/:sutun` (Marka › Model › Yıl › Yakıt › Kasa › Motor
   › Versiyon › Araç; IP başına hız sınırlı, toplu veri veren uç yok); adlar `GET /catalog/adlar`.
-- Araç görselleri konsoldan elle yüklenir (konsol › Katalog › Araç görselleri, `catalog_photos`); logo ve plaka
-  bulanıklaştırma otomatik (`foto-isle.ts`, `PLAKA_PROVIDER`). Sunum `GET /catalog/foto/:id`.
+- Araç görselleri konsoldan elle yüklenir (konsol › Katalog › Araç görselleri, `catalog_photos`); plaka kapatma,
+  arka plan kaldırma ve logolu stüdyo görünümü otomatik (`foto-isle.ts`, `arka-plan.ts`, `PLAKA_PROVIDER`,
+  `ARKA_PLAN_PROVIDER`; arka plan işçide). Sunum `GET /catalog/foto/:id`.
 - Teknik özellikler: dosyadaki değerler ve konsoldan elle girilenler (konsol › Katalog › Teknik özellikler).
 - Kasko bedeli hiçbir tabloda ve yanıtta yoktur.
 - Veri kaynakları sayfası (`/veri-kaynaklari`, mobilde Hesabım › Veri kaynakları, `GET /catalog/attributions`) yalnızca

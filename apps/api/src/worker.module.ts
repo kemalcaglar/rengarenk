@@ -4,6 +4,7 @@ import { AgentCoreModule } from './agent/agent.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { ApprovalsModule } from './approvals/approvals.module.js';
 import { CampaignsWorkerModule } from './campaigns/campaigns.module.js';
+import { CatalogPhotoWorkerModule } from './catalog/catalog.module.js';
 import { CategoriesWorkerModule } from './categories/categories.module.js';
 import { ConsentModule } from './consents/consent.module.js';
 import { LegalWorkerModule } from './consents/legal.module.js';
@@ -56,6 +57,7 @@ import { TrustWorkerModule } from './trust/trust.module.js';
     CampaignsWorkerModule,
     ScheduledReportsWorkerModule,
     CategoriesWorkerModule,
+    CatalogPhotoWorkerModule,
     LegalWorkerModule,
     SystemHealthCoreModule,
     DesignCoreModule,
